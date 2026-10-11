@@ -70,6 +70,7 @@
 #include <QString>
 #include <QStringLiteral>
 #include <QTextStream>
+#include <QUuid>
 #include <QVariant>
 #include <QtGlobal>
 #include <algorithm>
@@ -687,6 +688,11 @@ bool AbstractServerSocketInterface::deckListHelper(int folderId,
         for (const QString &tag : file.tags) {
             newFile->add_tags(tag.toStdString());
         }
+        newFile->set_guid(file.guid.toStdString());
+        newFile->set_hash(file.hash.toStdString());
+        if (file.lastModified > 0) {
+            newFile->set_last_modified(file.lastModified);
+        }
     }
 
     return true;
@@ -899,6 +905,38 @@ QString sanitizeColorIdentity(const QString &colorIdentity)
 }
 } // namespace
 
+bool AbstractServerSocketInterface::storeDeckVersion(int deckId, const QString &content, const QString &hash)
+{
+    QSqlQuery *maxQuery =
+        sqlInterface->prepareQuery("select coalesce(max(version_no), 0) from {prefix}_deck_versions where deck_id = "
+                                   ":deck_id");
+    maxQuery->bindValue(":deck_id", deckId);
+    if (!sqlInterface->execSqlQuery(maxQuery) || !maxQuery->next()) {
+        return false;
+    }
+    const int nextVersion = maxQuery->value(0).toInt() + 1;
+
+    QSqlQuery *insertQuery =
+        sqlInterface->prepareQuery("insert into {prefix}_deck_versions (deck_id, version_no, content, hash, "
+                                   "created_at, created_by_clientid) values(:deck_id, :version_no, :content, :hash, "
+                                   "NOW(), :created_by_clientid)");
+    insertQuery->bindValue(":deck_id", deckId);
+    insertQuery->bindValue(":version_no", nextVersion);
+    insertQuery->bindValue(":content", content);
+    insertQuery->bindValue(":hash", hash);
+    insertQuery->bindValue(":created_by_clientid", QString::fromStdString(userInfo->clientid()));
+    if (!sqlInterface->execSqlQuery(insertQuery)) {
+        return false;
+    }
+
+    QSqlQuery *pruneQuery = sqlInterface->prepareQuery("delete from {prefix}_deck_versions where deck_id = :deck_id "
+                                                       "and version_no <= :min_kept_version");
+    pruneQuery->bindValue(":deck_id", deckId);
+    pruneQuery->bindValue(":min_kept_version", nextVersion - servatrice->getDeckSyncMaxVersions());
+    sqlInterface->execSqlQuery(pruneQuery);
+    return true;
+}
+
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckUpload(const Command_DeckUpload &cmd,
                                                                     ResponseContainer &rc)
 {
@@ -934,6 +972,11 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckUpload(const Comman
     const QString bannerCardProvider = deck.getBannerCard().providerId.left(32);
     const QString tagsJson = serializeDeckTags(deck.getTags());
     const QString colorIdentity = sanitizeColorIdentity(nameFromStdString(cmd.color_identity()));
+    const QString deckHash = deck.getDeckHash();
+    QString guid = cmd.has_guid() ? nameFromStdString(cmd.guid()).left(36) : QString();
+    if (QUuid::fromString(guid).isNull()) {
+        guid = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    }
 
     const Server_DatabaseInterface::DeckFileData data{.name = deckName,
                                                       .content = deckStr,
@@ -941,7 +984,9 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckUpload(const Comman
                                                       .bannerCardName = bannerCardName,
                                                       .bannerCardProvider = bannerCardProvider,
                                                       .colorIdentity = colorIdentity,
-                                                      .tagsJson = tagsJson};
+                                                      .tagsJson = tagsJson,
+                                                      .guid = guid,
+                                                      .hash = deckHash};
 
     Server_DatabaseInterface::DeckFileWriteResult writeResult;
     if (cmd.has_path()) {
@@ -954,6 +999,10 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckUpload(const Comman
         if (writeResult.result != Server_DatabaseInterface::DeckStorageResult::Ok) {
             return Response::RespContextError;
         }
+        if (!storeDeckVersion(writeResult.deckId, deckStr, deckHash)) {
+            databaseInterface->deleteDeckFile(writeResult.deckId, userInfo->id());
+            return Response::RespContextError;
+        }
     } else if (cmd.has_deck_id()) {
         writeResult = databaseInterface->updateDeckFile(cmd.deck_id(), userInfo->id(), data, cmd.has_is_public());
         if (writeResult.result == Server_DatabaseInterface::DeckStorageResult::NotFound) {
@@ -961,6 +1010,25 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckUpload(const Comman
         }
         if (writeResult.result != Server_DatabaseInterface::DeckStorageResult::Ok) {
             return Response::RespContextError;
+        }
+        if (writeResult.oldHash != deckHash) {
+            if (!storeDeckVersion(cmd.deck_id(), deckStr, deckHash)) {
+                return Response::RespContextError;
+            }
+        } else {
+            // Self-heal a version gap left by an earlier failed version write:
+            // a same-content re-upload must still leave a version behind.
+            QSqlQuery *versionQuery =
+                sqlInterface->prepareQuery("select count(*) from {prefix}_deck_versions where deck_id = :deck_id and "
+                                           "hash = :hash");
+            versionQuery->bindValue(":deck_id", cmd.deck_id());
+            versionQuery->bindValue(":hash", deckHash);
+            if (!sqlInterface->execSqlQuery(versionQuery) || !versionQuery->next()) {
+                return Response::RespContextError;
+            }
+            if (versionQuery->value(0).toInt() == 0 && !storeDeckVersion(cmd.deck_id(), deckStr, deckHash)) {
+                return Response::RespContextError;
+            }
         }
     } else {
         return Response::RespInvalidData;
@@ -970,8 +1038,11 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckUpload(const Comman
     ServerInfo_DeckStorage_TreeItem *fileInfo = re->mutable_new_file();
     fileInfo->set_id(writeResult.deckId);
     fileInfo->set_name(deckName.toStdString());
-    fileInfo->mutable_file()->set_creation_time(QDateTime::currentDateTime().toSecsSinceEpoch());
+    fileInfo->mutable_file()->set_creation_time(writeResult.creationTime);
     fileInfo->mutable_file()->set_is_public(writeResult.isPublic);
+    fileInfo->mutable_file()->set_guid(writeResult.guid.toStdString());
+    fileInfo->mutable_file()->set_hash(writeResult.hash.toStdString());
+    fileInfo->mutable_file()->set_last_modified(writeResult.lastModified);
     rc.setResponseExtension(re);
 
     return Response::RespOk;
@@ -990,11 +1061,29 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckDownload(const Comm
     } catch (Response::ResponseCode &r) {
         return r;
     }
+    const QString deckNative = deck->writeToString_Native();
+    delete deck;
+
+    QSqlQuery *syncQuery =
+        sqlInterface->prepareQuery("select guid, hash, last_modified from {prefix}_decklist_files where id = :id and "
+                                   "id_user = :id_user");
+    syncQuery->bindValue(":id", cmd.deck_id());
+    syncQuery->bindValue(":id_user", userInfo->id());
+    if (!sqlInterface->execSqlQuery(syncQuery)) {
+        return Response::RespContextError;
+    }
 
     Response_DeckDownload *re = new Response_DeckDownload;
-    re->set_deck(deck->writeToString_Native().toStdString());
+    re->set_deck(deckNative.toStdString());
+    if (syncQuery->next()) {
+        re->set_guid(syncQuery->value(0).toString().toStdString());
+        re->set_hash(syncQuery->value(1).toString().toStdString());
+        const QDateTime lastModified = syncQuery->value(2).toDateTime();
+        if (lastModified.isValid()) {
+            re->set_last_modified(lastModified.toSecsSinceEpoch());
+        }
+    }
     rc.setResponseExtension(re);
-    delete deck;
 
     return Response::RespOk;
 }
