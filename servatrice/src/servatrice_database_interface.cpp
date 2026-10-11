@@ -1046,7 +1046,8 @@ int Servatrice_DatabaseInterface::getDeckPathId(const QString &path, int userId)
 Servatrice_DatabaseInterface::DeckStorageResult
 Servatrice_DatabaseInterface::setDeckVisibility(int deckId, int userId, bool isPublic)
 {
-    QSqlQuery *query = prepareQuery("select 1 from {prefix}_decklist_files where id = :id and id_user = :id_user");
+    QSqlQuery *query =
+        prepareQuery("select 1 from {prefix}_decklist_files where id = :id and id_user = :id_user and deleted = 0");
     query->bindValue(":id", deckId);
     query->bindValue(":id_user", userId);
     execSqlQuery(query);
@@ -1104,7 +1105,8 @@ void Servatrice_DatabaseInterface::deleteDeckFolderTree(int basePathId)
         deleteDeckFolderTree(query->value(0).toInt());
     }
 
-    query = prepareQuery("delete from {prefix}_decklist_files where id_folder = :id_folder");
+    query = prepareQuery("update {prefix}_decklist_files set deleted = 1, last_modified = NOW() "
+                         "where id_folder = :id_folder and deleted = 0");
     query->bindValue(":id_folder", basePathId);
     execSqlQuery(query);
 
@@ -1180,7 +1182,8 @@ Servatrice_DatabaseInterface::updateDeckFile(int deckId, int userId, const DeckF
 
     QString updateQuery = "update {prefix}_decklist_files set name=:name, upload_time=NOW(), content=:content, "
                           "banner_card_name=:banner_card_name, banner_card_provider=:banner_card_provider, "
-                          "color_identity=:color_identity, tags=:tags, guid=:guid, hash=:hash, last_modified=NOW()";
+                          "color_identity=:color_identity, tags=:tags, guid=:guid, hash=:hash, last_modified=NOW(), "
+                          "deleted=0";
     if (updateVisibility) {
         updateQuery += ", is_public=:is_public";
     }
@@ -1228,19 +1231,14 @@ Servatrice_DatabaseInterface::updateDeckFile(int deckId, int userId, const DeckF
 
 Servatrice_DatabaseInterface::DeckStorageResult Servatrice_DatabaseInterface::deleteDeckFile(int deckId, int userId)
 {
-    QSqlQuery *query = prepareQuery("select id from {prefix}_decklist_files where id = :id and id_user = :id_user");
+    QSqlQuery *query = prepareQuery("update {prefix}_decklist_files set deleted = 1, last_modified = NOW() "
+                                    "where id = :id and id_user = :id_user and deleted = 0");
     query->bindValue(":id", deckId);
     query->bindValue(":id_user", userId);
-    execSqlQuery(query);
-    if (!query->next()) {
-        return DeckStorageResult::NotFound;
+    if (!execSqlQuery(query)) {
+        return DeckStorageResult::Failed;
     }
-
-    query = prepareQuery("delete from {prefix}_decklist_files where id = :id");
-    query->bindValue(":id", deckId);
-    execSqlQuery(query);
-
-    return DeckStorageResult::Ok;
+    return query->numRowsAffected() > 0 ? DeckStorageResult::Ok : DeckStorageResult::NotFound;
 }
 
 bool Servatrice_DatabaseInterface::getDeckFileSync(int deckId, int userId, DeckListFileRecord &file)
@@ -1799,8 +1797,8 @@ DeckList *Servatrice_DatabaseInterface::getDeckFromDatabase(int deckId, int user
 {
     checkSql();
 
-    QSqlQuery *query =
-        prepareQuery("select content from {prefix}_decklist_files where id = :id and id_user = :id_user");
+    QSqlQuery *query = prepareQuery(
+        "select content from {prefix}_decklist_files where id = :id and id_user = :id_user and deleted = 0");
     query->bindValue(":id", deckId);
     query->bindValue(":id_user", userId);
     execSqlQuery(query);
@@ -1948,6 +1946,19 @@ void Servatrice_DatabaseInterface::cleanupExpiredDeckShares()
     checkSql();
 
     QSqlQuery *query = prepareQuery("delete from {prefix}_deck_share where expires_at < now()");
+    execSqlQuery(query);
+}
+
+void Servatrice_DatabaseInterface::purgeDeckTombstones(int olderThanDays)
+{
+    checkSql();
+
+    // DB-native clock: tombstones are stamped with NOW() on this same
+    // database, so the grace window is immune to app/db clock skew.
+    // The null arm only catches manually flagged rows.
+    QSqlQuery *query = prepareQuery("delete from {prefix}_decklist_files where deleted = 1 and (last_modified < "
+                                    "DATE_SUB(NOW(), INTERVAL :days DAY) or last_modified is null)");
+    query->bindValue(":days", qMax(0, olderThanDays));
     execSqlQuery(query);
 }
 
@@ -2169,7 +2180,7 @@ bool Servatrice_DatabaseInterface::getDeckFilesInFolder(int folderId, int userId
     checkSql();
 
     QSqlQuery *query = prepareQuery("select id, color_identity from {prefix}_decklist_files where id_folder = "
-                                    ":id_folder and id_user = :id_user");
+                                    ":id_folder and id_user = :id_user and deleted = 0");
     query->bindValue(":id_folder", folderId);
     query->bindValue(":id_user", userId);
     if (!execSqlQuery(query)) {
@@ -2210,7 +2221,8 @@ bool Servatrice_DatabaseInterface::getDeckListFiles(int folderId, int userId, QL
 
     QSqlQuery *query = prepareQuery("select id, name, upload_time, is_public, banner_card_name, "
                                     "banner_card_provider, color_identity, tags, guid, hash, last_modified from "
-                                    "{prefix}_decklist_files where id_folder = :id_folder and id_user = :id_user");
+                                    "{prefix}_decklist_files where id_folder = :id_folder and id_user = :id_user and "
+                                    "deleted = 0");
     query->bindValue(":id_folder", folderId);
     query->bindValue(":id_user", userId);
     if (!execSqlQuery(query)) {
