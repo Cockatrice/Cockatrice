@@ -1118,29 +1118,64 @@ void Servatrice_DatabaseInterface::deleteDeckFolderTree(int basePathId)
 Servatrice_DatabaseInterface::DeckFileWriteResult
 Servatrice_DatabaseInterface::createDeckFile(int folderId, int userId, const DeckFileData &data)
 {
-    QSqlQuery *query = prepareQuery(
-        "insert into {prefix}_decklist_files (id_folder, id_user, name, upload_time, content, is_public, "
-        "banner_card_name, banner_card_provider, color_identity, tags, guid, hash, last_modified) values(:id_folder, "
-        ":id_user, :name, NOW(), :content, :is_public, :banner_card_name, :banner_card_provider, :color_identity, "
-        ":tags, :guid, :hash, NOW())");
-    query->bindValue(":id_folder", folderId);
-    query->bindValue(":id_user", userId);
-    query->bindValue(":name", data.name);
-    query->bindValue(":content", data.content);
-    query->bindValue(":is_public", data.isPublic ? 1 : 0);
-    query->bindValue(":banner_card_name", data.bannerCardName);
-    query->bindValue(":banner_card_provider", data.bannerCardProvider);
-    query->bindValue(":color_identity", data.colorIdentity);
-    query->bindValue(":tags", data.tagsJson);
-    query->bindValue(":guid", data.guid);
-    query->bindValue(":hash", data.hash);
-
     DeckFileWriteResult result;
-    if (!execSqlQuery(query)) {
+
+    // A deck deleted elsewhere leaves a tombstone behind. Revive it instead of
+    // inserting a second row with the same guid, which would split the deck's
+    // version history and leave the tombstone to be purged.
+    QSqlQuery *tombstoneQuery = prepareQuery("select id from {prefix}_decklist_files where id_user = :id_user and "
+                                             "guid = :guid and deleted = 1 order by last_modified desc limit 1");
+    tombstoneQuery->bindValue(":id_user", userId);
+    tombstoneQuery->bindValue(":guid", data.guid);
+    if (!execSqlQuery(tombstoneQuery)) {
         return result;
     }
+
+    if (tombstoneQuery->next()) {
+        result.deckId = tombstoneQuery->value(0).toInt();
+        QSqlQuery *reviveQuery = prepareQuery(
+            "update {prefix}_decklist_files set id_folder=:id_folder, name=:name, upload_time=NOW(), "
+            "content=:content, is_public=:is_public, banner_card_name=:banner_card_name, "
+            "banner_card_provider=:banner_card_provider, color_identity=:color_identity, tags=:tags, "
+            "hash=:hash, last_modified=NOW(), deleted=0 where id=:id and id_user=:id_user");
+        reviveQuery->bindValue(":id_folder", folderId);
+        reviveQuery->bindValue(":id_user", userId);
+        reviveQuery->bindValue(":id", result.deckId);
+        reviveQuery->bindValue(":name", data.name);
+        reviveQuery->bindValue(":content", data.content);
+        reviveQuery->bindValue(":is_public", data.isPublic ? 1 : 0);
+        reviveQuery->bindValue(":banner_card_name", data.bannerCardName);
+        reviveQuery->bindValue(":banner_card_provider", data.bannerCardProvider);
+        reviveQuery->bindValue(":color_identity", data.colorIdentity);
+        reviveQuery->bindValue(":tags", data.tagsJson);
+        reviveQuery->bindValue(":hash", data.hash);
+        if (!execSqlQuery(reviveQuery)) {
+            return DeckFileWriteResult{};
+        }
+    } else {
+        QSqlQuery *query = prepareQuery(
+            "insert into {prefix}_decklist_files (id_folder, id_user, name, upload_time, content, is_public, "
+            "banner_card_name, banner_card_provider, color_identity, tags, guid, hash, last_modified) values(:id_folder, "
+            ":id_user, :name, NOW(), :content, :is_public, :banner_card_name, :banner_card_provider, :color_identity, "
+            ":tags, :guid, :hash, NOW())");
+        query->bindValue(":id_folder", folderId);
+        query->bindValue(":id_user", userId);
+        query->bindValue(":name", data.name);
+        query->bindValue(":content", data.content);
+        query->bindValue(":is_public", data.isPublic ? 1 : 0);
+        query->bindValue(":banner_card_name", data.bannerCardName);
+        query->bindValue(":banner_card_provider", data.bannerCardProvider);
+        query->bindValue(":color_identity", data.colorIdentity);
+        query->bindValue(":tags", data.tagsJson);
+        query->bindValue(":guid", data.guid);
+        query->bindValue(":hash", data.hash);
+        if (!execSqlQuery(query)) {
+            return result;
+        }
+        result.deckId = query->lastInsertId().toInt();
+    }
+
     result.result = DeckStorageResult::Ok;
-    result.deckId = query->lastInsertId().toInt();
     result.isPublic = data.isPublic;
     result.guid = data.guid;
     result.hash = data.hash;
