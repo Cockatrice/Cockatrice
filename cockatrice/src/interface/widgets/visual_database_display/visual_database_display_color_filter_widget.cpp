@@ -58,6 +58,7 @@ void VisualDatabaseDisplayColorFilterWidget::retranslateUi()
     modeComboBox->clear();
     modeComboBox->addItem(tr("Exact match"), QVariant::fromValue(FilterMode::ExactMatch));
     modeComboBox->addItem(tr("Includes"), QVariant::fromValue(FilterMode::Includes));
+    modeComboBox->addItem(tr("Excludes"), QVariant::fromValue(FilterMode::Excludes));
     modeComboBox->addItem(tr("Include / Exclude"), QVariant::fromValue(FilterMode::IncludeExclude));
     modeComboBox->setToolTip(tr("How selected and unselected Essence types are combined in the filter"));
 

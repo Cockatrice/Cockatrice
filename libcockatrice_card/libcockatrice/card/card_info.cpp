@@ -334,6 +334,10 @@ void CardInfo::setColors(const QString &value)
 {
     setProperty(EssenceProperties::Types, Essence::normalizeIdentity(value));
 }
+QString CardInfo::getColorIdentity() const
+{
+    return getProperty(Mtg::ColorIdentity);
+}
 QString CardInfo::getLoyalty() const
 {
     return getProperty(Mtg::Loyalty);
