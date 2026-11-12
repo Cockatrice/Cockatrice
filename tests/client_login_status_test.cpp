@@ -8,6 +8,7 @@
 #include "libcockatrice/protocol/pb/response.pb.h"
 #include "libcockatrice/protocol/pb/response_login.pb.h"
 #include "remote_client.h"
+#include "support/category_warning_capture.h"
 
 #include <QCoreApplication>
 #include <QMetaObject>
@@ -24,17 +25,20 @@ namespace
 class StubNetworkSettingsProvider : public INetworkSettingsProvider
 {
 public:
+    int timeOut = 1000;
+    int keepAlive = 60;
+
     QString getClientID() override
     {
         return {};
     }
     [[nodiscard]] int getTimeOut() const override
     {
-        return 1000;
+        return timeOut;
     }
     [[nodiscard]] int getKeepAlive() const override
     {
-        return 60;
+        return keepAlive;
     }
     [[nodiscard]] bool getNotifyAboutUpdates() const override
     {
@@ -108,6 +112,49 @@ TEST_F(ClientLoginStatusTest, OtherLoginErrorsDisconnect)
     deliverLoginResponse(Response::RespWrongPassword);
 
     EXPECT_EQ(client->getStatus(), StatusDisconnecting);
+}
+
+/**
+ * @brief A client with no socket still runs the liveness decision.
+ *
+ * maxTimeout == 0 puts the first ping tick past the limit, which is the same branch a real
+ * connection takes after the configured number of missed keepalives. The connection must end
+ * and the diagnostic warning must name the cause, so support can tell a timeout from a
+ * socket error in the log.
+ */
+class ClientPingTimeoutTest : public ::testing::Test
+{
+protected:
+    void SetUp() override
+    {
+        provider.timeOut = 0;
+        provider.keepAlive = 1;
+        client = new RemoteClient(nullptr, &provider);
+    }
+
+    void TearDown() override
+    {
+        delete client;
+        client = nullptr;
+    }
+
+    StubNetworkSettingsProvider provider;
+    RemoteClient *client = nullptr;
+};
+
+TEST_F(ClientPingTimeoutTest, LivenessTimeoutDisconnectsAndLogsTheReason)
+{
+    bool timedOut = false;
+    QObject::connect(client, &RemoteClient::serverTimeout, client, [&timedOut] { timedOut = true; });
+
+    CategoryWarningCapture capture("remote_client");
+    ASSERT_TRUE(QMetaObject::invokeMethod(client, "ping", Qt::DirectConnection));
+
+    EXPECT_TRUE(timedOut);
+    EXPECT_EQ(client->getStatus(), StatusDisconnected);
+    ASSERT_EQ(capture.warnings().size(), 1);
+    EXPECT_TRUE(capture.warnings().first().contains(QStringLiteral("Liveness timeout")))
+        << capture.warnings().first().toStdString();
 }
 
 } // namespace

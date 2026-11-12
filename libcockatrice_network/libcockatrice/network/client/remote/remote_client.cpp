@@ -24,6 +24,7 @@
 #include <google/protobuf/stubs/common.h>
 #include <libcockatrice/interfaces/interface_network_settings_provider.h>
 #include <libcockatrice/protocol/debug_pb_message.h>
+#include <libcockatrice/protocol/pb/event_connection_closed.pb.h>
 #include <libcockatrice/protocol/pb/event_server_identification.pb.h>
 #include <libcockatrice/protocol/pb/response_forgotpasswordrequest.pb.h>
 #include <libcockatrice/protocol/pb/response_login.pb.h>
@@ -80,6 +81,35 @@ constexpr const char *const LOGIN_ABORT_STORED_VERIFIER_UNUSABLE =
 constexpr const char *const LOGIN_ABORT_PASSWORD_MISSING =
     QT_TRANSLATE_NOOP("RemoteClient",
                       "This server requires your password to log in. Type it in the Connect window and try again.");
+
+/**
+ * @brief Stable, log-only slug for the reason a server gave when closing a session.
+ *
+ * The numeric protobuf value is useless in a support log and the user-facing text
+ * is translated, so diagnostics get their own untranslated names.
+ */
+const char *connectionCloseReasonName(Event_ConnectionClosed::CloseReason reason)
+{
+    switch (reason) {
+        case Event_ConnectionClosed::OTHER:
+            return "other";
+        case Event_ConnectionClosed::SERVER_SHUTDOWN:
+            return "server_shutdown";
+        case Event_ConnectionClosed::TOO_MANY_CONNECTIONS:
+            return "too_many_connections";
+        case Event_ConnectionClosed::BANNED:
+            return "banned";
+        case Event_ConnectionClosed::USERNAMEINVALID:
+            return "username_invalid";
+        case Event_ConnectionClosed::USER_LIMIT_REACHED:
+            return "user_limit_reached";
+        case Event_ConnectionClosed::DEMOTED:
+            return "demoted";
+        case Event_ConnectionClosed::LOGGEDINELSEWERE:
+            return "logged_in_elsewhere";
+    }
+    return "unknown";
+}
 } // namespace
 
 RemoteClient::RemoteClient(QObject *parent, INetworkSettingsProvider *_networkSettingsProvider)
@@ -135,20 +165,26 @@ RemoteClient::~RemoteClient()
     thread()->quit();
 }
 
-void RemoteClient::slotSocketError(QAbstractSocket::SocketError /*error*/)
+void RemoteClient::slotSocketError(QAbstractSocket::SocketError error)
 {
-    QString errorString = socket->errorString();
-    qCWarning(RemoteClientLog) << "Server connection error:" << errorString;
+    const QString errorString = socket->errorString();
+    qCWarning(RemoteClientLog).noquote() << "Server connection error:" << errorString
+                                         << "| code:" << static_cast<int>(error) << "| peer:" << socket->peerName()
+                                         << ":" << socket->peerPort()
+                                         << "| ticks since data:" << timeRunning - lastDataReceived
+                                         << "| status:" << static_cast<int>(getStatus());
     doDisconnectFromServer();
     emit socketError(errorString);
 }
 
-void RemoteClient::slotWebSocketError(QAbstractSocket::SocketError /*error*/)
+void RemoteClient::slotWebSocketError(QAbstractSocket::SocketError error)
 {
-
-    QString errorString = websocket->errorString();
+    const QString errorString = websocket->errorString();
     if (getStatus() != ClientStatus::StatusDisconnected) {
-        qCWarning(RemoteClientLog) << "Server connection error:" << errorString;
+        qCWarning(RemoteClientLog).noquote()
+            << "Server connection error:" << errorString << "| code:" << static_cast<int>(error)
+            << "| peer:" << websocket->peerName() << ":" << websocket->peerPort()
+            << "| ticks since data:" << timeRunning - lastDataReceived << "| status:" << static_cast<int>(getStatus());
         doDisconnectFromServer();
         emit socketError(errorString);
     }
@@ -156,7 +192,11 @@ void RemoteClient::slotWebSocketError(QAbstractSocket::SocketError /*error*/)
 
 void RemoteClient::slotConnected()
 {
-    qCInfo(RemoteClientLog) << "Server transport connected";
+    qCInfo(RemoteClientLog).noquote() << QStringLiteral("Server transport connected | keepalive interval: %1 ms | "
+                                                        "liveness timeout: %2 ticks (%3 s)")
+                                             .arg(timer->interval())
+                                             .arg(maxTimeout)
+                                             .arg((maxTimeout + 1) * timer->interval() / 1000);
     timeRunning = lastDataReceived = 0;
     timer->start();
 
@@ -388,8 +428,15 @@ void RemoteClient::accountPasswordResponse(const Response &response)
     }
 }
 
-void RemoteClient::processConnectionClosedEvent(const Event_ConnectionClosed & /*event*/)
+void RemoteClient::processConnectionClosedEvent(const Event_ConnectionClosed &event)
 {
+    // The detail is server-supplied (operator text for a ban), so quote it and bound its
+    // size the way the identification handler does: a peer must not be able to forge or
+    // flood this attribution line.
+    const QString detail = QString::fromStdString(event.reason_str()).left(256);
+    qCInfo(RemoteClientLog) << "Server closed the session | reason:" << connectionCloseReasonName(event.reason())
+                            << "| detail:" << detail << "| peer:" << peerName() << ":" << peerPort()
+                            << "| ticks since data:" << timeRunning - lastDataReceived;
     doDisconnectFromServer();
 }
 
@@ -804,6 +851,8 @@ void RemoteClient::ping()
     while (i.hasNext()) {
         PendingCommand *pend = i.next().value();
         if (pend->tick() > maxTimeout) {
+            qCWarning(RemoteClientLog).noquote() << "Command timed out after" << maxTimeout
+                                                 << "keepalive ticks | cmd_id:" << pend->getCommandContainer().cmd_id();
             i.remove();
             // Answer the command instead of dropping it silently: the connection may still
             // be alive (other traffic keeps lastDataReceived fresh) while this single
@@ -818,9 +867,14 @@ void RemoteClient::ping()
         }
     }
 
-    int maxTime = timeRunning - lastDataReceived;
+    const int maxTime = timeRunning - lastDataReceived;
     emit maxPingTime(maxTime, maxTimeout);
     if (maxTime >= maxTimeout) {
+        qCWarning(RemoteClientLog).noquote()
+            << "Liveness timeout: no data for" << maxTime << "of" << maxTimeout
+            << "keepalive ticks | peer:" << peerName() << ":" << peerPort()
+            << "| status:" << static_cast<int>(getStatus()) << "| pending commands:" << pendingCommands.size()
+            << "| keepalive interval:" << timer->interval() << "ms";
         disconnectFromServer();
         emit serverTimeout();
     } else {

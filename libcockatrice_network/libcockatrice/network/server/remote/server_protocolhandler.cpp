@@ -560,7 +560,15 @@ void Server_ProtocolHandler::pingClockTimeout()
         }
     }
 
-    if (timeRunning - lastDataReceived > server->getMaxPlayerInactivityTime()) {
+    const int ticksSinceData = timeRunning - lastDataReceived;
+    if (ticksSinceData > server->getMaxPlayerInactivityTime()) {
+        qWarning().noquote() << "Ending session for inactivity" << "| user"
+                             << (userInfo ? QString::fromStdString(userInfo->name())
+                                          : QStringLiteral("<not logged in>"))
+                             << "| address" << getAddress() << "| connection" << getConnectionType()
+                             << "| ticks since data" << ticksSinceData << "| limit"
+                             << server->getMaxPlayerInactivityTime() << "| keepalive interval"
+                             << server->getClientKeepAlive() << "s";
         prepareDestroy();
     }
 
@@ -575,6 +583,12 @@ void Server_ProtocolHandler::pingClockTimeout()
         const int idleDuration = timeRunning - lastActionReceived;
 
         if (idleTimeout > 0 && idleClientWarningSent && idleDuration > idleTimeout) {
+            qWarning().noquote() << "Ending session for idleness" << "| user"
+                                 << (userInfo ? QString::fromStdString(userInfo->name())
+                                              : QStringLiteral("<not logged in>"))
+                                 << "| address" << getAddress() << "| connection" << getConnectionType()
+                                 << "| ticks since action" << idleDuration << "| limit" << idleTimeout
+                                 << "| keepalive interval" << server->getClientKeepAlive() << "s";
             prepareDestroy();
         }
 
