@@ -123,6 +123,7 @@ private:
     QComboBox *bannerCardComboBox;
     QList<QWidget *> fixedWidthChildren; ///< Children clamped to the tile width on resize.
     int lastKnownTileWidth = -1;         ///< The tile width last applied to the children.
+    bool showColorIdentity = false;      ///< The identity setting, applied to whichever surface the style uses.
     bool shareSelectable = false;
     bool shareSelected = false;
 

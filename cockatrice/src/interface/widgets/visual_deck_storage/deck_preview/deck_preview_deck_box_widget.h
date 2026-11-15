@@ -10,8 +10,10 @@
 #include <QColor>
 #include <QFont>
 #include <QRect>
+#include <QSet>
 #include <QSize>
 #include <QString>
+#include <QStringList>
 #include <QWidget>
 #include <qtmetamacros.h>
 
@@ -20,12 +22,14 @@ class QEvent;
 class QKeyEvent;
 class QMouseEvent;
 class QPaintEvent;
+class QPainter;
 class QResizeEvent;
 class RaiseOnHover;
 
 /**
  * @brief A deck as a box: a painted body with the deck name and card count on a
- * lid band, and the banner card art inset as a window.
+ * lid band, the deck's colour identity as a slanted mana band under them, and the
+ * banner card art inset as a window.
  *
  * The box keeps the footprint the card-size slider gives a card picture, so the
  * grid does not grow: the artwork shrinks into the window instead. Every colour
@@ -64,6 +68,24 @@ public:
      * only.
      */
     void setCardCount(int count);
+
+    /**
+     * @brief The deck's colour identity, shown as a mana strip under the name.
+     *
+     * The string follows the model's format: WUBRG letters in WUBRG order. The strip
+     * draws all five colours dimmed when the setting asks for unused identities, and
+     * only the deck's colours at full strength otherwise.
+     */
+    void setColorIdentity(const QString &identity);
+
+    /**
+     * @brief Gives the mana strip a row of its own, or takes that row back.
+     *
+     * The lid only grows while the box style draws the strip, so turning the colour
+     * identity setting off restores the single-row lid and its larger artwork window.
+     * The banner style has no lid, so its owner keeps the standalone identity row.
+     */
+    void setColorIdentityVisible(bool visible);
 
     void setSelected(bool selected);
     [[nodiscard]] bool isSelected() const
@@ -129,6 +151,31 @@ private:
     [[nodiscard]] int bottomInset() const;
     [[nodiscard]] qreal cornerRadius() const;
 
+    /** @brief The height of the name-and-count row, the lid's first band. */
+    [[nodiscard]] int nameRowHeight() const;
+    /** @brief The inset the name and the count share from the body edge. */
+    [[nodiscard]] int lidPadding() const;
+    /** @brief The thickness of the mana band, which is also the height of one segment. */
+    [[nodiscard]] int manaBandHeight() const;
+
+    /**
+     * @brief Recomputes the paint-time inputs of the mana band.
+     *
+     * The identity parse and the two settings reads happen here, not in paintEvent:
+     * a tile repaints on hover and on resize, and every settings read constructs a
+     * QSettings. The band then only reads the cached list, set and opacity.
+     */
+    void refreshManaCache();
+
+    /**
+     * @brief Paints the mana band under the name: one continuous strip of colour
+     * segments, each with the mana icon centred on its own colour.
+     *
+     * Unused segments are faded by the cached opacity, and only drawn at all when the
+     * draw-unused-identities setting is on.
+     */
+    void paintManaBand(QPainter &painter, const QPainterPath &bodyPath) const;
+
     /** @brief The area left for the window once the lid and the body margins are taken. */
     [[nodiscard]] QRect windowArea() const;
 
@@ -143,9 +190,9 @@ private:
 
     /**
      * @brief Rebuilds the accessible description from the deck name's companions:
-     * the selected state and the card count.
+     * the selected state, the card count and the colour identity.
      *
-     * The lid shows both as pixels only, so a screen reader needs them spelled out.
+     * The lid shows all three as pixels only, so a screen reader needs them spelled out.
      */
     void updateAccessibleDescription();
 
@@ -155,10 +202,31 @@ private:
     DeckPreviewCardPictureWidget *picture;
     RaiseOnHover *raiseOnHover;
     QString deckName;
+    QString colorIdentity;
     int cardCount = -1;
     int scaleFactor = 100;
     Style tileStyle = Style::Box;
     bool selected = false;
+    bool colorIdentityVisible = false;
+
+    /**
+     * @brief The deck's parsed identity, in WUBRG order, shared by the band and the
+     * description.
+     */
+    QStringList identityColors;
+    /**
+     * @brief The colours the band draws, in WUBRG order. Empty while the band is
+     * hidden.
+     */
+    QStringList manaBandSymbols;
+    /**
+     * @brief The colours the deck actually has, for the unused-segment opacity.
+     */
+    QSet<QString> usedManaSymbols;
+    /**
+     * @brief The opacity of an unused segment, cached from the setting.
+     */
+    qreal unusedManaOpacity = 1.0;
 };
 
 #endif // DECK_PREVIEW_DECK_BOX_WIDGET_H
