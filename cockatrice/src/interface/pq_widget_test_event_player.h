@@ -31,6 +31,10 @@ class QModelIndex;
  *       left-clicks the centre of that cell, so the view's own handlers run
  *   doubleClickRow "row[/row...][,column]"
  *       double-clicks it, for rows that act on double click
+ *   reconnect ""
+ *       addresses MainWindow and enters a real reconnect run against an
+ *       unreachable loopback target, so the reconnect banner is reachable
+ *       without a server
  *
  * A tree addresses a row by the path of rows leading to it: "2/0" is the first
  * child of the third top-level row. A click opens a collapsed path first.

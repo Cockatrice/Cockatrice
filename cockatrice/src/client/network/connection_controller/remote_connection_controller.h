@@ -70,6 +70,16 @@ public:
     /** @brief "host:port" of the last target, for the reconnect banner's in-flight line. */
     [[nodiscard]] QString reconnectTargetLabel() const;
 
+#ifdef WITH_GUI_TEST
+    /**
+     * @brief Test-only: seed a target and enter the real reconnect run.
+     *
+     * The GUI playback uses it to render the banner without a server; it dials
+     * @p host : @p port like any attempt. Compiled only into the test harness.
+     */
+    void startReconnectForTest(const QString &host, quint16 port);
+#endif
+
     void refreshWindowTitle()
     {
         updateWindowTitle();

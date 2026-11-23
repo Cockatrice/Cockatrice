@@ -318,6 +318,12 @@ public:
     {
         return testUtility;
     }
+
+    /**
+     * @brief Test-only: enter a reconnect run against an unreachable loopback
+     *        target, so a playback can render the banner without a server.
+     */
+    Q_INVOKABLE void startReconnectForTest();
 #endif
 
 protected:

@@ -188,6 +188,21 @@ QString ConnectionController::reconnectTargetLabel() const
     return QStringLiteral("%1:%2").arg(reconnectTarget.host).arg(reconnectTarget.port);
 }
 
+#ifdef WITH_GUI_TEST
+void ConnectionController::startReconnectForTest(const QString &host, quint16 port)
+{
+    if (reconnectState != ReconnectState::Idle) {
+        return;
+    }
+
+    reconnectTarget.host = host;
+    reconnectTarget.port = port;
+    reconnectTarget.userName = QStringLiteral("gui-test");
+    reconnectTarget.storedVerifier = QStringLiteral("gui-test-verifier");
+    startReconnect();
+}
+#endif
+
 void ConnectionController::resetReconnectRun()
 {
     retryTimer->stop();

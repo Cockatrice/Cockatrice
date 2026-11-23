@@ -1,0 +1,23 @@
+<events>
+  <!-- Open an interface-only tab so the test can prove that a reconnect window
+       and Cancel do not touch it. -->
+  <event widget="MainWindow/centralContainer/tabSupervisor/stackedWidget/TabHome/homeWidget/homeActionsScrollArea/qt_scrollarea_viewport/homeButtonsBox/homeCreateNewDeckButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="process_events" arguments="800" />
+
+  <!-- Enter the real reconnect run against an unreachable loopback target; no
+       server is involved. -->
+  <event widget="MainWindow" command="reconnect" arguments="" />
+  <event widget="MainWindow" command="process_events" arguments="300" />
+
+  <!-- The banner resolves and renders the waiting/in-flight state. -->
+  <event widget="MainWindow/centralContainer/reconnectBanner" command="expectProperty" arguments="visible,true" />
+  <event widget="MainWindow/centralContainer/reconnectBanner/reconnectCancelButton" command="expectProperty" arguments="text,Cancel" />
+  <event widget="MainWindow" command="resize" arguments="1280x800" />
+  <event widget="MainWindow" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/reconnect-banner.png" />
+
+  <!-- Cancel hides the banner and leaves the local deck editor untouched. -->
+  <event widget="MainWindow/centralContainer/reconnectBanner/reconnectCancelButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="process_events" arguments="300" />
+  <event widget="MainWindow/centralContainer/reconnectBanner" command="expectProperty" arguments="visible,false" />
+  <event widget="MainWindow/centralContainer/tabSupervisor/stackedWidget/TabDeckEditorVisual" command="expectProperty" arguments="visible,true" />
+</events>
