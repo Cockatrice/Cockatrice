@@ -754,9 +754,12 @@ int TabSupervisor::getCurrentRoomId() const
 
 void TabSupervisor::onReconnected(int roomId)
 {
-    // The retry run re-authenticated on a fresh TCP session: neither a running
-    // game nor a room membership survives it. The recovery event is the
-    // authority for closing these tabs, not the absence of a server message.
+    // The retry run re-authenticated on a fresh TCP session, so the stale room
+    // and game tabs belong to the dead one. Closing a game tab does not resign
+    // the seat: TabGame::closeEvent() sends no leave command, and the server
+    // keeps registered players as persistent participants, re-sending a
+    // resuming Event_GameJoined plus the full game state in the login response.
+    // gameJoined() rebuilds the tab from that authoritative state.
     const QList<TabGame *> games = gameTabs.values();
     for (TabGame *tab : games) {
         tab->close();
@@ -1081,6 +1084,14 @@ void TabSupervisor::updateLatencyTooltip(const LatencyTracker::Stats &stats)
 void TabSupervisor::gameJoined(const Event_GameJoined &event)
 {
     CrashReporter::addBreadcrumb("tabs", "game joined");
+
+    // A resuming join can arrive while the dead session's tab for the same game
+    // is still open (or a duplicate event repeats the join); replace it instead
+    // of leaving two tabs for one game.
+    if (TabGame *stale = gameTabs.value(event.game_info().game_id())) {
+        stale->close();
+    }
+
     QMap<int, QString> roomGameTypes;
     TabRoom *room = roomTabs.value(event.game_info().room_id());
     if (room) {
