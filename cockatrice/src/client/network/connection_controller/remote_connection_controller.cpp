@@ -394,12 +394,17 @@ void ConnectionController::disconnectTransport()
 
 void ConnectionController::onTransportConnectRequested()
 {
-    if (internalTransportRequest || reconnectState != ReconnectState::Reconnecting) {
+    // A connect the run did not start supersedes it. It also supersedes an idle
+    // but established session: without tearing that session down here,
+    // finalizeDisconnect() can find the new connect already in StatusConnecting,
+    // skip its own teardown, and leave tabsStarted set so the new login never
+    // starts its tabs.
+    if (internalTransportRequest || (reconnectState != ReconnectState::Reconnecting && !tabsStarted)) {
         return;
     }
 
-    // A connect the run did not start supersedes it. The stale session's tabs go
-    // now so the new login starts them fresh; the caller's connect proceeds.
+    // The stale session's tabs go now so the new login starts them fresh; the
+    // caller's connect proceeds.
     retryTimer->stop();
     attemptInFlight = false;
     reconnectAttempts = 0;
