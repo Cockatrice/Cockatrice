@@ -83,10 +83,38 @@ fi
 
 PASS=0
 FAIL=0
+SKIP=0
 FAILED_TESTS=()
 
 run_one() {
     local file="$1"
+    local name
+    name="$(basename "$file")"
+
+    # A test that needs a prepared install ships Testing/fixtures/<test-stem>/,
+    # laid out like a data home. Copy it to a temp dir so playback neither reads
+    # nor writes the developer's settings or card database.
+    local -a fixture_env=()
+    local fixture="$TEST_DIR/fixtures/${name%.xml}"
+    if [ -d "$fixture" ]; then
+        # The redirect works through XDG_* on Linux. macOS QStandardPaths resolves
+        # the real user home through CoreFoundation and ignores both, so skip the
+        # test there instead of touching the developer's install.
+        if [ "$(uname -s)" = "Darwin" ]; then
+            return 2
+        fi
+        local root
+        root="$(mktemp -d "${TMPDIR:-/tmp}/cockatrice-test-${name%.xml}.XXXXXX")"
+        mkdir -p "$root/data"
+        cp -R "$fixture/." "$root/data/"
+        mkdir -p "$root/home" "$root/config" "$root/cache" "$root/runtime"
+        chmod 700 "$root/runtime"
+        # A distinct USER keeps the single-instance socket away from a client the
+        # developer already has open; otherwise the test's argv would be handed to it.
+        fixture_env=(HOME="$root/home" XDG_DATA_HOME="$root/data" XDG_CONFIG_HOME="$root/config"
+            XDG_CACHE_HOME="$root/cache" XDG_RUNTIME_DIR="$root/runtime" USER=cockatrice-test
+            USERNAME=cockatrice-test)
+    fi
 
     local -a cmd=()
     if [ "${#TIMEOUT[@]}" -gt 0 ]; then
@@ -94,10 +122,11 @@ run_one() {
     fi
     cmd+=("$COCKATRICE" --no-connect --test "$file")
 
+    # The + form keeps an empty array safe under `set -u` on bash 3.2 (macOS).
     if [ "$VISUAL" -eq 1 ]; then
-        "${cmd[@]}"
+        env ${fixture_env[@]+"${fixture_env[@]}"} "${cmd[@]}"
     else
-        env QT_QPA_PLATFORM=offscreen "${cmd[@]}"
+        env QT_QPA_PLATFORM=offscreen ${fixture_env[@]+"${fixture_env[@]}"} "${cmd[@]}"
     fi
 }
 
@@ -108,15 +137,21 @@ for f in "${TEST_FILES[@]}"; do
         echo "PASS"
         PASS=$((PASS + 1))
     else
-        echo "FAIL"
-        FAIL=$((FAIL + 1))
-        FAILED_TESTS+=("$name")
+        status=$?
+        if [ "$status" -eq 2 ]; then
+            echo "SKIP (prepared installs are Linux-only)"
+            SKIP=$((SKIP + 1))
+        else
+            echo "FAIL"
+            FAIL=$((FAIL + 1))
+            FAILED_TESTS+=("$name")
+        fi
     fi
 done
 
 TOTAL=$((PASS + FAIL))
 echo ""
-echo "Results: $PASS/$TOTAL passed, $FAIL failed"
+echo "Results: $PASS/$TOTAL passed, $FAIL failed, $SKIP skipped"
 if [ "$FAIL" -gt 0 ]; then
     echo "Failed:"
     for t in "${FAILED_TESTS[@]}"; do

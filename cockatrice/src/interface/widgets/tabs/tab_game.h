@@ -210,6 +210,7 @@ public:
     bool closeRequest() override;
 
     [[nodiscard]] QString getTabText() const override;
+    [[nodiscard]] QString introSurface() const override;
 
     [[nodiscard]] AbstractGame *getGame() const
     {

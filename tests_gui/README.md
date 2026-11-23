@@ -26,11 +26,26 @@ The client also hard-exits a few seconds after playback returns, whatever the re
 The tests are **not** part of `ctest`. They need a card database and a developer's
 settings, so they stay a local loop for now.
 
+## Prepared installs
+
+A test that needs state the developer's install does not have — an older
+`clientVersion`, a specific settings file — ships a fixture under
+`Testing/fixtures/<test-stem>/`, laid out like an XDG data home
+(`Cockatrice/Cockatrice/cards.xml`, `Cockatrice/Cockatrice/settings/*.ini`).
+`run_test.sh` copies that tree to a fresh temp directory and points `HOME` and the
+`XDG_*` dirs at it for that one test. The run therefore neither reads nor writes
+the developer's settings, and every run starts from the same state. This is
+Linux-only: macOS `QStandardPaths` resolves the real user home through
+CoreFoundation and ignores those variables, so the runner skips a fixture test
+there rather than touch the developer's install.
+`Testing/fixtures/feature_intro_test/` is the worked example.
+
 ## Caveats
 
 - **Not hermetic.** The client reads the local settings and card database, so a test can
   pass on one machine and fail on another. Avoid asserting things that restored
-  workspace state or user preferences decide, such as the number of open tabs.
+  workspace state or user preferences decide, such as the number of open tabs. A test
+  with a fixture (see *Prepared installs*) runs against its own temp install instead.
 - **English labels only.** Menu entries are addressed by their translated text, so the
   tests expect the source language. Widgets are addressed by objectName paths, which are
   stable across translations.

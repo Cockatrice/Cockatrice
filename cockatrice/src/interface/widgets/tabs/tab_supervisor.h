@@ -190,8 +190,9 @@ public:
     /**
      * @brief Owns the per-launch state of the feature introductions.
      *
-     * Shared by every settings dialog so the "What's New" entry points and the
-     * settings badges all read the same store (see feature_intro_service.h).
+     * Shared by every settings dialog and by the corner glyph, so the "What's New"
+     * entry points and the settings badges all read the same store (see
+     * feature_intro_service.h).
      */
     [[nodiscard]] FeatureIntroService *getFeatureIntroService() const
     {
