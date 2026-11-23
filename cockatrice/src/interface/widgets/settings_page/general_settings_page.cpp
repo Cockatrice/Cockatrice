@@ -14,6 +14,7 @@
 #include <QFileDialog>
 #include <QGridLayout>
 #include <QGroupBox>
+#include <QHBoxLayout>
 #include <QLineEdit>
 #include <QList>
 #include <QMap>
@@ -29,6 +30,7 @@
 #include <libcockatrice/settings/cards_display_settings.h>
 #include <libcockatrice/settings/deck_sync_settings.h>
 #include <libcockatrice/settings/download_settings.h>
+#include <libcockatrice/settings/feature_intro_settings.h>
 #include <libcockatrice/settings/paths_settings.h>
 #include <libcockatrice/settings/personal_settings.h>
 #include <libcockatrice/settings/tabs_settings.h>
@@ -210,6 +212,17 @@ GeneralSettingsPage::GeneralSettingsPage()
 
     connect(&showTipsOnStartup, &QCheckBox::clicked, &settings.personal(), &PersonalSettings::setShowTipsOnStartup);
 
+    // Feature introductions: one switch for the passive and in-place asks alike.
+    informAboutNewFeatures.setChecked(settings.featureIntros().getGlobalEnabled());
+    connect(&informAboutNewFeatures, &QCheckBox::clicked, &settings.featureIntros(),
+            &FeatureIntroSettings::setGlobalEnabled);
+    connect(&settings.featureIntros(), &FeatureIntroSettings::globalEnabledChanged, &informAboutNewFeatures,
+            &QCheckBox::setChecked);
+
+    whatsNewButton = new QPushButton;
+    whatsNewButton->setObjectName(QStringLiteral("whatsNewButton"));
+    connect(whatsNewButton, &QPushButton::clicked, this, &GeneralSettingsPage::whatsNewRequested);
+
     // startup destination
     for (int i = 0; i < 8; ++i) {
         startupTabSelector.addItem(""); // texts set in retranslateUi
@@ -257,12 +270,18 @@ GeneralSettingsPage::GeneralSettingsPage()
 
     auto *startupGrid = new QGridLayout;
     startupGrid->addWidget(&showTipsOnStartup, 0, 0, 1, 2);
-    startupGrid->addWidget(&startupTabLabel, 1, 0);
-    startupGrid->addWidget(&startupTabSelector, 1, 1);
-    startupGrid->addWidget(&startupServerLabel, 2, 0);
-    startupGrid->addWidget(&startupServerSelector, 2, 1);
-    startupGrid->addWidget(&startupRoomLabel, 3, 0);
-    startupGrid->addWidget(startupRoomNameEdit, 3, 1);
+
+    auto *newFeaturesRow = QtUtils::makeLayout<QHBoxLayout>(nullptr, 8, 0);
+    newFeaturesRow->addWidget(&informAboutNewFeatures);
+    newFeaturesRow->addStretch();
+    newFeaturesRow->addWidget(whatsNewButton);
+    startupGrid->addLayout(newFeaturesRow, 1, 0, 1, 2);
+    startupGrid->addWidget(&startupTabLabel, 2, 0);
+    startupGrid->addWidget(&startupTabSelector, 2, 1);
+    startupGrid->addWidget(&startupServerLabel, 3, 0);
+    startupGrid->addWidget(&startupServerSelector, 3, 1);
+    startupGrid->addWidget(&startupRoomLabel, 4, 0);
+    startupGrid->addWidget(startupRoomNameEdit, 4, 1);
 
     updateStartupServerControlsVisibility();
 
@@ -662,6 +681,8 @@ void GeneralSettingsPage::retranslateUi()
 
     startupGroupBox->setTitle(tr("Startup settings"));
     showTipsOnStartup.setText(tr("Show tips on startup"));
+    informAboutNewFeatures.setText(tr("Tell me about new features the first time I use them"));
+    whatsNewButton->setText(tr("What's new…"));
     startupTabLabel.setText(tr("Startup tab:"));
     startupTabSelector.setItemText(StartupTab::StartupTabHome, tr("Home"));
     startupTabSelector.setItemText(StartupTab::StartupTabVisualDeckStorage, tr("Visual Deck Storage"));

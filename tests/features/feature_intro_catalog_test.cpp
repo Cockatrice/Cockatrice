@@ -57,6 +57,20 @@ TEST(FeatureIntroCatalog, HoverCardPanelEntryMatchesTheShippedRollout)
     ASSERT_NE(intro, nullptr);
     ASSERT_EQ(intro->shape, FeatureIntroShape::Rework);
     ASSERT_EQ(intro->introducedIn, QStringLiteral("3.2.0"));
+    // Data-driven badge: the dialog finds this group by object name on the page.
+    ASSERT_EQ(intro->settingsGroup, QStringLiteral("hover-panel"));
+}
+
+TEST(FeatureIntroCatalog, BadgeGroupOnlyExistsOnAKnownPage)
+{
+    for (const FeatureIntro &intro : FeatureIntro::catalog()) {
+        if (intro.settingsGroup.isEmpty()) {
+            continue;
+        }
+        // The settings dialog can only place a badge when it knows which page holds
+        // the named group, so a group key without a page would be silently ignored.
+        EXPECT_FALSE(intro.settingsPage.isEmpty()) << intro.id.toStdString();
+    }
 }
 
 TEST(FeatureIntroCatalog, UnknownIdIsNotFound)

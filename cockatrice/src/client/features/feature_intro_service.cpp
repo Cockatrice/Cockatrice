@@ -105,8 +105,18 @@ FeatureIntroDecision FeatureIntroService::decisionFor(const QString &id) const
     return state ? state->decision : FeatureIntroDecision::Baseline;
 }
 
+bool FeatureIntroService::isNew(const QString &id) const
+{
+    return isNew(featureIntroSettings, id);
+}
+
 bool FeatureIntroService::isNew(const FeatureIntroSettings &settings, const QString &id)
 {
+    // The switch covers the passive surfaces too: an unchecked "tell me about new
+    // features" must clear the badges and the "New" chips, not just the glyph.
+    if (!settings.getGlobalEnabled()) {
+        return false;
+    }
     const auto state = settings.getState(id);
     return state && state->decision == FeatureIntroDecision::Pending;
 }

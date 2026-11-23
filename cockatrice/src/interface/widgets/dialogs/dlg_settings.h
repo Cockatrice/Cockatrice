@@ -14,6 +14,7 @@
 
 class QPushButton;
 class AbstractSettingsPage;
+class FeatureIntroService;
 
 inline Q_LOGGING_CATEGORY(DlgSettingsLog, "dlg_settings");
 
@@ -42,15 +43,42 @@ public:
 
     explicit DlgSettings(QWidget *parent = nullptr);
     void setTab(int index);
+    /**
+     * @brief Opens the page named by @a pageKey with @a query in the search field.
+     *
+     * @a pageKey is the stable catalog key (`user-interface`, `sound`, …), not a
+     * translated title, so an introduction keeps working in every language.
+     */
+    void openSetting(const QString &pageKey, const QString &query);
+    /**
+     * @brief Connects the "What's new…" entry points inside the pages.
+     *
+     * The dialog can be opened from the main window and from a game tab; passing the
+     * service here keeps both paths able to show the index without a back-reference
+     * from the pages to the main window.
+     */
+    void setFeatureIntroService(FeatureIntroService *service);
     AbstractSettingsPage *page(SettingsPage which) const;
 
 private slots:
     void updateLanguage();
 
 private:
-    SettingsView *settingsView; ///< Shared settings content
-    QPushButton *okButton;      ///< Button to close the dialog
+    SettingsView *settingsView;                   ///< Shared settings content
+    QPushButton *okButton;                        ///< Button to close the dialog
+    FeatureIntroService *featureIntros = nullptr; ///< Set by the owner that can show What's New
+    bool badgesAttached = false;                  ///< Badges are created once per dialog
 
+    /**
+     * @brief Creates the "New" badges the catalog places on its settings groups.
+     *
+     * One pass after construction: every entry with a `settingsGroup` gets a badge
+     * in the named group on its page, wired to this dialog and refreshed from the
+     * settings store. Pages only name the group; a new feature is a catalog entry
+     * plus that object name, with no per-feature widget or connection.
+     */
+    void attachFeatureIntroBadges();
+    void openWhatsNew();
     void retranslateUi();
 
 protected:

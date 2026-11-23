@@ -54,8 +54,22 @@ public:
         NumPages
     };
 
+    /**
+     * @brief Resolves a stable catalog page key (`user-interface`, `sound`, …) to a page.
+     *
+     * Keys rather than titles, so an introduction keeps working in every translation.
+     */
+    static SettingsPage pageForKey(const QString &pageKey);
+
     explicit SettingsView(QWidget *parent = nullptr);
     void setTab(int index);
+    /**
+     * @brief Shows @a page and runs @a query in the search field.
+     *
+     * Used by feature introductions so "Settings…" lands on the group that owns
+     * the feature instead of the top of the page.
+     */
+    void openSetting(SettingsPage page, const QString &query);
     AbstractSettingsPage *page(SettingsPage which) const;
 
 private slots:

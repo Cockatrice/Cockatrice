@@ -36,6 +36,7 @@ FeatureIntro hoverCardPanelIntro()
     // Translated in the context that owns the group title, so the search text and the
     // group title can never disagree in a language where they would differ.
     intro.settingsQuery = QCoreApplication::translate("UserInterfaceSettingsPage", "Hover panel settings");
+    intro.settingsGroup = QStringLiteral("hover-panel");
     return intro;
 }
 } // namespace

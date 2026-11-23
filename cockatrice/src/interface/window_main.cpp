@@ -19,6 +19,7 @@
  ***************************************************************************/
 #include "window_main.h"
 
+#include "../client/features/feature_intro_service.h"
 #include "../client/latency_status_widget.h"
 #include "../client/network/update/client/client_update_checker.h"
 #include "../client/settings/cache_settings.h"
@@ -306,6 +307,7 @@ void MainWindow::actFullScreen(bool checked)
 void MainWindow::actSettings()
 {
     DlgSettings dlg(this);
+    dlg.setFeatureIntroService(tabSupervisor->getFeatureIntroService());
     auto *generalPage = qobject_cast<GeneralSettingsPage *>(dlg.page(DlgSettings::GeneralPage));
     connect(generalPage, &GeneralSettingsPage::cardDatabaseUpdateRequested, this, &MainWindow::actCheckCardUpdates);
     dlg.exec();
@@ -764,6 +766,15 @@ void MainWindow::startupConfigCheck()
     AtRiskDataWarning::warnAboutDataPathsInProgramDir(this);
 
     const bool isCleanInstall = SettingsCache::instance().network().getClientVersion() == CLIENT_INFO_NOT_SET;
+
+    // Seed the feature introductions before setClientVersion() below overwrites the
+    // version this install ran before: that comparison is what decides whether a
+    // feature is genuinely new to this user. A clean install has no previous version,
+    // so it must pass empty rather than the "notset" sentinel; the planner baselines
+    // an empty previous version and stays quiet for the first-run user.
+    const QString previousClientVersion =
+        isCleanInstall ? QString() : SettingsCache::instance().network().getClientVersion();
+    tabSupervisor->getFeatureIntroService()->seed(previousClientVersion, VERSION_STRING);
 
     // The loader never runs checkUnknownSets() itself (see main.cpp): the
     // front-loaded parse runs before MainWindow exists, so
