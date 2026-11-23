@@ -20,6 +20,8 @@ set(cockatrice_SOURCES
     src/client/crash/crash_reporter.cpp
     src/client/features/feature_intro.h
     src/client/features/feature_intro.cpp
+    src/client/features/feature_intro_actions.cpp
+    src/client/features/feature_intro_actions.h
     src/client/features/feature_intro_planner.cpp
     src/client/features/feature_intro_planner.h
     src/client/latency_graph_widget.cpp
