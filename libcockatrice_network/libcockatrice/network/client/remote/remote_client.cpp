@@ -175,7 +175,7 @@ void RemoteClient::slotSocketError(QAbstractSocket::SocketError error)
                                          << ":" << socket->peerPort() << "| ms since data:" << msSinceLastData()
                                          << "| status:" << static_cast<int>(getStatus());
     doDisconnectFromServer();
-    emit socketError(errorString);
+    emit socketError(errorString, error);
 }
 
 void RemoteClient::slotWebSocketError(QAbstractSocket::SocketError error)
@@ -187,7 +187,7 @@ void RemoteClient::slotWebSocketError(QAbstractSocket::SocketError error)
             << "| peer:" << websocket->peerName() << ":" << websocket->peerPort()
             << "| ms since data:" << msSinceLastData() << "| status:" << static_cast<int>(getStatus());
         doDisconnectFromServer();
-        emit socketError(errorString);
+        emit socketError(errorString, error);
     }
 }
 

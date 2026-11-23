@@ -1,6 +1,6 @@
-set(HEADERS abstract_client.h latency_tracker.h)
+set(HEADERS abstract_client.h latency_tracker.h reconnect_policy.h)
 
-set(SOURCES abstract_client.cpp latency_tracker.cpp)
+set(SOURCES abstract_client.cpp latency_tracker.cpp reconnect_policy.cpp)
 
 add_library(libcockatrice_network_client_abstract STATIC ${HEADERS} ${SOURCES})
 

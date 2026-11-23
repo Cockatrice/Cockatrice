@@ -473,7 +473,7 @@ void ConnectionController::onActivateError()
     connectToServer();
 }
 
-void ConnectionController::onSocketError(const QString &errorStr)
+void ConnectionController::onSocketError(const QString &errorStr, QAbstractSocket::SocketError)
 {
     QMessageBox::critical(dialogParent, tr("Error"), tr("Socket error: %1").arg(errorStr));
     connectToServer();
