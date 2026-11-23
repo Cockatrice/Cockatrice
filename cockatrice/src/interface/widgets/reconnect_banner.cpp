@@ -3,7 +3,6 @@
 #include "../theme_manager.h"
 
 #include <QColor>
-#include <QFont>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPalette>
@@ -17,9 +16,7 @@ ReconnectBanner::ReconnectBanner(QWidget *parent) : QWidget(parent)
 
     stateLabel = new QLabel(this);
     stateLabel->setObjectName("reconnectStateLabel");
-    QFont stateFont = stateLabel->font();
-    stateFont.setBold(true);
-    stateLabel->setFont(stateFont);
+    stateLabel->setFont(QtUtils::boldFont(stateLabel->font()));
 
     detailLabel = new QLabel(this);
     detailLabel->setObjectName("reconnectDetailLabel");
