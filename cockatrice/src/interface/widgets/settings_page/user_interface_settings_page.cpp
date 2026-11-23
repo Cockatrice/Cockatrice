@@ -223,6 +223,8 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     updateHoverPanelUiState();
 
     hoverPanelGroupBox = new QGroupBox;
+    // The catalog entry names this object. The settings dialog adds its "New" badge.
+    hoverPanelGroupBox->setObjectName(QStringLiteral("hover-panel"));
     hoverPanelGroupBox->setLayout(hoverPanelGrid);
 
     // deck editor settings
