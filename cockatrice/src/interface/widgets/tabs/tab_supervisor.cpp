@@ -728,12 +728,86 @@ void TabSupervisor::openTabServer()
 
     tabServer = new TabServer(this, client);
     connect(tabServer, &TabServer::roomJoined, this, &TabSupervisor::addRoomTab);
+    connect(tabServer, &TabServer::roomJoined, this, &TabSupervisor::onRoomJoinedAfterReconnect);
+    connect(tabServer, &TabServer::roomJoinFailed, this, &TabSupervisor::onRoomRejoinFailed);
     myAddTab(tabServer, aTabServer);
     connect(tabServer, &QObject::destroyed, this, [this] {
         tabServer = nullptr;
         aTabServer->setChecked(false);
     });
     aTabServer->setChecked(true);
+}
+
+int TabSupervisor::getCurrentRoomId() const
+{
+    if (auto *room = qobject_cast<TabRoom *>(currentWidget())) {
+        return room->getRoomId();
+    }
+    if (auto *game = qobject_cast<TabGame *>(currentWidget())) {
+        const int roomId = static_cast<int>(game->getGame()->getGameMetaInfo()->proto().room_id());
+        if (roomId > 0) {
+            return roomId;
+        }
+    }
+    return -1;
+}
+
+void TabSupervisor::onReconnected(int roomId)
+{
+    // The retry run re-authenticated on a fresh TCP session: neither a running
+    // game nor a room membership survives it. The recovery event is the
+    // authority for closing these tabs, not the absence of a server message.
+    const QList<TabGame *> games = gameTabs.values();
+    for (TabGame *tab : games) {
+        tab->close();
+    }
+
+    const QList<TabRoom *> rooms = roomTabs.values();
+    for (TabRoom *tab : rooms) {
+        tab->close();
+    }
+
+    if (!tabServer) {
+        openTabServer();
+    }
+    if (!tabServer) {
+        return;
+    }
+
+    tabServer->refreshRoomList();
+
+    if (roomId < 0) {
+        return;
+    }
+
+    // setCurrent stays false so a room that no longer exists reports failure
+    // without a modal box; onRoomRejoinFailed selects TabServer instead.
+    pendingRejoinRoomId = roomId;
+    tabServer->joinRoom(roomId, false);
+}
+
+void TabSupervisor::onRoomJoinedAfterReconnect(const ServerInfo_Room &info, bool /*setCurrent*/)
+{
+    if (info.room_id() != pendingRejoinRoomId) {
+        return;
+    }
+
+    pendingRejoinRoomId = -1;
+    if (auto *room = roomTabs.value(info.room_id(), nullptr)) {
+        setCurrentWidget(room);
+    }
+}
+
+void TabSupervisor::onRoomRejoinFailed(int roomId)
+{
+    if (roomId != pendingRejoinRoomId) {
+        return;
+    }
+
+    pendingRejoinRoomId = -1;
+    if (tabServer) {
+        setCurrentWidget(tabServer);
+    }
 }
 
 void TabSupervisor::actTabAccount(bool checked)

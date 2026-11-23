@@ -165,6 +165,9 @@ private:
     [[nodiscard]] QList<QKeySequence> parseSequenceString(const QString &stringSequence) const;
 
     const QHash<QString, ShortcutKey> defaultShortCuts = {
+        {"MainWindow/aCancelReconnect", ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Cancel Reconnect"),
+                                                    parseSequenceString("Shift+Esc"),
+                                                    ShortcutGroup::Main_Window)},
         {"MainWindow/aCheckCardUpdates", ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Check for Card Updates..."),
                                                      parseSequenceString(""),
                                                      ShortcutGroup::Main_Window)},

@@ -183,6 +183,11 @@ bool ConnectionController::canReconnect() const
            !reconnectTarget.storedVerifier.isEmpty();
 }
 
+QString ConnectionController::reconnectTargetLabel() const
+{
+    return QStringLiteral("%1:%2").arg(reconnectTarget.host).arg(reconnectTarget.port);
+}
+
 void ConnectionController::resetReconnectRun()
 {
     retryTimer->stop();
