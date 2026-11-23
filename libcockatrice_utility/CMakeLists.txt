@@ -25,6 +25,7 @@ set(UTILITY_HEADERS
     libcockatrice/utility/levenshtein.h
     libcockatrice/utility/local_server_name.h
     libcockatrice/utility/macros.h
+    libcockatrice/utility/monotonic_clock.h
     libcockatrice/utility/passwordhasher.h
     libcockatrice/utility/playmat_params.h
     libcockatrice/utility/qt_utils.h

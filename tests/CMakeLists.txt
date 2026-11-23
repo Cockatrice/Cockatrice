@@ -404,6 +404,17 @@ cockatrice_add_test(
   LABELS
   server
 )
+cockatrice_add_test(
+  NAME
+  server_liveness_test
+  SOURCES
+  server_liveness_test.cpp
+  LIBS
+  libcockatrice_network_server_remote
+  libcockatrice_rng
+  LABELS
+  server
+)
 if(WITH_SERVER)
   # The only test that starts a separately scheduled server process. servatrice-dev is built by the
   # servatrice subdirectory, which exists only when WITH_SERVER is on; the binary path is baked in

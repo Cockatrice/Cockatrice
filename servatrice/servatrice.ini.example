@@ -68,12 +68,13 @@ logfile=server.log
 logfilters=""
 
 ; Set the time interval in seconds that servatrice will use to communicate with each connected client
-; to verify the client has not timed out. Defaults is 1 seconds
+; to verify the client has not timed out. This is only the ping cadence: it does not scale the
+; inactivity or idle timeouts below, which are always measured in seconds. Default is 1 second.
 clientkeepalive=1
 
-; Maximum time in seconds a player can stay inactive with there client not even responding to pings, before is
-; considered disconnected; default is 15
-max_player_inactivity_time=15
+; Maximum time in seconds a player can stay inactive with their client not even responding to pings,
+; before they are considered disconnected; default is 60
+max_player_inactivity_time=60
 
 ; More modern clients generate client IDs based on specific client side information.  Enable this option to
 ; require that clients report the client ID in order to log into the server.  Default is false
@@ -94,6 +95,7 @@ officialwarnings="Abusive Language|1,Calling Out User|1,Causing Drama|1,Cheating
 
 ; Maximum time in seconds a player can stay connected but idle.  Default is 3600 (0 = disabled)
 ; Clients will be notified at the 90% time period of pending disconnection if they do not take action.
+; This is real time and is not scaled by clientkeepalive.
 idleclienttimeout=3600
 
 [authentication]
