@@ -1,5 +1,5 @@
-# The catalog, the planner and the settings actions are deliberately free of the app,
-# so these targets compile their implementation files directly instead of linking it.
+# The catalog, the planner, the settings actions and the service are deliberately free
+# of the app, so these targets compile their implementation files instead of linking it.
 cockatrice_add_test(
   NAME
   feature_intro_planner_test
@@ -19,6 +19,21 @@ cockatrice_add_test(
   SOURCES
   ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features/feature_intro.cpp
   feature_intro_catalog_test.cpp
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features
+)
+
+cockatrice_add_test(
+  NAME
+  feature_intro_service_test
+  SOURCES
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features/feature_intro.cpp
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features/feature_intro_planner.cpp
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features/feature_intro_actions.cpp
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features/feature_intro_service.cpp
+  feature_intro_service_test.cpp
+  LIBS
+  libcockatrice_settings
   INCLUDE_DIRS
   ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features
 )
