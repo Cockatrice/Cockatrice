@@ -83,6 +83,16 @@ int SettingsCache::getTimeOut() const
     return 0;
 }
 
+int SettingsCache::getLivenessTimeout() const
+{
+    return 0;
+}
+
+int SettingsCache::getCommandTimeout() const
+{
+    return 0;
+}
+
 bool SettingsCache::getNotifyAboutUpdates() const
 {
     return false;

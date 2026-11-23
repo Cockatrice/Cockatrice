@@ -344,6 +344,16 @@ int SettingsCache::getTimeOut() const
     return networkSettings->getTimeOut();
 }
 
+int SettingsCache::getLivenessTimeout() const
+{
+    return networkSettings->getLivenessTimeout();
+}
+
+int SettingsCache::getCommandTimeout() const
+{
+    return networkSettings->getCommandTimeout();
+}
+
 bool SettingsCache::getNotifyAboutUpdates() const
 {
     return updatesSettings->getNotifyAboutUpdates();

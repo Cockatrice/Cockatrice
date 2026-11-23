@@ -51,6 +51,26 @@ void NetworkSettings::setTimeOut(int _timeOut)
     setValue(_timeOut, "timeout");
 }
 
+int NetworkSettings::getLivenessTimeout() const
+{
+    return getValue("livenessTimeout", QString(), QString(), 60).toInt();
+}
+
+void NetworkSettings::setLivenessTimeout(int _livenessTimeout)
+{
+    setValue(_livenessTimeout, "livenessTimeout");
+}
+
+int NetworkSettings::getCommandTimeout() const
+{
+    return getValue("commandTimeout", QString(), QString(), 30).toInt();
+}
+
+void NetworkSettings::setCommandTimeout(int _commandTimeout)
+{
+    setValue(_commandTimeout, "commandTimeout");
+}
+
 QString NetworkSettings::getKnownMissingFeatures() const
 {
     return getValue("knownMissingFeatures", QString(), QString(), "").toString();

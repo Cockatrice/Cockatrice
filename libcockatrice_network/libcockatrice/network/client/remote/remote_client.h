@@ -13,6 +13,7 @@
 
 #include <QAbstractSocket>
 #include <QByteArray>
+#include <QElapsedTimer>
 #include <QLoggingCategory>
 #include <QString>
 #include <QTcpSocket>
@@ -124,8 +125,11 @@ private slots:
 
 private:
     INetworkSettingsProvider *networkSettingsProvider;
-    int maxTimeout;
-    int timeRunning, lastDataReceived;
+    /** @brief Liveness and per-command limits in milliseconds, fixed at construction. */
+    int livenessTimeoutMs;
+    int commandTimeoutMs;
+    /** @brief Monotonic time of the last inbound data; invalid until the transport connects. */
+    QElapsedTimer sinceLastData;
     QByteArray inputBuffer;
     bool messageInProgress;
     bool handshakeStarted;
@@ -150,6 +154,11 @@ private:
     bool newMissingFeatureFound(const QString &_serversMissingFeatures);
     void clearNewClientFeatures();
     void connectToHost(const QString &hostname, unsigned int port);
+    /** @brief Milliseconds since the last inbound data, 0 while no transport is up. */
+    [[nodiscard]] qint64 msSinceLastData() const
+    {
+        return sinceLastData.isValid() ? sinceLastData.elapsed() : 0;
+    }
 
 protected slots:
     void sendCommandContainer(const CommandContainer &cont) override;
