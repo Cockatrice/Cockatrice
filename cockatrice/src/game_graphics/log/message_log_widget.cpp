@@ -66,11 +66,9 @@ MessageLogWidget::getFromStr(CardZoneLogic *zone, QString cardName, int position
     if (zoneName == ZoneNames::TABLE) {
         fromStr = tr("from play");
     } else if (zoneName == ZoneNames::GRAVE) {
-<<<<<<< HEAD
         fromStr = tr("from their graveyard");
     } else if (zoneName == ZoneNames::EXILE) {
         fromStr = tr("from exile");
-=======
         soundEngine->playSound("put_in_graveyard");
         fromStr = tr(" from their graveyard");
     } else if (zoneName == ZoneNames::EXILE) {
