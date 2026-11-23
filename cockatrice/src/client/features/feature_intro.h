@@ -26,6 +26,12 @@ enum class FeatureIntroShape
             ///< explains it and offers the classic path back.
 };
 
+namespace FeatureIntroIds
+{
+/** @brief Settings keys; these must never change. */
+inline constexpr auto HoverCardPanel = "cards-hover-panel";
+} // namespace FeatureIntroIds
+
 struct FeatureIntro
 {
     /**

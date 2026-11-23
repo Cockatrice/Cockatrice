@@ -51,6 +51,14 @@ TEST(FeatureIntroCatalog, EveryReworkExplainsItsUndo)
     }
 }
 
+TEST(FeatureIntroCatalog, HoverCardPanelEntryMatchesTheShippedRollout)
+{
+    const FeatureIntro *intro = FeatureIntro::find(QStringLiteral("cards-hover-panel"));
+    ASSERT_NE(intro, nullptr);
+    ASSERT_EQ(intro->shape, FeatureIntroShape::Rework);
+    ASSERT_EQ(intro->introducedIn, QStringLiteral("3.2.0"));
+}
+
 TEST(FeatureIntroCatalog, UnknownIdIsNotFound)
 {
     ASSERT_EQ(FeatureIntro::find(QStringLiteral("no-such-feature")), nullptr);
