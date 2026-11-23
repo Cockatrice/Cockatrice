@@ -83,6 +83,9 @@ void ConnectionController::wireClientSignals()
     connect(remoteClient, &RemoteClient::activateError, this, &ConnectionController::onActivateError);
     connect(remoteClient, &RemoteClient::socketError, this, &ConnectionController::onSocketError);
     connect(remoteClient, &RemoteClient::serverTimeout, this, &ConnectionController::onServerTimeout);
+    connect(remoteClient, &RemoteClient::connectRequested, this, &ConnectionController::onTransportConnectRequested);
+    connect(remoteClient, &RemoteClient::disconnectRequested, this,
+            &ConnectionController::onTransportDisconnectRequested);
 
     connect(remoteClient, &RemoteClient::protocolVersionMismatch, this,
             &ConnectionController::onProtocolVersionMismatch);
@@ -171,7 +174,7 @@ void ConnectionController::disconnectFromServer()
     // A manual disconnect wins over an active retry run; finishDisconnect() tears
     // the session down exactly once.
     cancelReconnect();
-    remoteClient->disconnectFromServer();
+    disconnectTransport();
 }
 
 bool ConnectionController::canReconnect() const
@@ -215,7 +218,7 @@ void ConnectionController::startReconnect()
 
 void ConnectionController::attemptReconnect()
 {
-    if (reconnectAttempts >= ReconnectPolicy::MaxAttempts || reconnectPolicy.budgetExhausted()) {
+    if (reconnectPolicy.runExhausted(reconnectAttempts)) {
         exhaustReconnect();
         return;
     }
@@ -228,12 +231,13 @@ void ConnectionController::attemptReconnect()
         << "Reconnect attempt" << reconnectAttempts << "of" << ReconnectPolicy::MaxAttempts << "to"
         << reconnectTarget.host << ":" << reconnectTarget.port << "as" << reconnectTarget.userName;
     remoteClient->setStoredVerifier(reconnectTarget.storedVerifier);
+    internalTransportRequest = true;
     remoteClient->connectToServer(reconnectTarget.host, reconnectTarget.port, reconnectTarget.userName, QString());
+    internalTransportRequest = false;
 
     // The only timer armed during an attempt is the hard wall-clock deadline: an
     // attempt that hangs must not stretch the visible window past the budget.
-    const qint64 remaining = reconnectPolicy.deadlineMs() - monotonicClock.elapsedMs();
-    retryTimer->start(static_cast<int>(std::max<qint64>(0, remaining)));
+    retryTimer->start(static_cast<int>(reconnectPolicy.remainingBudgetMs()));
 
     emit reconnectStateChanged(ReconnectState::Reconnecting, reconnectAttempts, 0);
 }
@@ -242,12 +246,12 @@ void ConnectionController::scheduleRetry()
 {
     attemptInFlight = false;
 
-    if (reconnectAttempts >= ReconnectPolicy::MaxAttempts || reconnectPolicy.budgetExhausted()) {
+    if (reconnectPolicy.runExhausted(reconnectAttempts)) {
         exhaustReconnect();
         return;
     }
 
-    const qint64 remaining = reconnectPolicy.deadlineMs() - monotonicClock.elapsedMs();
+    const qint64 remaining = reconnectPolicy.remainingBudgetMs();
     if (remaining <= 0) {
         exhaustReconnect();
         return;
@@ -271,7 +275,7 @@ void ConnectionController::onRetryTimer()
         return;
     }
 
-    if (reconnectPolicy.budgetExhausted() || reconnectAttempts >= ReconnectPolicy::MaxAttempts) {
+    if (reconnectPolicy.runExhausted(reconnectAttempts)) {
         exhaustReconnect();
         return;
     }
@@ -297,7 +301,7 @@ void ConnectionController::exhaustReconnect()
     retryTimer->stop();
     if (attemptInFlight) {
         attemptInFlight = false;
-        remoteClient->disconnectFromServer();
+        disconnectTransport();
     }
 
     qCWarning(ConnectionControllerLog).noquote() << "Reconnect gave up after" << reconnectAttempts << "attempt(s)";
@@ -319,7 +323,7 @@ void ConnectionController::abortReconnect()
     retryTimer->stop();
     if (attemptInFlight) {
         attemptInFlight = false;
-        remoteClient->disconnectFromServer();
+        disconnectTransport();
     }
 
     qCInfo(ConnectionControllerLog).noquote()
@@ -338,7 +342,7 @@ void ConnectionController::cancelReconnect()
     retryTimer->stop();
     if (attemptInFlight) {
         attemptInFlight = false;
-        remoteClient->disconnectFromServer();
+        disconnectTransport();
     }
 
     qCInfo(ConnectionControllerLog).noquote() << "Reconnect cancelled after" << reconnectAttempts << "attempt(s)";
@@ -379,6 +383,38 @@ void ConnectionController::finishDisconnect()
 
     emit statusChanged(StatusDisconnected);
     emit tabSupervisorStopRequested();
+}
+
+void ConnectionController::disconnectTransport()
+{
+    internalTransportRequest = true;
+    remoteClient->disconnectFromServer();
+    internalTransportRequest = false;
+}
+
+void ConnectionController::onTransportConnectRequested()
+{
+    if (internalTransportRequest || reconnectState != ReconnectState::Reconnecting) {
+        return;
+    }
+
+    // A connect the run did not start supersedes it. The stale session's tabs go
+    // now so the new login starts them fresh; the caller's connect proceeds.
+    retryTimer->stop();
+    attemptInFlight = false;
+    reconnectAttempts = 0;
+    reconnectState = ReconnectState::Idle;
+    emit reconnectStateChanged(ReconnectState::Idle, 0, 0);
+    finishDisconnect();
+}
+
+void ConnectionController::onTransportDisconnectRequested()
+{
+    if (internalTransportRequest || reconnectState != ReconnectState::Reconnecting) {
+        return;
+    }
+
+    cancelReconnect();
 }
 
 void ConnectionController::registerToServer()

@@ -114,6 +114,12 @@ private slots:
     // Fires either at the next retry attempt or at the run's wall-clock deadline.
     void onRetryTimer();
 
+    // A connect or disconnect the run did not initiate (URL chain, intent): the
+    // user's request wins over the retry, so the run must yield instead of
+    // reconnecting over it.
+    void onTransportConnectRequested();
+    void onTransportDisconnectRequested();
+
     // Forgot-password flow
     void onForgotPasswordSuccess();
     void onForgotPasswordError(int responseCode);
@@ -149,6 +155,7 @@ private:
     void onReconnectSucceeded();
     void finalizeDisconnect();
     void finishDisconnect();
+    void disconnectTransport();
     void resetReconnectRun();
     [[nodiscard]] bool canReconnect() const;
 
@@ -179,6 +186,8 @@ private:
     bool tabsStarted{false};
     bool disconnectHandled{false};
     bool finalizePending{false};
+    /** @brief Set around the controller's own transport calls so their signals are not read as user intent. */
+    bool internalTransportRequest{false};
 };
 
 #endif // COCKATRICE_REMOTE_CONNECTION_CONTROLLER_H
