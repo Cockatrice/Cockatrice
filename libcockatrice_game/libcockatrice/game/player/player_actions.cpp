@@ -32,6 +32,7 @@
 #include <QMetaType>
 #include <QPoint>
 #include <QPointF>
+#include <QRandomGenerator>
 #include <QSharedPointer>
 #include <QTimer>
 #include <QVariant>
@@ -599,6 +600,34 @@ void PlayerActions::moveTopCardsTo(int number, const QString &targetZone, bool f
         if (faceDown) {
             card->set_face_down(true);
         }
+    }
+
+    sendGameCommand(cmd);
+}
+
+void PlayerActions::moveRandomHandCardsTo(int number, const QString &targetZone, int x)
+{
+    QList<int> ids;
+
+    for (CardState *card : player->getHandZone()->getCards()) {
+        ids.append(card->getId());
+    }
+    if (ids.isEmpty()) {
+        return;
+    }
+    number = std::min(number, static_cast<int>(ids.size()));
+
+    std::shuffle(ids.begin(), ids.end(), *QRandomGenerator::global());
+
+    Command_MoveCard cmd;
+    cmd.set_start_zone(ZoneNames::HAND);
+    cmd.set_target_player_id(player->getPlayerInfo()->getId());
+    cmd.set_target_zone(targetZone.toStdString());
+    cmd.set_x(x);
+    cmd.set_y(0);
+
+    for (int i = 0; i < number; ++i) {
+        cmd.mutable_cards_to_move()->add_card()->set_card_id(ids[i]);
     }
 
     sendGameCommand(cmd);

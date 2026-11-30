@@ -1,6 +1,7 @@
 #include "game_test_fixture.h"
 
 #include "gtest/gtest.h"
+#include <QSet>
 #include <QString>
 #include <libcockatrice/game/player/player_actions.h>
 #include <libcockatrice/game/zones/table_zone_logic.h>
@@ -178,4 +179,60 @@ TEST(TokenCommandTest, FaceUpKnownTokenPreservesExplicitPowerToughness)
     EXPECT_FALSE(command.face_down());
     EXPECT_EQ(command.pt(), "7/9");
     EXPECT_EQ(command.annotation(), "Flying");
+}
+
+TEST(PlayerActionsTest, MoveRandomHandCardsSendsDistinctHandCards)
+{
+    GameHarness harness;
+    for (int id = 1; id <= 5; ++id) {
+        ASSERT_NE(harness.addCardToZone(ZoneNames::HAND, QStringLiteral("Cat"), id), nullptr);
+    }
+    harness.client()->sent.clear();
+
+    harness.player()->getPlayerActions()->moveRandomHandCardsTo(3, ZoneNames::GRAVE, 0);
+
+    ASSERT_EQ(harness.client()->sent.size(), 1);
+    const CommandContainer &container = harness.lastCommand();
+    ASSERT_EQ(container.game_command_size(), 1);
+    const Command_MoveCard command = container.game_command(0).GetExtension(Command_MoveCard::ext);
+
+    EXPECT_EQ(command.start_zone(), std::string(ZoneNames::HAND));
+    EXPECT_EQ(command.target_player_id(), 1);
+    EXPECT_EQ(command.target_zone(), std::string(ZoneNames::GRAVE));
+    EXPECT_EQ(command.x(), 0);
+    ASSERT_EQ(command.cards_to_move().card_size(), 3);
+
+    QSet<int> movedIds;
+    for (const CardToMove &card : command.cards_to_move().card()) {
+        EXPECT_GE(card.card_id(), 1);
+        EXPECT_LE(card.card_id(), 5);
+        movedIds.insert(card.card_id());
+    }
+    EXPECT_EQ(movedIds.size(), 3);
+}
+
+TEST(PlayerActionsTest, MoveRandomHandCardsClampsToHandSize)
+{
+    GameHarness harness;
+    ASSERT_NE(harness.addCardToZone(ZoneNames::HAND, QStringLiteral("Cat"), 1), nullptr);
+    ASSERT_NE(harness.addCardToZone(ZoneNames::HAND, QStringLiteral("Cat"), 2), nullptr);
+    harness.client()->sent.clear();
+
+    harness.player()->getPlayerActions()->moveRandomHandCardsTo(5, ZoneNames::DECK, -1);
+
+    ASSERT_EQ(harness.client()->sent.size(), 1);
+    const Command_MoveCard command = harness.lastCommand().game_command(0).GetExtension(Command_MoveCard::ext);
+    EXPECT_EQ(command.target_zone(), std::string(ZoneNames::DECK));
+    EXPECT_EQ(command.x(), -1);
+    EXPECT_EQ(command.cards_to_move().card_size(), 2);
+}
+
+TEST(PlayerActionsTest, MoveRandomHandCardsWithEmptyHandSendsNothing)
+{
+    GameHarness harness;
+    harness.client()->sent.clear();
+
+    harness.player()->getPlayerActions()->moveRandomHandCardsTo(3, ZoneNames::GRAVE, 0);
+
+    EXPECT_TRUE(harness.client()->sent.isEmpty());
 }
