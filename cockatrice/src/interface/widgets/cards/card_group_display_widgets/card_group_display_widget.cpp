@@ -298,7 +298,7 @@ void CardGroupDisplayWidget::onCardRemoval(const QModelIndex &parent, int first,
 
 void CardGroupDisplayWidget::onDataChanged(const QModelIndex &topLeft,
                                            const QModelIndex &bottomRight,
-                                           const QVector<int> &roles)
+                                           const QList<int> &roles)
 {
     if (topLeft.parent() != trackedIndex && bottomRight.parent() != trackedIndex) {
         return;

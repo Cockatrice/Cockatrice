@@ -397,7 +397,7 @@ void GameEventHandler::eventGameStateChanged(const Event_GameStateChanged &event
         game->getPlayerManager()->setLocalPlayerId(event.local_player_id());
     }
 
-    QVector<QPair<int, QPair<QString, QString>>> opponentDecksToDisplay;
+    QList<QPair<int, QPair<QString, QString>>> opponentDecksToDisplay;
 
     for (int i = 0; i < playerListSize; ++i) {
         const ServerInfo_Player &playerInfo = event.player_list(i);

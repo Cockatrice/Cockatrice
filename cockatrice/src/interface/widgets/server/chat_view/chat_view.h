@@ -21,7 +21,6 @@
 #include <QTextCharFormat>
 #include <QTextCursor>
 #include <QTextFragment>
-#include <QVector>
 #include <libcockatrice/network/server/remote/room_message_type.h>
 #include <libcockatrice/network/server/remote/user_level.h>
 #include <qtmetamacros.h>
@@ -83,7 +82,7 @@ private:
     HoveredItemType hoveredItemType;
     QString hoveredContent;
     QAction *messageClicked;
-    QMap<QString, QVector<UserMessagePosition>> userMessagePositions;
+    QMap<QString, QList<UserMessagePosition>> userMessagePositions;
     QList<ChatLogEntry> chatHistory;
     static constexpr int MAX_CHAT_HISTORY = 200;
 

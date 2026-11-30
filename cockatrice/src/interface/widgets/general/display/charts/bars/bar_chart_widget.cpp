@@ -27,7 +27,7 @@ BarChartWidget::BarChartWidget(QWidget *parent) : QWidget(parent)
     connect(themeManager, &ThemeManager::fontsChanged, this, [this] { update(); });
 }
 
-void BarChartWidget::setBars(const QVector<BarData> &newBars)
+void BarChartWidget::setBars(const QList<BarData> &newBars)
 {
     bars = newBars;
     update();

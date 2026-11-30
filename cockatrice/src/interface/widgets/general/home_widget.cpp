@@ -52,7 +52,6 @@
 #include <QStringLiteral>
 #include <QTimer>
 #include <QVBoxLayout>
-#include <QVector>
 #include <QtGlobal>
 #include <algorithm>
 #include <libcockatrice/card/database/card_database_manager.h>
@@ -412,7 +411,7 @@ QPair<QColor, QColor> HomeWidget::extractDominantColors(const QPixmap &pixmap)
     }
 
     // Step 3: Sort by frequency
-    QVector<QPair<QRgb, int>> sortedColors;
+    QList<QPair<QRgb, int>> sortedColors;
     for (auto it = colorCount.constBegin(); it != colorCount.constEnd(); ++it) {
         sortedColors.append(qMakePair(it.key(), it.value()));
     }

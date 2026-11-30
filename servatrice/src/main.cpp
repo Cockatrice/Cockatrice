@@ -43,7 +43,6 @@
 #include <QStringList>
 #include <QThread>
 #include <QVariant>
-#include <QVector>
 #include <cstdlib>
 #include <google/protobuf/stubs/common.h>
 #include <iostream>
@@ -74,8 +73,8 @@ void testRNG()
     const int minMax = 2;
     const int maxMax = 10;
 
-    QVector<QVector<int>> numbers(maxMax - minMax + 1);
-    QVector<double> chisq(maxMax - minMax + 1);
+    QList<QList<int>> numbers(maxMax - minMax + 1);
+    QList<double> chisq(maxMax - minMax + 1);
     for (int max = minMax; max <= maxMax; ++max) {
         numbers[max - minMax] = rng->makeNumbersVector(n * (max - min + 1), min, max);
         chisq[max - minMax] = rng->testRandom(numbers[max - minMax]);

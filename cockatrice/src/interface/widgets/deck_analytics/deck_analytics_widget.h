@@ -10,7 +10,6 @@
 #include <QJsonObject>
 #include <QList>
 #include <QString>
-#include <QVector>
 #include <QWidget>
 #include <qtmetamacros.h>
 
@@ -68,7 +67,7 @@ private:
     QWidget *panelContainer;
     QVBoxLayout *panelLayout;
 
-    QVector<ResizablePanel *> panelWrappers;
+    QList<ResizablePanel *> panelWrappers;
     ResizablePanel *selectedWrapper = nullptr;
 
     DeckListStatisticsAnalyzer *statsAnalyzer;

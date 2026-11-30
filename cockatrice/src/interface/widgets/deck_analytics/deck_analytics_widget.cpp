@@ -186,7 +186,7 @@ void DeckAnalyticsWidget::addDefaultPanels()
     QJsonObject manaCurveCfg = ManaCurveConfig{}.toJson();
     QJsonObject manaBaseCfg = ManaBaseConfig{"combinedBar", {}}.toJson();
     QJsonObject manaDevotionCfg = ManaDevotionConfig{"combinedBar", {}}.toJson();
-    QVector<DefaultPanel> defaults = {
+    QList<DefaultPanel> defaults = {
         {"manaCurve", manaCurveCfg}, {"manaBase", manaBaseCfg}, {"manaDevotion", manaDevotionCfg}};
 
     for (auto &d : defaults) {

@@ -4,8 +4,8 @@
 #include "libcockatrice/interfaces/interface_card_set_priority_controller.h"
 
 #include <QDate>
+#include <QList>
 #include <QString>
-#include <QVector>
 #include <algorithm>
 #include <compare>
 
@@ -66,7 +66,7 @@ QStringList CardSetList::getUnknownSetsNames()
 
 void CardSetList::enableAllUnknownBatched(ICardSetPriorityController *controller)
 {
-    QVector<ICardSetPriorityController::SetSaveData> saveData;
+    QList<ICardSetPriorityController::SetSaveData> saveData;
     for (int i = 0; i < size(); ++i) {
         CardSetPtr set = at(i);
         if (set.isNull()) {
@@ -94,7 +94,7 @@ void CardSetList::enableAllBatched(ICardSetPriorityController *controller)
 {
     defaultSort();
 
-    QVector<ICardSetPriorityController::SetSaveData> saveData;
+    QList<ICardSetPriorityController::SetSaveData> saveData;
     saveData.reserve(size());
     for (int i = 0; i < size(); ++i) {
         CardSetPtr set = at(i);
@@ -118,7 +118,7 @@ void CardSetList::enableAllBatched(ICardSetPriorityController *controller)
 
 void CardSetList::markAllAsKnownBatched(ICardSetPriorityController *controller)
 {
-    QVector<ICardSetPriorityController::SetSaveData> saveData;
+    QList<ICardSetPriorityController::SetSaveData> saveData;
     for (int i = 0; i < size(); ++i) {
         CardSetPtr set = at(i);
         if (set.isNull()) {

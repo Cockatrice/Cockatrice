@@ -141,7 +141,7 @@ QSize FlowLayout::minimumSize() const
  */
 int FlowLayout::layoutAllRows(const int originX, const int originY, const int availableWidth)
 {
-    QVector<QLayoutItem *> rowItems;
+    QList<QLayoutItem *> rowItems;
     int rowUsedWidth = 0; // Width consumed by items already in the current row.
     int currentY = originY;
     int rowHeight = 0;
@@ -185,7 +185,7 @@ int FlowLayout::layoutAllRows(const int originX, const int originY, const int av
  *
  * Items without an expanding policy are placed at their sizeHint, clamped to maximumSize.
  */
-void FlowLayout::layoutSingleRow(const QVector<QLayoutItem *> &rowItems, int x, const int y, const int availableWidth)
+void FlowLayout::layoutSingleRow(const QList<QLayoutItem *> &rowItems, int x, const int y, const int availableWidth)
 {
     if (rowItems.isEmpty()) {
         return;
@@ -248,7 +248,7 @@ void FlowLayout::layoutSingleRow(const QVector<QLayoutItem *> &rowItems, int x, 
  */
 int FlowLayout::layoutAllColumns(const int originX, const int originY, const int availableHeight)
 {
-    QVector<QLayoutItem *> colItems;
+    QList<QLayoutItem *> colItems;
     int colUsedHeight = 0; // Height consumed by items already in the current column.
     int currentX = originX;
     int colWidth = 0;
@@ -285,7 +285,7 @@ int FlowLayout::layoutAllColumns(const int originX, const int originY, const int
  *
  * Each item is placed at its sizeHint, clamped to its maximumSize.
  */
-void FlowLayout::layoutSingleColumn(const QVector<QLayoutItem *> &colItems, const int x, int y)
+void FlowLayout::layoutSingleColumn(const QList<QLayoutItem *> &colItems, const int x, int y)
 {
     for (QLayoutItem *item : colItems) {
         if (!item || item->isEmpty()) {

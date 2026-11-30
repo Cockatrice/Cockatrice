@@ -3,12 +3,11 @@
 
 #include <QList>
 #include <QString>
-#include <QVector>
 #include <string>
 #include <utility>
 
 // using std types because qt types aren't understood by gtest (without this you'll get less nice errors)
-using CardRows = QVector<std::pair<std::string, int>>;
+using CardRows = QList<std::pair<std::string, int>>;
 
 struct Result
 {

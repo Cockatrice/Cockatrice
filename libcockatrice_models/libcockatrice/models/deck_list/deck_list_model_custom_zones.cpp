@@ -6,8 +6,8 @@
 
 #include <../../../../libcockatrice_deck_list/libcockatrice/deck_list/tree/deck_list_card_node.h>
 #include <QHash>
+#include <QList>
 #include <QSharedPointer>
-#include <QVector>
 #include <algorithm>
 #include <cmath>
 #include <utility>
@@ -98,7 +98,7 @@ namespace
  */
 QList<QPair<int, int>> plainSort(InnerDecklistNode *node, Qt::SortOrder order)
 {
-    const QVector<QPair<int, int>> sortResult = node->sort(order);
+    const QList<QPair<int, int>> sortResult = node->sort(order);
 
     QList<QPair<int, int>> mapping;
     mapping.reserve(node->size());
@@ -115,10 +115,10 @@ QList<QPair<int, int>> plainSort(InnerDecklistNode *node, Qt::SortOrder order)
  */
 QList<QPair<int, int>> boardSort(InnerDecklistNode *node, Qt::SortOrder order, bool numericGroups)
 {
-    const QVector<QPair<int, int>> sortResult = node->sort(order);
+    const QList<QPair<int, int>> sortResult = node->sort(order);
 
-    QVector<AbstractDecklistNode *> groups;
-    QVector<AbstractDecklistNode *> customZones;
+    QList<AbstractDecklistNode *> groups;
+    QList<AbstractDecklistNode *> customZones;
     QHash<AbstractDecklistNode *, int> preSortRowOf;
 
     groups.reserve(node->size());
@@ -155,7 +155,7 @@ QList<QPair<int, int>> boardSort(InnerDecklistNode *node, Qt::SortOrder order, b
         });
     }
 
-    QVector<AbstractDecklistNode *> ordered = groups + customZones;
+    QList<AbstractDecklistNode *> ordered = groups + customZones;
     for (int i = 0; i < ordered.size(); ++i) {
         node->replace(i, ordered[i]);
     }

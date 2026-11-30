@@ -11,9 +11,9 @@
 #include "settings_manager.h"
 
 #include <QHash>
+#include <QList>
 #include <QMutex>
 #include <QString>
-#include <QVector>
 #include <libcockatrice/interfaces/interface_card_set_priority_controller.h>
 #include <qtmetamacros.h>
 
@@ -37,7 +37,7 @@ public:
 
     QStringList getEnabledSetNames() const override;
 
-    void saveSets(const QVector<SetSaveData> &data) override;
+    void saveSets(const QList<SetSaveData> &data) override;
 
 private:
     explicit CardDatabaseSettings(const QString &settingPath, QObject *parent = nullptr);

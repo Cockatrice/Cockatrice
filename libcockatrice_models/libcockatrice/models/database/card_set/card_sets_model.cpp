@@ -9,12 +9,12 @@
 #include <QChar>
 #include <QDate>
 #include <QFlags>
+#include <QList>
 #include <QMultiMap>
 #include <QObject>
 #include <QSharedPointer>
 #include <QSortFilterProxyModel>
 #include <QVariant>
-#include <QVector>
 
 SetsModel::SetsModel(CardDatabase *_db, QObject *parent) : QAbstractTableModel(parent), sets(_db->getSetList())
 {
@@ -259,7 +259,7 @@ void SetsModel::sort(int column, Qt::SortOrder order)
 
 void SetsModel::save(CardDatabase *db)
 {
-    QVector<ICardSetPriorityController::SetSaveData> saveData;
+    QList<ICardSetPriorityController::SetSaveData> saveData;
     saveData.reserve(sets.size());
 
     for (int i = 0; i < sets.size(); ++i) {

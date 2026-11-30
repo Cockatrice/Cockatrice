@@ -9,7 +9,6 @@
 #include <QList>
 #include <QString>
 #include <QStringList>
-#include <QVector>
 
 class ArchidektApiResponseDeck
 {
@@ -23,12 +22,12 @@ public:
     // Debug method for logging
     void debugPrint() const;
 
-    QVector<ArchidektApiResponseCardEntry> getCards() const
+    QList<ArchidektApiResponseCardEntry> getCards() const
     {
         return cards;
     }
 
-    QVector<ArchidektApiResponseDeckCategory> getCategories() const
+    QList<ArchidektApiResponseDeckCategory> getCategories() const
     {
         return categories;
     }
@@ -64,11 +63,11 @@ private:
     QString editors;
     int parentFolderId;
     bool bookmarked;
-    QVector<ArchidektApiResponseDeckCategory> categories;
+    QList<ArchidektApiResponseDeckCategory> categories;
     QStringList deckTags;
     QString playgroupDeckUrl;
     QString cardPackage;
-    QVector<ArchidektApiResponseCardEntry> cards;
+    QList<ArchidektApiResponseCardEntry> cards;
     QStringList customCards;
 };
 

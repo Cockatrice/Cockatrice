@@ -4,10 +4,10 @@
 #include <QList>
 #include <qlogging.h>
 
-QVector<int> RNG_Abstract::makeNumbersVector(int n, int min, int max)
+QList<int> RNG_Abstract::makeNumbersVector(int n, int min, int max)
 {
     const int bins = max - min + 1;
-    QVector<int> result(bins);
+    QList<int> result(bins);
     for (int i = 0; i < n; ++i) {
         int number = rand(min, max);
         if ((number < min) || (number > max)) {
@@ -19,7 +19,7 @@ QVector<int> RNG_Abstract::makeNumbersVector(int n, int min, int max)
     return result;
 }
 
-double RNG_Abstract::testRandom(const QVector<int> &numbers) const
+double RNG_Abstract::testRandom(const QList<int> &numbers) const
 {
     int n = 0;
     for (int i = 0; i < numbers.size(); ++i) {

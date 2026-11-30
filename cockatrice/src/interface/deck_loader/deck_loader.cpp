@@ -37,7 +37,6 @@
 #include <QTextTable>
 #include <QTextTableCell>
 #include <QTextTableFormat>
-#include <QVector>
 #include <QtConcurrentRun>
 #include <algorithm>
 #include <functional>
@@ -572,8 +571,8 @@ void DeckLoader::printDeckListNode(QTextCursor *cursor, const InnerDecklistNode 
     // Dispatch children by type instead of trusting a whole-node height: a deck
     // node may hold direct cards and nested zones side by side (custom zones),
     // and an empty node would previously crash on at(0).
-    QVector<const AbstractDecklistCardNode *> cards;
-    QVector<const InnerDecklistNode *> subZones;
+    QList<const AbstractDecklistCardNode *> cards;
+    QList<const InnerDecklistNode *> subZones;
     for (int i = 0; i < node->size(); i++) {
         if (auto *card = dynamic_cast<const AbstractDecklistCardNode *>(node->at(i))) {
             cards.append(card);
@@ -632,7 +631,7 @@ void DeckLoader::printDeckListNode(QTextCursor *cursor, const InnerDecklistNode 
         tableFormat.setCellPadding(10);
         tableFormat.setCellSpacing(0);
         tableFormat.setBorder(0);
-        QVector<QTextLength> constraints;
+        QList<QTextLength> constraints;
         for (int i = 0; i < totalColumns; i++) {
             constraints << QTextLength(QTextLength::PercentageLength, 100.0 / totalColumns);
         }

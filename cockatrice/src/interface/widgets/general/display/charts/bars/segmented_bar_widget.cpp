@@ -17,7 +17,7 @@
 #include <qnamespace.h>
 #include <utility>
 
-SegmentedBarWidget::SegmentedBarWidget(QString label, QVector<Segment> segments, int total, QWidget *parent)
+SegmentedBarWidget::SegmentedBarWidget(QString label, QList<Segment> segments, int total, QWidget *parent)
     : QWidget(parent), label(std::move(label)), segments(std::move(segments)), total(total)
 {
     setMouseTracking(true);

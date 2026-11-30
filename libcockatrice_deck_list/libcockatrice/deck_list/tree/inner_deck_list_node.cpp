@@ -205,9 +205,9 @@ void InnerDecklistNode::writeElement(QXmlStreamWriter *xml)
     xml->writeEndElement(); // zone
 }
 
-QVector<QPair<int, AbstractDecklistNode *>> InnerDecklistNode::indexedSnapshot() const
+QList<QPair<int, AbstractDecklistNode *>> InnerDecklistNode::indexedSnapshot() const
 {
-    QVector<QPair<int, AbstractDecklistNode *>> snapshot(size());
+    QList<QPair<int, AbstractDecklistNode *>> snapshot(size());
     for (int i = size() - 1; i >= 0; --i) {
         snapshot[i].first = i;
         snapshot[i].second = at(i);
@@ -215,9 +215,9 @@ QVector<QPair<int, AbstractDecklistNode *>> InnerDecklistNode::indexedSnapshot()
     return snapshot;
 }
 
-QVector<QPair<int, int>> InnerDecklistNode::applySortedOrder(const QVector<QPair<int, AbstractDecklistNode *>> &sorted)
+QList<QPair<int, int>> InnerDecklistNode::applySortedOrder(const QList<QPair<int, AbstractDecklistNode *>> &sorted)
 {
-    QVector<QPair<int, int>> result(size());
+    QList<QPair<int, int>> result(size());
     for (int i = size() - 1; i >= 0; --i) {
         result[i].first = sorted[i].first;
         result[i].second = i;
@@ -226,7 +226,7 @@ QVector<QPair<int, int>> InnerDecklistNode::applySortedOrder(const QVector<QPair
     return result;
 }
 
-QVector<QPair<int, int>> InnerDecklistNode::sort(Qt::SortOrder order)
+QList<QPair<int, int>> InnerDecklistNode::sort(Qt::SortOrder order)
 {
     auto snapshot = indexedSnapshot();
 

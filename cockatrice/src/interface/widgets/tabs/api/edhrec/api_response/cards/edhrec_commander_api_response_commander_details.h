@@ -13,7 +13,6 @@
 #include <QJsonObject>
 #include <QList>
 #include <QString>
-#include <QVector>
 
 class EdhrecCommanderApiResponseCommanderDetails
 {
@@ -52,7 +51,7 @@ public:
     {
         return deckstatsUri;
     }
-    [[nodiscard]] const QVector<QString> &getImageUris() const
+    [[nodiscard]] const QList<QString> &getImageUris() const
     {
         return imageUris;
     }
@@ -152,7 +151,7 @@ private:
     QJsonArray colorIdentity;
     bool combos = false;
     QString deckstatsUri;
-    QVector<QString> imageUris;
+    QList<QString> imageUris;
     int inclusion = 0;
     bool isCommander = false;
     QString label;

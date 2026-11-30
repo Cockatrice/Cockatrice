@@ -66,7 +66,7 @@ public:
      * one option at a time freezes the GUI thread for seconds. Callers that touch
      * more than a handful of sets must bundle the records and call this once.
      */
-    virtual void saveSets(const QVector<SetSaveData> &data) = 0;
+    virtual void saveSets(const QList<SetSaveData> &data) = 0;
 };
 
 #endif // COCKATRICE_INTERFACE_CARD_SET_PRIORITY_CONTROLLER_H

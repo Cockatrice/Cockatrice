@@ -102,7 +102,7 @@ QStringList CardDatabaseSettings::getEnabledSetNames() const
     return names;
 }
 
-void CardDatabaseSettings::saveSets(const QVector<ICardSetPriorityController::SetSaveData> &data)
+void CardDatabaseSettings::saveSets(const QList<ICardSetPriorityController::SetSaveData> &data)
 {
     batchWrite([&](QSettings &s) {
         s.beginGroup("sets");

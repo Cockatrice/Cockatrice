@@ -8,8 +8,8 @@
 #define PHASE_H
 
 #include <QCoreApplication>
+#include <QList>
 #include <QString>
-#include <QVector>
 
 class Phase
 {
@@ -29,7 +29,7 @@ struct Phases
     const static int phaseTypesCount = 11;
     const static Phase unknownPhase;
     const static Phase phases[phaseTypesCount];
-    const static QVector<int> subPhasesEnd;
+    const static QList<int> subPhasesEnd;
 
     static Phase getPhase(int);
     static int getLastSubphase(int phase);
