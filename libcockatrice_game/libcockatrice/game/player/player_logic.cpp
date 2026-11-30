@@ -37,11 +37,10 @@
 PlayerLogic::PlayerLogic(const ServerInfo_User &info,
                          int _id,
                          bool _local,
-                         bool _judge,
                          AbstractGame *_parent,
                          IInterfaceSettingsProvider *interfaceSettings,
                          ICardPreferenceProvider *cardPreferences)
-    : QObject(_parent), game(_parent), playerInfo(new PlayerInfo(info, _id, _local, _judge)),
+    : QObject(_parent), game(_parent), playerInfo(new PlayerInfo(info, _id, _local)),
       playerEventHandler(new PlayerEventHandler(this)),
       playerActions(new PlayerActions(this, interfaceSettings, cardPreferences)), active(false), conceded(false),
       zoneId(0), dialogSemaphore(false)
@@ -57,8 +56,8 @@ void PlayerLogic::initializeZones()
     addZone(new PileZoneLogic(this, ZoneNames::SIDEBOARD, false, false, false, this));
     addZone(new TableZoneLogic(this, ZoneNames::TABLE, true, false, true, this));
     addZone(new StackZoneLogic(this, ZoneNames::STACK, true, false, true, this));
-    bool visibleHand = playerInfo->getLocalOrJudge() || (game->getPlayerManager()->getLocalRoles().isSpectator &&
-                                                         game->getGameMetaInfo()->spectatorsOmniscient());
+    bool visibleHand = isControllable() || (game->getPlayerManager()->getLocalRoles().isSpectator &&
+                                            game->getGameMetaInfo()->spectatorsOmniscient());
     addZone(new HandZoneLogic(this, ZoneNames::HAND, false, false, visibleHand, this));
 }
 
@@ -151,9 +150,8 @@ void PlayerLogic::processPlayerInfo(const ServerInfo_Player &info)
 
                 switch (zoneInfo.type()) {
                     case ServerInfo_Zone::PrivateZone:
-                        contentsKnown =
-                            playerInfo->getLocalOrJudge() || (game->getPlayerManager()->getLocalRoles().isSpectator &&
-                                                              game->getGameMetaInfo()->spectatorsOmniscient());
+                        contentsKnown = isControllable() || (game->getPlayerManager()->getLocalRoles().isSpectator &&
+                                                             game->getGameMetaInfo()->spectatorsOmniscient());
                         break;
 
                     case ServerInfo_Zone::PublicZone:
@@ -260,6 +258,16 @@ void PlayerLogic::deleteCard(CardState *card)
     } else {
         card->deleteView();
     }
+}
+
+bool PlayerLogic::isControllable() const
+{
+    return playerInfo->getLocal() || game->getPlayerManager()->getLocalRoles().isJudge;
+}
+
+bool PlayerLogic::isControllableAsJudge() const
+{
+    return !playerInfo->getLocal() && game->getPlayerManager()->getLocalRoles().isJudge;
 }
 
 void PlayerLogic::setDeck(const DeckList &_deck)

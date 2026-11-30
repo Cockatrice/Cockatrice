@@ -1162,7 +1162,7 @@ bool PlayerActions::createRelatedFromRelation(const CardState *sourceCard,
     CardRelationType attachType;
     // do not attempt to attach to another player's cards, this causes the card to attempt to attach to the same
     // cardid on the local player's field instead, which is an entirely different card!
-    if (player->getPlayerInfo()->getLocalOrJudge()) {
+    if (player->isControllable()) {
         attachType = cardRelation.attachType;
     } else {
         attachType = CardRelationType::DoesNotAttach;
@@ -2028,7 +2028,7 @@ void PlayerActions::cardMenuAction(QList<CardState *> selectedCards, CardMenuAct
 PendingCommand *PlayerActions::prepareGameCommand(const google::protobuf::Message &cmd)
 {
 
-    if (player->getPlayerInfo()->getJudge() && !player->getPlayerInfo()->getLocal()) {
+    if (player->isControllableAsJudge()) {
         Command_Judge base;
         GameCommand *c = base.add_game_command();
         base.set_target_id(player->getPlayerInfo()->getId());
@@ -2041,7 +2041,7 @@ PendingCommand *PlayerActions::prepareGameCommand(const google::protobuf::Messag
 
 PendingCommand *PlayerActions::prepareGameCommand(const QList<const ::google::protobuf::Message *> &cmdList)
 {
-    if (player->getPlayerInfo()->getJudge() && !player->getPlayerInfo()->getLocal()) {
+    if (player->isControllableAsJudge()) {
         Command_Judge base;
         base.set_target_id(player->getPlayerInfo()->getId());
         for (int i = 0; i < cmdList.size(); ++i) {
@@ -2129,7 +2129,7 @@ void PlayerActions::actToggleTapped(const QString &zoneName, const QList<CardSta
 
 void PlayerActions::sendGameCommand(const google::protobuf::Message &command)
 {
-    if (player->getPlayerInfo()->getJudge() && !player->getPlayerInfo()->getLocal()) {
+    if (player->isControllableAsJudge()) {
         Command_Judge base;
         GameCommand *c = base.add_game_command();
         base.set_target_id(player->getPlayerInfo()->getId());

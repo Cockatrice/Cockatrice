@@ -795,7 +795,7 @@ bool CardHoverWidget::canModifyCurrentCard() const
     if (!currentCard || !currentCard->getOwner() || !currentPlayer) {
         return false;
     }
-    if (!currentPlayer->getLogic()->getPlayerInfo()->getLocalOrJudge()) {
+    if (!currentPlayer->getLogic()->isControllable()) {
         return false;
     }
     // A revealed zone we cannot write to is read-only even for its owner.
