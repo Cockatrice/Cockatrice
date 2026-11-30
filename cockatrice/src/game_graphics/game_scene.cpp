@@ -56,6 +56,7 @@
 #include <libcockatrice/utility/zone_names.h>
 #include <numeric>
 #include <qnamespace.h>
+#include "../client/sound_engine.h"
 
 class ArrowTarget;
 
@@ -239,6 +240,7 @@ void GameScene::onCardSelectionChanged(AbstractCardItem *abstractCard, bool sele
     if (!card || !card->getOwner()) {
         return;
     }
+    soundEngine->playSound(selected ? "select_card" : "deselect_card");
 
     auto *owner = card->getOwner();
 

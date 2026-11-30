@@ -321,6 +321,12 @@ void MessageLogWidget::logMoveCard(PlayerLogic *player,
     if ((startZoneName == ZoneNames::TABLE && targetZoneName == ZoneNames::TABLE && !ownerChanged) ||
         (startZoneName == ZoneNames::HAND && targetZoneName == ZoneNames::HAND) ||
         (startZoneName == ZoneNames::EXILE && targetZoneName == ZoneNames::EXILE)) {
+        if (startZoneName == ZoneNames::HAND && targetZoneName == ZoneNames::HAND) {
+            soundEngine->playSound("move_in_hand");
+        } 
+        else if (startZoneName == ZoneNames::TABLE && targetZoneName== ZoneNames::TABLE) {
+            soundEngine->playSound("move_in_table");
+        }
         return;
     }
 
