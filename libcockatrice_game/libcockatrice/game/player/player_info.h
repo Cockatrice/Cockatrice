@@ -7,18 +7,15 @@
 #ifndef COCKATRICE_PLAYER_INFO_H
 #define COCKATRICE_PLAYER_INFO_H
 
-#include <QObject>
 #include <QString>
 #include <libcockatrice/protocol/pb/serverinfo_user.pb.h>
-#include <qtmetamacros.h>
 
-class PlayerInfo : public QObject
+class PlayerInfo
 {
-    Q_OBJECT
 public:
     PlayerInfo(const ServerInfo_User &info, int id, bool local, bool judge);
 
-    ServerInfo_User *userInfo;
+    ServerInfo_User userInfo;
     int id;
     bool local;
     bool judge;
@@ -27,7 +24,7 @@ public:
     {
         return id;
     }
-    ServerInfo_User *getUserInfo() const
+    ServerInfo_User const &getUserInfo() const
     {
         return userInfo;
     }
@@ -52,7 +49,7 @@ public:
 
     QString getName() const
     {
-        return QString::fromStdString(userInfo->name());
+        return QString::fromStdString(userInfo.name());
     }
 };
 

@@ -72,7 +72,7 @@ PlayerLogic::~PlayerLogic()
     }
     zones.clear();
 
-    delete getPlayerInfo()->userInfo;
+    delete playerInfo;
 }
 
 void PlayerLogic::clear()

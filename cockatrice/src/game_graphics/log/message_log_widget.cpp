@@ -670,7 +670,7 @@ void MessageLogWidget::logRollDie(PlayerLogic *player, int sides, const QList<ui
 
 void MessageLogWidget::logSay(PlayerLogic *player, QString message)
 {
-    appendMessage(std::move(message), {}, *player->getPlayerInfo()->getUserInfo(), true);
+    appendMessage(std::move(message), {}, player->getPlayerInfo()->getUserInfo(), true);
 }
 
 void MessageLogWidget::logSetActivePhase(int phaseNumber)
