@@ -1009,8 +1009,8 @@ void CardHoverWidget::buildMoveTab(const QList<CardState *> &cardList, const QSt
                 if (other == player->getLogic()) {
                     continue;
                 }
-                QString name = other->getPlayerInfo()->getName();
-                int id = other->getPlayerInfo()->getId();
+                QString name = other->getPlayerInfo().getName();
+                int id = other->getPlayerInfo().id;
                 grid.addButton(createGridButton(
                     name, semanticActionIcon(QStringLiteral("icons/player"), AppColor::Informational),
                     [actions, cardList, id]() {

@@ -35,6 +35,8 @@
 // IWYU pragma: keep
 // ServerInfo_Card appears inside QList<...> in signal and slot
 // signatures, which the moc-generated code needs to be complete.
+#include "player_info.h"
+
 #include <libcockatrice/protocol/pb/serverinfo_card.pb.h>
 
 class CounterState;
@@ -49,7 +51,6 @@ class AbstractCardItem;
 class AbstractGame;
 class ICardPreferenceProvider;
 class IInterfaceSettingsProvider;
-class PlayerInfo;
 class PlayerEventHandler;
 class PlayerActions;
 class ServerInfo_Card;
@@ -96,7 +97,7 @@ public slots:
 public:
     PlayerLogic(const ServerInfo_User &info,
                 int _id,
-                bool _local,
+                bool _isLocal,
                 AbstractGame *_parent,
                 IInterfaceSettingsProvider *interfaceSettings = nullptr,
                 ICardPreferenceProvider *cardPreferences = nullptr);
@@ -134,10 +135,16 @@ public:
         return playerEventHandler;
     }
 
-    [[nodiscard]] PlayerInfo *getPlayerInfo() const
+    [[nodiscard]] PlayerInfo const &getPlayerInfo() const
     {
         return playerInfo;
     }
+
+    /**
+     * Sets whether the player is a local player.
+     * @param local The new value to set
+     */
+    void setLocal(bool local);
 
     /**
      * @brief Returns whether the local user has permission to perform actions with the player.
@@ -261,9 +268,10 @@ public:
 
 private:
     AbstractGame *game;
-    PlayerInfo *playerInfo;
     PlayerEventHandler *playerEventHandler;
     PlayerActions *playerActions;
+
+    PlayerInfo playerInfo;
 
     bool active;
     bool conceded;

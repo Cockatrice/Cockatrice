@@ -36,14 +36,14 @@
 
 PlayerLogic::PlayerLogic(const ServerInfo_User &info,
                          int _id,
-                         bool _local,
+                         bool _isLocal,
                          AbstractGame *_parent,
                          IInterfaceSettingsProvider *interfaceSettings,
                          ICardPreferenceProvider *cardPreferences)
-    : QObject(_parent), game(_parent), playerInfo(new PlayerInfo(info, _id, _local)),
-      playerEventHandler(new PlayerEventHandler(this)),
-      playerActions(new PlayerActions(this, interfaceSettings, cardPreferences)), active(false), conceded(false),
-      zoneId(0), dialogSemaphore(false)
+    : QObject(_parent), game(_parent), playerEventHandler(new PlayerEventHandler(this)),
+      playerActions(new PlayerActions(this, interfaceSettings, cardPreferences)),
+      playerInfo({.id = _id, .isLocal = _isLocal, .userInfo = info}), active(false), conceded(false), zoneId(0),
+      dialogSemaphore(false)
 {
     initializeZones();
 }
@@ -63,15 +63,13 @@ void PlayerLogic::initializeZones()
 
 PlayerLogic::~PlayerLogic()
 {
-    qCInfo(PlayerLog) << "Player destructor:" << getPlayerInfo()->getName();
+    qCInfo(PlayerLog) << "Player destructor:" << getPlayerInfo().getName();
 
     QMapIterator<QString, CardZoneLogic *> i(zones);
     while (i.hasNext()) {
         delete i.next().value();
     }
     zones.clear();
-
-    delete playerInfo;
 }
 
 void PlayerLogic::clear()
@@ -94,7 +92,7 @@ void PlayerLogic::setConceded(bool _conceded)
         if (conceded) {
             clear();
         }
-        emit concededChanged(getPlayerInfo()->getId(), conceded);
+        emit concededChanged(getPlayerInfo().id, conceded);
     }
 }
 
@@ -239,7 +237,7 @@ void PlayerLogic::processCardAttachment(const ServerInfo_Player &info)
     const int arrowListSize = info.arrow_list_size();
     for (int i = 0; i < arrowListSize; ++i) {
         emit arrowCreateRequested(QSharedPointer<ArrowData>::create(
-            ArrowData::fromProto(info.arrow_list(i), getPlayerInfo()->getId(), getPlayerInfo()->getLocal())));
+            ArrowData::fromProto(info.arrow_list(i), getPlayerInfo().id, getPlayerInfo().isLocal)));
     }
 }
 
@@ -260,14 +258,19 @@ void PlayerLogic::deleteCard(CardState *card)
     }
 }
 
+void PlayerLogic::setLocal(bool local)
+{
+    playerInfo.isLocal = local;
+}
+
 bool PlayerLogic::isControllable() const
 {
-    return playerInfo->getLocal() || game->getPlayerManager()->getLocalRoles().isJudge;
+    return playerInfo.isLocal || game->getPlayerManager()->getLocalRoles().isJudge;
 }
 
 bool PlayerLogic::isControllableAsJudge() const
 {
-    return !playerInfo->getLocal() && game->getPlayerManager()->getLocalRoles().isJudge;
+    return !playerInfo.isLocal && game->getPlayerManager()->getLocalRoles().isJudge;
 }
 
 void PlayerLogic::setDeck(const DeckList &_deck)
@@ -372,7 +375,7 @@ void PlayerLogic::updateZones()
 
 void PlayerLogic::setGameStarted()
 {
-    if (playerInfo->local) {
+    if (playerInfo.isLocal) {
         emit resetTopCardMenuActions();
     }
     setConceded(false);

@@ -100,7 +100,7 @@ void AbstractCounter::retranslateUi()
 
 void AbstractCounter::setShortcutsActive()
 {
-    if (!menu || !player->getPlayerInfo()->getLocal()) {
+    if (!menu || !player->getPlayerInfo().isLocal) {
         return;
     }
     ShortcutsSettings &sc = SettingsCache::instance().shortcuts();

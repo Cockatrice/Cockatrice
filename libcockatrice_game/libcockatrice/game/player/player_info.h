@@ -10,33 +10,11 @@
 #include <QString>
 #include <libcockatrice/protocol/pb/serverinfo_user.pb.h>
 
-class PlayerInfo
+struct PlayerInfo
 {
-public:
-    PlayerInfo(const ServerInfo_User &info, int id, bool local);
-
-    ServerInfo_User userInfo;
-    int id;
-    bool local;
-
-    int getId() const
-    {
-        return id;
-    }
-    ServerInfo_User const &getUserInfo() const
-    {
-        return userInfo;
-    }
-
-    void setLocal(bool _local)
-    {
-        local = _local;
-    }
-
-    bool getLocal() const
-    {
-        return local;
-    }
+    int id;                   ///< In-game playerId (shared with server)
+    bool isLocal;             ///< Whether this player is directly controlled by the local client
+    ServerInfo_User userInfo; ///< Server userInfo of the player
 
     QString getName() const
     {
