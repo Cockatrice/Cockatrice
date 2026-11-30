@@ -22,7 +22,6 @@
 #include <QString>
 #include <QStringList>
 #include <QTemporaryDir>
-#include <QVector>
 #include <QWeakPointer>
 #include <libcockatrice/card/card_info.h>
 #include <libcockatrice/card/database/card_database_data.h>
@@ -370,7 +369,7 @@ public:
         return names;
     }
 
-    void saveSets(const QVector<SetSaveData> &data) override
+    void saveSets(const QList<SetSaveData> &data) override
     {
         ++batchedWrites;
         for (const SetSaveData &entry : data) {

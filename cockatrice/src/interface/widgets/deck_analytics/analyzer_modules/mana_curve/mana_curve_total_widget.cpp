@@ -11,7 +11,6 @@
 #include <QSharedPointer>
 #include <QSize>
 #include <QSizePolicy>
-#include <QVector>
 #include <algorithm>
 #include <compare>
 
@@ -48,11 +47,11 @@ void ManaCurveTotalWidget::updateDisplay(const QString &categoryName,
                                          const QMap<QString, QMap<int, QStringList>> &cardsMap,
                                          const ManaCurveConfig &config)
 {
-    QVector<BarData> mainBars;
+    QList<BarData> mainBars;
     mainBars.reserve(maxCmc - minCmc + 1);
 
     for (int cmc = minCmc; cmc <= maxCmc; ++cmc) {
-        QVector<BarSegment> segments;
+        QList<BarSegment> segments;
 
         const auto cmcIt = cmcMap.constFind(cmc);
         if (cmcIt != cmcMap.cend()) {

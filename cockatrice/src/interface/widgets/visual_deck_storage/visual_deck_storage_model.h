@@ -22,7 +22,6 @@
 #include <QModelIndex>
 #include <QString>
 #include <QStringList>
-#include <QVector>
 #include <libcockatrice/deck_list/deck_list.h>
 #include <libcockatrice/deck_list/loaded_deck.h>
 #include <optional>
@@ -186,11 +185,11 @@ private:
 
     QString deckPath;
     QList<DeckPreviewData> decks;
-    QHash<QString, int> rowByFilePath;     ///< Maps each deck's file path to its row for O(1) lookups.
-    QStringList folderPaths;               ///< All subdirectories of the deck folder, sorted.
-    int scanGeneration = 0;                ///< Bumped on every scan so stale results are ignored.
-    QVector<PendingDeckLoad> pendingLoads; ///< Finished background loads waiting to be applied.
-    bool drainScheduled = false;           ///< Whether a queued drain pass is already pending.
+    QHash<QString, int> rowByFilePath;   ///< Maps each deck's file path to its row for O(1) lookups.
+    QStringList folderPaths;             ///< All subdirectories of the deck folder, sorted.
+    int scanGeneration = 0;              ///< Bumped on every scan so stale results are ignored.
+    QList<PendingDeckLoad> pendingLoads; ///< Finished background loads waiting to be applied.
+    bool drainScheduled = false;         ///< Whether a queued drain pass is already pending.
 };
 
 #endif // VISUAL_DECK_STORAGE_MODEL_H

@@ -6,7 +6,6 @@
 #include <QList>
 #include <QMap>
 #include <QPalette>
-#include <QVector>
 #include <QWidget>
 #include <qtmetamacros.h>
 
@@ -43,8 +42,8 @@ private:
     QScrollArea *scroll;
     QWidget *gridHost;
     QVBoxLayout *layout;
-    QVector<QLabel *> headerLabels;
-    QVector<QWidget *> rowShadeWidgets;
+    QList<QLabel *> headerLabels;
+    QList<QWidget *> rowShadeWidgets;
 };
 
 #endif // COCKATRICE_PALETTE_GRID_WIDGET_H

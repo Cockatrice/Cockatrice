@@ -17,11 +17,11 @@
 
 #include "player/event_processing_options.h"
 
+#include <QList>
 #include <QLoggingCategory>
 #include <QObject>
 #include <QPair>
 #include <QString>
-#include <QVector>
 #include <libcockatrice/protocol/pb/event_leave.pb.h>
 #include <qtmetamacros.h>
 
@@ -418,7 +418,7 @@ signals:
     void addPlayerToAutoCompleteList(QString playerName);
     void localPlayerDeckSelected(PlayerLogic *localPlayer, int playerId, ServerInfo_Player playerInfo);
     void remotePlayerDeckSelected(QString deckList, int playerId, QString playerName);
-    void remotePlayersDecksSelected(QVector<QPair<int, QPair<QString, QString>>> opponentDecks);
+    void remotePlayersDecksSelected(QList<QPair<int, QPair<QString, QString>>> opponentDecks);
     void localPlayerSideboardLocked(int playerId, bool sideboardLocked);
     void localPlayerReadyStateChanged(int playerId, bool ready);
 

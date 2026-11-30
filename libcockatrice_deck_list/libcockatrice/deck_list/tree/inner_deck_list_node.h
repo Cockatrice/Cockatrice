@@ -21,7 +21,6 @@
 #include <QList>
 #include <QPair>
 #include <QString>
-#include <QVector>
 #include <qnamespace.h>
 #include <utility>
 
@@ -224,23 +223,23 @@ public:
      * @brief Sort this node’s children recursively.
      *
      * @param order Ascending or descending.
-     * @return A QVector of (oldIndex, newIndex) pairs indicating
+     * @return A QList of (oldIndex, newIndex) pairs indicating
      *         how children were reordered.
      */
-    QVector<QPair<int, int>> sort(Qt::SortOrder order = Qt::AscendingOrder);
+    QList<QPair<int, int>> sort(Qt::SortOrder order = Qt::AscendingOrder);
 
 private:
     /**
      * @brief Snapshots the current children as (old index, node) pairs.
      */
-    QVector<QPair<int, AbstractDecklistNode *>> indexedSnapshot() const;
+    QList<QPair<int, AbstractDecklistNode *>> indexedSnapshot() const;
 
     /**
      * @brief Replaces this node's children with @p sorted and maps old indexes to new ones.
      *
      * @return A list of (old index, new index) pairs for each reordered child.
      */
-    QVector<QPair<int, int>> applySortedOrder(const QVector<QPair<int, AbstractDecklistNode *>> &sorted);
+    QList<QPair<int, int>> applySortedOrder(const QList<QPair<int, AbstractDecklistNode *>> &sorted);
 
 public:
     /**

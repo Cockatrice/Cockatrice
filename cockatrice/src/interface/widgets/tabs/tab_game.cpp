@@ -952,7 +952,7 @@ void TabGame::processRemotePlayerDeckSelect(QString deckList, int playerId, QStr
     }
 }
 
-void TabGame::processMultipleRemotePlayerDeckSelect(QVector<QPair<int, QPair<QString, QString>>> playerIdDeckMap)
+void TabGame::processMultipleRemotePlayerDeckSelect(QList<QPair<int, QPair<QString, QString>>> playerIdDeckMap)
 {
     for (const auto &entry : playerIdDeckMap) {
         int playerId = entry.first;

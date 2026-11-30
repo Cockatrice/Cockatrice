@@ -5,7 +5,6 @@
 #include <QJsonObject>
 #include <QList>
 #include <QString>
-#include <QVector>
 
 /**
  * @class EdhrecApiResponseArchidektLink
@@ -32,7 +31,7 @@ public:
 class EdhrecCommanderApiResponseArchidektLinks
 {
 public:
-    QVector<EdhrecApiResponseArchidektLink> entries;
+    QList<EdhrecApiResponseArchidektLink> entries;
 
     void fromJson(const QJsonArray &json);
     void debugPrint() const;

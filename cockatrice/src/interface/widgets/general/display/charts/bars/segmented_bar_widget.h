@@ -5,7 +5,6 @@
 #include <QList>
 #include <QString>
 #include <QStringList>
-#include <QVector>
 #include <QWidget>
 #include <qtmetamacros.h>
 
@@ -23,10 +22,10 @@ public:
     };
 
     QString label;
-    QVector<Segment> segments;
+    QList<Segment> segments;
     float total = 1.0;
 
-    explicit SegmentedBarWidget(QString label, QVector<Segment> segments, int total, QWidget *parent = nullptr);
+    explicit SegmentedBarWidget(QString label, QList<Segment> segments, int total, QWidget *parent = nullptr);
     QSize sizeHint() const override;
 
 protected:

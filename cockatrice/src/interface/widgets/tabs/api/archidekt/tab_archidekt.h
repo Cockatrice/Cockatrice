@@ -12,7 +12,6 @@
 #include <QSet>
 #include <QString>
 #include <QUrl>
-#include <QVector>
 #include <qtmetamacros.h>
 
 class ArchidektApiResponseDeckListingsDisplayWidget;
@@ -307,7 +306,7 @@ private:
     QLineEdit *deckTagNameField; ///< Input for deck tag filtering
 
     SettingsButtonWidget *formatButton; ///< Collapsible button for format filters
-    QVector<QCheckBox *> formatChecks;  ///< Individual checkboxes for each format
+    QList<QCheckBox *> formatChecks;    ///< Individual checkboxes for each format
     QLabel *bracketLabel;               ///< Label for EDH bracket selection
     QComboBox *edhBracketCombo;         ///< Dropdown for EDH bracket selection
 

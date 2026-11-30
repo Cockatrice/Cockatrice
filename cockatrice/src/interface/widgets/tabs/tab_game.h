@@ -18,7 +18,6 @@
 #include <QSize>
 #include <QString>
 #include <QStringList>
-#include <QVector>
 #include <qtmetamacros.h>
 // IWYU pragma: keep
 // ServerInfo_User appears by value and inside QList in slot signatures, so the
@@ -120,7 +119,7 @@ private:
     PlayerLogic *addPlayer(PlayerLogic *newPlayer);
     void addLocalPlayer(PlayerLogic *newPlayer, int playerId);
     void processRemotePlayerDeckSelect(QString deckList, int playerId, QString playerName);
-    void processMultipleRemotePlayerDeckSelect(QVector<QPair<int, QPair<QString, QString>>> playerIdDeckMap);
+    void processMultipleRemotePlayerDeckSelect(QList<QPair<int, QPair<QString, QString>>> playerIdDeckMap);
     void processLocalPlayerDeckSelect(PlayerLogic *localPlayer, int playerId, ServerInfo_Player playerInfo);
     void loadDeckForLocalPlayer(PlayerLogic *localPlayer, int playerId, ServerInfo_Player playerInfo);
     void processLocalPlayerReady(int playerId, ServerInfo_Player playerInfo);

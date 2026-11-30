@@ -14,7 +14,6 @@
 #include <QSizePolicy>
 #include <QString>
 #include <QVBoxLayout>
-#include <QVector>
 #include <algorithm>
 #include <libcockatrice/utility/qt_utils.h>
 
@@ -100,7 +99,7 @@ void ManaCurveCategoryWidget::updateDisplay(int minCmc,
         categoryLabel->setFixedWidth(80);
         rowLayout->addWidget(categoryLabel);
 
-        QVector<BarData> catBars;
+        QList<BarData> catBars;
         const auto cmcCounts = qCategoryCounts.value(cat);
         const auto cmcCards = qCategoryCards.value(cat);
 
@@ -108,7 +107,7 @@ void ManaCurveCategoryWidget::updateDisplay(int minCmc,
             int val = cmcCounts.value(cmc, 0);
             QStringList cards = cmcCards.value(cmc);
 
-            QVector<BarSegment> segments;
+            QList<BarSegment> segments;
             if (val > 0) {
                 segments.push_back({cat, val, cards, GameSpecificColors::MTG::colorHelper(cat)});
             }

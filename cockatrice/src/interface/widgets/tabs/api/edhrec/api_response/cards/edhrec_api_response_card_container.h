@@ -13,7 +13,6 @@
 #include <QJsonObject>
 #include <QList>
 #include <QString>
-#include <QVector>
 
 class EdhrecApiResponseCardContainer
 {
@@ -32,7 +31,7 @@ public:
     {
         return description;
     }
-    [[nodiscard]] const QVector<QJsonObject> &getBreadcrumb() const
+    [[nodiscard]] const QList<QJsonObject> &getBreadcrumb() const
     {
         return breadcrumb;
     }
@@ -40,7 +39,7 @@ public:
     {
         return card;
     }
-    [[nodiscard]] const QVector<EdhrecApiResponseCardList> &getCardlists() const
+    [[nodiscard]] const QList<EdhrecApiResponseCardList> &getCardlists() const
     {
         return cardlists;
     }
@@ -55,9 +54,9 @@ public:
 
 private:
     QString description;
-    QVector<QJsonObject> breadcrumb;
+    QList<QJsonObject> breadcrumb;
     EdhrecCommanderApiResponseCommanderDetails card;
-    QVector<EdhrecApiResponseCardList> cardlists;
+    QList<EdhrecApiResponseCardList> cardlists;
     QString keywords;
     QString title;
 };

@@ -39,7 +39,7 @@ public:
         return {};
     }
 
-    void saveSets(const QVector<SetSaveData> & /* data */) override
+    void saveSets(const QList<SetSaveData> & /* data */) override
     {
     }
 };

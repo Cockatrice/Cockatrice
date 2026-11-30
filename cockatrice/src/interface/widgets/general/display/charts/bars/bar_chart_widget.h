@@ -5,7 +5,6 @@
 #include <QList>
 #include <QString>
 #include <QStringList>
-#include <QVector>
 #include <QWidget>
 #include <qtmetamacros.h>
 
@@ -20,7 +19,7 @@ struct BarSegment
 struct BarData
 {
     QString label;
-    QVector<BarSegment> segments;
+    QList<BarSegment> segments;
 };
 
 class BarChartWidget : public QWidget
@@ -29,7 +28,7 @@ class BarChartWidget : public QWidget
 public:
     explicit BarChartWidget(QWidget *parent = nullptr);
 
-    void setBars(const QVector<BarData> &bars);
+    void setBars(const QList<BarData> &bars);
     void setHighest(int h); // global max for scaling
     int barCount() const
     {
@@ -45,7 +44,7 @@ protected:
     void leaveEvent(QEvent *event) override;
 
 private:
-    QVector<BarData> bars;
+    QList<BarData> bars;
     int highest = 1; // global maximum value
 
     int hoveredBar = -1;

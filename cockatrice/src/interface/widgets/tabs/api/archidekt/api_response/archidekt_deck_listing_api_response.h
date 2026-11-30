@@ -6,7 +6,6 @@
 #include <QJsonObject>
 #include <QList>
 #include <QUrl>
-#include <QVector>
 
 class ArchidektDeckListingApiResponse
 {
@@ -14,7 +13,7 @@ class ArchidektDeckListingApiResponse
 public:
     int count;
     QUrl next;
-    QVector<ArchidektApiResponseDeckListingContainer> results;
+    QList<ArchidektApiResponseDeckListingContainer> results;
 
     void fromJson(const QJsonObject &json);
     void debugPrint() const;

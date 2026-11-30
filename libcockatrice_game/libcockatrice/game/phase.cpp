@@ -36,9 +36,9 @@ int Phases::getLastSubphase(int phase)
     }
 }
 
-QVector<int> getSubPhasesEnd()
+QList<int> getSubPhasesEnd()
 {
-    QVector<int> array(Phases::phaseTypesCount);
+    QList<int> array(Phases::phaseTypesCount);
     for (int phaseEnd = Phases::phaseTypesCount - 1; phaseEnd >= 0;) {
         int subPhase = phaseEnd;
         for (; subPhase >= 0 && Phases::phases[phaseEnd].color == Phases::phases[subPhase].color; --subPhase) {
@@ -62,4 +62,4 @@ const Phase Phases::phases[Phases::phaseTypesCount] = {
     {QT_TRANSLATE_NOOP("Phase", "End of Combat"), "red", "end_combat"},
     {QT_TRANSLATE_NOOP("Phase", "Second Main"), "blue", "main_2"},
     {QT_TRANSLATE_NOOP("Phase", "End/Cleanup"), "green", "end_step"}};
-const QVector<int> Phases::subPhasesEnd = getSubPhasesEnd();
+const QList<int> Phases::subPhasesEnd = getSubPhasesEnd();

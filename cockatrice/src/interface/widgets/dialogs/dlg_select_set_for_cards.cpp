@@ -26,6 +26,7 @@
 #include <QImage>
 #include <QLabel>
 #include <QLayoutItem>
+#include <QList>
 #include <QMimeData>
 #include <QModelIndex>
 #include <QMouseEvent>
@@ -46,7 +47,6 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QVariant>
-#include <QVector>
 #include <algorithm>
 #include <functional>
 #include <libcockatrice/card/database/card_database_manager.h>
@@ -231,7 +231,7 @@ void DlgSelectSetForCards::sortSetsByCount()
     QMap<QString, int> setsForCards = getSetsForCards();
 
     // Convert map to a sortable list
-    QVector<QPair<QString, int>> setList;
+    QList<QPair<QString, int>> setList;
     for (auto it = setsForCards.begin(); it != setsForCards.end(); ++it) {
         setList.append(qMakePair(it.key(), it.value()));
     }

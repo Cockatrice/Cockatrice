@@ -14,7 +14,6 @@
 #include <QString>
 #include <QStringList>
 #include <QVBoxLayout>
-#include <QVector>
 #include <QWidget>
 #include <qtmetamacros.h>
 
@@ -62,7 +61,7 @@ public slots:
     virtual void updateCardDisplays();
     virtual void onCardAddition(const QModelIndex &parent, int first, int last);
     virtual void onCardRemoval(const QModelIndex &parent, int first, int last);
-    void onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QVector<int> &roles);
+    void onDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QList<int> &roles);
     void onActiveSortCriteriaChanged(QStringList activeSortCriteria);
     void updateCardCount();
     void resizeEvent(QResizeEvent *event) override;
