@@ -45,6 +45,7 @@ class Event_PlayerPropertiesChanged;
 class Event_Join;
 class Event_GameHostChanged;
 class Event_GameClosed;
+class Event_GameWon;
 class Event_SetActivePlayer;
 class Event_SetActivePhase;
 class Event_GameSay;
@@ -318,6 +319,9 @@ public:
     /** @brief Handle the game being closed by the server. */
     void eventGameClosed(const Event_GameClosed &event, int eventPlayerId, const GameEventContext &context);
 
+    /** @brief Handle a player winning the game. */
+    void eventGameWon(const Event_GameWon &event, int eventPlayerId, const GameEventContext &context);
+
     /** @brief Handle a change of the active player. */
     void eventSetActivePlayer(const Event_SetActivePlayer &event, int eventPlayerId, const GameEventContext &context);
 
@@ -430,6 +434,7 @@ signals:
 
     void gameStopped();
     void gameClosed();
+    void gameWon(int playerId);
     void playerPropertiesChanged(const ServerInfo_PlayerProperties &prop, int playerId);
     void playerJoined(const ServerInfo_PlayerProperties &playerInfo);
     void playerLeft(int leavingPlayerId);
@@ -460,6 +465,7 @@ signals:
     void logTurnReversed(PlayerLogic *player, bool reversed);
     void logTurnOrderChanged(QStringList playerNames, bool randomized);
     void logGameClosed();
+    void logGameWon(PlayerLogic *player);
     void logActivePlayer(PlayerLogic *activePlayer);
     void logActivePhaseChanged(int activePhase);
     void logConcede(int playerId);

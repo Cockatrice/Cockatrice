@@ -41,6 +41,7 @@
 #include "libcockatrice/protocol/pb/serverinfo_playerproperties.pb.h"
 #include "libcockatrice/utility/card_ref.h"
 #include "tab_supervisor.h"
+#include "../../client/sound_engine.h"
 
 #include <QAction>
 #include <QApplication>
@@ -219,6 +220,7 @@ void TabGame::connectToGameEventHandler()
     connect(game->getGameEventHandler(), &GameEventHandler::emitUserEvent, this, &TabGame::emitUserEvent);
     connect(game->getGameEventHandler(), &GameEventHandler::gameStopped, this, &TabGame::stopGame);
     connect(game->getGameEventHandler(), &GameEventHandler::gameClosed, this, &TabGame::closeGame);
+    connect(game->getGameEventHandler(), &GameEventHandler::gameWon, this, &TabGame::onGameWon);
     connect(game->getGameEventHandler(), &GameEventHandler::localPlayerReadyStateChanged, this,
             &TabGame::processLocalPlayerReadyStateChanged);
     connect(game->getGameEventHandler(), &GameEventHandler::localPlayerSideboardLocked, this,
@@ -739,6 +741,20 @@ bool TabGame::leaveGame()
         }
     }
     return true;
+}
+
+/**
+*Verify the local player is the winner and transmit it to the sound engine
+*
+**/
+void TabGame::onGameWon(int winnerId)
+{
+    qDebug() << "TabGame::onGameWon called. winnerId:" << winnerId
+             << "localId:" << game->getPlayerManager()->getLocalPlayerId();
+
+    if (game->getPlayerManager()->isLocalPlayer(winnerId)) {
+        soundEngine->playSound("game_won");
+    }
 }
 
 void TabGame::actSay()
