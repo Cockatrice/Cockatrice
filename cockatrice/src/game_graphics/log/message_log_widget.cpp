@@ -317,8 +317,7 @@ void MessageLogWidget::logMoveCard(PlayerLogic *player,
         (startZoneName == ZoneNames::EXILE && targetZoneName == ZoneNames::EXILE)) {
         if (startZoneName == ZoneNames::HAND && targetZoneName == ZoneNames::HAND) {
             soundEngine->playSound("move_in_hand");
-        } 
-        else if (startZoneName == ZoneNames::TABLE && targetZoneName== ZoneNames::TABLE) {
+        } else if (startZoneName == ZoneNames::TABLE && targetZoneName == ZoneNames::TABLE) {
             soundEngine->playSound("move_in_table");
         }
         return;

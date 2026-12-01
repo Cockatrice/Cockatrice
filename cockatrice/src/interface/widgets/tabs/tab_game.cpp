@@ -4,6 +4,7 @@
 #include "../../../client/settings/shortcuts_settings.h"
 #include "../../../database/interface/settings_card_preference_provider.h"
 #include "../../../game_graphics/board/abstract_card_item.h"
+#include "../../client/sound_engine.h"
 #include "../game_graphics/board/arrow_item.h"
 #include "../game_graphics/board/card_item.h"
 #include "../game_graphics/deckview/deck_view_container.h"
@@ -41,7 +42,6 @@
 #include "libcockatrice/protocol/pb/serverinfo_playerproperties.pb.h"
 #include "libcockatrice/utility/card_ref.h"
 #include "tab_supervisor.h"
-#include "../../client/sound_engine.h"
 
 #include <QAction>
 #include <QApplication>
@@ -744,9 +744,9 @@ bool TabGame::leaveGame()
 }
 
 /**
-*Verify the local player is the winner and transmit it to the sound engine
-*
-**/
+!  *Verify the local player is the winner and transmit it to the sound engine
+!  *
+!  **/
 void TabGame::onGameWon(int winnerId)
 {
     if (game->getPlayerManager()->isLocalPlayer(winnerId)) {

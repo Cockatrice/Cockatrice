@@ -192,7 +192,6 @@ private slots:
 
     void onGameWon(int winnerId);
 
-
 protected slots:
     void closeEvent(QCloseEvent *event) override;
 

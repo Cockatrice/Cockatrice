@@ -1,5 +1,6 @@
 #include "sound_engine.h"
 
+#include "../client/sound_engine.h"
 #include "settings/cache_settings.h"
 
 #include <QApplication>
@@ -14,7 +15,6 @@
 #include <QUrl>
 #include <QtGlobal>
 #include <libcockatrice/settings/sound_settings.h>
-#include "../client/sound_engine.h"
 
 #define DEFAULT_THEME_NAME "Default"
 #define TEST_SOUND_FILENAME "player_join"
@@ -145,14 +145,13 @@ void SoundEngine::themeChangedSlot()
     static const QStringList fileNames = {
         // Phases
         "untap_step", "upkeep_step", "draw_step", "main_1", "start_combat", "attack_step", "block_step", "damage_step",
-        "end_combat", "main_2", "end_step",
-        "end_combat", "main_2", "end_step",
+        "end_combat", "main_2", "end_step", "end_combat", "main_2", "end_step",
         // Game Actions
         "draw_card", "play_card", "tap_card", "untap_card", "shuffle", "roll_dice", "life_change", "flip_card",
         "create_token", "put_in_graveyard", "exile_card", "life_increase", "life_decrease", "from_sideboard",
         "select_card", "deselect_card", "move_in_hand", "move_in_table",
         // Player
-        "player_join", "player_leave", "player_disconnect", "player_reconnect", "player_concede","game_won",
+        "player_join", "player_leave", "player_disconnect", "player_reconnect", "player_concede", "game_won",
         // Spectator
         "spectator_join", "spectator_leave",
         // Buddy
