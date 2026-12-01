@@ -66,6 +66,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QtGlobal>
+#include <algorithm>
 #include <libcockatrice/card/database/card_database_manager.h>
 #include <libcockatrice/game/abstract_game.h>
 #include <libcockatrice/game/game.h>
