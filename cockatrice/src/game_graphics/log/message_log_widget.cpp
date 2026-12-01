@@ -69,12 +69,6 @@ MessageLogWidget::getFromStr(CardZoneLogic *zone, QString cardName, int position
         fromStr = tr("from their graveyard");
     } else if (zoneName == ZoneNames::EXILE) {
         fromStr = tr("from exile");
-        soundEngine->playSound("put_in_graveyard");
-        fromStr = tr(" from their graveyard");
-    } else if (zoneName == ZoneNames::EXILE) {
-        soundEngine->playSound("exile_card");
-        fromStr = tr(" from exile");
->>>>>>> ce745e207 (sauvegarde modif sound)
     } else if (zoneName == ZoneNames::HAND) {
         fromStr = tr("from their hand");
     } else if (zoneName == ZoneNames::DECK) {
