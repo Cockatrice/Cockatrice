@@ -749,9 +749,6 @@ bool TabGame::leaveGame()
 **/
 void TabGame::onGameWon(int winnerId)
 {
-    qDebug() << "TabGame::onGameWon called. winnerId:" << winnerId
-             << "localId:" << game->getPlayerManager()->getLocalPlayerId();
-
     if (game->getPlayerManager()->isLocalPlayer(winnerId)) {
         soundEngine->playSound("game_won");
     }
