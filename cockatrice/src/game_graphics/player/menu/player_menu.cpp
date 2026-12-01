@@ -148,7 +148,7 @@ void PlayerMenu::refreshShortcuts()
 {
     if (shortcutsActive) {
         // Judges get access to every player's menus but only want shortcuts to be set for their own.
-        if (player->getLogic()->isControllable() && !player->getLogic()->getPlayerInfo()->getLocal()) {
+        if (player->getLogic()->isControllableAsJudge()) {
             setShortcutsInactive();
         } else {
             setShortcutsActive();
