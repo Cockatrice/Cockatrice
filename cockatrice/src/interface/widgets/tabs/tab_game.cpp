@@ -1004,8 +1004,8 @@ void TabGame::assignZoneIdForPlayer(PlayerLogic *newPlayer, int playerId)
     }
 
     // Loop for each player, the idea is to have one assigned zone for each non-spectator player
+    const auto &players = game->getPlayerManager()->getPlayers();
     for (int i = 1; i <= game->getPlayerManager()->getPlayerCount(); ++i) {
-        auto players = game->getPlayerManager()->getPlayers();
         bool zoneIdTaken =
             std::any_of(players.cbegin(), players.cend(), [i](const auto &player) { return player->getZoneId() == i; });
         if (!zoneIdTaken) {
