@@ -223,7 +223,7 @@ void DeckSyncManager::onListFinished(const Response &response, const CommandCont
     // that was re-created), not that every deck was just deleted. Obeying that
     // listing would remove the whole collection, so removals are held back.
     bool sidecarHasRemoteRows = false;
-    // The records as they were before this run starts mutating them; only used to
+    // The records as they were before this run starts mutating them. Only used to
     // judge whether an empty listing is credible.
     const QMap<QString, DeckSyncRecord> sidecarAtStart = sidecar.records();
     for (auto rit = sidecarAtStart.begin(); rit != sidecarAtStart.end(); ++rit) {
@@ -357,7 +357,7 @@ void DeckSyncManager::onListFinished(const Response &response, const CommandCont
                 if (remoteStateLost) {
                     // The listing is empty although this deck was uploaded, so the
                     // row is not known to be deleted, only missing. Keep the file
-                    // and the record; re-uploading it blind could duplicate the
+                    // and the record. Re-uploading it blind could duplicate the
                     // deck once the real listing returns.
                     heldBackRemovals = true;
                     ++skippedCount;
