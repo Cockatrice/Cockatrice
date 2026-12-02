@@ -34,7 +34,7 @@ public:
 
     explicit DeckSyncSidecar(const QString &_filePath);
 
-    /** @brief Loads records; a missing file loads as empty and returns true. */
+    /** @brief Loads records. A missing file loads as empty and returns true. */
     bool load();
     /** @brief Stores records, creating parent folders as needed. */
     bool save() const;

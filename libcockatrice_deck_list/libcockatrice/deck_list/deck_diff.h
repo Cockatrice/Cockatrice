@@ -43,7 +43,7 @@ struct DeckDiffResult
  * @namespace DeckDiff
  * @brief Pure card-count diff and three-way merge for deck sync.
  *
- * Compares card names and copy counts per zone only; a merged deck keeps
+ * Compares card names and copy counts per zone only. A merged deck keeps
  * base printings for existing cards and carries the changed side's printing
  * for newly added cards.
  */
@@ -62,8 +62,8 @@ bool canAutoMerge(const DeckDiffResult &localChanges, const DeckDiffResult &remo
  * diff() against baseDeck. Stale or foreign change sets silently
  * resurrect or delete cards.
  *
- * Counts are clamped at zero. On overlapping keys the remote change wins;
- * callers offer this result as "Use Merge" only when canAutoMerge is true.
+ * Counts are clamped at zero. On overlapping keys the remote change wins.
+ * Callers offer this result as "Use Merge" only when canAutoMerge is true.
  * Metadata and sideboard plans come from baseDeck.
  */
 DeckList merge(const DeckList &baseDeck, const DeckDiffResult &localChanges, const DeckDiffResult &remoteChanges);
