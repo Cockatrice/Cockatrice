@@ -111,6 +111,13 @@ public:
     DeckFileWriteResult
     updateDeckFile(int deckId, int userId, const DeckFileData &data, bool updateVisibility) override;
     DeckStorageResult deleteDeckFile(int deckId, int userId) override;
+    bool getDeckFileSync(int deckId, int userId, DeckListFileRecord &file) override;
+    bool storeDeckVersion(int deckId,
+                          const QString &content,
+                          const QString &hash,
+                          const QString &clientId,
+                          int maxVersions) override;
+    bool hasDeckVersion(int deckId, const QString &hash) override;
     QMap<QString, ServerInfo_User> getBuddyList(const QString &name) override;
     QMap<QString, ServerInfo_User> getIgnoreList(const QString &name) override;
     bool isInBuddyList(const QString &whoseList, const QString &who) override;

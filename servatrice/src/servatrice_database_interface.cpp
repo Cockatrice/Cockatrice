@@ -1243,6 +1243,73 @@ Servatrice_DatabaseInterface::DeckStorageResult Servatrice_DatabaseInterface::de
     return DeckStorageResult::Ok;
 }
 
+bool Servatrice_DatabaseInterface::getDeckFileSync(int deckId, int userId, DeckListFileRecord &file)
+{
+    QSqlQuery *query = prepareQuery("select guid, hash, last_modified from {prefix}_decklist_files where id = :id and "
+                                    "id_user = :id_user");
+    query->bindValue(":id", deckId);
+    query->bindValue(":id_user", userId);
+    if (!execSqlQuery(query) || !query->next()) {
+        return false;
+    }
+
+    file.id = deckId;
+    file.guid = query->value(0).toString();
+    file.hash = query->value(1).toString();
+    const QDateTime lastModified = query->value(2).toDateTime();
+    if (lastModified.isValid()) {
+        file.lastModified = lastModified.toSecsSinceEpoch();
+    }
+    return true;
+}
+
+bool Servatrice_DatabaseInterface::storeDeckVersion(int deckId,
+                                                    const QString &content,
+                                                    const QString &hash,
+                                                    const QString &clientId,
+                                                    int maxVersions)
+{
+    QSqlQuery *maxQuery =
+        prepareQuery("select coalesce(max(version_no), 0) from {prefix}_deck_versions where deck_id = :deck_id");
+    maxQuery->bindValue(":deck_id", deckId);
+    if (!execSqlQuery(maxQuery) || !maxQuery->next()) {
+        return false;
+    }
+    const int nextVersion = maxQuery->value(0).toInt() + 1;
+
+    QSqlQuery *insertQuery =
+        prepareQuery("insert into {prefix}_deck_versions (deck_id, version_no, content, hash, "
+                     "created_at, created_by_clientid) values(:deck_id, :version_no, :content, :hash, "
+                     "NOW(), :created_by_clientid)");
+    insertQuery->bindValue(":deck_id", deckId);
+    insertQuery->bindValue(":version_no", nextVersion);
+    insertQuery->bindValue(":content", content);
+    insertQuery->bindValue(":hash", hash);
+    insertQuery->bindValue(":created_by_clientid", clientId);
+    if (!execSqlQuery(insertQuery)) {
+        return false;
+    }
+
+    QSqlQuery *pruneQuery = prepareQuery("delete from {prefix}_deck_versions where deck_id = :deck_id "
+                                         "and version_no <= :min_kept_version");
+    pruneQuery->bindValue(":deck_id", deckId);
+    pruneQuery->bindValue(":min_kept_version", nextVersion - maxVersions);
+    execSqlQuery(pruneQuery);
+    return true;
+}
+
+bool Servatrice_DatabaseInterface::hasDeckVersion(int deckId, const QString &hash)
+{
+    QSqlQuery *query =
+        prepareQuery("select count(*) from {prefix}_deck_versions where deck_id = :deck_id and hash = :hash");
+    query->bindValue(":deck_id", deckId);
+    query->bindValue(":hash", hash);
+    if (!execSqlQuery(query) || !query->next()) {
+        return false;
+    }
+    return query->value(0).toInt() > 0;
+}
+
 void Servatrice_DatabaseInterface::deleteDeckFolder(int folderId)
 {
     deleteDeckFolderTree(folderId);
