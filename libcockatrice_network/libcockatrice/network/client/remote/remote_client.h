@@ -19,6 +19,7 @@
 #include <QTcpSocket>
 #include <QWebSocket>
 #include <QtGlobal>
+#include <libcockatrice/utility/socket_frame_decoder.h>
 #include <qtmetamacros.h>
 
 class Event_ConnectionClosed;
@@ -131,10 +132,9 @@ private:
     /** @brief Monotonic time of the last inbound data; invalid until the transport connects. */
     QElapsedTimer sinceLastData;
     QByteArray inputBuffer;
-    bool messageInProgress;
+    SocketFrameDecoder frameDecoder;
     bool handshakeStarted;
     bool usingWebSocket;
-    int messageLength;
     QTimer *timer;
     QTcpSocket *socket;
     QWebSocket *websocket;
