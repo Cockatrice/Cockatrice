@@ -453,7 +453,7 @@ void MainWindow::retranslateUi()
     aAbout->setText(tr("&About Cockatrice"));
     aTips->setText(tr("&Tip of the Day"));
     aCheckCardUpdates->setText(tr("Check for Card Updates..."));
-    aCheckCardUpdatesBackground->setText(tr("Run Card Update in Background"));
+    aCheckCardUpdatesBackground->setText(tr("Run Card Updates in Background"));
     aStatusBar->setText(tr("Show Status Bar"));
     aViewLog->setText(tr("View &Debug Log"));
     aOpenSettingsFolder->setText(tr("Open Settings Folder"));
