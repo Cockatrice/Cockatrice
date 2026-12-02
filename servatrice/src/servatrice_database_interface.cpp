@@ -1344,6 +1344,38 @@ bool Servatrice_DatabaseInterface::hasDeckVersion(int deckId, const QString &has
     return query->value(0).toInt() > 0;
 }
 
+bool Servatrice_DatabaseInterface::getDeckSyncChanges(int userId,
+                                                      qint64 sinceSecs,
+                                                      QList<DeckSyncChangeRecord> &changes)
+{
+    QSqlQuery *query = prepareQuery("select id, guid, hash, last_modified, deleted from {prefix}_decklist_files "
+                                    "where id_user = :id_user and last_modified >= FROM_UNIXTIME(:since)");
+    query->bindValue(":id_user", userId);
+    query->bindValue(":since", sinceSecs);
+    if (!execSqlQuery(query)) {
+        return false;
+    }
+    while (query->next()) {
+        const QDateTime lastModified = query->value(3).toDateTime();
+        changes.append(
+            DeckSyncChangeRecord{.deckId = query->value(0).toInt(),
+                                 .guid = query->value(1).toString(),
+                                 .hash = query->value(2).toString(),
+                                 .lastModified = lastModified.isValid() ? lastModified.toSecsSinceEpoch() : 0,
+                                 .deleted = query->value(4).toBool()});
+    }
+    return true;
+}
+
+qint64 Servatrice_DatabaseInterface::getServerTime()
+{
+    QSqlQuery *query = prepareQuery("select unix_timestamp(now())");
+    if (!execSqlQuery(query) || !query->next()) {
+        return -1;
+    }
+    return query->value(0).toLongLong();
+}
+
 void Servatrice_DatabaseInterface::deleteDeckFolder(int folderId)
 {
     deleteDeckFolderTree(folderId);
