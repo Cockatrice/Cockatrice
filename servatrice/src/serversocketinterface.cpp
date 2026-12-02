@@ -907,34 +907,8 @@ QString sanitizeColorIdentity(const QString &colorIdentity)
 
 bool AbstractServerSocketInterface::storeDeckVersion(int deckId, const QString &content, const QString &hash)
 {
-    QSqlQuery *maxQuery =
-        sqlInterface->prepareQuery("select coalesce(max(version_no), 0) from {prefix}_deck_versions where deck_id = "
-                                   ":deck_id");
-    maxQuery->bindValue(":deck_id", deckId);
-    if (!sqlInterface->execSqlQuery(maxQuery) || !maxQuery->next()) {
-        return false;
-    }
-    const int nextVersion = maxQuery->value(0).toInt() + 1;
-
-    QSqlQuery *insertQuery =
-        sqlInterface->prepareQuery("insert into {prefix}_deck_versions (deck_id, version_no, content, hash, "
-                                   "created_at, created_by_clientid) values(:deck_id, :version_no, :content, :hash, "
-                                   "NOW(), :created_by_clientid)");
-    insertQuery->bindValue(":deck_id", deckId);
-    insertQuery->bindValue(":version_no", nextVersion);
-    insertQuery->bindValue(":content", content);
-    insertQuery->bindValue(":hash", hash);
-    insertQuery->bindValue(":created_by_clientid", QString::fromStdString(userInfo->clientid()));
-    if (!sqlInterface->execSqlQuery(insertQuery)) {
-        return false;
-    }
-
-    QSqlQuery *pruneQuery = sqlInterface->prepareQuery("delete from {prefix}_deck_versions where deck_id = :deck_id "
-                                                       "and version_no <= :min_kept_version");
-    pruneQuery->bindValue(":deck_id", deckId);
-    pruneQuery->bindValue(":min_kept_version", nextVersion - servatrice->getDeckSyncMaxVersions());
-    sqlInterface->execSqlQuery(pruneQuery);
-    return true;
+    return databaseInterface->storeDeckVersion(deckId, content, hash, QString::fromStdString(userInfo->clientid()),
+                                               servatrice->getDeckSyncMaxVersions());
 }
 
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckUpload(const Command_DeckUpload &cmd,
@@ -1018,15 +992,8 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckUpload(const Comman
         } else {
             // Self-heal a version gap left by an earlier failed version write:
             // a same-content re-upload must still leave a version behind.
-            QSqlQuery *versionQuery =
-                sqlInterface->prepareQuery("select count(*) from {prefix}_deck_versions where deck_id = :deck_id and "
-                                           "hash = :hash");
-            versionQuery->bindValue(":deck_id", cmd.deck_id());
-            versionQuery->bindValue(":hash", deckHash);
-            if (!sqlInterface->execSqlQuery(versionQuery) || !versionQuery->next()) {
-                return Response::RespContextError;
-            }
-            if (versionQuery->value(0).toInt() == 0 && !storeDeckVersion(cmd.deck_id(), deckStr, deckHash)) {
+            if (!databaseInterface->hasDeckVersion(cmd.deck_id(), deckHash) &&
+                !storeDeckVersion(cmd.deck_id(), deckStr, deckHash)) {
                 return Response::RespContextError;
             }
         }
@@ -1064,24 +1031,17 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckDownload(const Comm
     const QString deckNative = deck->writeToString_Native();
     delete deck;
 
-    QSqlQuery *syncQuery =
-        sqlInterface->prepareQuery("select guid, hash, last_modified from {prefix}_decklist_files where id = :id and "
-                                   "id_user = :id_user");
-    syncQuery->bindValue(":id", cmd.deck_id());
-    syncQuery->bindValue(":id_user", userInfo->id());
-    if (!sqlInterface->execSqlQuery(syncQuery)) {
+    Server_DatabaseInterface::DeckListFileRecord syncRecord;
+    if (!databaseInterface->getDeckFileSync(cmd.deck_id(), userInfo->id(), syncRecord)) {
         return Response::RespContextError;
     }
 
     Response_DeckDownload *re = new Response_DeckDownload;
     re->set_deck(deckNative.toStdString());
-    if (syncQuery->next()) {
-        re->set_guid(syncQuery->value(0).toString().toStdString());
-        re->set_hash(syncQuery->value(1).toString().toStdString());
-        const QDateTime lastModified = syncQuery->value(2).toDateTime();
-        if (lastModified.isValid()) {
-            re->set_last_modified(lastModified.toSecsSinceEpoch());
-        }
+    re->set_guid(syncRecord.guid.toStdString());
+    re->set_hash(syncRecord.hash.toStdString());
+    if (syncRecord.lastModified > 0) {
+        re->set_last_modified(syncRecord.lastModified);
     }
     rc.setResponseExtension(re);
 

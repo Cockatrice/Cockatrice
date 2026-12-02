@@ -287,6 +287,25 @@ public:
     {
         return DeckStorageResult::Failed;
     }
+    /** @brief Sync fields of one deck file, filling only guid, hash and lastModified. */
+    virtual bool getDeckFileSync(int /* deckId */, int /* userId */, DeckListFileRecord & /* file */)
+    {
+        return false;
+    }
+    /** @brief Append a content version for a deck and prune all but the newest @p maxVersions. */
+    virtual bool storeDeckVersion(int /* deckId */,
+                                  const QString & /* content */,
+                                  const QString & /* hash */,
+                                  const QString & /* clientId */,
+                                  int /* maxVersions */)
+    {
+        return false;
+    }
+    /** @brief Whether a deck already has a version row with this content hash. */
+    virtual bool hasDeckVersion(int /* deckId */, const QString & /* hash */)
+    {
+        return false;
+    }
     /** @brief Metadata of a single deck inside a temporary deck share bundle. */
     struct DeckShareItemRecord
     {
