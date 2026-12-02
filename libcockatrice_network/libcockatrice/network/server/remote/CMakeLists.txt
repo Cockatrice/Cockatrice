@@ -23,6 +23,7 @@ set(HEADERS
     server_response_containers.h
     server_room.h
     serverinfo_user_container.h
+    session_auth_state.h
 )
 
 add_library(
