@@ -330,6 +330,20 @@ public:
     {
         return -1;
     }
+    /** @brief One stored version of a deck. */
+    struct DeckVersionRecord
+    {
+        int versionNo = 0;
+        qint64 createdAt = 0;
+        QString clientId;
+        QString hash;
+        QString content;
+    };
+    /** @brief Fills a deck's versions, newest first, up to @p limit. */
+    virtual bool getDeckVersions(int /* deckId */, int /* limit */, QList<DeckVersionRecord> & /* versions */)
+    {
+        return false;
+    }
     /** @brief Metadata of a single deck inside a temporary deck share bundle. */
     struct DeckShareItemRecord
     {
