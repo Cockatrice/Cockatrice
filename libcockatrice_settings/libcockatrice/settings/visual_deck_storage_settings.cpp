@@ -177,6 +177,11 @@ bool VisualDeckStorageSettings::getVisualDeckStorageSelectionAnimation() const
     return getValue("selectionAnimation", "interface", "visualDeckStorage", true).toBool();
 }
 
+int VisualDeckStorageSettings::getVisualDeckStorageDeckPreviewStyle() const
+{
+    return getValue("deckPreviewStyle", "interface", "visualDeckStorage", DeckPreviewStyleBox).toInt();
+}
+
 bool VisualDeckStorageSettings::getVisualDatabaseDisplayFilterToMostRecentSetsEnabled() const
 {
     return getValue("filterToMostRecentSetsEnabled", "interface", "visualDatabaseDisplay", false).toBool();
@@ -275,6 +280,12 @@ void VisualDeckStorageSettings::setVisualDeckStorageSelectionAnimation(bool enab
 {
     setValue(enabled, "selectionAnimation", "interface", "visualDeckStorage");
     emit visualDeckStorageSelectionAnimationChanged(enabled);
+}
+
+void VisualDeckStorageSettings::setVisualDeckStorageDeckPreviewStyle(int style)
+{
+    setValue(style, "deckPreviewStyle", "interface", "visualDeckStorage");
+    emit visualDeckStorageDeckPreviewStyleChanged(style);
 }
 
 void VisualDeckStorageSettings::setVisualDatabaseDisplayFilterToMostRecentSetsEnabled(bool _enabled)

@@ -45,6 +45,9 @@ public:
 
     VisualDeckStorageTagFilterWidget *tagFilterWidget;
     bool deckPreviewSelectionAnimationEnabled;
+    /// The deck preview style (a VisualDeckStorageSettings::DeckPreviewStyle value)
+    /// the previews are built with; pushed down on change.
+    int deckPreviewStyle;
 
     [[nodiscard]] const VisualDeckStorageQuickSettingsWidget *settings() const;
     [[nodiscard]] VisualDeckStorageModel *model() const
@@ -64,6 +67,7 @@ public slots:
     void updateShowFolders(bool enabled);
     void updateTagsVisibility(bool visible);
     void updateSelectionAnimationEnabled(bool enabled);
+    void updateDeckPreviewStyle(int style);
     void updateSortOrder();
     void updateTagFilter();
     void updateColorFilter();

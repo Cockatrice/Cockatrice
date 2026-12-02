@@ -9,6 +9,7 @@
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QSignalBlocker>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <QWidget>
@@ -245,6 +246,22 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
             &SettingsCache::instance().visualDeckStorage(),
             &VisualDeckStorageSettings::setVisualDeckStorageSelectionAnimation);
 
+    // How a deck is drawn. The quick settings menu writes the same key, so the page
+    // follows the setting instead of assuming it is the only writer.
+    visualDeckStorageDeckPreviewStyleSelector.addItem(""); // these will be set in retranslateUI
+    visualDeckStorageDeckPreviewStyleSelector.addItem("");
+    visualDeckStorageDeckPreviewStyleSelector.setItemData(0, VisualDeckStorageSettings::DeckPreviewStyleBox);
+    visualDeckStorageDeckPreviewStyleSelector.setItemData(1, VisualDeckStorageSettings::DeckPreviewStyleBanner);
+    syncDeckPreviewStyleSelector(SettingsCache::instance().visualDeckStorage().getVisualDeckStorageDeckPreviewStyle());
+    connect(&visualDeckStorageDeckPreviewStyleSelector, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int index) {
+                SettingsCache::instance().visualDeckStorage().setVisualDeckStorageDeckPreviewStyle(
+                    visualDeckStorageDeckPreviewStyleSelector.itemData(index).toInt());
+            });
+    connect(&SettingsCache::instance().visualDeckStorage(),
+            &VisualDeckStorageSettings::visualDeckStorageDeckPreviewStyleChanged, this,
+            &UserInterfaceSettingsPage::syncDeckPreviewStyleSelector);
+
     visualDeckStoragePromptForConversionSelector.addItem(""); // these will be set in retranslateUI
     visualDeckStoragePromptForConversionSelector.addItem("");
     visualDeckStoragePromptForConversionSelector.addItem("");
@@ -331,16 +348,18 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     deckEditorGrid->addWidget(&visualDeckEditorShowCardCountsCheckBox, 1, 0);
     deckEditorGrid->addWidget(&visualDeckStorageInGameCheckBox, 2, 0);
     deckEditorGrid->addWidget(&visualDeckStorageSelectionAnimationCheckBox, 3, 0);
-    deckEditorGrid->addWidget(&visualDeckStoragePromptForConversionLabel, 4, 0);
-    deckEditorGrid->addWidget(&visualDeckStoragePromptForConversionSelector, 4, 1);
-    deckEditorGrid->addWidget(&defaultDeckEditorTypeLabel, 5, 0);
-    deckEditorGrid->addWidget(&defaultDeckEditorTypeSelector, 5, 1);
-    deckEditorGrid->addWidget(&vdeStartupTabLabel, 6, 0);
-    deckEditorGrid->addWidget(&vdeStartupTabSelector, 6, 1);
-    deckEditorGrid->addWidget(&commanderSpellbookIntegrationEnabledLabel, 7, 0);
-    deckEditorGrid->addWidget(&commanderSpellbookIntegrationEnabledSelector, 7, 1);
-    deckEditorGrid->addWidget(labelWidget, 8, 0);
-    deckEditorGrid->addWidget(&commanderSpellbookIntegrationBracketNamingSelector, 8, 1);
+    deckEditorGrid->addWidget(&visualDeckStorageDeckPreviewStyleLabel, 4, 0);
+    deckEditorGrid->addWidget(&visualDeckStorageDeckPreviewStyleSelector, 4, 1);
+    deckEditorGrid->addWidget(&visualDeckStoragePromptForConversionLabel, 5, 0);
+    deckEditorGrid->addWidget(&visualDeckStoragePromptForConversionSelector, 5, 1);
+    deckEditorGrid->addWidget(&defaultDeckEditorTypeLabel, 6, 0);
+    deckEditorGrid->addWidget(&defaultDeckEditorTypeSelector, 6, 1);
+    deckEditorGrid->addWidget(&vdeStartupTabLabel, 7, 0);
+    deckEditorGrid->addWidget(&vdeStartupTabSelector, 7, 1);
+    deckEditorGrid->addWidget(&commanderSpellbookIntegrationEnabledLabel, 8, 0);
+    deckEditorGrid->addWidget(&commanderSpellbookIntegrationEnabledSelector, 8, 1);
+    deckEditorGrid->addWidget(labelWidget, 9, 0);
+    deckEditorGrid->addWidget(&commanderSpellbookIntegrationBracketNamingSelector, 9, 1);
 
     deckEditorGroupBox = new QGroupBox;
     deckEditorGroupBox->setLayout(deckEditorGrid);
@@ -449,6 +468,19 @@ void UserInterfaceSettingsPage::updateHoverPanelUiState()
     hoverWheelNoteLabel.setVisible(wheelBound);
 }
 
+void UserInterfaceSettingsPage::syncDeckPreviewStyleSelector(int style)
+{
+    // The quick settings menu writes the same key; select the matching item without
+    // echoing the write back through the setter.
+    const QSignalBlocker blocker(visualDeckStorageDeckPreviewStyleSelector);
+    for (int i = 0; i < visualDeckStorageDeckPreviewStyleSelector.count(); ++i) {
+        if (visualDeckStorageDeckPreviewStyleSelector.itemData(i).toInt() == style) {
+            visualDeckStorageDeckPreviewStyleSelector.setCurrentIndex(i);
+            return;
+        }
+    }
+}
+
 void UserInterfaceSettingsPage::retranslateUi()
 {
     generalGroupBox->setTitle(tr("General interface settings"));
@@ -499,6 +531,12 @@ void UserInterfaceSettingsPage::retranslateUi()
     visualDeckEditorShowCardCountsCheckBox.setText(tr("Show card counts in Visual Deck Editor"));
     visualDeckStorageInGameCheckBox.setText(tr("Use visual deck storage in game lobby"));
     visualDeckStorageSelectionAnimationCheckBox.setText(tr("Use selection animation for Visual Deck Storage"));
+    visualDeckStorageDeckPreviewStyleLabel.setText(tr("Deck preview style"));
+    visualDeckStorageDeckPreviewStyleSelector.setItemText(0, tr("Deck box"));
+    visualDeckStorageDeckPreviewStyleSelector.setItemText(1, tr("Banner (name over art)"));
+    visualDeckStorageDeckPreviewStyleSelector.setToolTip(
+        tr("Deck box: the deck name and card count sit on a lid above the artwork. "
+           "Banner (name over art): the deck name is painted over the artwork."));
     visualDeckStoragePromptForConversionLabel.setText(
         tr("When adding a tag in the visual deck storage to a .txt deck:"));
     visualDeckStoragePromptForConversionSelector.setItemText(visualDeckStoragePromptForConversionIndexNone,

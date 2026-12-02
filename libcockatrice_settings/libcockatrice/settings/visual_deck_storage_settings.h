@@ -16,6 +16,16 @@ class VisualDeckStorageSettings : public SettingsManager, public IVisualDeckStor
     friend class SettingsCache;
 
 public:
+    /// How a deck is drawn in the visual deck storage. Stored as int; the values
+    /// are the serialization contract, so never reorder or renumber.
+    enum DeckPreviewStyle
+    {
+        /// A box with a lid carrying the deck name and mainboard count.
+        DeckPreviewStyleBox = 0,
+        /// The banner card with the deck name painted over the art.
+        DeckPreviewStyleBanner = 1
+    };
+
     [[nodiscard]] int getVisualDeckStorageSortingOrder() const override;
     [[nodiscard]] bool getVisualDeckStorageShowFolders() const override;
     [[nodiscard]] bool getVisualDeckStorageShowTagFilter() const override;
@@ -32,6 +42,8 @@ public:
     [[nodiscard]] bool getVisualDeckStorageAlwaysConvert() const override;
     [[nodiscard]] bool getVisualDeckStorageInGame() const override;
     [[nodiscard]] bool getVisualDeckStorageSelectionAnimation() const override;
+    /// How each deck is drawn (a DeckPreviewStyle value).
+    [[nodiscard]] int getVisualDeckStorageDeckPreviewStyle() const;
     [[nodiscard]] bool getVisualDatabaseDisplayFilterToMostRecentSetsEnabled() const override;
     [[nodiscard]] int getVisualDatabaseDisplayFilterToMostRecentSetsAmount() const override;
 
@@ -51,6 +63,7 @@ public:
     void setVisualDeckStorageAlwaysConvert(bool _always);
     void setVisualDeckStorageInGame(bool enabled);
     void setVisualDeckStorageSelectionAnimation(bool enabled);
+    void setVisualDeckStorageDeckPreviewStyle(int style);
     void setVisualDatabaseDisplayFilterToMostRecentSetsEnabled(bool _enabled);
     void setVisualDatabaseDisplayFilterToMostRecentSetsAmount(int _amount);
 
@@ -65,6 +78,7 @@ signals:
     void visualDeckStorageUnusedColorIdentitiesOpacityChanged(bool value);
     void visualDeckStorageInGameChanged(bool enabled);
     void visualDeckStorageSelectionAnimationChanged(bool enabled);
+    void visualDeckStorageDeckPreviewStyleChanged(int style);
     void visualDatabaseDisplayFilterToMostRecentSetsEnabledChanged(bool enabled);
     void visualDatabaseDisplayFilterToMostRecentSetsAmountChanged(int amount);
 

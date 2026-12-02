@@ -98,6 +98,11 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
             &VisualDeckStorageSettings::visualDeckStorageSelectionAnimationChanged, this,
             &VisualDeckStorageWidget::updateSelectionAnimationEnabled);
 
+    deckPreviewStyle = SettingsCache::instance().visualDeckStorage().getVisualDeckStorageDeckPreviewStyle();
+    connect(&SettingsCache::instance().visualDeckStorage(),
+            &VisualDeckStorageSettings::visualDeckStorageDeckPreviewStyleChanged, this,
+            &VisualDeckStorageWidget::updateDeckPreviewStyle);
+
     // deck area
     scrollArea = QtUtils::makeScrollArea(this);
 
@@ -368,4 +373,32 @@ void VisualDeckStorageWidget::updateTagsVisibility(const bool visible)
 void VisualDeckStorageWidget::updateSelectionAnimationEnabled(const bool enabled)
 {
     deckPreviewSelectionAnimationEnabled = enabled;
+
+    // Pushed down the tree instead of every preview subscribing to the setting, so a
+    // folder of a thousand decks costs one connection. Previews created later read the
+    // flag when they are constructed.
+    if (folderWidget == nullptr) {
+        return;
+    }
+
+    const auto previews = folderWidget->findChildren<DeckPreviewWidget *>();
+    for (DeckPreviewWidget *preview : previews) {
+        preview->setSelectionAnimationEnabled(enabled);
+    }
+}
+
+void VisualDeckStorageWidget::updateDeckPreviewStyle(const int style)
+{
+    deckPreviewStyle = style;
+
+    // Same push-down as the animation flag: one connection for the whole tree, and a
+    // preview created later reads the value from this widget when it is constructed.
+    if (folderWidget == nullptr) {
+        return;
+    }
+
+    const auto previews = folderWidget->findChildren<DeckPreviewWidget *>();
+    for (DeckPreviewWidget *preview : previews) {
+        preview->setDeckPreviewStyle(style);
+    }
 }

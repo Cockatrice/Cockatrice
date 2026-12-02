@@ -819,6 +819,21 @@ TEST_F(SettingsDefaultsTest, VisualDeckStorage_ShowUploadTime_SetAndGet)
     ASSERT_EQ(s.getVisualDeckStorageShowUploadTime(), false);
 }
 
+TEST_F(SettingsDefaultsTest, VisualDeckStorage_DeckPreviewStyle_Default)
+{
+    VisualDeckStorageSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getVisualDeckStorageDeckPreviewStyle(), VisualDeckStorageSettings::DeckPreviewStyleBox);
+}
+
+TEST_F(SettingsDefaultsTest, VisualDeckStorage_DeckPreviewStyle_SetAndGet)
+{
+    VisualDeckStorageSettings s(settingsPath, nullptr);
+    s.setVisualDeckStorageDeckPreviewStyle(VisualDeckStorageSettings::DeckPreviewStyleBanner);
+    ASSERT_EQ(s.getVisualDeckStorageDeckPreviewStyle(), VisualDeckStorageSettings::DeckPreviewStyleBanner);
+    s.setVisualDeckStorageDeckPreviewStyle(VisualDeckStorageSettings::DeckPreviewStyleBox);
+    ASSERT_EQ(s.getVisualDeckStorageDeckPreviewStyle(), VisualDeckStorageSettings::DeckPreviewStyleBox);
+}
+
 TEST_F(SettingsDefaultsTest, Paths_AppDirWarningAcknowledged_Default)
 {
     PathsSettings s(settingsPath, nullptr);

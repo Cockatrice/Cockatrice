@@ -36,6 +36,9 @@ class VisualDeckStorageQuickSettingsWidget : public SettingsButtonWidget
     QLabel *deckPreviewTooltipLabel;
     QComboBox *deckPreviewTooltipComboBox;
     QWidget *deckPreviewTooltipWidget;
+    QLabel *deckPreviewStyleLabel;
+    QComboBox *deckPreviewStyleComboBox;
+    QWidget *deckPreviewStyleWidget;
     CardSizeWidget *cardSizeWidget;
 
 public:
@@ -61,6 +64,14 @@ public:
     void setPublicDecksMode(bool enabled);
 
     void retranslateUi();
+
+    /**
+     * @brief Selects the combo item matching @p style without writing the setting back.
+     *
+     * The page in the settings dialog writes the same key, so this menu has to follow
+     * the setting rather than assume it is the only writer.
+     */
+    void syncDeckPreviewStyleSelector(int style);
 
     [[nodiscard]] bool getShowFolders() const;
     [[nodiscard]] bool getDrawUnusedColorIdentities() const;

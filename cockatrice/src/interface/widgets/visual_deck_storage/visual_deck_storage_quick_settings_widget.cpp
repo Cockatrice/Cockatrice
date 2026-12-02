@@ -10,6 +10,7 @@
 #include <QDebug>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QSignalBlocker>
 #include <QSlider>
 #include <QSpinBox>
 #include <QVariant>
@@ -133,6 +134,30 @@ VisualDeckStorageQuickSettingsWidget::VisualDeckStorageQuickSettingsWidget(QWidg
     deckPreviewTooltipLayout->addWidget(deckPreviewTooltipLabel);
     deckPreviewTooltipLayout->addWidget(deckPreviewTooltipComboBox);
 
+    // deck preview style selector
+    deckPreviewStyleWidget = new QWidget(this);
+
+    deckPreviewStyleLabel = new QLabel(deckPreviewStyleWidget);
+    deckPreviewStyleComboBox = new QComboBox(deckPreviewStyleWidget);
+    deckPreviewStyleComboBox->setFocusPolicy(Qt::StrongFocus);
+    deckPreviewStyleComboBox->addItem("", VisualDeckStorageSettings::DeckPreviewStyleBox);
+    deckPreviewStyleComboBox->addItem("", VisualDeckStorageSettings::DeckPreviewStyleBanner);
+    syncDeckPreviewStyleSelector(SettingsCache::instance().visualDeckStorage().getVisualDeckStorageDeckPreviewStyle());
+    connect(deckPreviewStyleComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] {
+        SettingsCache::instance().visualDeckStorage().setVisualDeckStorageDeckPreviewStyle(
+            deckPreviewStyleComboBox->currentData().toInt());
+    });
+    connect(&SettingsCache::instance().visualDeckStorage(),
+            &VisualDeckStorageSettings::visualDeckStorageDeckPreviewStyleChanged, this,
+            &VisualDeckStorageQuickSettingsWidget::syncDeckPreviewStyleSelector);
+
+    deckPreviewStyleLabel->setBuddy(deckPreviewStyleComboBox);
+
+    auto deckPreviewStyleLayout = new QHBoxLayout(deckPreviewStyleWidget);
+    deckPreviewStyleLayout->setContentsMargins(11, 0, 11, 0);
+    deckPreviewStyleLayout->addWidget(deckPreviewStyleLabel);
+    deckPreviewStyleLayout->addWidget(deckPreviewStyleComboBox);
+
     // card size slider
     cardSizeWidget =
         new CardSizeWidget(this, nullptr, SettingsCache::instance().cardsDisplay().getVisualDeckStorageCardSize());
@@ -151,11 +176,23 @@ VisualDeckStorageQuickSettingsWidget::VisualDeckStorageQuickSettingsWidget(QWidg
     this->addSettingsWidget(drawUnusedColorIdentitiesCheckBox);
     this->addSettingsWidget(unusedColorIdentityOpacityWidget);
     this->addSettingsWidget(deckPreviewTooltipWidget);
+    this->addSettingsWidget(deckPreviewStyleWidget);
     this->addSettingsWidget(cardSizeWidget);
 
     connect(&SettingsCache::instance().personal(), &PersonalSettings::langChanged, this,
             &VisualDeckStorageQuickSettingsWidget::retranslateUi);
     retranslateUi();
+}
+
+void VisualDeckStorageQuickSettingsWidget::syncDeckPreviewStyleSelector(int style)
+{
+    const QSignalBlocker blocker(deckPreviewStyleComboBox);
+    for (int i = 0; i < deckPreviewStyleComboBox->count(); ++i) {
+        if (deckPreviewStyleComboBox->itemData(i).toInt() == style) {
+            deckPreviewStyleComboBox->setCurrentIndex(i);
+            return;
+        }
+    }
 }
 
 void VisualDeckStorageQuickSettingsWidget::retranslateUi()
@@ -173,6 +210,12 @@ void VisualDeckStorageQuickSettingsWidget::retranslateUi()
     deckPreviewTooltipLabel->setText(tr("Deck tooltip:"));
     deckPreviewTooltipComboBox->setItemText(0, tr("None"));
     deckPreviewTooltipComboBox->setItemText(1, tr("Filepath"));
+
+    deckPreviewStyleLabel->setText(tr("Deck preview style:"));
+    deckPreviewStyleComboBox->setItemText(0, tr("Deck box"));
+    deckPreviewStyleComboBox->setItemText(1, tr("Banner (name over art)"));
+    deckPreviewStyleComboBox->setToolTip(tr("Deck box: the deck name and card count sit on a lid above the artwork. "
+                                            "Banner (name over art): the deck name is painted over the artwork."));
 }
 
 void VisualDeckStorageQuickSettingsWidget::setPublicDecksMode(bool enabled)
@@ -181,6 +224,9 @@ void VisualDeckStorageQuickSettingsWidget::setPublicDecksMode(bool enabled)
     showFoldersCheckBox->setVisible(!hidden);
     showBannerCardComboBoxCheckBox->setVisible(!hidden);
     deckPreviewTooltipWidget->setVisible(!hidden);
+    // Public deck previews have their own banner renderer, so the style choice would
+    // be a no-op there.
+    deckPreviewStyleWidget->setVisible(!hidden);
 }
 
 bool VisualDeckStorageQuickSettingsWidget::getShowFolders() const
