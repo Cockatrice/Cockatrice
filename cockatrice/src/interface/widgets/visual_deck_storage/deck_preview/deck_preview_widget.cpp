@@ -16,6 +16,7 @@
 #include "libcockatrice/deck_list/deck_list.h"
 #include "libcockatrice/deck_list/tree/deck_list_card_node.h"
 #include "libcockatrice/deck_list/tree/inner_deck_list_node.h"
+#include "libcockatrice/settings/visual_deck_storage_settings.h"
 #include "libcockatrice/utility/card_ref.h"
 
 #include <QAbstractItemModel>
@@ -66,6 +67,18 @@ int countMainboardCards(const DeckList &deckList)
     }
     return count;
 }
+
+/**
+ * @brief Maps the stored VisualDeckStorageSettings::DeckPreviewStyle onto the tile.
+ *
+ * The widget stays free of the settings header; unknown values fall back to the
+ * box so a setting written by a newer build cannot blank a tile.
+ */
+DeckPreviewDeckBoxWidget::Style tileStyleForSetting(int style)
+{
+    return style == VisualDeckStorageSettings::DeckPreviewStyleBanner ? DeckPreviewDeckBoxWidget::Style::Banner
+                                                                      : DeckPreviewDeckBoxWidget::Style::Box;
+}
 } // namespace
 
 DeckPreviewWidget::DeckPreviewWidget(QWidget *_parent,
@@ -79,6 +92,7 @@ DeckPreviewWidget::DeckPreviewWidget(QWidget *_parent,
 
     deckBox = new DeckPreviewDeckBoxWidget(this);
     deckBox->setRaiseOnEnterEnabled(visualDeckStorageWidget->deckPreviewSelectionAnimationEnabled);
+    deckBox->setStyle(tileStyleForSetting(visualDeckStorageWidget->deckPreviewStyle));
 
     // The artwork handles clicks inside the window; the lid and body margins are
     // part of the same deck, so they report the same intent.
@@ -164,6 +178,11 @@ void DeckPreviewWidget::retranslateUi()
 void DeckPreviewWidget::setSelectionAnimationEnabled(bool enabled)
 {
     deckBox->setRaiseOnEnterEnabled(enabled);
+}
+
+void DeckPreviewWidget::setDeckPreviewStyle(int style)
+{
+    deckBox->setStyle(tileStyleForSetting(style));
 }
 
 void DeckPreviewWidget::resizeEvent(QResizeEvent *event)

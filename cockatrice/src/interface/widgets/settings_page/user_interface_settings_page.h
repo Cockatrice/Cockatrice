@@ -23,6 +23,7 @@ private slots:
     void disableAllAnimations();
     void updateCommanderSpellbookUiState();
     void updateHoverPanelUiState();
+    void syncDeckPreviewStyleSelector(int style);
 
 private:
     QCheckBox doubleClickToPlayCheckBox;
@@ -64,6 +65,8 @@ private:
     QComboBox visualDeckStoragePromptForConversionSelector;
     QCheckBox visualDeckStorageInGameCheckBox;
     QCheckBox visualDeckStorageSelectionAnimationCheckBox;
+    QLabel visualDeckStorageDeckPreviewStyleLabel;
+    QComboBox visualDeckStorageDeckPreviewStyleSelector;
     QCheckBox visualDeckEditorShowCardCountsCheckBox;
     QLabel defaultDeckEditorTypeLabel;
     QComboBox defaultDeckEditorTypeSelector;

@@ -35,6 +35,11 @@ class RaiseOnHover;
  * The box owns the hover lift for the whole surface. The picture inside it is a
  * passive render target that never raises on its own, otherwise the artwork would
  * slide up under the lid.
+ *
+ * @ref Style::Banner is the pre-box presentation: the artwork fills the tile and
+ * the name is painted over it. The style is a presentation choice, so the class
+ * keeps both looks in one widget and one footprint rather than duplicating the
+ * click, keyboard and focus handling in a second tile class.
  */
 class DeckPreviewDeckBoxWidget final : public QWidget
 {
@@ -49,16 +54,39 @@ public:
         return picture;
     }
 
-    /** @brief The deck name shown on the lid; elided when it does not fit. */
+    /** @brief The deck name: on the lid, or over the artwork in the banner style. Elided when it does not fit. */
     void setDeckName(const QString &name);
 
-    /** @brief The card count shown on the lid; @p count < 0 hides it (deck still loading). */
+    /**
+     * @brief The card count shown on the lid; @p count < 0 hides it (deck still loading).
+     *
+     * The banner style has no lid, so the count is announced to assistive technology
+     * only.
+     */
     void setCardCount(int count);
 
     void setSelected(bool selected);
     [[nodiscard]] bool isSelected() const
     {
         return selected;
+    }
+
+    /**
+     * @brief How the tile is drawn.
+     *
+     * The box keeps the card-size footprint in both styles, so switching never
+     * reflows the grid.
+     */
+    enum class Style
+    {
+        Box,    ///< Painted body and lid, with the artwork inset in a window.
+        Banner, ///< The banner card fills the tile, with the name over the art.
+    };
+
+    void setStyle(Style style);
+    [[nodiscard]] Style style() const
+    {
+        return tileStyle;
     }
 
     /** @brief Enables or disables the hover lift. */
@@ -104,7 +132,11 @@ private:
     /** @brief The area left for the window once the lid and the body margins are taken. */
     [[nodiscard]] QRect windowArea() const;
 
-    /** @brief The largest card-aspect rect inside the window area, so the pixmap fills it. */
+    /**
+     * @brief The artwork rect: the largest card-aspect rect inside the window area,
+     * so the pixmap fills it, or the whole tile inset by the cue gutter in
+     * @ref Style::Banner.
+     */
     [[nodiscard]] QRect artRect() const;
 
     void layoutPicture();
@@ -125,6 +157,7 @@ private:
     QString deckName;
     int cardCount = -1;
     int scaleFactor = 100;
+    Style tileStyle = Style::Box;
     bool selected = false;
 };
 

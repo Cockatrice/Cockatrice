@@ -35,6 +35,14 @@ constexpr qreal LID_GAP_RATIO = 0.03;
 constexpr qreal BOTTOM_INSET_RATIO = 0.04;
 constexpr qreal CORNER_RADIUS_RATIO = 0.04;
 constexpr qreal NAME_FONT_RATIO = 0.048;
+
+/// The banner style keeps the pre-box name size at every card size.
+constexpr int BANNER_NAME_FONT_PX = 24;
+
+/// Gutter around the banner artwork: wide enough for the 2 px selection rim and the
+/// 1 px focus ring inset at 3 px to sit outside the picture without touching. The tile
+/// keeps its footprint; only the art shrinks.
+constexpr int BANNER_CUE_GUTTER_PX = 4;
 } // namespace
 
 DeckPreviewDeckBoxWidget::DeckPreviewDeckBoxWidget(QWidget *parent) : QWidget(parent)
@@ -65,6 +73,9 @@ void DeckPreviewDeckBoxWidget::setDeckName(const QString &name)
         return;
     }
     deckName = name;
+    if (tileStyle == Style::Banner) {
+        picture->setOverlayText(name);
+    }
     setAccessibleName(name);
     update();
 }
@@ -86,6 +97,26 @@ void DeckPreviewDeckBoxWidget::setSelected(bool _selected)
     }
     selected = _selected;
     updateAccessibleDescription();
+    update();
+}
+
+void DeckPreviewDeckBoxWidget::setStyle(Style style)
+{
+    if (tileStyle == style) {
+        return;
+    }
+    tileStyle = style;
+
+    // The box style names the deck on the lid, the banner style on the art; only one
+    // of the two can paint the name, so the picture's overlay follows the style.
+    if (style == Style::Banner) {
+        picture->setFontSize(BANNER_NAME_FONT_PX);
+        picture->setOverlayText(deckName);
+    } else {
+        picture->setOverlayText(QString());
+    }
+
+    layoutPicture();
     update();
 }
 
@@ -137,6 +168,14 @@ QRect DeckPreviewDeckBoxWidget::windowArea() const
 
 QRect DeckPreviewDeckBoxWidget::artRect() const
 {
+    if (tileStyle == Style::Banner) {
+        // The banner fills the tile; the gutter keeps the cues off the artwork and
+        // leaves the footprint the card-size slider reserved untouched.
+        const QRect area =
+            rect().adjusted(BANNER_CUE_GUTTER_PX, BANNER_CUE_GUTTER_PX, -BANNER_CUE_GUTTER_PX, -BANNER_CUE_GUTTER_PX);
+        return area.isEmpty() ? QRect() : area;
+    }
+
     const QRect area = windowArea();
     if (area.width() <= 0 || area.height() <= 0) {
         return {};
@@ -203,54 +242,59 @@ void DeckPreviewDeckBoxWidget::paintEvent(QPaintEvent *event)
     QPainterPath bodyPath;
     bodyPath.addRoundedRect(body, radius, radius);
 
-    QLinearGradient bodyGradient(body.topLeft(), body.bottomLeft());
-    bodyGradient.setColorAt(0.0, palette().color(QPalette::Button));
-    bodyGradient.setColorAt(1.0, palette().color(QPalette::Base));
-    painter.fillPath(bodyPath, bodyGradient);
-    painter.setPen(QPen(palette().color(QPalette::Shadow), 1));
-    painter.drawPath(bodyPath);
+    // The banner style is the pre-box look: no chrome at all, the artwork carries the
+    // name and the tile's own background shows only in the cue gutter.
+    if (tileStyle == Style::Box) {
+        QLinearGradient bodyGradient(body.topLeft(), body.bottomLeft());
+        bodyGradient.setColorAt(0.0, palette().color(QPalette::Button));
+        bodyGradient.setColorAt(1.0, palette().color(QPalette::Base));
+        painter.fillPath(bodyPath, bodyGradient);
+        painter.setPen(QPen(palette().color(QPalette::Shadow), 1));
+        painter.drawPath(bodyPath);
 
-    // The lid is a top band that follows the body's rounded corners, with a hairline
-    // seam where a real lid would part from the box.
-    const qreal lidBottom = body.top() + lidHeight();
-    QPainterPath lidPath;
-    lidPath.moveTo(body.left(), lidBottom);
-    lidPath.lineTo(body.left(), body.top() + radius);
-    lidPath.quadTo(body.topLeft(), QPointF(body.left() + radius, body.top()));
-    lidPath.lineTo(body.right() - radius, body.top());
-    lidPath.quadTo(body.topRight(), QPointF(body.right(), body.top() + radius));
-    lidPath.lineTo(body.right(), lidBottom);
-    lidPath.closeSubpath();
+        // The lid is a top band that follows the body's rounded corners, with a hairline
+        // seam where a real lid would part from the box.
+        const qreal lidBottom = body.top() + lidHeight();
+        QPainterPath lidPath;
+        lidPath.moveTo(body.left(), lidBottom);
+        lidPath.lineTo(body.left(), body.top() + radius);
+        lidPath.quadTo(body.topLeft(), QPointF(body.left() + radius, body.top()));
+        lidPath.lineTo(body.right() - radius, body.top());
+        lidPath.quadTo(body.topRight(), QPointF(body.right(), body.top() + radius));
+        lidPath.lineTo(body.right(), lidBottom);
+        lidPath.closeSubpath();
 
-    QLinearGradient lidGradient(body.topLeft(), QPointF(body.left(), lidBottom));
-    lidGradient.setColorAt(0.0, palette().color(QPalette::Midlight));
-    lidGradient.setColorAt(1.0, palette().color(QPalette::Button));
-    painter.fillPath(lidPath, lidGradient);
+        QLinearGradient lidGradient(body.topLeft(), QPointF(body.left(), lidBottom));
+        lidGradient.setColorAt(0.0, palette().color(QPalette::Midlight));
+        lidGradient.setColorAt(1.0, palette().color(QPalette::Button));
+        painter.fillPath(lidPath, lidGradient);
 
-    // The seam is drawn in the page colour rather than Shadow: the lid and the body
-    // meet at the same Button tone, so the only thing that can separate them is the
-    // gap between the box and the view behind it. Shadow is darker than the page on
-    // every dark theme, which is exactly when the lid needs the line most.
-    painter.setPen(QPen(palette().color(QPalette::Window), 1));
-    painter.drawLine(QPointF(body.left() + 1, lidBottom), QPointF(body.right() - 1, lidBottom));
-
-    QColor lidHighlight = palette().color(QPalette::Light);
-    lidHighlight.setAlpha(70);
-    painter.setPen(QPen(lidHighlight, 1));
-    painter.drawLine(QPointF(body.left() + radius, body.top() + 1.5), QPointF(body.right() - radius, body.top() + 1.5));
-
-    // A groove just outside the artwork reads as the opening the card sits in; the
-    // picture is a child widget and paints over its own rect, so the ring has to
-    // stay outside it.
-    const QRect art = artRect();
-    if (!art.isEmpty()) {
-        const qreal grooveRadius = std::max<qreal>(2.0, art.width() * 0.05);
-        painter.setBrush(Qt::NoBrush);
-        // Page colour again: on a dark theme a Shadow ring around the art is invisible
-        // against the body, and the groove is the only thing that makes the art read as
-        // inset rather than pasted on top.
+        // The seam is drawn in the page colour rather than Shadow: the lid and the body
+        // meet at the same Button tone, so the only thing that can separate them is the
+        // gap between the box and the view behind it. Shadow is darker than the page on
+        // every dark theme, which is exactly when the lid needs the line most.
         painter.setPen(QPen(palette().color(QPalette::Window), 1));
-        painter.drawRoundedRect(QRectF(art).adjusted(-1, -1, 1, 1), grooveRadius, grooveRadius);
+        painter.drawLine(QPointF(body.left() + 1, lidBottom), QPointF(body.right() - 1, lidBottom));
+
+        QColor lidHighlight = palette().color(QPalette::Light);
+        lidHighlight.setAlpha(70);
+        painter.setPen(QPen(lidHighlight, 1));
+        painter.drawLine(QPointF(body.left() + radius, body.top() + 1.5),
+                         QPointF(body.right() - radius, body.top() + 1.5));
+
+        // A groove just outside the artwork reads as the opening the card sits in; the
+        // picture is a child widget and paints over its own rect, so the ring has to
+        // stay outside it.
+        const QRect art = artRect();
+        if (!art.isEmpty()) {
+            const qreal grooveRadius = std::max<qreal>(2.0, art.width() * 0.05);
+            painter.setBrush(Qt::NoBrush);
+            // Page colour again: on a dark theme a Shadow ring around the art is invisible
+            // against the body, and the groove is the only thing that makes the art read as
+            // inset rather than pasted on top.
+            painter.setPen(QPen(palette().color(QPalette::Window), 1));
+            painter.drawRoundedRect(QRectF(art).adjusted(-1, -1, 1, 1), grooveRadius, grooveRadius);
+        }
     }
 
     if (selected) {
@@ -265,12 +309,18 @@ void DeckPreviewDeckBoxWidget::paintEvent(QPaintEvent *event)
     if (hasFocus()) {
         // Which tile the keyboard is on is independent of which tiles are selected for
         // sharing, so focus gets its own dashed cue. It has to be inset: on the body
-        // edge a 1 px stroke would hide completely under the 2 px selection rim.
+        // edge a 1 px stroke would hide completely under the 2 px selection rim. The
+        // banner's gutter is wide enough for both cues to stay apart.
+        constexpr qreal FOCUS_INSET = 3.0;
         painter.setBrush(Qt::NoBrush);
         painter.setPen(QPen(palette().color(QPalette::Highlight), 1, Qt::DashLine));
-        const QRectF focusRect = body.adjusted(3, 3, -3, -3);
-        const qreal focusRadius = std::max<qreal>(1.0, radius - 3);
+        const QRectF focusRect = body.adjusted(FOCUS_INSET, FOCUS_INSET, -FOCUS_INSET, -FOCUS_INSET);
+        const qreal focusRadius = std::max<qreal>(1.0, radius - FOCUS_INSET);
         painter.drawRoundedRect(focusRect, focusRadius, focusRadius);
+    }
+
+    if (tileStyle != Style::Box) {
+        return;
     }
 
     const int padding = std::max(4, qRound(width() * SIDE_INSET_RATIO));

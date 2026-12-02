@@ -57,6 +57,14 @@ public:
      */
     void setSelectionAnimationEnabled(bool enabled);
 
+    /**
+     * @brief Forwards the VDS deck preview style (a
+     * VisualDeckStorageSettings::DeckPreviewStyle value) to the tile.
+     *
+     * Pushed down like the animation setting: one connection for the whole tree.
+     */
+    void setDeckPreviewStyle(int style);
+
     void setShareSelectable(bool selectable);
     void setShareSelected(bool selected);
     [[nodiscard]] bool isShareSelected() const;
