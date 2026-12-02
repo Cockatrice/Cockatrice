@@ -41,7 +41,6 @@ namespace
 {
 constexpr const char *SYNC_META_DIR = ".sync";
 constexpr const char *BACKUP_SUFFIX = ".sync-backup-";
-constexpr int WATCH_DEBOUNCE_MS = 2000;
 
 QString serverPathFor(const QString &relativePath)
 {
@@ -117,9 +116,6 @@ const char *sidecarModeFor(DeckSyncMode mode)
 DeckSyncManager::DeckSyncManager(QObject *parent) : QObject(parent)
 {
     watcher = new QFileSystemWatcher(this);
-    debounceTimer = new QTimer(this);
-    debounceTimer->setSingleShot(true);
-    debounceTimer->setInterval(WATCH_DEBOUNCE_MS);
     intervalTimer = new QTimer(this);
     connect(watcher, &QFileSystemWatcher::fileChanged, this,
             [this](const QString &path) { onWatchedPathChanged(path); });
@@ -127,7 +123,6 @@ DeckSyncManager::DeckSyncManager(QObject *parent) : QObject(parent)
         refreshWatcher();
         onWatchedPathChanged(path);
     });
-    connect(debounceTimer, &QTimer::timeout, this, &DeckSyncManager::onDebounceTimeout);
     connect(intervalTimer, &QTimer::timeout, this, [this] { autoSyncSoon(); });
     refreshInterval();
 }
@@ -150,7 +145,7 @@ void DeckSyncManager::onClientStatusChanged(ClientStatus status)
         return;
     }
     offline = true;
-    debounceTimer->stop();
+    watchDebouncer.cancel();
     // A run cannot survive the session it was started on: the in-flight
     // command comes back RespNotConnected, the remaining queue would be
     // sent on a dead client, and a re-login as another account would
@@ -237,13 +232,13 @@ void DeckSyncManager::autoSyncSoon()
     if (!autoSyncEnabled) {
         return;
     }
-    debounceTimer->start(WATCH_DEBOUNCE_MS);
+    watchDebouncer.call([this] { onDebounceTimeout(); });
 }
 
 void DeckSyncManager::onDebounceTimeout()
 {
     if (syncing) {
-        debounceTimer->start(WATCH_DEBOUNCE_MS);
+        watchDebouncer.call([this] { onDebounceTimeout(); });
         return;
     }
     if (canAutoRun()) {
@@ -1458,12 +1453,12 @@ void DeckSyncManager::finishSync()
 {
     syncing = false;
     DeckSyncSidecar sidecar(sidecarPath);
-    if (sidecar.load() && !serverChangeSkipped) {
-        // Advance the baseline only when every server change was applied. If one
-        // was skipped, keep the previous baseline so the next check reports it
-        // again instead of hiding it behind a newer sync time.
-        sidecar.lastSyncSecs =
-            pendingServerTime >= 0 ? pendingServerTime : QDateTime::currentDateTime().toSecsSinceEpoch();
+    if (sidecar.load() && !serverChangeSkipped && pendingServerTime >= 0) {
+        // Advance the baseline only when the server actually reported its clock
+        // and every server change was applied. If the check response was not
+        // RespOk, keep the previous baseline: a client clock ahead of the server
+        // would otherwise hide every later server change.
+        sidecar.lastSyncSecs = pendingServerTime;
         sidecar.save();
     }
     pendingServerTime = -1;
