@@ -94,7 +94,7 @@ private:
     {
         QString absolutePath;
         QString hash;
-        QString name; ///< Deck name stored in the file; empty when the deck has none.
+        QString name; ///< Deck name stored in the file, empty when the deck has none.
         QDateTime modified;
     };
     struct UploadOp

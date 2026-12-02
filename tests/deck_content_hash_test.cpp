@@ -53,7 +53,7 @@ TEST(DeckContentHashTest, CoversDeckName)
     ASSERT_TRUE(renamed.loadFromString_Native(deckWithName(QStringLiteral("Burn v2"))));
 
     // The card hash only looks at card names and counts, so it cannot tell the
-    // two decks apart; the content hash must.
+    // two decks apart. The content hash must.
     EXPECT_EQ(burn.getDeckHash(), renamed.getDeckHash());
     EXPECT_NE(burn.getContentHash(), renamed.getContentHash());
 }
