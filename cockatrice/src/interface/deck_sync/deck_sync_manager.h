@@ -40,10 +40,10 @@ class ServerInfo_DeckStorage_Folder;
  *
  * Ownership: fire-and-forget per run, driven by PendingCommand round trips.
  * Both-sides-changed decks pause the queue for a verdict via conflictRequest /
- * resolveConflict (or the conflict default setting); the first sync of an
+ * resolveConflict (or the conflict default setting). The first sync of an
  * unknown profile pauses for an onboarding verdict via firstSyncDetected /
  * continueFirstSync, and that verdict is stored in the sidecar so later runs keep
- * the chosen direction. No watcher and no auto triggers — those arrive later.
+ * the chosen direction.
  *
  * Deletes are tombstones, never silent: a locally deleted deck is pushed with
  * Command_DeckDel, a server-side delete is applied locally only after copying

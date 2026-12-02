@@ -18,7 +18,7 @@ class QRadioButton;
  * @brief Asks how to combine a non-empty local collection with a non-empty server collection.
  *
  * Merge (two-way) is the default. Upload and download restrict sync to one
- * direction for this server from then on; keeping separate records the profile
+ * direction for this server from then on. Keeping separate records the profile
  * as sync-disabled. The deck storage tab can reset the direction to two-way.
  * Rejected dialogs cancel the sync without recording anything.
  */

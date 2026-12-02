@@ -23,7 +23,7 @@ class QRadioButton;
  *
  * Radio choice between Keep mine / Keep server (newest preselected), Keep both
  * and Use merge (enabled only when the changes touch disjoint cards). The
- * change list shows card-count deltas between the two versions; the merge
+ * change list shows card-count deltas between the two versions. The merge
  * summary describes the auto-merge proposal. Rejected dialogs resolve as Skip.
  */
 class DlgSyncConflict : public QDialog
