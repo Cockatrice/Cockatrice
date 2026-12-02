@@ -17,11 +17,9 @@ QString DeckSyncProfile::key() const
     if (!isValid()) {
         return {};
     }
-    // NUL separators keep the triple injective: neither IPv6 hosts nor
-    // usernames containing ':' can collide two profiles into one file.
-    // Lowercasing is safe on both parts: DNS names are case-insensitive, and
-    // Servatrice usernames are unique under a case-insensitive collation
-    // (cockatrice_users uses utf8mb4_unicode_ci), so both spellings are one account.
+    // NUL separators keep host, port and username from colliding. Lowercasing
+    // is safe because DNS names and Servatrice usernames are both
+    // case-insensitive.
     QByteArray blob = host.trimmed().toLower().toUtf8();
     blob.append('\0');
     blob.append(QByteArray::number(port));
