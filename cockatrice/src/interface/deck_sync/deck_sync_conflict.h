@@ -22,8 +22,8 @@ enum class DeckSyncResolutionAction
 enum class DeckSyncMode
 {
     TwoWay,       ///< Mirror both sides (default).
-    UploadOnly,   ///< Push local content; never download or propagate deletes.
-    DownloadOnly, ///< Take server content; never upload or push deletes.
+    UploadOnly,   ///< Push local content. Never download or propagate deletes.
+    DownloadOnly, ///< Take server content. Never upload or push deletes.
     Separate,     ///< First-sync verdict only: keep this profile out of sync.
 };
 
