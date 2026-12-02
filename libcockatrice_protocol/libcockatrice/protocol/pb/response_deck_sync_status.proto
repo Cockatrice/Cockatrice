@@ -16,6 +16,6 @@ message Response_DeckSyncStatus {
         optional Response_DeckSyncStatus ext = 1107;
     }
     repeated DeckSyncChangedFile changed_files = 1;
-    // Server clock at query time; the client adopts it as its sync baseline.
+    // Server clock at query time. The client adopts it as its sync baseline.
     optional uint64 server_time = 2;
 }

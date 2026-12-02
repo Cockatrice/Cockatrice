@@ -904,8 +904,8 @@ void DeckSyncManager::queueConflict(const QString &relativePath,
         // An auto run has no user in front of it: opening the modal conflict
         // dialog from a timer or a file-watcher event would pop up mid-game.
         // Leave the path untouched so the next manual sync classifies it again
-        // and asks — and skip the server fetch, which would only be discarded
-        // and repeated on every poll.
+        // and asks. Skip the server fetch here because its result would be
+        // discarded and requested again on every poll.
         ++conflictCount;
         ++skippedCount;
         return;
