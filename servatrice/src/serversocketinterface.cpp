@@ -792,24 +792,19 @@ bool AbstractServerSocketInterface::syncCheckHelper(int userId, qint64 sinceSecs
     // changed_files_size(), so folder paths are not reconstructed here.
     // last_modified is backfilled by the 0040 -> 0041 migration, so a plain range
     // check is enough.
-    QSqlQuery *query = sqlInterface->prepareQuery("select id, guid, hash, last_modified, deleted from "
-                                                  "{prefix}_decklist_files where id_user = :id_user "
-                                                  "and last_modified >= FROM_UNIXTIME(:since)");
-    query->bindValue(":id_user", userId);
-    query->bindValue(":since", sinceSecs);
-    if (!sqlInterface->execSqlQuery(query)) {
+    QList<Server_DatabaseInterface::DeckSyncChangeRecord> changes;
+    if (!databaseInterface->getDeckSyncChanges(userId, sinceSecs, changes)) {
         return false;
     }
-    while (query->next()) {
+    for (const Server_DatabaseInterface::DeckSyncChangeRecord &change : changes) {
         DeckSyncChangedFile *changed = status->add_changed_files();
-        changed->set_deck_id(query->value(0).toUInt());
-        changed->set_guid(query->value(1).toString().toStdString());
-        changed->set_hash(query->value(2).toString().toStdString());
-        const QDateTime lastModified = query->value(3).toDateTime();
-        if (lastModified.isValid()) {
-            changed->set_last_modified(lastModified.toSecsSinceEpoch());
+        changed->set_deck_id(change.deckId);
+        changed->set_guid(change.guid.toStdString());
+        changed->set_hash(change.hash.toStdString());
+        if (change.lastModified > 0) {
+            changed->set_last_modified(change.lastModified);
         }
-        changed->set_deleted(query->value(4).toBool());
+        changed->set_deleted(change.deleted);
     }
     return true;
 }
@@ -821,7 +816,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckSyncCheck(const Com
         return Response::RespFunctionNotAllowed;
     }
 
-    sqlInterface->checkSql();
+    databaseInterface->checkSql();
 
     Response_DeckSyncStatus *re = new Response_DeckSyncStatus;
     if (!syncCheckHelper(userInfo->id(), static_cast<qint64>(cmd.last_sync_time()), re)) {
@@ -829,12 +824,12 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckSyncCheck(const Com
         return Response::RespContextError;
     }
 
-    QSqlQuery *clockQuery = sqlInterface->prepareQuery("select unix_timestamp(now())");
-    if (!sqlInterface->execSqlQuery(clockQuery) || !clockQuery->next()) {
+    const qint64 serverTime = databaseInterface->getServerTime();
+    if (serverTime < 0) {
         delete re;
         return Response::RespContextError;
     }
-    re->set_server_time(clockQuery->value(0).toULongLong());
+    re->set_server_time(serverTime);
     rc.setResponseExtension(re);
     return Response::RespOk;
 }

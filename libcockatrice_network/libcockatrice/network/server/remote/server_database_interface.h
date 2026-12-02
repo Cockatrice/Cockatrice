@@ -310,6 +310,26 @@ public:
     {
         return false;
     }
+    /** @brief One row of the deck-sync change feed. */
+    struct DeckSyncChangeRecord
+    {
+        int deckId = 0;
+        QString guid;
+        QString hash;
+        qint64 lastModified = 0;
+        bool deleted = false;
+    };
+    /** @brief Fills the decks changed at or after @p sinceSecs for a user. */
+    virtual bool
+    getDeckSyncChanges(int /* userId */, qint64 /* sinceSecs */, QList<DeckSyncChangeRecord> & /* changes */)
+    {
+        return false;
+    }
+    /** @brief Current database time in seconds since the epoch, or -1 on failure. */
+    virtual qint64 getServerTime()
+    {
+        return -1;
+    }
     /** @brief Metadata of a single deck inside a temporary deck share bundle. */
     struct DeckShareItemRecord
     {
