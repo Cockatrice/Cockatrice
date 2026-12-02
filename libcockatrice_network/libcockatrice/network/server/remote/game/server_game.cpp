@@ -87,14 +87,14 @@
 
 Server_Game::Server_Game(const GameConfig &config, Server_Room *_room)
     : QObject(), room(_room), nextPlayerId(0), hostId(0), creatorInfo(new ServerInfo_User(config.creatorInfo)),
-      gameStarted(false), gameClosed(false), gameId(config.gameId), description(config.description.simplified()),
+      state(State::Forming), gameId(config.gameId), description(config.description.simplified()),
       password(config.password), maxPlayers(config.maxPlayers), gameTypes(config.gameTypes), activePlayer(-1),
       activePhase(-1), onlyBuddies(config.onlyBuddies), onlyRegistered(config.onlyRegistered),
       spectatorsAllowed(config.spectatorsAllowed), spectatorsNeedPassword(config.spectatorsNeedPassword),
       spectatorsCanTalk(config.spectatorsCanTalk), spectatorsSeeEverything(config.spectatorsSeeEverything),
       startingLifeTotal(config.startingLifeTotal), shareDecklistsOnLoad(config.shareDecklistsOnLoad),
       shufflePlayers(config.shufflePlayers), inactivityCounter(0), startTimeOfThisGame(0), secondsElapsed(0),
-      firstGameStarted(false), turnOrderReversed(false), startTime(QDateTime::currentDateTime()), pingClock(nullptr),
+      turnOrderReversed(false), startTime(QDateTime::currentDateTime()), pingClock(nullptr),
       deckValidationStrategy(new Server_DefaultDeckValidationStrategy),
       lifecycleStrategy(new Server_DefaultLifecycleStrategy), matchResultStrategy(new Server_NullMatchResultStrategy),
       gameMutex()
@@ -113,12 +113,23 @@ Server_Game::Server_Game(const GameConfig &config, Server_Room *_room)
     }
 }
 
+void Server_Game::setState(State next)
+{
+    if (state == next) {
+        return;
+    }
+    // Every edge is listed in canTransition(); a call that is not legal is a
+    // bug in the lifecycle, not a condition a caller can recover from.
+    Q_ASSERT(canTransition(state, next));
+    state = next;
+}
+
 Server_Game::~Server_Game()
 {
     room->gamesLock.lockForWrite();
     gameMutex.lock();
 
-    gameClosed = true;
+    setState(State::Closed);
     sendGameEventContainer(prepareGameEvent(Event_GameClosed(), -1));
     for (auto *participant : participants.values()) {
         participant->prepareDestroy();
@@ -327,7 +338,7 @@ Event_GameStateChanged Server_Game::createGameStateChangedEvent(Server_AbstractP
     Event_GameStateChanged event;
 
     event.set_seconds_elapsed(secondsElapsed);
-    if (gameStarted) {
+    if (getGameStarted()) {
         event.set_game_started(true);
         event.set_active_player_id(0);
         event.set_active_phase(0);
@@ -390,6 +401,11 @@ void Server_Game::doStartGameIfReady(bool forceStartGame)
     Server_DatabaseInterface *databaseInterface = room->getServer()->getDatabaseInterface();
     QMutexLocker locker(&gameMutex);
 
+    // A queued start can arrive while the closed game is waiting for deleteLater.
+    if (state == State::Closed) {
+        return;
+    }
+
     if (getPlayerCount() < maxPlayers && !forceStartGame) {
         return;
     }
@@ -425,13 +441,18 @@ void Server_Game::doStartGameIfReady(bool forceStartGame)
         player->setupZones();
     }
 
-    gameStarted = true;
+    // A start from `BetweenGames` finishes the previous match's replay and
+    // opens the next one; the first start has nothing to rotate. This is the
+    // old `firstGameStarted` latch, read before the edge into `Running`.
+    const bool continuing = state != State::Forming;
+
+    setState(State::Running);
     for (auto *player : players.values()) {
         player->setConceded(false);
         player->setReadyStart(false);
     }
 
-    if (firstGameStarted) {
+    if (continuing) {
         currentReplay->set_duration_seconds(secondsElapsed - startTimeOfThisGame);
         replayList.append(currentReplay);
         currentReplay = new GameReplay;
@@ -449,8 +470,6 @@ void Server_Game::doStartGameIfReady(bool forceStartGame)
         delete replayCont;
 
         startTimeOfThisGame = secondsElapsed;
-    } else {
-        firstGameStarted = true;
     }
 
     sendGameStateToPlayers();
@@ -600,7 +619,9 @@ void Server_Game::stopGameIfFinished()
         return;
     }
 
-    gameStarted = false;
+    if (state == State::Running) {
+        setState(State::BetweenGames);
+    }
 
     for (auto *player : players.values()) {
         player->clearZones();
@@ -614,7 +635,7 @@ void Server_Game::stopGameIfFinished()
         locker.unlock();
 
         sendGameEventContainer(prepareGameEvent(Event_GameClosed(), -1));
-        gameClosed = true;
+        setState(State::Closed);
         deleteLater();
         return;
     }
@@ -678,7 +699,7 @@ Response::ResponseCode Server_Game::checkJoin(ServerInfo_User *user,
             return Response::RespSpectatorsNotAllowed;
         }
     }
-    if (!roleInfo.isSpectator && (gameStarted || (getPlayerCount() >= getMaxPlayers()))) {
+    if (!roleInfo.isSpectator && (getGameStarted() || (getPlayerCount() >= getMaxPlayers()))) {
         return Response::RespGameFull;
     }
 
@@ -794,14 +815,14 @@ void Server_Game::removeParticipant(Server_AbstractParticipant *participant, Eve
             hostId = newHostId;
             sendGameEventContainer(prepareGameEvent(Event_GameHostChanged(), hostId));
         } else {
-            gameClosed = true;
+            setState(State::Closed);
             deleteLater();
             return;
         }
     }
     if (!spectator) {
         stopGameIfFinished();
-        if (gameStarted && playerActive) {
+        if (getGameStarted() && playerActive) {
             nextTurn();
         }
     }
@@ -1003,7 +1024,7 @@ void Server_Game::createGameJoinedEvent(Server_AbstractParticipant *joiningParti
 
     Event_GameStateChanged event2;
     event2.set_seconds_elapsed(secondsElapsed);
-    event2.set_game_started(gameStarted);
+    event2.set_game_started(getGameStarted());
     event2.set_active_player_id(activePlayer);
     event2.set_active_phase(activePhase);
 
@@ -1021,7 +1042,7 @@ void Server_Game::createGameJoinedEvent(Server_AbstractParticipant *joiningParti
     // entry in the same way as a fresh deck selection. Skipped on reconnect
     // (resuming) — the player already saw these — and once the game has started,
     // when the message is no longer useful and would only spam the log.
-    if (!resuming && !gameStarted) {
+    if (!resuming && !getGameStarted()) {
         for (auto *participant : participants.values()) {
             if (participant == joiningParticipant) {
                 continue;
@@ -1111,7 +1132,7 @@ void Server_Game::getInfo(ServerInfo_Game &result) const
 
     result.set_room_id(room->getId());
     result.set_game_id(gameId);
-    if (gameClosed) {
+    if (isGameClosed()) {
         result.set_closed(true);
     } else {
         for (auto type : gameTypes) {
@@ -1122,7 +1143,7 @@ void Server_Game::getInfo(ServerInfo_Game &result) const
         result.set_description(getDescription().toStdString());
         result.set_with_password(!getPassword().isEmpty());
         result.set_player_count(getPlayerCount());
-        result.set_started(gameStarted);
+        result.set_started(getGameStarted());
         result.mutable_creator_info()->CopyFrom(*getCreatorInfo());
         const Server_AbstractParticipant *host = participants.value(hostId, nullptr);
         if (host != nullptr) {
