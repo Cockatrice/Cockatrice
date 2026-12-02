@@ -277,26 +277,50 @@ void DeckSyncManager::onListFinished(const Response &response, const CommandCont
         return -1;
     };
 
-    // Pass 2: resolve the remaining files by content, then path, and queue work.
+    // Pass 2: resolve the remaining files by content, then path. Both are exact
+    // evidence, so every one of them claims its row before the name guess below
+    // runs: a guess for one file must not take the row another file matches by
+    // path, or that file would insert a duplicate and the guessed row would be
+    // overwritten with the wrong deck.
+    QMap<QString, int> resolvedByLocal;
     for (auto it = localFiles.begin(); it != localFiles.end(); ++it) {
-        int serverId = identityByLocal.value(it.key(), -1);
+        if (identityByLocal.contains(it.key())) {
+            resolvedByLocal.insert(it.key(), identityByLocal.value(it.key()));
+            continue;
+        }
+        // Content first: a row with the same deck is unambiguous, while a
+        // matching file name may belong to a different deck entirely.
+        int serverId = unmatchedByHash(it.value().hash);
         if (serverId == -1) {
-            // Content first: a row with the same deck is unambiguous, while a
-            // matching file name may belong to a different deck entirely.
-            serverId = unmatchedByHash(it.value().hash);
-            if (serverId == -1) {
-                const QString wantedPath = serverPathFor(it.key());
-                if (serverIdByPath.contains(wantedPath)) {
-                    const int pathId = serverIdByPath.value(wantedPath);
-                    if (!matchedServerIds.contains(pathId)) {
-                        serverId = pathId;
-                    }
+            const QString wantedPath = serverPathFor(it.key());
+            if (serverIdByPath.contains(wantedPath)) {
+                const int pathId = serverIdByPath.value(wantedPath);
+                if (!matchedServerIds.contains(pathId)) {
+                    serverId = pathId;
                 }
             }
-            if (serverId == -1) {
-                serverId = unmatchedLegacyByName(parentDir(serverPathFor(it.key())), it.value().name);
-            }
         }
+        if (serverId != -1) {
+            matchedServerIds.insert(serverId);
+            resolvedByLocal.insert(it.key(), serverId);
+        }
+    }
+
+    // Pass 3: guess by name only for the files no exact match claimed.
+    for (auto it = localFiles.begin(); it != localFiles.end(); ++it) {
+        if (resolvedByLocal.contains(it.key())) {
+            continue;
+        }
+        const int serverId = unmatchedLegacyByName(parentDir(serverPathFor(it.key())), it.value().name);
+        if (serverId != -1) {
+            matchedServerIds.insert(serverId);
+            resolvedByLocal.insert(it.key(), serverId);
+        }
+    }
+
+    // Pass 4: queue work for every local file, whether it resolved or not.
+    for (auto it = localFiles.begin(); it != localFiles.end(); ++it) {
+        const int serverId = resolvedByLocal.value(it.key(), -1);
 
         if (serverId == -1) {
             const QString serverPath = serverPathFor(it.key());
@@ -309,7 +333,6 @@ void DeckSyncManager::onListFinished(const Response &response, const CommandCont
         }
 
         const ServerFile &server = serverFiles.value(serverId);
-        matchedServerIds.insert(serverId);
         if (it.value().hash == server.hash) {
             DeckSyncRecord record = sidecar.get(it.key());
             if (record.guid.isEmpty()) {
