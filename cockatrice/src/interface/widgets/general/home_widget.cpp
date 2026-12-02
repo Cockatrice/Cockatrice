@@ -380,7 +380,15 @@ void HomeWidget::updateConnectButton(const ClientStatus status)
             connect(connectButton, &QPushButton::clicked, tabSupervisor,
                     &TabSupervisor::switchToFirstAvailableNetworkTab);
             break;
-        default:
+        case StatusDisconnecting:
+        case StatusRegistering:
+        case StatusActivating:
+        case StatusLoggingIn:
+        case StatusRequestingForgotPassword:
+        case StatusSubmitForgotPasswordReset:
+        case StatusSubmitForgotPasswordChallenge:
+        case StatusGettingPasswordSalt:
+        case StatusPasswordChangeRequired:
             break;
     }
     retranslateUi();

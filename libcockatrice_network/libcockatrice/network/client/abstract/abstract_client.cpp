@@ -182,9 +182,48 @@ void AbstractClient::setStatus(const ClientStatus _status)
 {
     QMutexLocker locker(&clientMutex);
     if (_status != status) {
+        // Every edge is listed in canTransition(); a call that is not legal is a
+        // bug in the flow, not a condition a caller can recover from.
+        Q_ASSERT(canTransition(status, _status));
         status = _status;
         emit statusChanged(_status);
     }
+}
+
+bool AbstractClient::canTransition(const ClientStatus from, const ClientStatus to)
+{
+    if (to == StatusDisconnected) {
+        // Any stage falls back to idle when the socket closes, a response aborts
+        // the flow, or the user disconnects.
+        return from != StatusDisconnected;
+    }
+
+    switch (from) {
+        case StatusDisconnected:
+            return to == StatusConnecting || to == StatusRegistering || to == StatusActivating ||
+                   to == StatusRequestingForgotPassword || to == StatusSubmitForgotPasswordReset ||
+                   to == StatusSubmitForgotPasswordChallenge;
+        case StatusConnecting:
+        case StatusRegistering:
+        case StatusActivating:
+            // Server identification chooses between logging in, registering and
+            // the reset flows; a protocol-version mismatch goes to Disconnecting.
+            return to == StatusGettingPasswordSalt || to == StatusLoggingIn || to == StatusDisconnecting;
+        case StatusRequestingForgotPassword:
+        case StatusSubmitForgotPasswordReset:
+        case StatusSubmitForgotPasswordChallenge:
+            // One-shot flows: the response (or a protocol mismatch) ends them.
+            return to == StatusDisconnecting;
+        case StatusGettingPasswordSalt:
+            return to == StatusLoggingIn;
+        case StatusLoggingIn:
+            return to == StatusLoggedIn || to == StatusPasswordChangeRequired || to == StatusDisconnecting;
+        case StatusLoggedIn:
+        case StatusPasswordChangeRequired:
+        case StatusDisconnecting:
+            return false;
+    }
+    return false;
 }
 
 void AbstractClient::sendCommand(const CommandContainer &cont)

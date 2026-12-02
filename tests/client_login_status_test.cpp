@@ -54,14 +54,28 @@ public:
  *
  * `loginResponse` is the slot the socket thread runs for the login command's answer, so
  * invoking it directly exercises the status transition that decides whether `readData()`
- * tears the connection down right after it.
+ * tears the connection down right after it. A real client reaches it from `LoggingIn`,
+ * and `setStatus()` asserts the transition table, so the fixture walks that edge first.
  */
+class TestableRemoteClient : public RemoteClient
+{
+public:
+    using RemoteClient::RemoteClient;
+
+    void enterLoggingIn()
+    {
+        setStatus(StatusConnecting);
+        setStatus(StatusLoggingIn);
+    }
+};
+
 class ClientLoginStatusTest : public ::testing::Test
 {
 protected:
     void SetUp() override
     {
-        client = new RemoteClient(nullptr, &provider);
+        client = new TestableRemoteClient(nullptr, &provider);
+        client->enterLoggingIn();
     }
 
     void TearDown() override
@@ -80,7 +94,7 @@ protected:
     }
 
     StubNetworkSettingsProvider provider;
-    RemoteClient *client = nullptr;
+    TestableRemoteClient *client = nullptr;
 };
 
 /**
