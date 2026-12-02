@@ -145,6 +145,7 @@ void DeckSyncManager::syncNow()
         }
         localFiles.insert(relativePath, LocalFile{.absolutePath = absolutePath,
                                                   .hash = loaded->deckList.getContentHash(),
+                                                  .name = loaded->deckList.getName(),
                                                   .modified = QFileInfo(absolutePath).lastModified()});
     }
 
@@ -258,6 +259,24 @@ void DeckSyncManager::onListFinished(const Response &response, const CommandCont
         return -1;
     };
 
+    // Rows that predate the content hash report an empty hash, so content
+    // matching cannot see them. Rows are named after the deck, so pair the local
+    // deck with an unmatched legacy row of the same name in the same folder
+    // instead of inserting a duplicate. Rows with a hash are left to the content
+    // and path matches: a name alone does not prove they are the same deck.
+    auto unmatchedLegacyByName = [&serverFiles, &matchedServerIds](const QString &dir, const QString &name) {
+        const QString wanted = sanitizedSegment(name.isEmpty() ? QStringLiteral("Unnamed deck") : name);
+        for (auto sit = serverFiles.begin(); sit != serverFiles.end(); ++sit) {
+            if (matchedServerIds.contains(sit.key()) || !sit.value().hash.isEmpty() || sit.value().dir != dir) {
+                continue;
+            }
+            if (QString::compare(sanitizedSegment(sit.value().name), wanted, Qt::CaseInsensitive) == 0) {
+                return sit.key();
+            }
+        }
+        return -1;
+    };
+
     // Pass 2: resolve the remaining files by content, then path, and queue work.
     for (auto it = localFiles.begin(); it != localFiles.end(); ++it) {
         int serverId = identityByLocal.value(it.key(), -1);
@@ -273,6 +292,9 @@ void DeckSyncManager::onListFinished(const Response &response, const CommandCont
                         serverId = pathId;
                     }
                 }
+            }
+            if (serverId == -1) {
+                serverId = unmatchedLegacyByName(parentDir(serverPathFor(it.key())), it.value().name);
             }
         }
 
