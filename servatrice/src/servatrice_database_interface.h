@@ -120,6 +120,7 @@ public:
     bool hasDeckVersion(int deckId, const QString &hash) override;
     bool getDeckSyncChanges(int userId, qint64 sinceSecs, QList<DeckSyncChangeRecord> &changes) override;
     qint64 getServerTime() override;
+    bool getDeckVersions(int deckId, int limit, QList<DeckVersionRecord> &versions) override;
     QMap<QString, ServerInfo_User> getBuddyList(const QString &name) override;
     QMap<QString, ServerInfo_User> getIgnoreList(const QString &name) override;
     bool isInBuddyList(const QString &whoseList, const QString &who) override;

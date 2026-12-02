@@ -87,6 +87,7 @@
 #include <libcockatrice/protocol/pb/command_deck_del_dir.pb.h>
 #include <libcockatrice/protocol/pb/command_deck_download.pb.h>
 #include <libcockatrice/protocol/pb/command_deck_download_public.pb.h>
+#include <libcockatrice/protocol/pb/command_deck_history_list.pb.h>
 #include <libcockatrice/protocol/pb/command_deck_list.pb.h>
 #include <libcockatrice/protocol/pb/command_deck_list_other_user.pb.h>
 #include <libcockatrice/protocol/pb/command_deck_new_dir.pb.h>
@@ -129,6 +130,7 @@
 #include <libcockatrice/protocol/pb/response_card_art_rule_entry.pb.h>
 #include <libcockatrice/protocol/pb/response_clear_blacklisted_banners.pb.h>
 #include <libcockatrice/protocol/pb/response_deck_download.pb.h>
+#include <libcockatrice/protocol/pb/response_deck_history_list.pb.h>
 #include <libcockatrice/protocol/pb/response_deck_list.pb.h>
 #include <libcockatrice/protocol/pb/response_deck_share_create.pb.h>
 #include <libcockatrice/protocol/pb/response_deck_share_download.pb.h>
@@ -375,6 +377,8 @@ Response::ResponseCode AbstractServerSocketInterface::processExtendedSessionComm
             return cmdDeckDownload(cmd.GetExtension(Command_DeckDownload::ext), rc);
         case SessionCommand::DECK_SYNC_CHECK:
             return cmdDeckSyncCheck(cmd.GetExtension(Command_DeckSyncCheck::ext), rc);
+        case SessionCommand::DECK_HISTORY_LIST:
+            return cmdDeckHistoryList(cmd.GetExtension(Command_DeckHistoryList::ext), rc);
         case SessionCommand::REPLAY_LIST:
             return cmdReplayList(cmd.GetExtension(Command_ReplayList::ext), rc);
         case SessionCommand::REPLAY_DOWNLOAD:
@@ -830,6 +834,38 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckSyncCheck(const Com
         return Response::RespContextError;
     }
     re->set_server_time(serverTime);
+    rc.setResponseExtension(re);
+    return Response::RespOk;
+}
+
+Response::ResponseCode AbstractServerSocketInterface::cmdDeckHistoryList(const Command_DeckHistoryList &cmd,
+                                                                         ResponseContainer &rc)
+{
+    if (authState != PasswordRight) {
+        return Response::RespFunctionNotAllowed;
+    }
+
+    databaseInterface->checkSql();
+
+    if (databaseInterface->getDeckOwnerId(cmd.deck_id()) != userInfo->id()) {
+        return Response::RespNameNotFound;
+    }
+
+    const int limit = qMin(cmd.has_limit() ? static_cast<int>(cmd.limit()) : 20, servatrice->getDeckSyncMaxVersions());
+    QList<Server_DatabaseInterface::DeckVersionRecord> versions;
+    if (!databaseInterface->getDeckVersions(cmd.deck_id(), limit, versions)) {
+        return Response::RespContextError;
+    }
+
+    Response_DeckHistoryList *re = new Response_DeckHistoryList;
+    for (const Server_DatabaseInterface::DeckVersionRecord &versionRecord : versions) {
+        DeckVersionInfo *version = re->add_versions();
+        version->set_version_no(versionRecord.versionNo);
+        version->set_created_at(versionRecord.createdAt);
+        version->set_created_by_clientid(versionRecord.clientId.toStdString());
+        version->set_hash(versionRecord.hash.toStdString());
+        version->set_content(versionRecord.content.toStdString());
+    }
     rc.setResponseExtension(re);
     return Response::RespOk;
 }
