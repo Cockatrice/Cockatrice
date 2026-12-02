@@ -200,6 +200,9 @@ public:
         QString bannerCardProvider;
         QString colorIdentity;
         QStringList tags;
+        QString guid;            ///< Stable per-deck identity. Empty when the row has no sync data.
+        QString hash;            ///< Content hash. Empty when the row has no sync data.
+        qint64 lastModified = 0; ///< Seconds since epoch, 0 when the row predates the sync migration.
     };
     virtual bool getDeckListFolders(int /* folderId */, int /* userId */, QList<DeckListFolderRecord> & /* folders */)
     {
@@ -257,12 +260,19 @@ public:
         QString bannerCardProvider;
         QString colorIdentity;
         QString tagsJson;
+        QString guid;
+        QString hash;
     };
     struct DeckFileWriteResult
     {
         DeckStorageResult result = DeckStorageResult::Failed;
         int deckId = 0;
         bool isPublic = false;
+        qint64 creationTime = 0; ///< upload_time as the database stored it, seconds since epoch.
+        qint64 lastModified = 0; ///< last_modified as the database stored it, seconds since epoch.
+        QString guid;            ///< Identity after the write. An update keeps a stored guid.
+        QString hash;            ///< Content hash after the write.
+        QString oldHash;         ///< Content hash before an update, empty on create.
     };
     virtual DeckFileWriteResult createDeckFile(int /* folderId */, int /* userId */, const DeckFileData & /* data */)
     {
@@ -276,6 +286,25 @@ public:
     virtual DeckStorageResult deleteDeckFile(int /* deckId */, int /* userId */)
     {
         return DeckStorageResult::Failed;
+    }
+    /** @brief Sync fields of one deck file, filling only guid, hash and lastModified. */
+    virtual bool getDeckFileSync(int /* deckId */, int /* userId */, DeckListFileRecord & /* file */)
+    {
+        return false;
+    }
+    /** @brief Append a content version for a deck and prune all but the newest @p maxVersions. */
+    virtual bool storeDeckVersion(int /* deckId */,
+                                  const QString & /* content */,
+                                  const QString & /* hash */,
+                                  const QString & /* clientId */,
+                                  int /* maxVersions */)
+    {
+        return false;
+    }
+    /** @brief Whether a deck already has a version row with this content hash. */
+    virtual bool hasDeckVersion(int /* deckId */, const QString & /* hash */)
+    {
+        return false;
     }
     /** @brief Metadata of a single deck inside a temporary deck share bundle. */
     struct DeckShareItemRecord

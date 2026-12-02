@@ -32,6 +32,7 @@
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStringList>
+#include <QUuid>
 #include <QVariant>
 #include <QVariantList>
 #include <QtGlobal>
@@ -1117,8 +1118,9 @@ Servatrice_DatabaseInterface::createDeckFile(int folderId, int userId, const Dec
 {
     QSqlQuery *query = prepareQuery(
         "insert into {prefix}_decklist_files (id_folder, id_user, name, upload_time, content, is_public, "
-        "banner_card_name, banner_card_provider, color_identity, tags) values(:id_folder, :id_user, :name, NOW(), "
-        ":content, :is_public, :banner_card_name, :banner_card_provider, :color_identity, :tags)");
+        "banner_card_name, banner_card_provider, color_identity, tags, guid, hash, last_modified) values(:id_folder, "
+        ":id_user, :name, NOW(), :content, :is_public, :banner_card_name, :banner_card_provider, :color_identity, "
+        ":tags, :guid, :hash, NOW())");
     query->bindValue(":id_folder", folderId);
     query->bindValue(":id_user", userId);
     query->bindValue(":name", data.name);
@@ -1128,6 +1130,8 @@ Servatrice_DatabaseInterface::createDeckFile(int folderId, int userId, const Dec
     query->bindValue(":banner_card_provider", data.bannerCardProvider);
     query->bindValue(":color_identity", data.colorIdentity);
     query->bindValue(":tags", data.tagsJson);
+    query->bindValue(":guid", data.guid);
+    query->bindValue(":hash", data.hash);
 
     DeckFileWriteResult result;
     if (!execSqlQuery(query)) {
@@ -1136,15 +1140,47 @@ Servatrice_DatabaseInterface::createDeckFile(int folderId, int userId, const Dec
     result.result = DeckStorageResult::Ok;
     result.deckId = query->lastInsertId().toInt();
     result.isPublic = data.isPublic;
+    result.guid = data.guid;
+    result.hash = data.hash;
+
+    // Report the times the database stored, not the process clock.
+    QSqlQuery *stampQuery = prepareQuery("select unix_timestamp(upload_time), unix_timestamp(last_modified) from "
+                                         "{prefix}_decklist_files where id = :id and id_user = :id_user");
+    stampQuery->bindValue(":id", result.deckId);
+    stampQuery->bindValue(":id_user", userId);
+    if (!execSqlQuery(stampQuery) || !stampQuery->next()) {
+        deleteDeckFile(result.deckId, userId);
+        return DeckFileWriteResult{};
+    }
+    result.creationTime = stampQuery->value(0).toLongLong();
+    result.lastModified = stampQuery->value(1).toLongLong();
     return result;
 }
 
 Servatrice_DatabaseInterface::DeckFileWriteResult
 Servatrice_DatabaseInterface::updateDeckFile(int deckId, int userId, const DeckFileData &data, bool updateVisibility)
 {
+    QSqlQuery *currentQuery =
+        prepareQuery("select guid, hash from {prefix}_decklist_files where id = :id and id_user = :id_user");
+    currentQuery->bindValue(":id", deckId);
+    currentQuery->bindValue(":id_user", userId);
+
+    DeckFileWriteResult result;
+    if (!execSqlQuery(currentQuery)) {
+        return result;
+    }
+    if (!currentQuery->next()) {
+        result.result = DeckStorageResult::NotFound;
+        return result;
+    }
+    const QString storedGuid = currentQuery->value(0).toString();
+    result.oldHash = currentQuery->value(1).toString();
+    result.guid = QUuid::fromString(storedGuid).isNull() ? data.guid : storedGuid;
+    result.hash = data.hash;
+
     QString updateQuery = "update {prefix}_decklist_files set name=:name, upload_time=NOW(), content=:content, "
                           "banner_card_name=:banner_card_name, banner_card_provider=:banner_card_provider, "
-                          "color_identity=:color_identity, tags=:tags";
+                          "color_identity=:color_identity, tags=:tags, guid=:guid, hash=:hash, last_modified=NOW()";
     if (updateVisibility) {
         updateQuery += ", is_public=:is_public";
     }
@@ -1159,13 +1195,14 @@ Servatrice_DatabaseInterface::updateDeckFile(int deckId, int userId, const DeckF
     query->bindValue(":banner_card_provider", data.bannerCardProvider);
     query->bindValue(":color_identity", data.colorIdentity);
     query->bindValue(":tags", data.tagsJson);
+    query->bindValue(":guid", result.guid);
+    query->bindValue(":hash", data.hash);
     if (updateVisibility) {
         query->bindValue(":is_public", data.isPublic ? 1 : 0);
     }
 
-    DeckFileWriteResult result;
     if (!execSqlQuery(query)) {
-        return result;
+        return DeckFileWriteResult{};
     }
     if (query->numRowsAffected() == 0) {
         result.result = DeckStorageResult::NotFound;
@@ -1173,16 +1210,19 @@ Servatrice_DatabaseInterface::updateDeckFile(int deckId, int userId, const DeckF
     }
 
     QSqlQuery *visibilityQuery =
-        prepareQuery("select is_public from {prefix}_decklist_files where id = :id and id_user = :id_user");
+        prepareQuery("select is_public, unix_timestamp(upload_time), unix_timestamp(last_modified) from "
+                     "{prefix}_decklist_files where id = :id and id_user = :id_user");
     visibilityQuery->bindValue(":id", deckId);
     visibilityQuery->bindValue(":id_user", userId);
-    if (!execSqlQuery(visibilityQuery)) {
-        return result;
+    if (!execSqlQuery(visibilityQuery) || !visibilityQuery->next()) {
+        return DeckFileWriteResult{};
     }
 
     result.result = DeckStorageResult::Ok;
     result.deckId = deckId;
-    result.isPublic = visibilityQuery->next() && visibilityQuery->value(0).toBool();
+    result.isPublic = visibilityQuery->value(0).toBool();
+    result.creationTime = visibilityQuery->value(1).toLongLong();
+    result.lastModified = visibilityQuery->value(2).toLongLong();
     return result;
 }
 
@@ -1201,6 +1241,73 @@ Servatrice_DatabaseInterface::DeckStorageResult Servatrice_DatabaseInterface::de
     execSqlQuery(query);
 
     return DeckStorageResult::Ok;
+}
+
+bool Servatrice_DatabaseInterface::getDeckFileSync(int deckId, int userId, DeckListFileRecord &file)
+{
+    QSqlQuery *query = prepareQuery("select guid, hash, last_modified from {prefix}_decklist_files where id = :id and "
+                                    "id_user = :id_user");
+    query->bindValue(":id", deckId);
+    query->bindValue(":id_user", userId);
+    if (!execSqlQuery(query) || !query->next()) {
+        return false;
+    }
+
+    file.id = deckId;
+    file.guid = query->value(0).toString();
+    file.hash = query->value(1).toString();
+    const QDateTime lastModified = query->value(2).toDateTime();
+    if (lastModified.isValid()) {
+        file.lastModified = lastModified.toSecsSinceEpoch();
+    }
+    return true;
+}
+
+bool Servatrice_DatabaseInterface::storeDeckVersion(int deckId,
+                                                    const QString &content,
+                                                    const QString &hash,
+                                                    const QString &clientId,
+                                                    int maxVersions)
+{
+    QSqlQuery *maxQuery =
+        prepareQuery("select coalesce(max(version_no), 0) from {prefix}_deck_versions where deck_id = :deck_id");
+    maxQuery->bindValue(":deck_id", deckId);
+    if (!execSqlQuery(maxQuery) || !maxQuery->next()) {
+        return false;
+    }
+    const int nextVersion = maxQuery->value(0).toInt() + 1;
+
+    QSqlQuery *insertQuery =
+        prepareQuery("insert into {prefix}_deck_versions (deck_id, version_no, content, hash, "
+                     "created_at, created_by_clientid) values(:deck_id, :version_no, :content, :hash, "
+                     "NOW(), :created_by_clientid)");
+    insertQuery->bindValue(":deck_id", deckId);
+    insertQuery->bindValue(":version_no", nextVersion);
+    insertQuery->bindValue(":content", content);
+    insertQuery->bindValue(":hash", hash);
+    insertQuery->bindValue(":created_by_clientid", clientId);
+    if (!execSqlQuery(insertQuery)) {
+        return false;
+    }
+
+    QSqlQuery *pruneQuery = prepareQuery("delete from {prefix}_deck_versions where deck_id = :deck_id "
+                                         "and version_no <= :min_kept_version");
+    pruneQuery->bindValue(":deck_id", deckId);
+    pruneQuery->bindValue(":min_kept_version", nextVersion - maxVersions);
+    execSqlQuery(pruneQuery);
+    return true;
+}
+
+bool Servatrice_DatabaseInterface::hasDeckVersion(int deckId, const QString &hash)
+{
+    QSqlQuery *query =
+        prepareQuery("select count(*) from {prefix}_deck_versions where deck_id = :deck_id and hash = :hash");
+    query->bindValue(":deck_id", deckId);
+    query->bindValue(":hash", hash);
+    if (!execSqlQuery(query) || !query->next()) {
+        return false;
+    }
+    return query->value(0).toInt() > 0;
 }
 
 void Servatrice_DatabaseInterface::deleteDeckFolder(int folderId)
@@ -2102,8 +2209,8 @@ bool Servatrice_DatabaseInterface::getDeckListFiles(int folderId, int userId, QL
     checkSql();
 
     QSqlQuery *query = prepareQuery("select id, name, upload_time, is_public, banner_card_name, "
-                                    "banner_card_provider, color_identity, tags from {prefix}_decklist_files where "
-                                    "id_folder = :id_folder and id_user = :id_user");
+                                    "banner_card_provider, color_identity, tags, guid, hash, last_modified from "
+                                    "{prefix}_decklist_files where id_folder = :id_folder and id_user = :id_user");
     query->bindValue(":id_folder", folderId);
     query->bindValue(":id_user", userId);
     if (!execSqlQuery(query)) {
@@ -2120,6 +2227,12 @@ bool Servatrice_DatabaseInterface::getDeckListFiles(int folderId, int userId, QL
         file.bannerCardProvider = query->value(5).toString();
         file.colorIdentity = query->value(6).toString();
         file.tags = deserializeDeckTags(query->value(7).toString());
+        file.guid = query->value(8).toString();
+        file.hash = query->value(9).toString();
+        const QDateTime lastModified = query->value(10).toDateTime();
+        if (lastModified.isValid()) {
+            file.lastModified = lastModified.toSecsSinceEpoch();
+        }
         files.append(file);
     }
 
