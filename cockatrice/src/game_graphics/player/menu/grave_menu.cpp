@@ -96,8 +96,8 @@ void GraveyardMenu::populateRevealRandomMenuWithActivePlayers()
         if (other == player->getLogic()) {
             continue;
         }
-        QAction *a = mRevealRandomGraveyardCard->addAction(other->getPlayerInfo()->getName());
-        a->setData(other->getPlayerInfo()->getId());
+        QAction *a = mRevealRandomGraveyardCard->addAction(other->getPlayerInfo().getName());
+        a->setData(other->getPlayerInfo().id);
         connect(a, &QAction::triggered, this, &GraveyardMenu::onRevealRandomTriggered);
     }
 }

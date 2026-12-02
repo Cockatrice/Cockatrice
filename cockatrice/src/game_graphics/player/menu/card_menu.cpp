@@ -76,7 +76,7 @@ CardMenu::CardMenu(PlayerGraphicsItem *_player, CardItem *_card, bool _shortcuts
         if (playerToAdd == player->getLogic()) {
             continue;
         }
-        playersInfo.append(qMakePair(playerToAdd->getPlayerInfo()->getName(), playerToAdd->getPlayerInfo()->getId()));
+        playersInfo.append(qMakePair(playerToAdd->getPlayerInfo().getName(), playerToAdd->getPlayerInfo().id));
     }
 
     connect(player->getLogic()->getGame()->getPlayerManager(), &PlayerManager::playerRemoved, this,
@@ -192,7 +192,7 @@ CardMenu::CardMenu(PlayerGraphicsItem *_player, CardItem *_card, bool _shortcuts
 void CardMenu::removePlayer(PlayerLogic *playerToRemove)
 {
     for (auto it = playersInfo.begin(); it != playersInfo.end();) {
-        if (it->second == playerToRemove->getPlayerInfo()->getId()) {
+        if (it->second == playerToRemove->getPlayerInfo().id) {
             it = playersInfo.erase(it);
         } else {
             ++it;

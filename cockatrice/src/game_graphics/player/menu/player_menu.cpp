@@ -63,7 +63,7 @@ PlayerMenu::PlayerMenu(PlayerGraphicsItem *_player) : QObject(_player), player(_
 
     tallyMenu = addManagedMenu<TallyMenu>();
 
-    if (player->getLogic()->getPlayerInfo()->getLocal()) {
+    if (player->getLogic()->getPlayerInfo().isLocal) {
         sayMenu = addManagedMenu<SayMenu>(player);
     } else {
         sayMenu = nullptr;
@@ -131,7 +131,7 @@ QMenu *PlayerMenu::updateCardMenu(CardState *card)
 
 void PlayerMenu::retranslateUi()
 {
-    playerMenu->setTitle(tr("Player \"%1\"").arg(player->getLogic()->getPlayerInfo()->getName()));
+    playerMenu->setTitle(tr("Player \"%1\"").arg(player->getLogic()->getPlayerInfo().getName()));
 
     for (auto *component : managedComponents) {
         component->retranslateUi();
