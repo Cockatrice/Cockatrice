@@ -200,8 +200,8 @@ public:
         QString bannerCardProvider;
         QString colorIdentity;
         QStringList tags;
-        QString guid;            ///< Stable per-deck identity; empty for rows that predate the sync migration.
-        QString hash;            ///< Content hash; empty for rows that predate the sync migration.
+        QString guid;            ///< Stable per-deck identity. Empty when the row has no sync data.
+        QString hash;            ///< Content hash. Empty when the row has no sync data.
         qint64 lastModified = 0; ///< Seconds since epoch, 0 when the row predates the sync migration.
     };
     virtual bool getDeckListFolders(int /* folderId */, int /* userId */, QList<DeckListFolderRecord> & /* folders */)
@@ -270,9 +270,9 @@ public:
         bool isPublic = false;
         qint64 creationTime = 0; ///< upload_time as the database stored it, seconds since epoch.
         qint64 lastModified = 0; ///< last_modified as the database stored it, seconds since epoch.
-        QString guid;            ///< Identity after the write; an update keeps the stored guid when it has one.
+        QString guid;            ///< Identity after the write. An update keeps a stored guid.
         QString hash;            ///< Content hash after the write.
-        QString oldHash;         ///< Content hash before an update; empty on create.
+        QString oldHash;         ///< Content hash before an update, empty on create.
     };
     virtual DeckFileWriteResult createDeckFile(int /* folderId */, int /* userId */, const DeckFileData & /* data */)
     {
