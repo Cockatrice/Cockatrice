@@ -1,7 +1,10 @@
-set(HEADERS libcockatrice/server/dev/servatrice_in_memory_database_interface.h)
+set(HEADERS libcockatrice/server/dev/servatrice_in_memory_database_interface.h
+            libcockatrice/server/dev/servatrice_in_memory_deck_store.h
+)
 
 add_library(
   libcockatrice_server_dev STATIC ${HEADERS} libcockatrice/server/dev/servatrice_in_memory_database_interface.cpp
+                                  libcockatrice/server/dev/servatrice_in_memory_deck_store.cpp
 )
 
 target_include_directories(libcockatrice_server_dev PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
