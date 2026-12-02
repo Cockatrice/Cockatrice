@@ -19,6 +19,7 @@
 #include <functional>
 #include <libcockatrice/network/client/abstract/abstract_client.h>
 #include <libcockatrice/settings/deck_sync_settings.h>
+#include <libcockatrice/utility/debouncer.h>
 
 class CommandContainer;
 class DeckList;
@@ -241,8 +242,9 @@ private:
     QMap<int, ServerFile> stashedServerFiles;
     ActiveConflict activeConflict;
     DeckSyncMode syncMode = DeckSyncMode::TwoWay; ///< This run's direction, loaded from the sidecar.
+    static constexpr int WATCH_DEBOUNCE_MS = 2000;
     QFileSystemWatcher *watcher = nullptr;
-    QTimer *debounceTimer = nullptr;
+    QtUtils::Debouncer watchDebouncer{WATCH_DEBOUNCE_MS};
     QTimer *intervalTimer = nullptr;
     bool autoSyncEnabled = true;
     int syncIntervalMinutes = 5;
