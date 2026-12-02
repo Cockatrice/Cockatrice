@@ -456,21 +456,23 @@ void GameEventHandler::eventGameStateChanged(const Event_GameStateChanged &event
 
     game->getGameState()->setGameTime(event.seconds_elapsed());
 
-    if (event.game_started() && !game->getGameMetaInfo()->started()) {
-        game->getGameState()->setResuming(!game->getGameState()->isGameStateKnown());
+    if (event.game_started() && !game->getGameState()->isStarted()) {
+        // The first state event of a game that is already running is a resume:
+        // the machine moves Joining to Resuming, and Stopped to Running otherwise.
+        const bool wasKnown = game->getGameState()->isGameStateKnown();
         game->getGameMetaInfo()->setStarted(event.game_started());
-        if (game->getGameState()->isGameStateKnown()) {
+        if (wasKnown) {
             emit logGameStart();
         }
         game->getGameState()->setActivePlayer(event.active_player_id());
         game->getGameState()->setCurrentPhase(event.active_phase());
-    } else if (!event.game_started() && game->getGameMetaInfo()->started()) {
+    } else if (!event.game_started() && game->getGameState()->isStarted()) {
         game->getGameState()->setCurrentPhase(-1);
         game->getGameState()->setActivePlayer(-1);
         game->getGameMetaInfo()->setStarted(false);
         emit gameStopped();
     }
-    game->getGameState()->setGameStateKnown(true);
+    game->getGameState()->markGameStateKnown();
     emitUserEvent();
 }
 
@@ -697,7 +699,7 @@ void GameEventHandler::eventGameClosed(const Event_GameClosed & /*event*/,
                                        const GameEventContext & /*context*/)
 {
     game->getGameMetaInfo()->setStarted(false);
-    game->getGameState()->setGameClosed(true);
+    game->getGameState()->markGameClosed();
     emit gameClosed();
     emit logGameClosed();
     emitUserEvent();

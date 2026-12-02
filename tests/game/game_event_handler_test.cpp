@@ -38,6 +38,7 @@
 #include <libcockatrice/protocol/pb/serverinfo_counter.pb.h>
 #include <libcockatrice/utility/zone_names.h>
 #include <string>
+#include <utility>
 
 namespace
 {
@@ -549,6 +550,77 @@ TEST(GameEventHandlerTest, GameClosedMarksTheSessionClosed)
 
     EXPECT_TRUE(harness.game()->getGameState()->isGameClosed());
     EXPECT_FALSE(harness.game()->getGameMetaInfo()->started());
+}
+
+TEST(GameEventHandlerTest, FirstStateOfARunningGameIsTheResume)
+{
+    GameHarness harness;
+    GameState *state = harness.game()->getGameState();
+
+    ASSERT_FALSE(state->isGameStateKnown());
+    ASSERT_FALSE(state->isStarted());
+    ASSERT_FALSE(state->isResuming());
+
+    // Joining a game already in progress: the first state event is a start.
+    Event_GameStateChanged running;
+    running.set_game_started(true);
+    sendGameEvent(harness, 1, running);
+
+    EXPECT_TRUE(state->isGameStateKnown());
+    EXPECT_TRUE(state->isStarted());
+    EXPECT_TRUE(state->isResuming())
+        << "the client never saw this game waiting, so the start is a resume";
+    EXPECT_FALSE(state->isGameClosed());
+}
+
+TEST(GameEventHandlerTest, AStartAfterTheStateIsKnownIsNotAResume)
+{
+    GameHarness harness;
+    GameState *state = harness.game()->getGameState();
+
+    Event_GameStateChanged waiting;
+    sendGameEvent(harness, 1, waiting);
+    ASSERT_TRUE(state->isGameStateKnown());
+    ASSERT_FALSE(state->isStarted());
+
+    Event_GameStateChanged started;
+    started.set_game_started(true);
+    sendGameEvent(harness, 1, started);
+
+    EXPECT_TRUE(state->isStarted());
+    EXPECT_FALSE(state->isResuming());
+    EXPECT_FALSE(state->isGameClosed());
+
+    Event_GameStateChanged stopped;
+    sendGameEvent(harness, 1, stopped);
+
+    EXPECT_TRUE(state->isGameStateKnown());
+    EXPECT_FALSE(state->isStarted());
+    EXPECT_FALSE(state->isGameClosed());
+}
+
+TEST(GameEventHandlerTest, StateTransitionTable)
+{
+    using State = GameState::State;
+    constexpr State ALL_STATES[] = {State::Joining, State::Resuming, State::Running, State::Stopped, State::Closed};
+    const QList<std::pair<State, State>> allowed = {
+        {State::Joining, State::Resuming},
+        {State::Joining, State::Stopped},
+        {State::Joining, State::Closed},
+        {State::Resuming, State::Stopped},
+        {State::Resuming, State::Closed},
+        {State::Running, State::Stopped},
+        {State::Running, State::Closed},
+        {State::Stopped, State::Running},
+        {State::Stopped, State::Closed},
+    };
+
+    for (const State from : ALL_STATES) {
+        for (const State to : ALL_STATES) {
+            EXPECT_EQ(allowed.contains(std::pair{from, to}), GameState::canTransition(from, to))
+                << "from " << static_cast<int>(from) << " to " << static_cast<int>(to);
+        }
+    }
 }
 
 TEST(GameEventHandlerTest, GameHostChangedMovesTheHostRole)
