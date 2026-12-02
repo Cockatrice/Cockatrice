@@ -195,6 +195,16 @@ cockatrice_add_test(
 )
 cockatrice_add_test(
   NAME
+  update_downloader_test
+  SOURCES
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/client/network/update/client/update_downloader.cpp
+  update_downloader_test.cpp
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
+  ${CMAKE_SOURCE_DIR}/libcockatrice_network
+)
+cockatrice_add_test(
+  NAME
   spoiler_file_test
   SOURCES
   ${CMAKE_SOURCE_DIR}/cockatrice/src/client/network/update/card_spoiler/spoiler_file.cpp

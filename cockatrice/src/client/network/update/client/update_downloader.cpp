@@ -12,9 +12,61 @@
 #include <libcockatrice/network/network_manager.h>
 #include <utility>
 
-UpdateDownloader::UpdateDownloader(QObject *parent) : QObject(parent), response(nullptr)
+UpdateDownloader::UpdateDownloader(QObject *parent) : QObject(parent)
 {
     netMan = NetworkManagerFactory::create(this);
+    // The dialog owns this object for its whole lifetime, so one connection covers
+    // every transfer. beginDownload() used to add another one per download.
+    connect(this, &UpdateDownloader::stopDownload, this, &UpdateDownloader::cancelDownload);
+}
+
+bool UpdateDownloader::canTransition(State from, State to)
+{
+    switch (from) {
+        case State::Idle:
+            return to == State::Downloading;
+        case State::Downloading:
+            // Downloading -> Downloading is a restart that supersedes the current reply.
+            return to == State::Downloading || to == State::Cancelling || to == State::Finished || to == State::Failed;
+        case State::Cancelling:
+            return to == State::Cancelled || to == State::Downloading;
+        case State::Finished:
+        case State::Failed:
+        case State::Cancelled:
+            return to == State::Downloading;
+    }
+    return false;
+}
+
+void UpdateDownloader::setState(State next)
+{
+    // Every edge is listed in canTransition(); a call that is not legal is a bug in
+    // this class, not a condition a caller can recover from. Release builds still
+    // assign so a missed assert cannot strand the machine.
+    Q_ASSERT(canTransition(state, next));
+    state = next;
+}
+
+void UpdateDownloader::fail(const QString &message)
+{
+    setState(State::Failed);
+    emit error(message);
+}
+
+void UpdateDownloader::forgetReply()
+{
+    if (response != nullptr) {
+        response->deleteLater();
+        response = nullptr;
+    }
+}
+
+void UpdateDownloader::abortReply()
+{
+    if (auto *old = std::exchange(response, nullptr)) {
+        old->abort();
+        old->deleteLater();
+    }
 }
 
 void UpdateDownloader::beginDownload(QUrl downloadUrl)
@@ -24,69 +76,66 @@ void UpdateDownloader::beginDownload(QUrl downloadUrl)
         originalUrl = downloadUrl;
     }
 
-    if (auto *old = std::exchange(response, nullptr)) {
-        old->abort();
-        old->deleteLater();
-    }
-
-    errorReported = false;
-    cancelRequested = false;
+    // A transfer that is still in flight is superseded; its late signals are dropped
+    // by the sender checks in the slots.
+    abortReply();
+    setState(State::Downloading);
 
     // The transfer timeout comes from the manager (NetworkManagerFactory).
     response = netMan->get(QNetworkRequest(downloadUrl));
     connect(response, &QNetworkReply::finished, this, &UpdateDownloader::fileFinished);
     connect(response, &QNetworkReply::errorOccurred, this, &UpdateDownloader::downloadError);
     connect(response, &QNetworkReply::downloadProgress, this, &UpdateDownloader::downloadProgress);
-    connect(this, &UpdateDownloader::stopDownload, this, &UpdateDownloader::cancelDownload);
 }
 
 void UpdateDownloader::downloadError(QNetworkReply::NetworkError networkError)
 {
-    // A reply that was superseded by beginDownload() can still deliver a
-    // queued error; it must not be reported against the current reply.
-    if (response == nullptr || sender() != response || errorReported) {
+    // A reply that was superseded by beginDownload(), already failed, or belongs to a
+    // cancel the user asked for must not be reported against the current transfer.
+    if (state != State::Downloading || response == nullptr || sender() != response) {
         return;
     }
 
     // A transfer timeout aborts the reply, so it arrives as OperationCanceledError.
-    // Only an abort the user asked for is suppressed; every other cancel is a
-    // stalled transfer and has to be reported.
+    // A cancel the user asked for arrives in Cancelling and never reaches this point.
     if (networkError == QNetworkReply::OperationCanceledError) {
-        if (cancelRequested) {
-            return;
-        }
-
-        errorReported = true;
-        emit error(tr("The download timed out. Check your connection and try again."));
+        fail(tr("The download timed out. Check your connection and try again."));
         return;
     }
 
-    errorReported = true;
-    emit error(response->errorString());
+    fail(response->errorString());
 }
 
 void UpdateDownloader::cancelDownload()
 {
-    cancelRequested = true;
-    if (response != nullptr) {
-        response->abort();
+    if (state != State::Downloading || response == nullptr) {
+        return;
     }
+
+    setState(State::Cancelling);
+    response->abort();
 }
 
 void UpdateDownloader::fileFinished()
 {
-    // An aborted, superseded reply also emits finished(). Only the reply
-    // currently stored in response may be consumed.
+    // An aborted, superseded reply also emits finished(). Only the reply currently
+    // stored in response may be consumed.
     if (response == nullptr || sender() != response) {
         return;
     }
 
-    // errorOccurred normally reports this first; keep the check for errors that
-    // only surface when the reply finishes.
+    // The user asked for this abort, so its finished() is not an outcome to report.
+    if (state == State::Cancelling) {
+        forgetReply();
+        setState(State::Cancelled);
+        return;
+    }
+
+    // errorOccurred normally reports this first; keep the check for errors that only
+    // surface when the reply finishes.
     if (response->error() != QNetworkReply::NoError) {
         downloadError(response->error());
-        response->deleteLater();
-        response = nullptr;
+        forgetReply();
         return;
     }
 
@@ -95,9 +144,8 @@ void UpdateDownloader::fileFinished()
     // name (including the installer suffix) is preserved inside it.
     QTemporaryDir downloadDir(QDir::temp().filePath(QStringLiteral("cockatrice-update-XXXXXX")));
     if (!downloadDir.isValid()) {
-        emit error(tr("Could not create a temporary directory for the download."));
-        response->deleteLater();
-        response = nullptr;
+        fail(tr("Could not create a temporary directory for the download."));
+        forgetReply();
         return;
     }
     downloadDir.setAutoRemove(false);
@@ -108,9 +156,8 @@ void UpdateDownloader::fileFinished()
     QSaveFile file(fileName);
     if (!file.open(QIODevice::WriteOnly)) {
         downloadDir.remove();
-        emit error(tr("Could not open the file for writing: %1").arg(file.errorString()));
-        response->deleteLater();
-        response = nullptr;
+        fail(tr("Could not open the file for writing: %1").arg(file.errorString()));
+        forgetReply();
         return;
     }
 
@@ -118,22 +165,20 @@ void UpdateDownloader::fileFinished()
     if (file.write(data) != data.size()) {
         file.cancelWriting();
         downloadDir.remove();
-        emit error(tr("Could not write the downloaded file to disk."));
-        response->deleteLater();
-        response = nullptr;
+        fail(tr("Could not write the downloaded file to disk."));
+        forgetReply();
         return;
     }
 
     if (!file.commit()) {
         downloadDir.remove();
-        emit error(tr("Could not save the downloaded file: %1").arg(file.errorString()));
-        response->deleteLater();
-        response = nullptr;
+        fail(tr("Could not save the downloaded file: %1").arg(file.errorString()));
+        forgetReply();
         return;
     }
 
-    response->deleteLater();
-    response = nullptr;
+    forgetReply();
+    setState(State::Finished);
 
     // Emit the success signal with a URL to the download file
     emit downloadSuccessful(QUrl::fromLocalFile(fileName));
