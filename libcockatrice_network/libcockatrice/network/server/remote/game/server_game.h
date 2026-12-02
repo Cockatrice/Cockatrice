@@ -68,6 +68,36 @@ struct GameRoleInfo;
 class Server_Game : public QObject
 {
     Q_OBJECT
+public:
+    /**
+     * @brief Where the server-side game stands in its lifecycle.
+     *
+     * `gameStarted`, `gameClosed` and `firstGameStarted` used to be three
+     * independent bools. `gameClosed` could be set while a game was running,
+     * and `firstGameStarted` was a latch that only answered "has a previous
+     * match finished here?", so every reader had to know which combinations
+     * were real. They are now states:
+     *
+     * - `Forming`: the room is open and no match has started yet. New players
+     *   may join and take a seat.
+     * - `Running`: a match is in progress.
+     * - `BetweenGames`: a match ended and the room stayed open, waiting for the
+     *   next start. This is the old `firstGameStarted == true` case, so the
+     *   replay of the finished match is rotated when the next one starts.
+     * - `Closed`: the room is being torn down; terminal.
+     *
+     * Every transition happens under `gameMutex`. Start requests arrive through
+     * the queued `sigStartGameIfReady` connection, so a start that was already
+     * satisfied still runs its body and must find its edge here.
+     */
+    enum class State
+    {
+        Forming,
+        Running,
+        BetweenGames,
+        Closed,
+    };
+
 private:
     Server_Room *room;
     int nextPlayerId;
@@ -81,8 +111,7 @@ private:
     // references (all keyed by player id) keep working.
     QList<int> seatOrder;
     QSet<QString> allPlayersEver, allSpectatorsEver;
-    bool gameStarted;
-    bool gameClosed;
+    State state;
     int gameId;
     QString description;
     QString password;
@@ -99,7 +128,6 @@ private:
     bool shufflePlayers;
     int inactivityCounter;
     int startTimeOfThisGame, secondsElapsed;
-    bool firstGameStarted;
     bool turnOrderReversed;
     QDateTime startTime;
     QTimer *pingClock;
@@ -118,6 +146,7 @@ private:
     void reseatPlayers(const QList<Server_AbstractParticipant *> &orderedParticipants, bool randomized);
     void storeGameInformation();
     bool canSeePrivateEventsFor(const Server_AbstractParticipant *participant, int privatePlayerId) const;
+    void setState(State next);
 signals:
     void sigStartGameIfReady(bool override);
     void gameInfoChanged(ServerInfo_Game gameInfo);
@@ -146,7 +175,32 @@ public:
     }
     bool getGameStarted() const
     {
-        return gameStarted;
+        return state == State::Running;
+    }
+
+    bool isGameClosed() const
+    {
+        return state == State::Closed;
+    }
+
+    /**
+     * @brief Whether the machine may move from one state to another.
+     *
+     * Exposed so the transition table can be tested without a running game.
+     */
+    [[nodiscard]] static bool canTransition(State from, State to)
+    {
+        switch (from) {
+            case State::Forming:
+                return to == State::Running || to == State::Closed;
+            case State::Running:
+                return to == State::Running || to == State::BetweenGames || to == State::Closed;
+            case State::BetweenGames:
+                return to == State::Running || to == State::Closed;
+            case State::Closed:
+                return false;
+        }
+        return false;
     }
     int getPlayerCount() const;
     /// Total cards across all players' zones. Takes gameMutex itself.

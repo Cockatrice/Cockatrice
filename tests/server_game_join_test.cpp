@@ -16,6 +16,7 @@
 #include <libcockatrice/protocol/pb/serverinfo_user.pb.h>
 #include <libcockatrice/utility/game_role_info.h>
 #include <string>
+#include <utility>
 
 namespace
 {
@@ -135,6 +136,26 @@ TEST_F(GameJoinOverrideTest, JudgeOverrideDoesNotGrantJudgeJoinToPlainUser)
     // joining with join_as_judge still requires the judge flag even when overriding.
     EXPECT_EQ(game->checkJoin(&plainUser, QString(), {.isJudge = true}, true), Response::RespUserLevelTooLow);
     EXPECT_EQ(game->checkJoin(&judge, QString(), {.isJudge = true}, true), Response::RespOk);
+}
+
+TEST(ServerGameLifecycleTest, StateTransitionTable)
+{
+    using State = Server_Game::State;
+    constexpr State ALL_STATES[] = {State::Forming, State::Running, State::BetweenGames, State::Closed};
+    // Running -> Running is the queued start request re-entering its body after
+    // the game it asked for already started.
+    const QList<std::pair<State, State>> allowed = {
+        {State::Forming, State::Running},      {State::Forming, State::Closed}, {State::Running, State::Running},
+        {State::Running, State::BetweenGames}, {State::Running, State::Closed}, {State::BetweenGames, State::Running},
+        {State::BetweenGames, State::Closed},
+    };
+
+    for (const State from : ALL_STATES) {
+        for (const State to : ALL_STATES) {
+            EXPECT_EQ(allowed.contains(std::pair{from, to}), Server_Game::canTransition(from, to))
+                << "from " << static_cast<int>(from) << " to " << static_cast<int>(to);
+        }
+    }
 }
 
 } // namespace
