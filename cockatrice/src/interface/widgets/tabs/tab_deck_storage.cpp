@@ -594,10 +594,9 @@ void TabDeckStorage::actResetSyncDirection()
         QMessageBox::information(this, tr("Deck sync"), tr("This server already syncs decks both ways."));
         return;
     }
-    if (QMessageBox::question(this, tr("Deck sync"),
-                              tr("Switch this server back to two-way deck sync? The next sync merges the local and "
-                                 "server decks."),
-                              QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
+    if (!QtUtils::confirm(this, tr("Deck sync"),
+                          tr("Switch this server back to two-way deck sync? The next sync merges the local and "
+                             "server decks."))) {
         return;
     }
     sidecar.mode = DeckSyncSidecar::MODE_LINKED;
@@ -648,6 +647,7 @@ void TabDeckStorage::onSyncStatusMessage(const QString &message)
 void TabDeckStorage::onSyncFinished(const SyncSummary &summary, const QString &error)
 {
     aSyncNow->setEnabled(remoteEnabled);
+    aSyncReset->setEnabled(remoteEnabled);
     if (!error.isEmpty()) {
         syncStatusType = SyncStatusType::Failed;
         syncStatusDetail = error;
