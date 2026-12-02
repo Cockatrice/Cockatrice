@@ -210,9 +210,7 @@ endif()
 
 set(PROJECT_VERSION_FRIENDLY "${PROJECT_VERSION} (${GIT_COMMIT_DATE_FRIENDLY})")
 
-# Format:
-# <program name>-MAJ.MIN.PATCH[-ReleaseName], or
-# <program name>-MAJ.MIN.PATCH[-prerelease_label]
+# Format: <program name>-MAJ.MIN.PATCH[-prerelease_label][-ReleaseName]
 set(PROJECT_VERSION_FILENAME "${PROJECT_NAME}-${PROJECT_VERSION}")
 if(PROJECT_VERSION_RELEASENAME)
   string(REPLACE " " "_" PROJECT_VERSION_RELEASENAME_SAFE "${PROJECT_VERSION_RELEASENAME}")
