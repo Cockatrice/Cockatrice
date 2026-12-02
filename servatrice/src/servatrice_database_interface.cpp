@@ -1376,6 +1376,26 @@ qint64 Servatrice_DatabaseInterface::getServerTime()
     return query->value(0).toLongLong();
 }
 
+bool Servatrice_DatabaseInterface::getDeckVersions(int deckId, int limit, QList<DeckVersionRecord> &versions)
+{
+    QSqlQuery *query = prepareQuery("select version_no, unix_timestamp(created_at), created_by_clientid, hash, content "
+                                    "from {prefix}_deck_versions where deck_id = :deck_id order by version_no desc "
+                                    "limit :limit");
+    query->bindValue(":deck_id", deckId);
+    query->bindValue(":limit", qMax(1, limit));
+    if (!execSqlQuery(query)) {
+        return false;
+    }
+    while (query->next()) {
+        versions.append(DeckVersionRecord{.versionNo = query->value(0).toInt(),
+                                          .createdAt = query->value(1).toLongLong(),
+                                          .clientId = query->value(2).toString(),
+                                          .hash = query->value(3).toString(),
+                                          .content = query->value(4).toString()});
+    }
+    return true;
+}
+
 void Servatrice_DatabaseInterface::deleteDeckFolder(int folderId)
 {
     deleteDeckFolderTree(folderId);

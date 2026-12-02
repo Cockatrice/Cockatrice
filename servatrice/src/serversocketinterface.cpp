@@ -845,38 +845,26 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckHistoryList(const C
         return Response::RespFunctionNotAllowed;
     }
 
-    sqlInterface->checkSql();
+    databaseInterface->checkSql();
 
-    QSqlQuery *ownerQuery =
-        sqlInterface->prepareQuery("select 1 from {prefix}_decklist_files where id = :id and id_user = :id_user");
-    ownerQuery->bindValue(":id", cmd.deck_id());
-    ownerQuery->bindValue(":id_user", userInfo->id());
-    if (!sqlInterface->execSqlQuery(ownerQuery)) {
-        return Response::RespContextError;
-    }
-    if (!ownerQuery->next()) {
+    if (databaseInterface->getDeckOwnerId(cmd.deck_id()) != userInfo->id()) {
         return Response::RespNameNotFound;
     }
 
     const int limit = qMin(cmd.has_limit() ? static_cast<int>(cmd.limit()) : 20, servatrice->getDeckSyncMaxVersions());
-    QSqlQuery *query =
-        sqlInterface->prepareQuery("select version_no, unix_timestamp(created_at), created_by_clientid, hash, "
-                                   "content from {prefix}_deck_versions where deck_id = :deck_id order by version_no "
-                                   "desc limit :limit");
-    query->bindValue(":deck_id", cmd.deck_id());
-    query->bindValue(":limit", qMax(1, limit));
-    if (!sqlInterface->execSqlQuery(query)) {
+    QList<Server_DatabaseInterface::DeckVersionRecord> versions;
+    if (!databaseInterface->getDeckVersions(cmd.deck_id(), limit, versions)) {
         return Response::RespContextError;
     }
 
     Response_DeckHistoryList *re = new Response_DeckHistoryList;
-    while (query->next()) {
+    for (const Server_DatabaseInterface::DeckVersionRecord &versionRecord : versions) {
         DeckVersionInfo *version = re->add_versions();
-        version->set_version_no(query->value(0).toUInt());
-        version->set_created_at(query->value(1).toULongLong());
-        version->set_created_by_clientid(query->value(2).toString().toStdString());
-        version->set_hash(query->value(3).toString().toStdString());
-        version->set_content(query->value(4).toString().toStdString());
+        version->set_version_no(versionRecord.versionNo);
+        version->set_created_at(versionRecord.createdAt);
+        version->set_created_by_clientid(versionRecord.clientId.toStdString());
+        version->set_hash(versionRecord.hash.toStdString());
+        version->set_content(versionRecord.content.toStdString());
     }
     rc.setResponseExtension(re);
     return Response::RespOk;
