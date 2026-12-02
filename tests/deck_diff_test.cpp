@@ -144,15 +144,15 @@ TEST(DeckDiffTest, MergeKeepsBaseMetadata)
 TEST(DeckDiffTest, MergePreservesBasePrintingAndCollapsesNodes)
 {
     DeckList base;
-    base.addCard("Mountain", "main", -1, "DOM", "250")->setNumber(4);
+    base.addCard("Mountain", "main", -1, PrintingRef{.setCode = "DOM", .collectorNumber = "250"})->setNumber(4);
     base.refreshDeckHash();
 
     DeckList local = base;
-    local.addCard("Shock", "main", -1, "M19", "156")->setNumber(2);
+    local.addCard("Shock", "main", -1, PrintingRef{.setCode = "M19", .collectorNumber = "156"})->setNumber(2);
     local.refreshDeckHash();
 
     DeckList remote = base;
-    remote.addCard("Lightning Bolt", "main", -1, "M10", "146")->setNumber(4);
+    remote.addCard("Lightning Bolt", "main", -1, PrintingRef{.setCode = "M10", .collectorNumber = "146"})->setNumber(4);
     remote.refreshDeckHash();
 
     const DeckDiffResult localChanges = DeckDiff::diff(base, local);

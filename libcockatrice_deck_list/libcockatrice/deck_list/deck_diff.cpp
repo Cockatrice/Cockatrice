@@ -127,8 +127,11 @@ DeckList merge(const DeckList &baseDeck, const DeckDiffResult &localChanges, con
             }
         } else if (nodes.isEmpty()) {
             const DeckCardChange printing = printings.value(key);
-            merged.getTree()->addCard(printing.cardName, target, printing.zone, -1, printing.cardSetShortName,
-                                      printing.cardSetNumber, printing.cardProviderId, true);
+            merged.getTree()->addCard(printing.cardName, target, printing.zone, -1,
+                                      PrintingRef{.setCode = printing.cardSetShortName,
+                                                  .collectorNumber = printing.cardSetNumber,
+                                                  .providerId = printing.cardProviderId},
+                                      true);
         } else {
             nodes.first()->setNumber(target);
             for (int i = 1; i < nodes.size(); ++i) {
