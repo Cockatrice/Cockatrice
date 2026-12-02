@@ -287,6 +287,10 @@ public:
     {
         return DeckStorageResult::Failed;
     }
+    /** @brief Hard-deletes tombstoned decks older than the grace period. */
+    virtual void purgeDeckTombstones(int /* olderThanDays */)
+    {
+    }
     /** @brief Sync fields of one deck file, filling only guid, hash and lastModified. */
     virtual bool getDeckFileSync(int /* deckId */, int /* userId */, DeckListFileRecord & /* file */)
     {

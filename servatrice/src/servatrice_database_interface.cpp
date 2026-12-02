@@ -1133,11 +1133,11 @@ Servatrice_DatabaseInterface::createDeckFile(int folderId, int userId, const Dec
 
     if (tombstoneQuery->next()) {
         result.deckId = tombstoneQuery->value(0).toInt();
-        QSqlQuery *reviveQuery = prepareQuery(
-            "update {prefix}_decklist_files set id_folder=:id_folder, name=:name, upload_time=NOW(), "
-            "content=:content, is_public=:is_public, banner_card_name=:banner_card_name, "
-            "banner_card_provider=:banner_card_provider, color_identity=:color_identity, tags=:tags, "
-            "hash=:hash, last_modified=NOW(), deleted=0 where id=:id and id_user=:id_user");
+        QSqlQuery *reviveQuery =
+            prepareQuery("update {prefix}_decklist_files set id_folder=:id_folder, name=:name, upload_time=NOW(), "
+                         "content=:content, is_public=:is_public, banner_card_name=:banner_card_name, "
+                         "banner_card_provider=:banner_card_provider, color_identity=:color_identity, tags=:tags, "
+                         "hash=:hash, last_modified=NOW(), deleted=0 where id=:id and id_user=:id_user");
         reviveQuery->bindValue(":id_folder", folderId);
         reviveQuery->bindValue(":id_user", userId);
         reviveQuery->bindValue(":id", result.deckId);
@@ -1155,7 +1155,8 @@ Servatrice_DatabaseInterface::createDeckFile(int folderId, int userId, const Dec
     } else {
         QSqlQuery *query = prepareQuery(
             "insert into {prefix}_decklist_files (id_folder, id_user, name, upload_time, content, is_public, "
-            "banner_card_name, banner_card_provider, color_identity, tags, guid, hash, last_modified) values(:id_folder, "
+            "banner_card_name, banner_card_provider, color_identity, tags, guid, hash, last_modified) "
+            "values(:id_folder, "
             ":id_user, :name, NOW(), :content, :is_public, :banner_card_name, :banner_card_provider, :color_identity, "
             ":tags, :guid, :hash, NOW())");
         query->bindValue(":id_folder", folderId);
