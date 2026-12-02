@@ -84,8 +84,7 @@ constexpr const char *const LOGIN_ABORT_PASSWORD_MISSING =
 
 RemoteClient::RemoteClient(QObject *parent, INetworkSettingsProvider *_networkSettingsProvider)
     : AbstractClient(parent), networkSettingsProvider(_networkSettingsProvider), timeRunning(0), lastDataReceived(0),
-      messageInProgress(false), handshakeStarted(false), usingWebSocket(false), messageLength(0), hashedPassword(),
-      passwordNeedsMigration(false)
+      frameDecoder(), handshakeStarted(false), usingWebSocket(false), hashedPassword(), passwordNeedsMigration(false)
 {
 
     clearNewClientFeatures();
@@ -601,51 +600,40 @@ void RemoteClient::readData()
     // once parsing stops.
     qsizetype readOffset = 0;
 
-    while (true) {
-        if (!messageInProgress) {
-            if (inputBuffer.size() - readOffset >= 4) {
-                // dirty hack to be compatible with v14 server that sends 60 bytes of garbage at the beginning
-                if (!handshakeStarted) {
-                    handshakeStarted = true;
-                    if (inputBuffer.startsWith("<?xm")) {
-                        messageInProgress = true;
-                        messageLength = 60;
-                    }
-                } else {
-                    // end of hack
-                    const auto *header = reinterpret_cast<const unsigned char *>(inputBuffer.constData() + readOffset);
-                    messageLength = (static_cast<quint32>(header[0]) << 24) + (static_cast<quint32>(header[1]) << 16) +
-                                    (static_cast<quint32>(header[2]) << 8) + static_cast<quint32>(header[3]);
-                    readOffset += 4;
-                    messageInProgress = true;
+    // dirty hack to be compatible with v14 server that sends 60 bytes of garbage at the beginning
+    if (!handshakeStarted && inputBuffer.size() - readOffset >= 4) {
+        handshakeStarted = true;
+        if (inputBuffer.startsWith("<?xm")) {
+            frameDecoder.expectFrame(60);
+        }
+    }
+    // end of hack
+
+    const auto result =
+        frameDecoder.read(inputBuffer, readOffset, [this](qsizetype messageOffset, qsizetype messageLength) {
+            ServerMessage newServerMessage;
+            bool ok = newServerMessage.ParseFromArray(inputBuffer.constData() + messageOffset,
+                                                      static_cast<int>(messageLength));
+
+            if (ok) {
+                if (RemoteClientLog().isDebugEnabled()) {
+                    qCDebug(RemoteClientLog).noquote() << "IN" << getSafeDebugString(newServerMessage);
                 }
+
+                processProtocolItem(newServerMessage);
             } else {
-                break;
-            }
-        }
-        if (inputBuffer.size() - readOffset < messageLength) {
-            break;
-        }
-
-        ServerMessage newServerMessage;
-        bool ok = newServerMessage.ParseFromArray(inputBuffer.constData() + readOffset, messageLength);
-
-        readOffset += messageLength;
-        messageInProgress = false;
-
-        if (ok) {
-            if (RemoteClientLog().isDebugEnabled()) {
-                qCDebug(RemoteClientLog).noquote() << "IN" << getSafeDebugString(newServerMessage);
+                qCDebug(RemoteClientLog) << "parsing error!";
             }
 
-            processProtocolItem(newServerMessage);
-        } else {
-            qCDebug(RemoteClientLog) << "parsing error!";
-        }
+            if (getStatus() == StatusDisconnecting) { // use thread-safe getter
+                doDisconnectFromServer();
+            }
+        });
 
-        if (getStatus() == StatusDisconnecting) { // use thread-safe getter
-            doDisconnectFromServer();
-        }
+    if (result == SocketFrameDecoder::Result::Invalid) {
+        qCWarning(RemoteClientLog) << "Invalid message length" << frameDecoder.getPendingLength();
+        doDisconnectFromServer();
+        return;
     }
 
     // Drop the consumed prefix once, instead of shifting the buffer per message.
@@ -773,9 +761,8 @@ void RemoteClient::doDisconnectFromServer()
 {
     timer->stop();
 
-    messageInProgress = false;
+    frameDecoder.reset();
     handshakeStarted = false;
-    messageLength = 0;
 
     QList<PendingCommand *> pc = pendingCommands.values();
     for (const auto &i : pc) {
