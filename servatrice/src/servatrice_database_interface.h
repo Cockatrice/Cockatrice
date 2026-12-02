@@ -181,7 +181,7 @@ public:
     void cleanupExpiredDeckShares() override;
     /**
      * @brief Hard-deletes tombstoned decks older than the grace period (cascades to versions).
-     * @param olderThanDays Tombstones older than this many days are purged; 0 purges all tombstones.
+     * @param olderThanDays Tombstones older than this many days are purged. 0 purges all tombstones.
      */
     void purgeDeckTombstones(int olderThanDays) override;
 
