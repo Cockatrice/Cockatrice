@@ -97,7 +97,6 @@ public:
     PlayerLogic(const ServerInfo_User &info,
                 int _id,
                 bool _local,
-                bool _judge,
                 AbstractGame *_parent,
                 IInterfaceSettingsProvider *interfaceSettings = nullptr,
                 ICardPreferenceProvider *cardPreferences = nullptr);
@@ -139,6 +138,19 @@ public:
     {
         return playerInfo;
     }
+
+    /**
+     * @brief Returns whether the local user has permission to perform actions with the player.
+     * @return True if the player is controllable, false otherwise.
+     */
+    bool isControllable() const;
+
+    /**
+     * @brief Returns whether the local user has permission to perform actions with the player, but only because the
+     * local player is a judge.
+     * @return True if the player is controllable because of judge, false otherwise.
+     */
+    bool isControllableAsJudge() const;
 
     void setDeck(const DeckList &_deck);
 

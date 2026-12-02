@@ -45,7 +45,7 @@ AbstractCounter::AbstractCounter(CounterState *state,
         update();
     });
 
-    if (player->getPlayerInfo()->getLocalOrJudge()) {
+    if (player->isControllable()) {
         menu = new TearOffMenu(TranslateCounterName::getDisplayName(state->getName()));
         aSet = new QAction(this);
         connect(aSet, &QAction::triggered, this, &AbstractCounter::setCounter);
@@ -139,7 +139,7 @@ void AbstractCounter::refreshShortcuts()
 
 void AbstractCounter::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
-    if (!isUnderMouse() || !player->getPlayerInfo()->getLocalOrJudge()) {
+    if (!isUnderMouse() || !player->isControllable()) {
         event->ignore();
         return;
     }

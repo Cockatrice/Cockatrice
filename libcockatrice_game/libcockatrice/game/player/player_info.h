@@ -13,12 +13,11 @@
 class PlayerInfo
 {
 public:
-    PlayerInfo(const ServerInfo_User &info, int id, bool local, bool judge);
+    PlayerInfo(const ServerInfo_User &info, int id, bool local);
 
     ServerInfo_User userInfo;
     int id;
     bool local;
-    bool judge;
 
     int getId() const
     {
@@ -37,14 +36,6 @@ public:
     bool getLocal() const
     {
         return local;
-    }
-    bool getLocalOrJudge() const
-    {
-        return local || judge;
-    }
-    bool getJudge() const
-    {
-        return judge;
     }
 
     QString getName() const
