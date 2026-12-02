@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS `cockatrice_decklist_files` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE utf8mb4_unicode_ci;
 
 -- Per-deck version history for collection sync.
--- One row per hash-changing upload; pruned beyond retention (default 20).
+-- One row per hash-changing upload. Pruned beyond retention (default 20).
 CREATE TABLE IF NOT EXISTS `cockatrice_deck_versions` (
   `id` int(7) unsigned zerofill NOT NULL auto_increment,
   `deck_id` int(7) unsigned zerofill NOT NULL,
