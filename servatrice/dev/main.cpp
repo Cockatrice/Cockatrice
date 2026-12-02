@@ -4,6 +4,7 @@
 
 #include "main.h"
 
+#include "libcockatrice/deck_list/deck_list.h"
 #include "libcockatrice/rng/rng_abstract.h"
 #include "libcockatrice/rng/rng_sfmt.h"
 #include "libcockatrice/server/dev/servatrice_in_memory_database_interface.h"
@@ -25,12 +26,36 @@
 #include <QSaveFile>
 #include <QString>
 #include <QThread>
+#include <QUuid>
 #include <cstdlib>
 #include <google/protobuf/stubs/common.h>
 #include <iostream>
 
 namespace
 {
+
+/** @brief Guest logins have no database row, so their commands run as user id 0. */
+constexpr int guestUserId = 0;
+
+/** @brief A minimal native deck whose main zone changes with @p boltCount. */
+QString devDeckContent(const QString &name, int boltCount)
+{
+    return QStringLiteral(R"(<?xml version="1.0"?><cockatrice_deck version="1">)"
+                          R"(<deckname>%1</deckname><comments></comments>)"
+                          R"(<zone name="main"><card number="%2" name="Lightning Bolt"/></zone>)"
+                          R"(</cockatrice_deck>)")
+        .arg(name, QString::number(boltCount));
+}
+
+/** @brief The content identity the upload path stores: the normalised native serialisation. */
+QString devDeckHash(const QString &content)
+{
+    DeckList deck;
+    if (!deck.loadFromString_Native(content)) {
+        return {};
+    }
+    return deck.getContentHash();
+}
 
 /** @brief The room the dev server always offers, so a client has somewhere to log in to. */
 void seedDevDatabase(Servatrice_InMemoryDatabaseInterface &database)
@@ -46,10 +71,63 @@ void seedDevDatabase(Servatrice_InMemoryDatabaseInterface &database)
     lobby.gameTypes = {"Commander"};
     database.addRoom(lobby);
 
-    // AuthenticationNone on the shipped server reports every login as an unknown user, which is
-    // what makes a client connect as a guest.
-    database.setAuthenticationResult(UnknownUser);
+    // One root deck with two versions, so the history dialog and diff are populated on first login.
+    const QString currentContent = devDeckContent(QStringLiteral("Dev Deck"), 4);
+    const QString firstContent = devDeckContent(QStringLiteral("Dev Deck"), 2);
+    const QString guid = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    const int deckId = database.deckStore().addDeck(0, guestUserId, QStringLiteral("Dev Deck"), currentContent, guid,
+                                                    devDeckHash(currentContent));
+    if (deckId > 0) {
+        database.deckStore().addVersion(deckId, firstContent, devDeckHash(firstContent),
+                                        QStringLiteral("servatrice-dev"));
+        database.deckStore().addVersion(deckId, currentContent, devDeckHash(currentContent),
+                                        QStringLiteral("servatrice-dev"));
+    }
 }
+
+/**
+ * @brief The dev server's identity model: every login is a registered local user.
+ *
+ * The shipped AuthenticationNone path reports UnknownUser, which denies every deck command and
+ * leaves the client's deck storage tab disabled. The dev server has no accounts, so it accepts any
+ * login as a registered user and gives every client the same id, matching the seeded deck owner.
+ */
+class DevDatabaseInterface : public Servatrice_InMemoryDatabaseInterface
+{
+public:
+    explicit DevDatabaseInterface(QObject *parent = nullptr) : Servatrice_InMemoryDatabaseInterface(parent)
+    {
+    }
+
+    AuthenticationResult checkUserPassword(Server_ProtocolHandler * /* handler */,
+                                           const QString & /* user */,
+                                           const QString & /* password */,
+                                           const QString & /* clientId */,
+                                           QString & /* reasonStr */,
+                                           int & /* secondsLeft */,
+                                           bool /* passwordNeedsHash */) override
+    {
+        return PasswordRight;
+    }
+
+    ServerInfo_User getUserData(const QString &name, bool withId) override
+    {
+        ServerInfo_User user = Servatrice_InMemoryDatabaseInterface::getUserData(name, withId);
+        // ServerInfo_User.id defaults to -1, which every ownership check would reject. Give every
+        // dev login the id the seeded deck is stored under.
+        if (withId) {
+            user.set_id(guestUserId);
+        }
+        user.set_user_level(ServerInfo_User::IsUser | ServerInfo_User::IsRegistered);
+        return user;
+    }
+
+protected:
+    Servatrice_InMemoryDatabaseInterface *createWorkerInstance() override
+    {
+        return new DevDatabaseInterface();
+    }
+};
 
 /** @brief The shipped server with its database replaced by the in-memory implementation. */
 class DevServatrice : public Servatrice
@@ -63,7 +141,7 @@ public:
 protected:
     Server_DatabaseInterface *createMainDatabaseInterface() override
     {
-        inMemoryDatabase = new Servatrice_InMemoryDatabaseInterface(this);
+        inMemoryDatabase = new DevDatabaseInterface(this);
         seedDevDatabase(*inMemoryDatabase);
         return inMemoryDatabase;
     }
@@ -123,8 +201,7 @@ int main(int argc, char *argv[])
 
     QCommandLineOption portOption({"p", "port"}, "TCP port to listen on; 0 picks an ephemeral port.", "port", "0");
     QCommandLineOption portFileOption("port-file",
-                                      "Write the bound listening port to this file once the server listens.",
-                                      "path");
+                                      "Write the bound listening port to this file once the server listens.", "path");
     QCommandLineOption seedOption("seed", "Seed for the game RNG; random when omitted.", "seed");
     QCommandLineOption dumpStateOption("dump-state", "Print the server state after startup and keep serving.");
     parser.addOption(portOption);

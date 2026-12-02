@@ -412,6 +412,22 @@ if(WITH_SERVER)
     "SERVATRICE_DEV_BINARY=\"$<TARGET_FILE:servatrice-dev>\""
   )
   add_dependencies(server_dev_smoke_test servatrice-dev)
+
+  # Same harness, but drives the deck storage, version history, sync and restore commands.
+  cockatrice_add_test(
+    NAME
+    server_dev_deck_sync_test
+    SOURCES
+    ${VERSION_STRING_CPP}
+    server_dev_deck_sync_test.cpp
+    LIBS
+    libcockatrice_network_client_remote
+    LABELS
+    server
+    DEFINITIONS
+    "SERVATRICE_DEV_BINARY=\"$<TARGET_FILE:servatrice-dev>\""
+  )
+  add_dependencies(server_dev_deck_sync_test servatrice-dev)
 endif()
 cockatrice_add_test(
   NAME

@@ -1,4 +1,5 @@
 set(HEADERS
+    deck_tag_serialization.h
     game/dump_zone_range.h
     game/server_abstract_participant.h
     game/server_abstract_player.h

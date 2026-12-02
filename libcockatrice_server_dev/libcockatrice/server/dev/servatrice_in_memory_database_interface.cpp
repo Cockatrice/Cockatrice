@@ -82,11 +82,21 @@ QList<Server_DatabaseInterface::BootstrapRoomRecord> Servatrice_InMemoryDatabase
     return state->rooms;
 }
 
+Servatrice_InMemoryDatabaseInterface *Servatrice_InMemoryDatabaseInterface::createWorkerInstance()
+{
+    return new Servatrice_InMemoryDatabaseInterface();
+}
+
 Server_DatabaseInterface *Servatrice_InMemoryDatabaseInterface::createWorkerInterface(int)
 {
-    auto *worker = new Servatrice_InMemoryDatabaseInterface();
+    auto *worker = createWorkerInstance();
     worker->state = state;
     return worker;
+}
+
+Servatrice_InMemoryDeckStore &Servatrice_InMemoryDatabaseInterface::deckStore() const
+{
+    return state->deckStore;
 }
 
 void Servatrice_InMemoryDatabaseInterface::logMessage(const int,
@@ -105,4 +115,128 @@ void Servatrice_InMemoryDatabaseInterface::logMessage(const int,
                                       .targetId = targetId,
                                       .targetName = targetName,
                                       .channel = channel});
+}
+
+DeckList *Servatrice_InMemoryDatabaseInterface::getDeckFromDatabase(int deckId, int userId)
+{
+    return state->deckStore.getDeckFromDatabase(deckId, userId);
+}
+
+bool Servatrice_InMemoryDatabaseInterface::getDeckListFolders(int folderId,
+                                                              int userId,
+                                                              QList<DeckListFolderRecord> &folders)
+{
+    return state->deckStore.getDeckListFolders(folderId, userId, folders);
+}
+
+bool Servatrice_InMemoryDatabaseInterface::getDeckListFiles(int folderId, int userId, QList<DeckListFileRecord> &files)
+{
+    return state->deckStore.getDeckListFiles(folderId, userId, files);
+}
+
+int Servatrice_InMemoryDatabaseInterface::getDeckPathId(const QString &path, int userId)
+{
+    return state->deckStore.getDeckPathId(path, userId);
+}
+
+int Servatrice_InMemoryDatabaseInterface::getDeckOwnerId(int deckId)
+{
+    return state->deckStore.getDeckOwnerId(deckId);
+}
+
+bool Servatrice_InMemoryDatabaseInterface::isDeckEffectivelyPublic(int deckId)
+{
+    return state->deckStore.isDeckEffectivelyPublic(deckId);
+}
+
+Servatrice_InMemoryDatabaseInterface::DeckStorageResult
+Servatrice_InMemoryDatabaseInterface::setDeckVisibility(int deckId, int userId, bool isPublic)
+{
+    return state->deckStore.setDeckVisibility(deckId, userId, isPublic);
+}
+
+Servatrice_InMemoryDatabaseInterface::DeckStorageResult
+Servatrice_InMemoryDatabaseInterface::setDeckFolderVisibility(int folderId, int userId, bool isPublic)
+{
+    return state->deckStore.setDeckFolderVisibility(folderId, userId, isPublic);
+}
+
+Servatrice_InMemoryDatabaseInterface::DeckStorageResult
+Servatrice_InMemoryDatabaseInterface::createDeckFolder(int parentId, int userId, const QString &name)
+{
+    return state->deckStore.createDeckFolder(parentId, userId, name);
+}
+
+void Servatrice_InMemoryDatabaseInterface::deleteDeckFolder(int folderId)
+{
+    state->deckStore.deleteDeckFolder(folderId);
+}
+
+Servatrice_InMemoryDatabaseInterface::DeckFileWriteResult
+Servatrice_InMemoryDatabaseInterface::createDeckFile(int folderId, int userId, const DeckFileData &data)
+{
+    return state->deckStore.createDeckFile(folderId, userId, data);
+}
+
+Servatrice_InMemoryDatabaseInterface::DeckFileWriteResult
+Servatrice_InMemoryDatabaseInterface::updateDeckFile(int deckId,
+                                                     int userId,
+                                                     const DeckFileData &data,
+                                                     bool updateVisibility)
+{
+    return state->deckStore.updateDeckFile(deckId, userId, data, updateVisibility);
+}
+
+Servatrice_InMemoryDatabaseInterface::DeckStorageResult Servatrice_InMemoryDatabaseInterface::deleteDeckFile(int deckId,
+                                                                                                             int userId)
+{
+    return state->deckStore.deleteDeckFile(deckId, userId);
+}
+
+void Servatrice_InMemoryDatabaseInterface::purgeDeckTombstones(int olderThanDays)
+{
+    state->deckStore.purgeDeckTombstones(olderThanDays);
+}
+
+bool Servatrice_InMemoryDatabaseInterface::getDeckFileSync(int deckId, int userId, DeckListFileRecord &file)
+{
+    return state->deckStore.getDeckFileSync(deckId, userId, file);
+}
+
+bool Servatrice_InMemoryDatabaseInterface::storeDeckVersion(int deckId,
+                                                            const QString &content,
+                                                            const QString &hash,
+                                                            const QString &clientId,
+                                                            int maxVersions)
+{
+    return state->deckStore.storeDeckVersion(deckId, content, hash, clientId, maxVersions);
+}
+
+bool Servatrice_InMemoryDatabaseInterface::hasDeckVersion(int deckId, const QString &hash)
+{
+    return state->deckStore.hasDeckVersion(deckId, hash);
+}
+
+bool Servatrice_InMemoryDatabaseInterface::getDeckSyncChanges(int userId,
+                                                              qint64 sinceSecs,
+                                                              QList<DeckSyncChangeRecord> &changes)
+{
+    return state->deckStore.getDeckSyncChanges(userId, sinceSecs, changes);
+}
+
+qint64 Servatrice_InMemoryDatabaseInterface::getServerTime()
+{
+    return state->deckStore.getServerTime();
+}
+
+bool Servatrice_InMemoryDatabaseInterface::getDeckVersions(int deckId, int limit, QList<DeckVersionRecord> &versions)
+{
+    return state->deckStore.getDeckVersions(deckId, limit, versions);
+}
+
+bool Servatrice_InMemoryDatabaseInterface::getDeckFilesInFolder(int folderId,
+                                                                int userId,
+                                                                QList<DeckFileListItem> &files)
+{
+    return state->deckStore.getDeckFilesInFolder(folderId, userId, files);
 }
