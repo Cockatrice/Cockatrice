@@ -95,7 +95,7 @@ else
       if [[ $beta_list =~ $whitespace ]]; then
         echo "There are no betas to delete!"
       else
-        echo "::Notice::The following betas should be deleted after publishing: $beta_list"
+        echo "::notice::The following betas should be deleted after publishing: $beta_list"
       fi
       body="${body//--REPLACE-WITH-BETA-LIST--/$beta_list}"
     else
