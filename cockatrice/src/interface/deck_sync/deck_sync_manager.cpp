@@ -227,9 +227,9 @@ void DeckSyncManager::onListFinished(const Response &response, const CommandCont
     QSet<int> matchedServerIds;
     QMap<QString, int> identityByLocal;
 
-    // Pass 1: claim every row a sidecar names before any guess runs. In a single
-    // pass a content or path match could take the row another local file still
-    // identifies by id or guid, turning an unchanged deck into a duplicate.
+    // Pass 1: let rows named by the sidecar claim their server row first.
+    // Content and path matches run later so they cannot take a row another
+    // file still owns.
     for (auto it = localFiles.begin(); it != localFiles.end(); ++it) {
         const DeckSyncRecord sidecarRecord = sidecar.get(it.key());
         int serverId = -1;
@@ -277,11 +277,8 @@ void DeckSyncManager::onListFinished(const Response &response, const CommandCont
         return -1;
     };
 
-    // Pass 2: resolve the remaining files by content, then path. Both are exact
-    // evidence, so every one of them claims its row before the name guess below
-    // runs: a guess for one file must not take the row another file matches by
-    // path, or that file would insert a duplicate and the guessed row would be
-    // overwritten with the wrong deck.
+    // Pass 2: unmatched files claim rows by exact content, then by server path.
+    // Both run before the name guess so an exact match keeps its row.
     QMap<QString, int> resolvedByLocal;
     for (auto it = localFiles.begin(); it != localFiles.end(); ++it) {
         if (identityByLocal.contains(it.key())) {
@@ -347,8 +344,8 @@ void DeckSyncManager::onListFinished(const Response &response, const CommandCont
             continue;
         }
         const qint64 localSecs = it.value().modified.toSecsSinceEpoch();
-        // A server row without last_modified predates sync: the local file wins.
-        // Otherwise strictly newer wins; ties go to the server.
+        // A missing last_modified means the server copy has no sync time. The
+        // local file wins. Otherwise the newer side wins, and ties go to the server.
         if (server.lastModifiedSecs == 0 || localSecs > server.lastModifiedSecs) {
             pendingUploads.append(UploadOp{.relativePath = it.key(),
                                            .serverPath = server.path,
