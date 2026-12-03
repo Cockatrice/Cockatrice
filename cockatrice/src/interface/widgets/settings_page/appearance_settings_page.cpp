@@ -4,6 +4,7 @@
 #include "../../client/settings/card_counter_settings.h"
 #include "../../palette_editor/palette_editor_dialog.h"
 #include "../../theme_config.h"
+#include "../../theme_icon.h"
 #include "../dialogs/override_printing_warning.h"
 #include "../general/home_tab_button_color.h"
 #include "../interface/theme_manager.h"
@@ -42,6 +43,8 @@
 
 AppearanceSettingsPage::AppearanceSettingsPage()
 {
+    setObjectName(QStringLiteral("appearanceSettingsPage"));
+
     SettingsCache &settings = SettingsCache::instance();
 
     // Theme settings
@@ -58,21 +61,24 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     connect(&themeBox, qOverload<int>(&QComboBox::currentIndexChanged), this, &AppearanceSettingsPage::themeBoxChanged);
     connect(&openThemeButton, &QPushButton::clicked, this, &AppearanceSettingsPage::openThemeLocation);
 
-    schemeCombo.addItem(tr("Light"), QStringLiteral("Light"));
-    schemeCombo.addItem(tr("Dark"), QStringLiteral("Dark"));
+    schemeSelector.setObjectName(QStringLiteral("schemeSelector"));
+    schemeSelector.addSegment(QStringLiteral("Light"), loadThemedIcon(QStringLiteral("icons/sun")), QString());
+    schemeSelector.addSegment(QStringLiteral("Dark"), loadThemedIcon(QStringLiteral("icons/moon")), QString());
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
-    schemeCombo.addItem(tr("System"), QStringLiteral("System"));
+    schemeSelector.addSegment(QStringLiteral("System"), loadThemedIcon(QStringLiteral("icons/circle_half_stroke")),
+                              QString());
 #endif
 
     // Seed from whatever the current theme already has saved
     const QString dirPath = themeManager->getAvailableThemes().value(SettingsCache::instance().getThemeName());
     const ThemeConfig cfg = ThemeConfig::fromThemeDir(dirPath);
     const QString current = cfg.colorScheme;
-    const int seedIdx = schemeCombo.findData(current);
-    schemeCombo.setCurrentIndex(seedIdx >= 0 ? seedIdx : 0);
+    if (!schemeSelector.setCurrentId(current)) {
+        schemeSelector.setCurrentId(QStringLiteral("Light"));
+    }
 
-    connect(&schemeCombo, &QComboBox::currentIndexChanged, this,
-            [this] { themeManager->setColorScheme(schemeCombo.currentData().toString()); });
+    connect(&schemeSelector, &SegmentedChoiceWidget::currentChanged, this,
+            [this](const QString &id) { themeManager->setColorScheme(id); });
 
     // Qt widget style; "System" lets the application decide. The broken Windows
     // native styles are still offered, but selecting one raises a warning.
@@ -93,10 +99,9 @@ AppearanceSettingsPage::AppearanceSettingsPage()
         const ThemeConfig cfg = ThemeConfig::fromThemeDir(newDir);
         const QString current = cfg.colorScheme;
 
-        schemeCombo.blockSignals(true);
-        const int idx = schemeCombo.findData(current);
-        schemeCombo.setCurrentIndex(idx >= 0 ? idx : 0);
-        schemeCombo.blockSignals(false);
+        if (!schemeSelector.setCurrentId(current)) {
+            schemeSelector.setCurrentId(QStringLiteral("Light"));
+        }
 
         styleCombo.blockSignals(true);
         const QString currentStyle = cfg.styleName;
@@ -115,11 +120,13 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     themeGrid->addWidget(&themeBox, 0, 1);
     themeGrid->addWidget(&openThemeButton, 1, 1);
     themeGrid->addWidget(&schemeComboLabel, 2, 0);
-    themeGrid->addWidget(&schemeCombo, 2, 1);
+    themeGrid->addWidget(&schemeSelector, 2, 1, Qt::AlignLeft);
     themeGrid->addWidget(&styleComboLabel, 3, 0);
     themeGrid->addWidget(&styleCombo, 3, 1);
     themeGrid->addWidget(&styleWarningLabel, 4, 0, 1, 2);
     themeGrid->addWidget(&editPaletteButton, 5, 1);
+
+    schemeComboLabel.setBuddy(&schemeSelector);
 
     styleWarningLabel.setWordWrap(true);
     styleWarningLabel.setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
@@ -603,6 +610,11 @@ void AppearanceSettingsPage::retranslateUi()
     themeLabel.setText(tr("Current theme:"));
     openThemeButton.setText(tr("Open themes folder"));
     schemeComboLabel.setText(tr("Active theme palette:"));
+    schemeSelector.setToolTip(tr("Active theme palette: light, dark, or follow the system"));
+    schemeSelector.setAccessibleName(tr("Active theme palette: light, dark, or follow the system"));
+    schemeSelector.setSegmentTooltip(QStringLiteral("Light"), tr("Light palette"));
+    schemeSelector.setSegmentTooltip(QStringLiteral("Dark"), tr("Dark palette"));
+    schemeSelector.setSegmentTooltip(QStringLiteral("System"), tr("System palette"));
     styleComboLabel.setText(tr("Active theme style:"));
     styleCombo.setToolTip(tr("Qt widget style saved to this theme (\"System\" lets the application decide)"));
     styleWarningLabel.setText(

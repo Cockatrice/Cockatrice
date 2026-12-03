@@ -1,0 +1,61 @@
+<events>
+  <!--
+      Appearance scheme selector in the disposable lab (may change the scheme).
+
+      Proves the depressed/checked state is exclusive in both palettes, that the
+      selection persists through ThemeManager::setColorScheme and reseeds on
+      reopen, and that arrow keys move the selection. The two captures are the
+      visual evidence for the light and dark treatment.
+  -->
+  <event widget="MainWindow" command="resize" arguments="1920x1080" />
+  <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+  <event widget="MainWindow" command="pause" arguments="600" />
+  <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+
+  <!-- Light: one checked segment, the other two flat -->
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorLight" command="activate" arguments="" />
+  <event widget="MainWindow" command="pause" arguments="900" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="checked,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="checked,false" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorSystem" command="expectProperty" arguments="checked,false" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/scheme-segmented-light.png" />
+
+  <!-- Dark -->
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="activate" arguments="" />
+  <event widget="MainWindow" command="pause" arguments="900" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="checked,false" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="checked,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorSystem" command="expectProperty" arguments="checked,false" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/scheme-segmented-dark.png" />
+
+  <!-- The saved scheme reseeds the control on reopen -->
+  <event widget="MainWindow/settingsDialog/settingsOkButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="pause" arguments="400" />
+  <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+  <event widget="MainWindow" command="pause" arguments="600" />
+  <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="checked,true" />
+
+  <!-- Arrow keys move the selection, and Space on the current segment is a no-op -->
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorLight" command="activate" arguments="" />
+  <event widget="MainWindow" command="pause" arguments="900" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorLight" command="key" arguments="16777236" />
+  <event widget="MainWindow" command="pause" arguments="900" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="checked,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="key" arguments="32" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="checked,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorSystem" command="expectProperty" arguments="checked,false" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="key" arguments="16777236" />
+  <event widget="MainWindow" command="pause" arguments="900" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorSystem" command="expectProperty" arguments="checked,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorSystem" command="key" arguments="16777234" />
+  <event widget="MainWindow" command="pause" arguments="900" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="checked,true" />
+
+  <event widget="MainWindow/settingsDialog/settingsOkButton" command="activate" arguments="" />
+</events>
