@@ -1,5 +1,5 @@
 /** @file spoiler_background_updater_state_test.cpp
- *  @brief The spoiler update lifecycle is a state machine, not three booleans.
+ *  @brief The spoiler update lifecycle is an explicit state machine.
  *  @ingroup Tests
  */
 

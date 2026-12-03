@@ -27,11 +27,10 @@ public:
     /**
      * @brief Where the update is in its lifecycle.
      *
-     * The phases replace the completed / cancelled / reloading booleans: a
-     * terminal state is what used to be completed, Cancelling is what used to be
-     * cancelled, and Reloading is what used to be reloading. CancellingReload keeps
-     * the cancellation pending until the database worker, which cannot be aborted,
-     * reports back.
+     * A terminal state means the update is done, Cancelling means the user asked
+     * to stop, and Reloading means the database worker is running. CancellingReload
+     * keeps the cancellation pending until the database worker, which cannot be
+     * aborted, reports back.
      */
     enum class State
     {
@@ -114,10 +113,8 @@ private:
     QPointer<QNetworkReply> activeReply;
     QPointer<QSystemTrayIcon> notificationIcon;
     QByteArray spoilerData;
-    //! Outcome flag for the terminal notification; the lifecycle itself is state.
-    bool seasonEnded = false;
-    //! Whether this operation deletes the spoiler file instead of updating it.
-    bool reloadOnly = false;
+    bool seasonEnded = false; ///< outcome flag for the terminal notification, not a lifecycle stage
+    bool reloadOnly = false;  ///< whether this operation deletes the spoiler file instead of updating it
     State state = State::Idle;
 
     bool isCurrent() const;
