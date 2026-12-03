@@ -18,6 +18,7 @@
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLayout>
 #include <QLocale>
 #include <QMessageBox>
 #include <QMessageLogger>
@@ -47,6 +48,51 @@ QString DlgUpdate::localizedChannelName()
     return tr(SettingsCache::instance().getUpdateReleaseChannel()->getName().toUtf8());
 }
 
+#ifdef WITH_GUI_TEST
+/**
+ * A fixed release for the layout capture. The marker block is deliberately
+ * longer than the notes view so the link above it can be shown without scrolling.
+ */
+struct DlgUpdate::TestRelease : public Release
+{
+    TestRelease()
+    {
+        setName(QStringLiteral("v9.9.9-test"));
+        setPublishDate(QDate(2030, 1, 1));
+        setDescriptionUrl(QStringLiteral("https://github.com/Cockatrice/Cockatrice/releases/tag/v9.9.9-test"));
+        setChangelog(QStringLiteral("<!-- app-notes:start -->\n"
+                                    "### Test release notes\n\n"
+                                    "- Canned note 01 for the update dialog layout capture.\n"
+                                    "- Canned note 02 for the update dialog layout capture.\n"
+                                    "- Canned note 03 for the update dialog layout capture.\n"
+                                    "- Canned note 04 for the update dialog layout capture.\n"
+                                    "- Canned note 05 for the update dialog layout capture.\n"
+                                    "- Canned note 06 for the update dialog layout capture.\n"
+                                    "- Canned note 07 for the update dialog layout capture.\n"
+                                    "- Canned note 08 for the update dialog layout capture.\n"
+                                    "- Canned note 09 for the update dialog layout capture.\n"
+                                    "- Canned note 10 for the update dialog layout capture.\n"
+                                    "- Canned note 11 for the update dialog layout capture.\n"
+                                    "- Canned note 12 for the update dialog layout capture.\n"
+                                    "- Canned note 13 for the update dialog layout capture.\n"
+                                    "- Canned note 14 for the update dialog layout capture.\n"
+                                    "- Canned note 15 for the update dialog layout capture.\n"
+                                    "- Canned note 16 for the update dialog layout capture.\n"
+                                    "- Canned note 17 for the update dialog layout capture.\n"
+                                    "- Canned note 18 for the update dialog layout capture.\n"
+                                    "- Canned note 19 for the update dialog layout capture.\n"
+                                    "- Canned note 20 for the update dialog layout capture.\n"
+                                    "- Canned note 21 for the update dialog layout capture.\n"
+                                    "- Canned note 22 for the update dialog layout capture.\n"
+                                    "- Canned note 23 for the update dialog layout capture.\n"
+                                    "- Canned note 24 for the update dialog layout capture.\n"
+                                    "<!-- app-notes:end -->\n"));
+    }
+};
+#endif
+
+DlgUpdate::~DlgUpdate() = default;
+
 DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatible) : QDialog(parent)
 {
     setObjectName("updateDialog");
@@ -56,10 +102,13 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
 
     headerIcon = new QLabel(this);
     headerIcon->setObjectName("updateHeaderIcon");
-    headerIcon->setPixmap(loadThemedIcon(QStringLiteral("icons/arrow_to_bottom"), IconTint::primary())
-                              .pixmap(QSize(32, 32), qApp->devicePixelRatio()));
+    updateAvailablePixmap = loadThemedIcon(QStringLiteral("icons/arrow_to_bottom"), IconTint::primary())
+                                .pixmap(QSize(32, 32), qApp->devicePixelRatio());
+    upToDatePixmap = loadThemedIcon(QStringLiteral("icons/ready_start"), AppColor::Positive)
+                         .pixmap(QSize(32, 32), qApp->devicePixelRatio());
+    headerIcon->setPixmap(updateAvailablePixmap);
     headerIcon->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    // Only an offered update shows the download glyph.
+    // Only an offered update or the up-to-date result shows a glyph.
     headerIcon->setVisible(false);
 
     titleLabel = new QLabel(this);
@@ -69,15 +118,27 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
         titleFont.setPointSizeF(titleFont.pointSizeF() * 1.3);
     }
     titleLabel->setFont(titleFont);
+    titleLabel->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     titleLabel->setWordWrap(true);
 
     versionLabel = new QLabel(this);
     versionLabel->setObjectName("updateVersionLabel");
+    versionLabel->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     versionLabel->setWordWrap(true);
+
+    updateNotesLink = new QLabel(this);
+    updateNotesLink->setObjectName("updateNotesLink");
+    updateNotesLink->setTextFormat(Qt::RichText);
+    updateNotesLink->setOpenExternalLinks(true);
+    updateNotesLink->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    updateNotesLink->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+    updateNotesLink->setWordWrap(true);
+    updateNotesLink->setVisible(false);
 
     statusLabel = new QLabel(this);
     statusLabel->setObjectName("updateStatusLabel");
     statusLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    statusLabel->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     statusLabel->setWordWrap(true);
 
     notesView = new QTextBrowser(this);
@@ -114,6 +175,7 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     auto *headerText = QtUtils::makeLayout<QVBoxLayout>(nullptr, 4);
     headerText->addWidget(titleLabel);
     headerText->addWidget(versionLabel);
+    headerText->addWidget(updateNotesLink);
 
     auto *header = QtUtils::makeLayout<QHBoxLayout>(nullptr, 12);
     header->addWidget(headerIcon, 0, Qt::AlignTop);
@@ -167,6 +229,24 @@ void DlgUpdate::markNotesShown()
     emit notesShown(release);
 }
 
+void DlgUpdate::fitToContent()
+{
+    // The notes-sized height floor would otherwise keep the empty area the notes view left behind.
+    setMinimumHeight(0);
+    layout()->activate();
+    resize(width(), sizeHint().height());
+    setMinimumHeight(height());
+}
+
+#ifdef WITH_GUI_TEST
+void DlgUpdate::showReleaseForTest(bool needToUpdate, bool isCompatible)
+{
+    testDriven = true;
+    testRelease = std::make_unique<TestRelease>();
+    showRelease(testRelease.get(), needToUpdate, isCompatible);
+}
+#endif
+
 void DlgUpdate::gotoDownloadPage()
 {
     QDesktopServices::openUrl(SettingsCache::instance().getUpdateReleaseChannel()->getManualDownloadUrl());
@@ -176,6 +256,8 @@ void DlgUpdate::beginUpdateCheck()
 {
     titleLabel->setText(tr("Checking for updates"));
     versionLabel->setText(tr("Current version: %1").arg(VERSION_STRING));
+    headerIcon->setVisible(false);
+    updateNotesLink->setVisible(false);
     notesView->setVisible(false);
 
     progress->setMinimum(0);
@@ -190,6 +272,13 @@ void DlgUpdate::beginUpdateCheck()
 
 void DlgUpdate::finishedUpdateCheck(bool needToUpdate, bool isCompatible, Release *newRelease)
 {
+#ifdef WITH_GUI_TEST
+    // The constructor's live check can still finish while a canned release is on screen.
+    if (testDriven) {
+        return;
+    }
+#endif
+
     emit checkFinished(needToUpdate, isCompatible, newRelease);
 
     if (newRelease == nullptr) {
@@ -205,7 +294,6 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
 {
     release = newRelease;
     updateOffered = needToUpdate;
-    headerIcon->setVisible(needToUpdate);
     // Without SSL a download would fail after the user agreed to it; offer the download page
     // instead, like an incompatible platform.
     compatible = isCompatible && QSslSocket::supportsSsl();
@@ -218,12 +306,18 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
         titleLabel->setText(tr("Cockatrice is up to date"));
         versionLabel->setText(tr("You are running the latest version in the %1 channel (version %2).")
                                   .arg(localizedChannelName(), VERSION_STRING));
+        headerIcon->setPixmap(upToDatePixmap);
+        headerIcon->setVisible(true);
+        updateNotesLink->setVisible(false);
         notesView->setVisible(false);
         actionButton->setVisible(false);
         closeButton->setDefault(true);
+        fitToContent();
         return;
     }
 
+    headerIcon->setPixmap(updateAvailablePixmap);
+    headerIcon->setVisible(true);
     titleLabel->setText(tr("Update Available"));
     versionLabel->setText(tr("%1 (released %2, %3 channel)")
                               .arg(release->getName(),
@@ -232,11 +326,14 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
 
     const QString curated = ReleaseNotes::curated(release->getChangelog());
     // Uncurated notes never fall back to the generated commit list in the body.
-    const QString notes =
-        (curated.isEmpty() ? tr("There are no release notes for this version.") : curated) +
-        QStringLiteral("\n\n[%1](%2)").arg(tr("Read the full release notes on GitHub"), release->getDescriptionUrl());
-    notesView->setMarkdown(notes);
+    notesView->setMarkdown(curated.isEmpty() ? tr("There are no release notes for this version.") : curated);
     notesView->setVisible(true);
+
+    // The full-notes link stays in the fixed header, so it is readable without scrolling the body.
+    updateNotesLink->setText(QStringLiteral("<a href=\"%1\">%2</a>")
+                                 .arg(release->getDescriptionUrl().toHtmlEscaped(),
+                                      tr("Read the full release notes on GitHub").toHtmlEscaped()));
+    updateNotesLink->setVisible(true);
 
     // Report from showEvent(): a dialog built from the startup result is not on screen until
     // exec().
@@ -328,13 +425,22 @@ void DlgUpdate::warnInstallerIsWaiting()
 
 void DlgUpdate::updateCheckError(const QString &errorString)
 {
+#ifdef WITH_GUI_TEST
+    if (testDriven) {
+        return;
+    }
+#endif
+
     progress->setVisible(false);
     // Keep the headline in step with the status line; a failed check has nothing to download.
     titleLabel->setText(tr("Could not check for updates"));
+    headerIcon->setVisible(false);
+    updateNotesLink->setVisible(false);
     notesView->setVisible(false);
     actionButton->setVisible(false);
     closeButton->setDefault(true);
     setStatus(errorString);
+    fitToContent();
 }
 
 void DlgUpdate::downloadError(const QString &errorString)

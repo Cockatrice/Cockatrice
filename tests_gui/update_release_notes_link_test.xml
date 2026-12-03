@@ -1,0 +1,35 @@
+<events>
+    <!--
+        Update dialog layout capture (issue #7983).
+
+        The Help-menu test actions open a canned release so both terminal states
+        are deterministic: the live check always reports an update on a master
+        build. The first dialog asserts that the full-notes link sits in the
+        fixed header above the scrollable notes; the second asserts the compact
+        up-to-date layout with the positive checkmark.
+    -->
+    <event widget="MainWindow/menubar" command="activate" arguments="helpMenu" />
+    <event widget="MainWindow/menubar/helpMenu" command="activate" arguments="Test: Update Available" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+
+    <event widget="MainWindow/updateDialog/updateTitleLabel" command="expectProperty" arguments="text,Update Available" />
+    <event widget="MainWindow/updateDialog/updateNotesLink" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/updateDialog/updateNotesView" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/updateDialog/updateHeaderIcon" command="expectProperty" arguments="visible,true" />
+
+    <event widget="MainWindow/updateDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/update-available-link.png" />
+    <event widget="MainWindow/updateDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="pause" arguments="300" />
+
+    <event widget="MainWindow/menubar" command="activate" arguments="helpMenu" />
+    <event widget="MainWindow/menubar/helpMenu" command="activate" arguments="Test: Up To Date" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+
+    <event widget="MainWindow/updateDialog/updateTitleLabel" command="expectProperty" arguments="text,Cockatrice is up to date" />
+    <event widget="MainWindow/updateDialog/updateNotesLink" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/updateDialog/updateNotesView" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/updateDialog/updateHeaderIcon" command="expectProperty" arguments="visible,true" />
+
+    <event widget="MainWindow/updateDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/update-uptodate.png" />
+    <event widget="MainWindow/updateDialog" command="key" arguments="16777216" />
+</events>

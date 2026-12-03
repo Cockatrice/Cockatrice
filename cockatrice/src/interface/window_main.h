@@ -109,6 +109,8 @@ private slots:
 #ifdef WITH_GUI_TEST
     void actRecord();
     void actPlayRecording();
+    void actTestUpdateAvailable();
+    void actTestUpdateUpToDate();
 #endif
 
     void actShow();
@@ -206,7 +208,7 @@ private:
     QAction *aTips, *aUpdate, *aCheckCardUpdates, *aCheckCardUpdatesBackground, *aFirstRunWizard, *aStatusBar,
         *aViewLog, *aOpenSettingsFolder;
 #ifdef WITH_GUI_TEST
-    QAction *aRecord, *aPlayRecording;
+    QAction *aRecord, *aPlayRecording, *aTestUpdateAvailable, *aTestUpdateUpToDate;
 #endif
 
     TabSupervisor *tabSupervisor;
