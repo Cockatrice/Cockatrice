@@ -1,5 +1,5 @@
 /** @file intent_url_parser_state_test.cpp
- *  @brief The link-chain parser's lifecycle is an explicit machine, not a bool.
+ *  @brief The link-chain parser's lifecycle is an explicit state machine.
  *  @ingroup Tests
  */
 
