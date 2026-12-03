@@ -1311,7 +1311,7 @@ int Servatrice::getMaxGameInactivityTime() const
 
 int Servatrice::getMaxPlayerInactivityTime() const
 {
-    return settingsCache->value("server/max_player_inactivity_time", 15).toInt();
+    return settingsCache->value("server/max_player_inactivity_time", 60).toInt();
 }
 
 int Servatrice::getClientKeepAlive() const

@@ -11,6 +11,7 @@
 #include <QObject>
 #include <QString>
 #include <libcockatrice/protocol/pb/response.pb.h>
+#include <libcockatrice/utility/monotonic_clock.h>
 #include <qtmetamacros.h>
 
 class Server_DatabaseInterface;
@@ -75,7 +76,9 @@ protected:
 
 private:
     QList<int> messageSizeOverTime, messageCountOverTime, commandCountOverTime;
-    int timeRunning, lastDataReceived, lastActionReceived;
+    SystemMonotonicClock ownedClock;
+    MonotonicClock *clock;
+    qint64 lastDataMs, lastActionMs;
 
     virtual void transmitProtocolItem(const ServerMessage &item) = 0;
 
@@ -128,8 +131,16 @@ public slots:
     void prepareDestroy();
 
 public:
-    Server_ProtocolHandler(Server *_server, Server_DatabaseInterface *_databaseInterface, QObject *parent = nullptr);
+    Server_ProtocolHandler(Server *_server,
+                           Server_DatabaseInterface *_databaseInterface,
+                           QObject *parent = nullptr,
+                           MonotonicClock *_clock = nullptr);
     ~Server_ProtocolHandler() override;
+
+    [[nodiscard]] bool isDeleted() const
+    {
+        return deleted;
+    }
 
     bool getAcceptsUserListChanges() const
     {
@@ -153,10 +164,7 @@ public:
     /** @brief Invalidate the pending nonce (single-use). */
     void clearAuthNonce();
 
-    int getLastCommandTime() const override
-    {
-        return timeRunning - lastDataReceived;
-    }
+    int getLastCommandTime() const override;
     bool addSaidMessageSize(int size) override;
     virtual void processCommandContainer(const CommandContainer &cont);
 

@@ -62,18 +62,26 @@ static constexpr qint64 kAuthNonceLifetimeSeconds = 60;
 
 Server_ProtocolHandler::Server_ProtocolHandler(Server *_server,
                                                Server_DatabaseInterface *_databaseInterface,
-                                               QObject *parent)
+                                               QObject *parent,
+                                               MonotonicClock *_clock)
     : QObject(parent), Server_AbstractUserInterface(_server), deleted(false), databaseInterface(_databaseInterface),
       authState(NotLoggedIn), usingRealPassword(false), passwordChangePending(false), acceptsUserListChanges(false),
-      acceptsRoomListChanges(false), idleClientWarningSent(false), timeRunning(0), lastDataReceived(0),
-      lastActionReceived(0)
-
+      acceptsRoomListChanges(false), idleClientWarningSent(false), clock(_clock != nullptr ? _clock : &ownedClock),
+      lastDataMs(0), lastActionMs(0)
 {
+    lastDataMs = clock->elapsedMs();
+    lastActionMs = lastDataMs;
+
     connect(server, &Server::pingClockTimeout, this, &Server_ProtocolHandler::pingClockTimeout);
 }
 
 Server_ProtocolHandler::~Server_ProtocolHandler()
 {
+}
+
+int Server_ProtocolHandler::getLastCommandTime() const
+{
+    return static_cast<int>((clock->elapsedMs() - lastDataMs) / 1000);
 }
 
 void Server_ProtocolHandler::setAuthNonce(const QByteArray &nonce, const QString &userName)
@@ -491,7 +499,7 @@ void Server_ProtocolHandler::processCommandContainer(const CommandContainer &con
         return;
     }
 
-    lastDataReceived = timeRunning;
+    lastDataMs = clock->elapsedMs();
 
     // A session that still owes a forced password change may only reach the session family,
     // where processSessionCommandContainer narrows it further to ping and the change itself.
@@ -560,13 +568,14 @@ void Server_ProtocolHandler::pingClockTimeout()
         }
     }
 
-    const int ticksSinceData = timeRunning - lastDataReceived;
-    if (ticksSinceData > server->getMaxPlayerInactivityTime()) {
+    const qint64 nowMs = clock->elapsedMs();
+    const qint64 secondsSinceData = (nowMs - lastDataMs) / 1000;
+    if (secondsSinceData > server->getMaxPlayerInactivityTime()) {
         qWarning().noquote() << "Ending session for inactivity" << "| user"
                              << (userInfo ? QString::fromStdString(userInfo->name())
                                           : QStringLiteral("<not logged in>"))
                              << "| address" << getAddress() << "| connection" << getConnectionType()
-                             << "| ticks since data" << ticksSinceData << "| limit"
+                             << "| seconds since data" << secondsSinceData << "| limit"
                              << server->getMaxPlayerInactivityTime() << "| keepalive interval"
                              << server->getClientKeepAlive() << "s";
         prepareDestroy();
@@ -580,14 +589,14 @@ void Server_ProtocolHandler::pingClockTimeout()
     const bool isExemptFromIdleTimeout = hasPrivLevel || isStaff;
     if (!isExemptFromIdleTimeout) {
         const int idleTimeout = server->getIdleClientTimeout();
-        const int idleDuration = timeRunning - lastActionReceived;
+        const qint64 idleDuration = (nowMs - lastActionMs) / 1000;
 
         if (idleTimeout > 0 && idleClientWarningSent && idleDuration > idleTimeout) {
             qWarning().noquote() << "Ending session for idleness" << "| user"
                                  << (userInfo ? QString::fromStdString(userInfo->name())
                                               : QStringLiteral("<not logged in>"))
                                  << "| address" << getAddress() << "| connection" << getConnectionType()
-                                 << "| ticks since action" << idleDuration << "| limit" << idleTimeout
+                                 << "| seconds since action" << idleDuration << "| limit" << idleTimeout
                                  << "| keepalive interval" << server->getClientKeepAlive() << "s";
             prepareDestroy();
         }
@@ -603,8 +612,6 @@ void Server_ProtocolHandler::pingClockTimeout()
             idleClientWarningSent = true;
         }
     }
-
-    ++timeRunning;
 }
 
 Response::ResponseCode Server_ProtocolHandler::cmdPing(const Command_Ping & /*cmd*/, ResponseContainer & /*rc*/)
@@ -1181,6 +1188,6 @@ Server_ProtocolHandler::cmdJoinGame(const Command_JoinGame &cmd, Server_Room *ro
 
 void Server_ProtocolHandler::resetIdleTimer()
 {
-    lastActionReceived = timeRunning;
+    lastActionMs = clock->elapsedMs();
     idleClientWarningSent = false;
 }
