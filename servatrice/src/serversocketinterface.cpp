@@ -341,8 +341,8 @@ void AbstractServerSocketInterface::processCommandContainer(const CommandContain
     const int slowCommandMs = servatrice->getMetricsSlowCommandMs();
     if (slowCommandMs > 0 && elapsedMs >= slowCommandMs) {
         const ServerInfo_User *info = getUserInfo();
-        const QString user = isLoggedIn() && info ? QString::fromStdString(info->name())
-                                                  : QStringLiteral("unauthenticated");
+        const QString user =
+            isLoggedIn() && info ? QString::fromStdString(info->name()) : QStringLiteral("unauthenticated");
         qCWarning(AbstractServerSocketInterfaceLog) << "slow command container from" << user << "processed in"
                                                     << elapsedMs << "ms (" << cont.ByteSizeLong() << "bytes)";
     }

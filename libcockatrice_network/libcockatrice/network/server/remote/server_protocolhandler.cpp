@@ -77,7 +77,7 @@ Server_ProtocolHandler::Server_ProtocolHandler(Server *_server,
 
 void Server_ProtocolHandler::setAuthState(SessionAuthState next)
 {
-    // A session logs in once; every state but NotLoggedIn is terminal.
+    // A session logs in once. Every state but NotLoggedIn is terminal.
     Q_ASSERT(SessionAuth::canTransition(authState, next));
     authState = next;
 }

@@ -5,9 +5,8 @@
 
 #include "session_auth_state.h"
 
-#include <gtest/gtest.h>
-
 #include <array>
+#include <gtest/gtest.h>
 
 namespace
 {
