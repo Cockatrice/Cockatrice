@@ -67,7 +67,7 @@ IslInterface::IslInterface(int _socketDescriptor,
                            const QSslCertificate &cert,
                            const QSslKey &privateKey,
                            Servatrice *_server)
-    : QObject(), serverId(-1), socketDescriptor(_socketDescriptor), server(_server), messageInProgress(false)
+    : QObject(), serverId(-1), socketDescriptor(_socketDescriptor), server(_server), frameDecoder(MAX_ISL_MESSAGE_SIZE)
 {
     sharedCtor(cert, privateKey);
 }
@@ -81,7 +81,7 @@ IslInterface::IslInterface(int _serverId,
                            const QSslKey &privateKey,
                            Servatrice *_server)
     : QObject(), serverId(_serverId), peerHostName(_peerHostName), peerAddress(_peerAddress), peerPort(_peerPort),
-      peerCert(_peerCert), server(_server), messageInProgress(false)
+      peerCert(_peerCert), server(_server), frameDecoder(MAX_ISL_MESSAGE_SIZE)
 {
     sharedCtor(cert, privateKey);
 }
@@ -268,39 +268,22 @@ void IslInterface::readClient()
     // per message; the consumed prefix is dropped once parsing stops.
     qsizetype readOffset = 0;
 
-    while (true) {
-        if (!messageInProgress) {
-            if (inputBuffer.size() - readOffset >= 4) {
-                const auto *header = reinterpret_cast<const unsigned char *>(inputBuffer.constData() + readOffset);
-                messageLength = (static_cast<quint32>(header[0]) << 24) + (static_cast<quint32>(header[1]) << 16) +
-                                (static_cast<quint32>(header[2]) << 8) + static_cast<quint32>(header[3]);
-                // Reject implausible lengths instead of buffering until they arrive.
-                // This also handles lengths that overflow into negative int values.
-                if (messageLength < 0 || messageLength > MAX_ISL_MESSAGE_SIZE) {
-                    qCWarning(IslInterfaceLog) << "Invalid message length" << messageLength << "from" << peerAddress;
-                    socket->disconnectFromHost();
-                    return;
-                }
-                readOffset += 4;
-                messageInProgress = true;
+    const auto result =
+        frameDecoder.read(inputBuffer, readOffset, [this](qsizetype messageOffset, qsizetype messageLength) {
+            IslMessage newMessage;
+            if (newMessage.ParseFromArray(inputBuffer.constData() + messageOffset, static_cast<int>(messageLength))) {
+                processMessage(newMessage);
             } else {
-                break;
+                qCWarning(IslInterfaceLog) << "parsing error!";
             }
-        }
-        if (inputBuffer.size() - readOffset < messageLength) {
-            break;
-        }
+        });
 
-        IslMessage newMessage;
-        bool ok = newMessage.ParseFromArray(inputBuffer.constData() + readOffset, messageLength);
-        readOffset += messageLength;
-        messageInProgress = false;
-
-        if (ok) {
-            processMessage(newMessage);
-        } else {
-            qCWarning(IslInterfaceLog) << "parsing error!";
-        }
+    // Reject implausible lengths instead of buffering until they arrive.
+    if (result == SocketFrameDecoder::Result::Invalid) {
+        qCWarning(IslInterfaceLog) << "Invalid message length" << frameDecoder.getPendingLength() << "from"
+                                   << peerAddress;
+        socket->disconnectFromHost();
+        return;
     }
 
     // Drop the consumed prefix once, instead of shifting the buffer per message.

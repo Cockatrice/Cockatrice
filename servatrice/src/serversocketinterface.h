@@ -33,6 +33,7 @@
 #include <QTcpSocket>
 #include <QWebSocket>
 #include <QtGlobal>
+#include <libcockatrice/utility/socket_frame_decoder.h>
 #include <qtmetamacros.h>
 #include <server_protocolhandler.h>
 
@@ -291,9 +292,8 @@ public:
 private:
     QTcpSocket *socket;
     QByteArray inputBuffer;
-    bool messageInProgress;
     bool handshakeStarted;
-    int messageLength;
+    SocketFrameDecoder frameDecoder;
 
 protected:
     void writeToSocket(QByteArray &data)
