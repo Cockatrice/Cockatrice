@@ -70,7 +70,7 @@ void ReplayManager::setState(State next)
     if (state == next) {
         return;
     }
-    // Every edge is listed in canTransition(); a call that is not legal is a bug in
+    // Every edge is listed in canTransition(). A call that is not legal is a bug in
     // this class, not a condition a caller can recover from.
     Q_ASSERT(canTransition(state, next));
     state = next;
