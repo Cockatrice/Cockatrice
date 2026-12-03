@@ -182,7 +182,7 @@ void AbstractClient::setStatus(const ClientStatus _status)
 {
     QMutexLocker locker(&clientMutex);
     if (_status != status) {
-        // Every edge is listed in canTransition(); a call that is not legal is a
+        // Every edge is listed in canTransition(). A call that is not legal is a
         // bug in the flow, not a condition a caller can recover from.
         Q_ASSERT(canTransition(status, _status));
         status = _status;
@@ -207,7 +207,7 @@ bool AbstractClient::canTransition(const ClientStatus from, const ClientStatus t
         case StatusRegistering:
         case StatusActivating:
             // Server identification chooses between logging in, registering and
-            // the reset flows; a protocol-version mismatch goes to Disconnecting.
+            // the reset flows, while a protocol-version mismatch goes to Disconnecting.
             return to == StatusGettingPasswordSalt || to == StatusLoggingIn || to == StatusDisconnecting;
         case StatusRequestingForgotPassword:
         case StatusSubmitForgotPasswordReset:

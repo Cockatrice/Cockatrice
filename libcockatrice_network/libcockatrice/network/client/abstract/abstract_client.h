@@ -65,19 +65,19 @@ class Event_ReplayAdded;
  *
  * - `StatusDisconnected`: no session. Every flow starts and ends here.
  * - `StatusConnecting`, `StatusRegistering`, `StatusActivating`: the transport
- *   is opening for that purpose; server identification picks the command.
+ *   is opening for that purpose, and server identification picks the command.
  * - `StatusRequestingForgotPassword`, `StatusSubmitForgotPasswordReset`,
- *   `StatusSubmitForgotPasswordChallenge`: the three one-shot reset flows;
- *   their response disconnects.
+ *   `StatusSubmitForgotPasswordChallenge`: the three one-shot reset flows.
+ *   Their response disconnects.
  * - `StatusGettingPasswordSalt`: login needs the salt and nonce before it can
  *   send `Command_Login`.
  * - `StatusLoggingIn`: `Command_Login` is in flight.
  * - `StatusLoggedIn`: the session is usable.
- * - `StatusPasswordChangeRequired`: the credentials were accepted but the
+ * - `StatusPasswordChangeRequired`: the credentials are accepted but the
  *   session serves nothing until `Command_AccountPassword` replaces the
  *   password.
- * - `StatusDisconnecting`: a response or a protocol-version mismatch aborted
- *   the flow; the reader loop finishes the teardown.
+ * - `StatusDisconnecting`: a response or a protocol-version mismatch aborts
+ *   the flow, and the reader loop finishes the teardown.
  */
 enum ClientStatus
 {
