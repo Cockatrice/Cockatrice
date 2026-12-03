@@ -4,13 +4,11 @@
  * @ingroup Tests
  */
 
+#include "support/category_warning_capture.h"
+
 #include <QCoreApplication>
 #include <QDebug>
-#include <QMessageLogContext>
 #include <QString>
-#include <QStringList>
-#include <cstdio>
-#include <cstring>
 #include <gtest/gtest.h>
 #include <libcockatrice/network/client/local/local_client.h>
 #include <libcockatrice/network/server/local/local_server.h>
@@ -34,59 +32,6 @@ const QCoreApplication &application()
     static const QCoreApplication app(argc, argv);
     return app;
 }
-
-/// Collects the warnings one logging category emits while this object is alive.
-///
-/// The handler is process-global and Qt does not nest handlers, so only one capture can be
-/// installed at a time; GTest running one case at a time is what makes that safe.
-class CategoryWarningCapture
-{
-public:
-    explicit CategoryWarningCapture(const char *_category) : category(_category)
-    {
-        previousHandler = qInstallMessageHandler(captureMessage);
-        s_active = this;
-    }
-
-    ~CategoryWarningCapture()
-    {
-        qInstallMessageHandler(previousHandler);
-        s_active = nullptr;
-    }
-
-    CategoryWarningCapture(const CategoryWarningCapture &) = delete;
-    CategoryWarningCapture &operator=(const CategoryWarningCapture &) = delete;
-
-    const QStringList &warnings() const
-    {
-        return capturedWarnings;
-    }
-
-private:
-    static void captureMessage(QtMsgType type, const QMessageLogContext &context, const QString &message)
-    {
-        if (s_active != nullptr && type == QtWarningMsg && context.category != nullptr &&
-            std::strcmp(s_active->category, context.category) == 0) {
-            s_active->capturedWarnings.append(message);
-        }
-
-        // Forward everything else, so a failure elsewhere in the test is still visible.
-        if (previousHandler != nullptr) {
-            previousHandler(type, context, message);
-            return;
-        }
-        std::fprintf(stderr, "%s\n", qPrintable(qFormatLogMessage(type, context, message)));
-    }
-
-    const char *category;
-    QStringList capturedWarnings;
-
-    static CategoryWarningCapture *s_active;
-    static QtMessageHandler previousHandler;
-};
-
-CategoryWarningCapture *CategoryWarningCapture::s_active = nullptr;
-QtMessageHandler CategoryWarningCapture::previousHandler = nullptr;
 
 class LocalClientLifetimeTest : public ::testing::Test
 {
