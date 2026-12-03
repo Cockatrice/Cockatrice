@@ -71,19 +71,16 @@ public:
     /**
      * @brief Where the server-side game stands in its lifecycle.
      *
-     * `gameStarted`, `gameClosed` and `firstGameStarted` used to be three
-     * independent bools. `gameClosed` could be set while a game was running,
-     * and `firstGameStarted` was a latch that only answered "has a previous
-     * match finished here?", so every reader had to know which combinations
-     * were real. They are now states:
+     * The enum keeps the room's moments apart instead of inferring them from
+     * independent bools:
      *
      * - `Forming`: the room is open and no match has started yet. New players
      *   may join and take a seat.
      * - `Running`: a match is in progress.
      * - `BetweenGames`: a match ended and the room stayed open, waiting for the
-     *   next start. This is the old `firstGameStarted == true` case, so the
-     *   replay of the finished match is rotated when the next one starts.
-     * - `Closed`: the room is being torn down; terminal.
+     *   next start. A room that already finished a match rotates the replay
+     *   when the next one starts.
+     * - `Closed`: the room is being torn down. Terminal.
      *
      * Every transition happens under `gameMutex`. Start requests arrive through
      * the queued `sigStartGameIfReady` connection, so a start that was already

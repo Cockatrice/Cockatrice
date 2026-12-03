@@ -118,7 +118,7 @@ void Server_Game::setState(State next)
     if (state == next) {
         return;
     }
-    // Every edge is listed in canTransition(); a call that is not legal is a
+    // Every edge is listed in canTransition(). A call that is not legal is a
     // bug in the lifecycle, not a condition a caller can recover from.
     Q_ASSERT(canTransition(state, next));
     state = next;
@@ -442,8 +442,8 @@ void Server_Game::doStartGameIfReady(bool forceStartGame)
     }
 
     // A start from `BetweenGames` finishes the previous match's replay and
-    // opens the next one; the first start has nothing to rotate. This is the
-    // old `firstGameStarted` latch, read before the edge into `Running`.
+    // opens the next one, while the first start has nothing to rotate. The
+    // state carries that distinction into the edge into `Running`.
     const bool continuing = state != State::Forming;
 
     setState(State::Running);
