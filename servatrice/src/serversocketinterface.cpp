@@ -341,8 +341,8 @@ void AbstractServerSocketInterface::processCommandContainer(const CommandContain
     const int slowCommandMs = servatrice->getMetricsSlowCommandMs();
     if (slowCommandMs > 0 && elapsedMs >= slowCommandMs) {
         const ServerInfo_User *info = getUserInfo();
-        const QString user = authState == PasswordRight && info ? QString::fromStdString(info->name())
-                                                                : QStringLiteral("unauthenticated");
+        const QString user =
+            isLoggedIn() && info ? QString::fromStdString(info->name()) : QStringLiteral("unauthenticated");
         qCWarning(AbstractServerSocketInterfaceLog) << "slow command container from" << user << "processed in"
                                                     << elapsedMs << "ms (" << cont.ByteSizeLong() << "bytes)";
     }
@@ -547,7 +547,7 @@ Response::ResponseCode AbstractServerSocketInterface::processExtendedDeveloperCo
 
 Response::ResponseCode AbstractServerSocketInterface::cmdAddToList(const Command_AddToList &cmd, ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -599,7 +599,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdAddToList(const Command
 Response::ResponseCode AbstractServerSocketInterface::cmdRemoveFromList(const Command_RemoveFromList &cmd,
                                                                         ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -712,7 +712,7 @@ bool AbstractServerSocketInterface::deckListHelper(int folderId,
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckList(const Command_DeckList & /*cmd*/,
                                                                   ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -732,7 +732,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckList(const Command_
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckListOtherUser(const Command_DeckListOtherUser &cmd,
                                                                            ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -758,7 +758,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckListOtherUser(const
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckSetVisibility(const Command_DeckSetVisibility &cmd,
                                                                            ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -816,7 +816,7 @@ bool AbstractServerSocketInterface::syncCheckHelper(int userId, qint64 sinceSecs
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckSyncCheck(const Command_DeckSyncCheck &cmd,
                                                                        ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -841,7 +841,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckSyncCheck(const Com
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckHistoryList(const Command_DeckHistoryList &cmd,
                                                                          ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -873,7 +873,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckHistoryList(const C
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckDownloadPublic(const Command_DeckDownloadPublic &cmd,
                                                                             ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -903,7 +903,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckDownloadPublic(cons
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckNewDir(const Command_DeckNewDir &cmd,
                                                                     ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -947,7 +947,7 @@ void AbstractServerSocketInterface::sendServerMessage(const QString userName, co
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckDelDir(const Command_DeckDelDir &cmd,
                                                                     ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -963,7 +963,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckDelDir(const Comman
 
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckDel(const Command_DeckDel &cmd, ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1004,7 +1004,7 @@ bool AbstractServerSocketInterface::storeDeckVersion(int deckId, const QString &
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckUpload(const Command_DeckUpload &cmd,
                                                                     ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1110,7 +1110,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckUpload(const Comman
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckDownload(const Command_DeckDownload &cmd,
                                                                       ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1170,7 +1170,7 @@ Server_DatabaseInterface::DeckShareItemRecord makeShareItemFromDeck(const DeckLi
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckShareCreate(const Command_DeckShareCreate &cmd,
                                                                          ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1270,7 +1270,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckShareCreate(const C
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckShareListMine(const Command_DeckShareListMine & /*cmd*/,
                                                                            ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1298,7 +1298,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckShareListMine(const
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckShareRemove(const Command_DeckShareRemove &cmd,
                                                                          ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1318,7 +1318,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckShareRemove(const C
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckShareList(const Command_DeckShareList &cmd,
                                                                        ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1353,7 +1353,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckShareList(const Com
 Response::ResponseCode AbstractServerSocketInterface::cmdDeckShareDownload(const Command_DeckShareDownload &cmd,
                                                                            ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1374,7 +1374,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdDeckShareDownload(const
 Response::ResponseCode AbstractServerSocketInterface::cmdReplayList(const Command_ReplayList & /*cmd*/,
                                                                     ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1407,7 +1407,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdReplayList(const Comman
 Response::ResponseCode AbstractServerSocketInterface::cmdReplayDownload(const Command_ReplayDownload &cmd,
                                                                         ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1433,7 +1433,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdReplayDownload(const Co
 Response::ResponseCode AbstractServerSocketInterface::cmdReplayModifyMatch(const Command_ReplayModifyMatch &cmd,
                                                                            ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1455,7 +1455,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdReplayModifyMatch(const
 Response::ResponseCode AbstractServerSocketInterface::cmdReplayDeleteMatch(const Command_ReplayDeleteMatch &cmd,
                                                                            ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1500,7 +1500,7 @@ QString AbstractServerSocketInterface::createHashForReplay(int gameId)
 Response::ResponseCode AbstractServerSocketInterface::cmdReplayGetCode(const Command_ReplayGetCode &cmd,
                                                                        ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1533,7 +1533,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdReplayGetCode(const Com
 Response::ResponseCode AbstractServerSocketInterface::cmdReplaySubmitCode(const Command_ReplaySubmitCode &cmd,
                                                                           ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -1592,7 +1592,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdReplaySubmitCode(const 
 Response::ResponseCode AbstractServerSocketInterface::cmdGetPrivateChatHistory(const Command_GetPrivateChatHistory &cmd,
                                                                                ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
     if (!userInfo || !(userInfo->user_level() & ServerInfo_User::IsRegistered)) {
@@ -2513,7 +2513,7 @@ void AbstractServerSocketInterface::onLogin(ResponseContainer &rc)
 Response::ResponseCode AbstractServerSocketInterface::cmdReportMyList(const Command_ReportMyList & /*cmd */,
                                                                       ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -2570,7 +2570,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdReportReopen(const Comm
 Response::ResponseCode AbstractServerSocketInterface::cmdReportDetails(const Command_ReportDetails &cmd,
                                                                        ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -2612,7 +2612,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdReportDetails(const Com
 Response::ResponseCode AbstractServerSocketInterface::cmdReportAddComment(const Command_ReportAddComment &cmd,
                                                                           ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -2710,7 +2710,7 @@ Response::ResponseCode
 AbstractServerSocketInterface::cmdReplayDownloadByGameId(const Command_ReplayDownloadByGameId &cmd,
                                                          ResponseContainer &rc)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -3000,7 +3000,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdActivateAccount(const C
 Response::ResponseCode AbstractServerSocketInterface::cmdAccountEdit(const Command_AccountEdit &cmd,
                                                                      ResponseContainer & /* rc */)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -3067,7 +3067,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdAccountEdit(const Comma
 Response::ResponseCode AbstractServerSocketInterface::cmdAccountImage(const Command_AccountImage &cmd,
                                                                       ResponseContainer & /* rc */)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -3086,7 +3086,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdAccountImage(const Comm
 Response::ResponseCode AbstractServerSocketInterface::cmdSetCardArtParams(const Command_SetCardArtParams &cmd,
                                                                           ResponseContainer & /* rc */)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -3208,7 +3208,9 @@ Response::ResponseCode AbstractServerSocketInterface::cmdListCardArtRules(const 
 Response::ResponseCode AbstractServerSocketInterface::cmdAccountPassword(const Command_AccountPassword &cmd,
                                                                          ResponseContainer & /* rc */)
 {
-    if (authState != PasswordRight) {
+    // The forced-change flow reaches this command from PasswordChangePending:
+    // the session is not logged in yet, but its credentials are verified.
+    if (!hasVerifiedCredentials()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -3518,7 +3520,7 @@ Response::ResponseCode AbstractServerSocketInterface::cmdRequestPasswordSalt(con
 
 Response::ResponseCode AbstractServerSocketInterface::cmdReport(const Command_Report &cmd, ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespFunctionNotAllowed;
     }
 
@@ -3580,7 +3582,7 @@ Response::ResponseCode
 AbstractServerSocketInterface::cmdSubmitPasswordVerifier(const Command_SubmitPasswordVerifier &cmd,
                                                          ResponseContainer & /*rc*/)
 {
-    if (authState != PasswordRight) {
+    if (!isLoggedIn()) {
         return Response::RespLoginNeeded;
     }
 

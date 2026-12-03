@@ -65,7 +65,7 @@ public:
     void authenticate(const ServerInfo_User &userInfo_)
     {
         setUserInfo(userInfo_);
-        authState = PasswordRight;
+        setAuthState(SessionAuthState::LoggedIn);
     }
     void attachToRoom(Server_Room *targetRoom)
     {
