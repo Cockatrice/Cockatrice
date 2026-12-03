@@ -4,7 +4,7 @@ class CommandContainer;
 class Response;
 
 PendingCommand::PendingCommand(const CommandContainer &_commandContainer, QVariant _extraData)
-    : commandContainer(_commandContainer), extraData(_extraData), ticks(0)
+    : commandContainer(_commandContainer), extraData(_extraData)
 {
 }
 
@@ -26,11 +26,6 @@ QVariant PendingCommand::getExtraData() const
 void PendingCommand::processResponse(const Response &response)
 {
     emit finished(response, commandContainer, extraData);
-}
-
-int PendingCommand::tick()
-{
-    return ++ticks;
 }
 
 void PendingCommand::startTiming()
