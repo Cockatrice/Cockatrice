@@ -23,9 +23,8 @@ public:
      * @brief Whether playback is running, paused, or has processed the last event.
      *
      * Stopped is the initial state and the state after a seek that leaves events
-     * pending; startReplay() moves to Playing, and reaching the end of the timeline
-     * moves to Finished. The end of a replay used to exist only as "the timer is no
-     * longer active"; naming it keeps playback mode and timer activity in step.
+     * pending. startReplay() moves to Playing, and reaching the end of the timeline
+     * moves to Finished, so playback mode and timer activity stay in step.
      */
     enum class State
     {
@@ -59,7 +58,8 @@ private:
     State state = State::Stopped;
 
     void setState(State next);
-    //! Moves Finished back to Stopped when a seek leaves events to replay.
+
+    /** @brief Moves Finished back to Stopped when a seek leaves events to replay. */
     void reconcileStateWithTimeline();
 
     void skipToTime(int newTime, bool doRewindBuffering, bool includeEventsAtTime = false);
