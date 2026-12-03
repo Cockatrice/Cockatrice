@@ -16,7 +16,7 @@ UpdateDownloader::UpdateDownloader(QObject *parent) : QObject(parent)
 {
     netMan = NetworkManagerFactory::create(this);
     // The dialog owns this object for its whole lifetime, so one connection covers
-    // every transfer. beginDownload() used to add another one per download.
+    // every transfer. beginDownload() must not add another one per download.
     connect(this, &UpdateDownloader::stopDownload, this, &UpdateDownloader::cancelDownload);
 }
 
@@ -40,7 +40,7 @@ bool UpdateDownloader::canTransition(State from, State to)
 
 void UpdateDownloader::setState(State next)
 {
-    // Every edge is listed in canTransition(); a call that is not legal is a bug in
+    // Every edge is listed in canTransition(). A call that is not legal is a bug in
     // this class, not a condition a caller can recover from. Release builds still
     // assign so a missed assert cannot strand the machine.
     Q_ASSERT(canTransition(state, next));
@@ -76,7 +76,7 @@ void UpdateDownloader::beginDownload(QUrl downloadUrl)
         originalUrl = downloadUrl;
     }
 
-    // A transfer that is still in flight is superseded; its late signals are dropped
+    // A transfer that is still in flight is superseded. Its late signals are dropped
     // by the sender checks in the slots.
     abortReply();
     setState(State::Downloading);
@@ -90,8 +90,8 @@ void UpdateDownloader::beginDownload(QUrl downloadUrl)
 
 void UpdateDownloader::downloadError(QNetworkReply::NetworkError networkError)
 {
-    // A reply that was superseded by beginDownload(), already failed, or belongs to a
-    // cancel the user asked for must not be reported against the current transfer.
+    // A reply superseded by beginDownload(), already failed, or belonging to a cancel
+    // the user asked for must not be reported against the current transfer.
     if (state != State::Downloading || response == nullptr || sender() != response) {
         return;
     }
@@ -131,7 +131,7 @@ void UpdateDownloader::fileFinished()
         return;
     }
 
-    // errorOccurred normally reports this first; keep the check for errors that only
+    // errorOccurred normally reports this first. Keep the check for errors that only
     // surface when the reply finishes.
     if (response->error() != QNetworkReply::NoError) {
         downloadError(response->error());

@@ -74,7 +74,7 @@ private:
     void setState(State next);
     void fail(const QString &message);
 
-    /** @brief Drops the current reply after it finished; the object is only deleted later. */
+    /** @brief Drops the current reply after it finished. The object is only deleted later. */
     void forgetReply();
 
     /** @brief Aborts and drops a reply that may still be in flight. */

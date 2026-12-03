@@ -15,8 +15,8 @@ constexpr State ALL_STATES[] = {State::Idle,     State::Downloading, State::Canc
                                 State::Finished, State::Failed,      State::Cancelled};
 
 // 'x' allows the move, '.' refuses it. Rows are the source state, columns the
-// target, both in ALL_STATES order. A move that is not marked here must not exist:
-// every refusal is a path the old boolean flags could take by accident.
+// target, both in ALL_STATES order. A move that is not marked here must not exist.
+// Each refusal marks a path the machine must not take.
 constexpr char ALLOWED[6][6] = {
     // Idle  Down  Canc  Fin   Fail  Cancel
     {'.', 'x', '.', '.', '.', '.'}, // Idle
