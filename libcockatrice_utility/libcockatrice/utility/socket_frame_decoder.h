@@ -9,10 +9,9 @@
  * @brief Splits a length-prefixed byte stream into frames.
  *
  * The wire format is a sequence of big-endian 32-bit lengths, each followed by
- * that many payload bytes. The client and both server socket readers used to
- * encode the two halves of that format with a bool plus a length. This class
- * names them: waiting for the next length (`Header`), and waiting for the body
- * of the frame whose length was already read (`Body`).
+ * that many payload bytes. The client and both server socket readers split that
+ * format into two steps: waiting for the next length (`Header`), and waiting for
+ * the body of the frame whose length has been read (`Body`).
  *
  * The caller owns the buffer and the read offset. On `NeedMore` the offset
  * points just past whatever was consumed (a header, or nothing), so the caller
@@ -20,7 +19,7 @@
  * `Invalid` the offending length is left in getPendingLength(), the header is
  * not consumed, and the machine is back in `Header` so the caller can log and
  * close the connection. The default cap is the signed int range the protobuf
- * parsers accept; a reader with its own protocol limit passes it instead.
+ * parsers accept. A reader with its own protocol limit passes it instead.
  */
 class SocketFrameDecoder
 {
