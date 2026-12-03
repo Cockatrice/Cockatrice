@@ -445,6 +445,16 @@ cockatrice_add_test(
   LABELS
   ci
 )
+cockatrice_add_test(
+  NAME
+  reconnect_policy_test
+  SOURCES
+  reconnect_policy_test.cpp
+  LIBS
+  libcockatrice_network_client_abstract
+  LABELS
+  ci
+)
 # The local game runs one client and one server in the same process.
 # Either of them can be destroyed first; the survivor has to stay usable.
 cockatrice_add_test(

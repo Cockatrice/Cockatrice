@@ -4,6 +4,7 @@
 #include "abstract_client.h"
 #include "intent.h"
 
+#include <QAbstractSocket>
 #include <QString>
 #include <qtmetamacros.h>
 
@@ -28,7 +29,7 @@ private:
 
 private slots:
     void onStatusChanged(ClientStatus status);
-    void onSocketError(const QString &errorString);
+    void onSocketError(const QString &errorString, QAbstractSocket::SocketError errorCode);
 };
 
 #endif // COCKATRICE_INTENT_CONNECT_TO_SERVER_H

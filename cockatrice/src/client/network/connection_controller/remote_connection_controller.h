@@ -4,6 +4,7 @@
 #include "abstract_client.h"
 #include "latency_tracker.h"
 
+#include <QAbstractSocket>
 #include <QMessageBox>
 #include <QObject>
 #include <QString>
@@ -82,7 +83,7 @@ private slots:
     void onNotifyUserAboutUpdate();
     void onConnectionClosedEvent(const Event_ConnectionClosed &event);
     void onServerShutdownEvent(const Event_ServerShutdown &event);
-    void onSocketError(const QString &errorStr);
+    void onSocketError(const QString &errorStr, QAbstractSocket::SocketError errorCode);
     void onServerTimeout();
 
     // Forgot-password flow

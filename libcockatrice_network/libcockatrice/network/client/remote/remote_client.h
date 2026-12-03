@@ -39,7 +39,7 @@ signals:
     void loginError(Response::ResponseCode resp, QString reasonStr, quint32 endTime, QList<QString> missingFeatures);
     void registerError(Response::ResponseCode resp, QString reasonStr, quint32 endTime);
     void activateError();
-    void socketError(const QString &errorString);
+    void socketError(const QString &errorString, QAbstractSocket::SocketError errorCode);
     void protocolVersionMismatch(int clientVersion, int serverVersion);
     void
     sigConnectToServer(const QString &hostname, unsigned int port, const QString &_userName, const QString &_password);

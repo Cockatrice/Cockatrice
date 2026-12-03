@@ -46,7 +46,7 @@ void IntentConnectToServer::onStatusChanged(ClientStatus status)
     }
 }
 
-void IntentConnectToServer::onSocketError(const QString &errorString)
+void IntentConnectToServer::onSocketError(const QString &errorString, QAbstractSocket::SocketError)
 {
     emitFailed(tr("Failed to connect to %1:%2: %3").arg(context->hostname, context->port, errorString));
 }
