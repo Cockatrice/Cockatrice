@@ -43,9 +43,13 @@ public:
     };
 
     explicit UpdateDownloader(QObject *parent);
-    // Starts a transfer and supersedes any reply still in flight: a cancelled or
-    // failed download can be restarted on the same object, and late signals from
-    // the superseded reply are dropped instead of reported.
+
+    /**
+     * @brief Starts a transfer and supersedes any reply still in flight.
+     *
+     * A cancelled or failed download can be restarted on the same object, and late
+     * signals from the superseded reply are dropped instead of reported.
+     */
     void beginDownload(QUrl url);
 
     [[nodiscard]] State getState() const
@@ -69,9 +73,11 @@ signals:
 private:
     void setState(State next);
     void fail(const QString &message);
-    //! Drops the current reply after it finished; the object is only deleted later.
+
+    /** @brief Drops the current reply after it finished; the object is only deleted later. */
     void forgetReply();
-    //! Aborts and drops a reply that may still be in flight.
+
+    /** @brief Aborts and drops a reply that may still be in flight. */
     void abortReply();
 
     QUrl originalUrl;
