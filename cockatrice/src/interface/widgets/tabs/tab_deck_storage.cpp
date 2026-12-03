@@ -70,7 +70,6 @@
 #include <libcockatrice/protocol/pb/response_deck_upload.pb.h>
 #include <libcockatrice/protocol/pending_command.h>
 #include <libcockatrice/settings/deck_sync_settings.h>
-#include <libcockatrice/settings/network_settings.h>
 #include <libcockatrice/settings/paths_settings.h>
 #include <libcockatrice/utility/qt_utils.h>
 #include <libcockatrice/utility/string_limits.h>
@@ -167,9 +166,7 @@ TabDeckStorage::TabDeckStorage(TabSupervisor *_tabSupervisor,
 
     shareTimeoutTimer = new QTimer(this);
     shareTimeoutTimer->setSingleShot(true);
-    shareTimeoutTimer->setInterval(
-        static_cast<int>((static_cast<qint64>(SettingsCache::instance().network().getTimeOut()) + 1) *
-                         SettingsCache::instance().network().getKeepAlive() * 1000));
+    shareTimeoutTimer->setInterval(SettingsCache::instance().getLoadingTimeoutMs());
     connect(shareTimeoutTimer, &QTimer::timeout, this, &TabDeckStorage::onShareFromTreeTimeout);
 
     // Restartable single-shot refresh for the Public/Private column. It is
@@ -1164,9 +1161,7 @@ void TabDeckStorage::actPublishDeck()
     // Arm the drain with the full network timeout so a lost reply still costs
     // one refresh instead of a dead column; each reply shrinks it to the short
     // delay below, so a slow round trip is never drained before it lands.
-    const int visibilityFailSafeDelay =
-        static_cast<int>((static_cast<qint64>(SettingsCache::instance().network().getTimeOut()) + 1) *
-                         SettingsCache::instance().network().getKeepAlive() * 1000);
+    const int visibilityFailSafeDelay = SettingsCache::instance().getLoadingTimeoutMs();
 
     const auto selection = serverDirView->getCurrentSelection();
     for (const auto *node : selection) {

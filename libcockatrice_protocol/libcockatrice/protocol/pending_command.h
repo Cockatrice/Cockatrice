@@ -25,7 +25,6 @@ signals:
 private:
     CommandContainer commandContainer;
     QVariant extraData;
-    int ticks;
     QElapsedTimer startTime;
 
 public:
@@ -34,7 +33,6 @@ public:
     void setExtraData(const QVariant &_extraData);
     QVariant getExtraData() const;
     void processResponse(const Response &response);
-    int tick();
 
     /**
      * @brief Starts the round-trip timer. Called by the client thread right

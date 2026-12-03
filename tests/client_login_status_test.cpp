@@ -67,6 +67,22 @@ public:
 };
 
 /**
+ * @brief The loading wait is derived, not stored: the provider supplies the ping cadence
+ * and tick count, and the interface owns the formula every caller used to inline.
+ */
+TEST(NetworkSettingsProviderTest, LoadingTimeoutFollowsTimeOutAndKeepAlive)
+{
+    StubNetworkSettingsProvider provider;
+    provider.timeOut = 5;
+    provider.keepAlive = 3;
+    EXPECT_EQ(provider.getLoadingTimeoutMs(), 18'000);
+
+    provider.timeOut = 1;
+    provider.keepAlive = 2;
+    EXPECT_EQ(provider.getLoadingTimeoutMs(), 4'000);
+}
+
+/**
  * @brief Feeds a login response to RemoteClient without a socket.
  *
  * `loginResponse` is the slot the socket thread runs for the login command's answer, so

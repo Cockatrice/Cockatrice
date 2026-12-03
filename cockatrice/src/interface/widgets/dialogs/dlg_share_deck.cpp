@@ -19,7 +19,6 @@
 #include <libcockatrice/protocol/pb/command_deck_share_create.pb.h>
 #include <libcockatrice/protocol/pb/response.pb.h>
 #include <libcockatrice/protocol/pending_command.h>
-#include <libcockatrice/settings/network_settings.h>
 #include <string>
 
 class QWidget;
@@ -48,9 +47,7 @@ DlgShareDeck::DlgShareDeck(AbstractClient *_client, const QSharedPointer<DeckLis
     layout->addWidget(buttonBox);
 
     shareTimeoutTimer->setSingleShot(true);
-    shareTimeoutTimer->setInterval(
-        static_cast<int>((static_cast<qint64>(SettingsCache::instance().network().getTimeOut()) + 1) *
-                         SettingsCache::instance().network().getKeepAlive() * 1000));
+    shareTimeoutTimer->setInterval(SettingsCache::instance().getLoadingTimeoutMs());
     connect(shareTimeoutTimer, &QTimer::timeout, this, &DlgShareDeck::onShareTimeout);
 }
 

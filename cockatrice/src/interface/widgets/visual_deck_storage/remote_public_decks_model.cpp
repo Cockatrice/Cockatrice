@@ -13,7 +13,6 @@
 #include <libcockatrice/protocol/pb/response_deck_list.pb.h>
 #include <libcockatrice/protocol/pb/serverinfo_deckstorage.pb.h>
 #include <libcockatrice/protocol/pending_command.h>
-#include <libcockatrice/settings/network_settings.h>
 #include <string>
 
 class QObject;
@@ -26,9 +25,7 @@ RemotePublicDecksModel::RemotePublicDecksModel(AbstractClient *_client, QObject 
     // goes away, or the tab is stuck on the loading state for the session.
     loadingTimeoutTimer = new QTimer(this);
     loadingTimeoutTimer->setSingleShot(true);
-    loadingTimeoutTimer->setInterval(
-        static_cast<int>((static_cast<qint64>(SettingsCache::instance().network().getTimeOut()) + 1) *
-                         SettingsCache::instance().network().getKeepAlive() * 1000));
+    loadingTimeoutTimer->setInterval(SettingsCache::instance().getLoadingTimeoutMs());
     connect(loadingTimeoutTimer, &QTimer::timeout, this, &RemotePublicDecksModel::onLoadingTimeout);
     connect(client, &AbstractClient::statusChanged, this, [this](ClientStatus status) {
         if (status == StatusDisconnected) {

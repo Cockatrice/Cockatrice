@@ -1,6 +1,7 @@
 #ifndef COCKATRICE_INETWORKSETTINGSPROVIDER_H
 #define COCKATRICE_INETWORKSETTINGSPROVIDER_H
 #include <QString>
+#include <QtGlobal>
 
 class INetworkSettingsProvider
 {
@@ -17,6 +18,12 @@ public:
 
     virtual void setKnownMissingFeatures(const QString &_knownMissingFeatures) = 0;
     virtual QString getKnownMissingFeatures() = 0;
+
+    /** @brief Milliseconds to wait for a deck-storage or share reply before treating it as lost. */
+    [[nodiscard]] int getLoadingTimeoutMs() const
+    {
+        return static_cast<int>((static_cast<qint64>(getTimeOut()) + 1) * getKeepAlive() * 1000);
+    }
 };
 
 #endif // COCKATRICE_INETWORKSETTINGSPROVIDER_H
