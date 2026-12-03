@@ -568,8 +568,7 @@ TEST(GameEventHandlerTest, FirstStateOfARunningGameIsTheResume)
 
     EXPECT_TRUE(state->isGameStateKnown());
     EXPECT_TRUE(state->isStarted());
-    EXPECT_TRUE(state->isResuming())
-        << "the client never saw this game waiting, so the start is a resume";
+    EXPECT_TRUE(state->isResuming()) << "the client never saw this game waiting, so the start is a resume";
     EXPECT_FALSE(state->isGameClosed());
 }
 
@@ -604,15 +603,9 @@ TEST(GameEventHandlerTest, StateTransitionTable)
     using State = GameState::State;
     constexpr State ALL_STATES[] = {State::Joining, State::Resuming, State::Running, State::Stopped, State::Closed};
     const QList<std::pair<State, State>> allowed = {
-        {State::Joining, State::Resuming},
-        {State::Joining, State::Stopped},
-        {State::Joining, State::Closed},
-        {State::Resuming, State::Stopped},
-        {State::Resuming, State::Closed},
-        {State::Running, State::Stopped},
-        {State::Running, State::Closed},
-        {State::Stopped, State::Running},
-        {State::Stopped, State::Closed},
+        {State::Joining, State::Resuming}, {State::Joining, State::Stopped}, {State::Joining, State::Closed},
+        {State::Resuming, State::Stopped}, {State::Resuming, State::Closed}, {State::Running, State::Stopped},
+        {State::Running, State::Closed},   {State::Stopped, State::Running}, {State::Stopped, State::Closed},
     };
 
     for (const State from : ALL_STATES) {

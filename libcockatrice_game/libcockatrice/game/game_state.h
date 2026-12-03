@@ -26,10 +26,8 @@ public:
      *
      * The client learns the game in two steps: it joins (the server sends the
      * join event, then a full game state), and later the game starts, stops or
-     * is closed. `gameStateKnown`, `resuming` and `gameClosed` used to be three
-     * independent bools, so combinations such as "closed but unknown" or
-     * "resuming without ever running" were representable and only the readers
-     * knew which ones were real. They are now states:
+     * is closed. The enum keeps those moments apart, so combinations such as
+     * "closed but unknown" or "resuming without ever running" cannot exist:
      *
      * - `Joining`: joined, no game state received yet.
      * - `Resuming`: the first game state already showed a running game, so this
@@ -39,7 +37,7 @@ public:
      *   start, or the game ended while the tab is still open).
      * - `Closed`: the server closed the game.
      *
-     * `GameMetaInfo::started` stays the protobuf-facing flag; this machine is
+     * `GameMetaInfo::started` stays the protobuf-facing flag. This machine is
      * its client-side lifecycle and is what the event handler branches on.
      */
     enum class State
@@ -117,7 +115,7 @@ public:
     /**
      * @brief Record that a game state event arrived.
      *
-     * The first one moves a joining client to `Stopped`; a running game has
+     * The first one moves a joining client to `Stopped`. A running game has
      * already moved it to `Resuming` from the start event, and every later
      * event is a no-op here.
      */
@@ -145,7 +143,7 @@ public:
      * @brief Follow the `GameMetaInfo::started` signal through the machine.
      *
      * A start moves `Joining` to `Resuming` (the first state we saw was already
-     * running) or `Stopped` to `Running`; a stop returns either running state to
+     * running) or `Stopped` to `Running`. A stop returns either running state to
      * `Stopped`. The signals are emitted after the transition, so a receiver
      * that reads the state during the slot sees the new one.
      */

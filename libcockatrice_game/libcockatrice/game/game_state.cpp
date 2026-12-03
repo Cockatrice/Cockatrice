@@ -27,7 +27,7 @@ void GameState::setState(State next)
     if (state == next) {
         return;
     }
-    // Every edge is listed in canTransition(); a call that is not legal is a bug
+    // Every edge is listed in canTransition(). A call that is not legal is a bug
     // in the event handler, not a condition a caller can recover from.
     Q_ASSERT(canTransition(state, next));
     state = next;
