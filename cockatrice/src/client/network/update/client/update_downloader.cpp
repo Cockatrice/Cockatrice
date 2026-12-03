@@ -1,16 +1,53 @@
 #include "update_downloader.h"
 
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QIODevice>
 #include <QNetworkAccessManager>
 #include <QNetworkRequest>
 #include <QSaveFile>
-#include <QTemporaryDir>
 #include <QUrl>
+#include <QUuid>
 #include <QVariant>
 #include <libcockatrice/network/network_manager.h>
 #include <utility>
+
+// QTemporaryDir must not be used here: on Windows its directory gets a DACL that
+// names only the current user, so the installer started by an elevated process
+// cannot read the file when a standard user approves the UAC prompt with an
+// administrator's credentials. QDir::mkdir() inherits the platform's default
+// permissions instead; on other platforms owner-only permissions are applied
+// explicitly. The UUID keeps the path unpredictable so a local user cannot
+// pre-create or symlink it.
+namespace
+{
+QString createUpdateDownloadDir()
+{
+    for (int attempt = 0; attempt < 256; ++attempt) {
+        const QString name = QStringLiteral("cockatrice-update-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
+        const QDir tempDir(QDir::tempPath());
+        if (!tempDir.mkdir(name)) {
+            // Only a name collision is worth another attempt; any other failure is final.
+            if (tempDir.exists(name)) {
+                continue;
+            }
+            return {};
+        }
+
+        const QString path = tempDir.absoluteFilePath(name);
+#ifndef Q_OS_WIN
+        if (!QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner)) {
+            QDir(path).removeRecursively();
+            return {};
+        }
+#endif
+        return path;
+    }
+
+    return {};
+}
+} // namespace
 
 UpdateDownloader::UpdateDownloader(QObject *parent) : QObject(parent)
 {
@@ -142,20 +179,20 @@ void UpdateDownloader::fileFinished()
     // Give the update its own private directory. The name is unpredictable, so a
     // local user cannot pre-create or symlink the path, and the original file
     // name (including the installer suffix) is preserved inside it.
-    QTemporaryDir downloadDir(QDir::temp().filePath(QStringLiteral("cockatrice-update-XXXXXX")));
-    if (!downloadDir.isValid()) {
+    const QString downloadDirPath = createUpdateDownloadDir();
+    if (downloadDirPath.isEmpty()) {
         fail(tr("Could not create a temporary directory for the download."));
         forgetReply();
         return;
     }
-    downloadDir.setAutoRemove(false);
 
     const QString remoteName = QFileInfo(originalUrl.path()).fileName();
-    const QString fileName = downloadDir.filePath(remoteName.isEmpty() ? QStringLiteral("update") : remoteName);
+    const QString fileName =
+        QDir(downloadDirPath).filePath(remoteName.isEmpty() ? QStringLiteral("update") : remoteName);
 
     QSaveFile file(fileName);
     if (!file.open(QIODevice::WriteOnly)) {
-        downloadDir.remove();
+        QDir(downloadDirPath).removeRecursively();
         fail(tr("Could not open the file for writing: %1").arg(file.errorString()));
         forgetReply();
         return;
@@ -164,14 +201,14 @@ void UpdateDownloader::fileFinished()
     const QByteArray data = response->readAll();
     if (file.write(data) != data.size()) {
         file.cancelWriting();
-        downloadDir.remove();
+        QDir(downloadDirPath).removeRecursively();
         fail(tr("Could not write the downloaded file to disk."));
         forgetReply();
         return;
     }
 
     if (!file.commit()) {
-        downloadDir.remove();
+        QDir(downloadDirPath).removeRecursively();
         fail(tr("Could not save the downloaded file: %1").arg(file.errorString()));
         forgetReply();
         return;
