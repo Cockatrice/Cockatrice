@@ -671,6 +671,32 @@ TEST_F(SettingsDefaultsTest, Network_TimeOut_Default)
     ASSERT_EQ(s.getTimeOut(), 5);
 }
 
+TEST_F(SettingsDefaultsTest, Network_LivenessTimeout_Default)
+{
+    NetworkSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getLivenessTimeout(), 60);
+}
+
+TEST_F(SettingsDefaultsTest, Network_LivenessTimeout_SetAndGet)
+{
+    NetworkSettings s(settingsPath, nullptr);
+    s.setLivenessTimeout(90);
+    ASSERT_EQ(s.getLivenessTimeout(), 90);
+}
+
+TEST_F(SettingsDefaultsTest, Network_CommandTimeout_Default)
+{
+    NetworkSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getCommandTimeout(), 30);
+}
+
+TEST_F(SettingsDefaultsTest, Network_CommandTimeout_SetAndGet)
+{
+    NetworkSettings s(settingsPath, nullptr);
+    s.setCommandTimeout(45);
+    ASSERT_EQ(s.getCommandTimeout(), 45);
+}
+
 TEST_F(SettingsDefaultsTest, Network_KnownMissingFeatures_Default)
 {
     NetworkSettings s(settingsPath, nullptr);

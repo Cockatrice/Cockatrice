@@ -28,6 +28,12 @@ public:
     void setKeepAlive(int _keepAlive);
     [[nodiscard]] int getTimeOut() const;
     void setTimeOut(int _timeOut);
+    /** @brief Seconds without inbound data before the client gives up on the server. */
+    [[nodiscard]] int getLivenessTimeout() const;
+    void setLivenessTimeout(int _livenessTimeout);
+    /** @brief Seconds a single pending command may stay unanswered before it is dropped. */
+    [[nodiscard]] int getCommandTimeout() const;
+    void setCommandTimeout(int _commandTimeout);
     [[nodiscard]] QString getKnownMissingFeatures() const;
     void setKnownMissingFeatures(const QString &_knownMissingFeatures);
 

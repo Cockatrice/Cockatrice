@@ -5,14 +5,17 @@
 
 #include "abstract_client.h"
 #include "libcockatrice/interfaces/interface_network_settings_provider.h"
+#include "libcockatrice/protocol/pb/commands.pb.h"
 #include "libcockatrice/protocol/pb/response.pb.h"
 #include "libcockatrice/protocol/pb/response_login.pb.h"
+#include "libcockatrice/protocol/pending_command.h"
 #include "remote_client.h"
 #include "support/category_warning_capture.h"
 
 #include <QCoreApplication>
 #include <QMetaObject>
 #include <QString>
+#include <QThread>
 #include <gtest/gtest.h>
 #include <libcockatrice/rng/rng_abstract.h>
 
@@ -27,6 +30,8 @@ class StubNetworkSettingsProvider : public INetworkSettingsProvider
 public:
     int timeOut = 1000;
     int keepAlive = 60;
+    int livenessTimeout = 60;
+    int commandTimeout = 30;
 
     QString getClientID() override
     {
@@ -39,6 +44,14 @@ public:
     [[nodiscard]] int getKeepAlive() const override
     {
         return keepAlive;
+    }
+    [[nodiscard]] int getLivenessTimeout() const override
+    {
+        return livenessTimeout;
+    }
+    [[nodiscard]] int getCommandTimeout() const override
+    {
+        return commandTimeout;
     }
     [[nodiscard]] bool getNotifyAboutUpdates() const override
     {
@@ -117,21 +130,14 @@ TEST_F(ClientLoginStatusTest, OtherLoginErrorsDisconnect)
 /**
  * @brief A client with no socket still runs the liveness decision.
  *
- * maxTimeout == 0 puts the first ping tick past the limit, which is the same branch a real
- * connection takes after the configured number of missed keepalives. The connection must end
- * and the diagnostic warning must name the cause, so support can tell a timeout from a
- * socket error in the log.
+ * livenessTimeout == 0 puts the first ping tick past the limit, which is the same branch a real
+ * connection takes after missing data for the configured number of seconds. The connection must
+ * end and the diagnostic warning must name the liveness cause and its seconds, so support can
+ * tell a timeout from a socket error in the log.
  */
 class ClientPingTimeoutTest : public ::testing::Test
 {
 protected:
-    void SetUp() override
-    {
-        provider.timeOut = 0;
-        provider.keepAlive = 1;
-        client = new RemoteClient(nullptr, &provider);
-    }
-
     void TearDown() override
     {
         delete client;
@@ -144,6 +150,9 @@ protected:
 
 TEST_F(ClientPingTimeoutTest, LivenessTimeoutDisconnectsAndLogsTheReason)
 {
+    provider.livenessTimeout = 0;
+    provider.keepAlive = 1;
+    client = new RemoteClient(nullptr, &provider);
     bool timedOut = false;
     QObject::connect(client, &RemoteClient::serverTimeout, client, [&timedOut] { timedOut = true; });
 
@@ -153,8 +162,49 @@ TEST_F(ClientPingTimeoutTest, LivenessTimeoutDisconnectsAndLogsTheReason)
     EXPECT_TRUE(timedOut);
     EXPECT_EQ(client->getStatus(), StatusDisconnected);
     ASSERT_EQ(capture.warnings().size(), 1);
-    EXPECT_TRUE(capture.warnings().first().contains(QStringLiteral("Liveness timeout")))
-        << capture.warnings().first().toStdString();
+    const QString warning = capture.warnings().first();
+    EXPECT_TRUE(warning.contains(QStringLiteral("Liveness timeout"))) << warning.toStdString();
+    // Liveness and the per-command limit are separate settings; the report must not
+    // attribute this to the command timeout, nor count in keepalive ticks.
+    EXPECT_FALSE(warning.contains(QStringLiteral("Command timed out"))) << warning.toStdString();
+    EXPECT_FALSE(warning.contains(QStringLiteral("ticks"))) << warning.toStdString();
+}
+
+/**
+ * @brief A command past the command timeout is dropped without ending the connection.
+ *
+ * The liveness clock is fresh (no transport was ever up, so the client reports zero idle
+ * seconds), so only the per-command limit can fire here. The command must be answered with
+ * RespNotConnected and removed, exactly as a stalled command on a still-healthy connection is.
+ */
+TEST_F(ClientPingTimeoutTest, StalledCommandIsDroppedWithoutDisconnecting)
+{
+    provider.livenessTimeout = 60;
+    provider.commandTimeout = 0;
+    client = new RemoteClient(nullptr, &provider);
+
+    bool timedOut = false;
+    QObject::connect(client, &RemoteClient::serverTimeout, client, [&timedOut] { timedOut = true; });
+
+    bool finished = false;
+    auto *pend = new PendingCommand(CommandContainer());
+    QObject::connect(pend, &PendingCommand::finished, pend, [&finished] { finished = true; });
+    client->sendCommand(pend);
+    // commandTimeout is 0 s, so any measurable elapsed time puts the command past the limit.
+    QThread::msleep(20);
+
+    CategoryWarningCapture capture("remote_client");
+    ASSERT_TRUE(QMetaObject::invokeMethod(client, "ping", Qt::DirectConnection));
+
+    EXPECT_TRUE(finished);
+    EXPECT_FALSE(timedOut);
+    ASSERT_EQ(capture.warnings().size(), 1);
+    const QString warning = capture.warnings().first();
+    EXPECT_TRUE(warning.contains(QStringLiteral("Command timed out"))) << warning.toStdString();
+    EXPECT_TRUE(warning.contains(QStringLiteral("command timeout"))) << warning.toStdString();
+    EXPECT_FALSE(warning.contains(QStringLiteral("ticks"))) << warning.toStdString();
+
+    QCoreApplication::processEvents(); // runs the deleteLater() of the dropped command
 }
 
 } // namespace

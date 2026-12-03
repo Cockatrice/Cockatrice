@@ -119,6 +119,8 @@ public:
     // INetworkSettingsProvider - delegate to sub-objects
     [[nodiscard]] int getKeepAlive() const override;
     [[nodiscard]] int getTimeOut() const override;
+    [[nodiscard]] int getLivenessTimeout() const override;
+    [[nodiscard]] int getCommandTimeout() const override;
     [[nodiscard]] bool getNotifyAboutUpdates() const override;
     void setKnownMissingFeatures(const QString &_knownMissingFeatures) override;
     [[nodiscard]] QString getKnownMissingFeatures() override;

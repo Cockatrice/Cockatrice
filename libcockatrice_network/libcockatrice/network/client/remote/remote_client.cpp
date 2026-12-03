@@ -113,13 +113,15 @@ const char *connectionCloseReasonName(Event_ConnectionClosed::CloseReason reason
 } // namespace
 
 RemoteClient::RemoteClient(QObject *parent, INetworkSettingsProvider *_networkSettingsProvider)
-    : AbstractClient(parent), networkSettingsProvider(_networkSettingsProvider), timeRunning(0), lastDataReceived(0),
-      messageInProgress(false), handshakeStarted(false), usingWebSocket(false), messageLength(0), hashedPassword(),
-      passwordNeedsMigration(false)
+    : AbstractClient(parent), networkSettingsProvider(_networkSettingsProvider), messageInProgress(false),
+      handshakeStarted(false), usingWebSocket(false), messageLength(0), hashedPassword(), passwordNeedsMigration(false)
 {
 
     clearNewClientFeatures();
-    maxTimeout = networkSettingsProvider->getTimeOut();
+    // Liveness and per-command limits are independent and both configured in seconds: a
+    // stalled command must not shorten the tolerance for a connection that is merely quiet.
+    livenessTimeoutMs = networkSettingsProvider->getLivenessTimeout() * 1000;
+    commandTimeoutMs = networkSettingsProvider->getCommandTimeout() * 1000;
     int keepalive = networkSettingsProvider->getKeepAlive();
     timer = new QTimer(this);
     timer->setInterval(keepalive * 1000);
@@ -170,8 +172,7 @@ void RemoteClient::slotSocketError(QAbstractSocket::SocketError error)
     const QString errorString = socket->errorString();
     qCWarning(RemoteClientLog).noquote() << "Server connection error:" << errorString
                                          << "| code:" << static_cast<int>(error) << "| peer:" << socket->peerName()
-                                         << ":" << socket->peerPort()
-                                         << "| ticks since data:" << timeRunning - lastDataReceived
+                                         << ":" << socket->peerPort() << "| ms since data:" << msSinceLastData()
                                          << "| status:" << static_cast<int>(getStatus());
     doDisconnectFromServer();
     emit socketError(errorString);
@@ -184,7 +185,7 @@ void RemoteClient::slotWebSocketError(QAbstractSocket::SocketError error)
         qCWarning(RemoteClientLog).noquote()
             << "Server connection error:" << errorString << "| code:" << static_cast<int>(error)
             << "| peer:" << websocket->peerName() << ":" << websocket->peerPort()
-            << "| ticks since data:" << timeRunning - lastDataReceived << "| status:" << static_cast<int>(getStatus());
+            << "| ms since data:" << msSinceLastData() << "| status:" << static_cast<int>(getStatus());
         doDisconnectFromServer();
         emit socketError(errorString);
     }
@@ -193,11 +194,13 @@ void RemoteClient::slotWebSocketError(QAbstractSocket::SocketError error)
 void RemoteClient::slotConnected()
 {
     qCInfo(RemoteClientLog).noquote() << QStringLiteral("Server transport connected | keepalive interval: %1 ms | "
-                                                        "liveness timeout: %2 ticks (%3 s)")
+                                                        "liveness timeout: %2 s | command timeout: %3 s")
                                              .arg(timer->interval())
-                                             .arg(maxTimeout)
-                                             .arg((maxTimeout + 1) * timer->interval() / 1000);
-    timeRunning = lastDataReceived = 0;
+                                             .arg(livenessTimeoutMs / 1000)
+                                             .arg(commandTimeoutMs / 1000);
+    // Liveness is measured from the last inbound byte, so the clock restarts with the
+    // transport instead of inheriting the previous connection's idle time.
+    sinceLastData.start();
     timer->start();
 
     if (!usingWebSocket) {
@@ -436,7 +439,7 @@ void RemoteClient::processConnectionClosedEvent(const Event_ConnectionClosed &ev
     const QString detail = QString::fromStdString(event.reason_str()).left(256);
     qCInfo(RemoteClientLog) << "Server closed the session | reason:" << connectionCloseReasonName(event.reason())
                             << "| detail:" << detail << "| peer:" << peerName() << ":" << peerPort()
-                            << "| ticks since data:" << timeRunning - lastDataReceived;
+                            << "| ms since data:" << msSinceLastData();
     doDisconnectFromServer();
 }
 
@@ -637,7 +640,7 @@ void RemoteClient::activateResponse(const Response &response)
 
 void RemoteClient::readData()
 {
-    lastDataReceived = timeRunning;
+    sinceLastData.start();
     QByteArray data = socket->readAll();
 
     inputBuffer.append(data);
@@ -703,7 +706,7 @@ void RemoteClient::readData()
 
 void RemoteClient::websocketMessageReceived(const QByteArray &message)
 {
-    lastDataReceived = timeRunning;
+    sinceLastData.start();
     ServerMessage newServerMessage;
     if (newServerMessage.ParseFromArray(message.data(), message.length())) {
         if (RemoteClientLog().isDebugEnabled()) {
@@ -847,15 +850,22 @@ void RemoteClient::doDisconnectFromServer()
 
 void RemoteClient::ping()
 {
+    // Per-command limit: a command the server never answers is dropped as soon as its own
+    // monotonic timer passes the command timeout, so a stalled command cannot make a healthy
+    // connection look dead.
     QMutableMapIterator<int, PendingCommand *> i(pendingCommands);
     while (i.hasNext()) {
         PendingCommand *pend = i.next().value();
-        if (pend->tick() > maxTimeout) {
-            qCWarning(RemoteClientLog).noquote() << "Command timed out after" << maxTimeout
-                                                 << "keepalive ticks | cmd_id:" << pend->getCommandContainer().cmd_id();
+        const qint64 elapsed = pend->elapsedMs();
+        // elapsedMs() is -1 until startTiming(); queuePendingCommand starts it for every
+        // command, so a never-started timer means the command was not handed to the transport.
+        if (elapsed >= 0 && elapsed > commandTimeoutMs) {
+            qCWarning(RemoteClientLog).noquote() << "Command timed out: no answer for" << elapsed / 1000
+                                                 << "s | command timeout:" << commandTimeoutMs / 1000
+                                                 << "s | cmd_id:" << pend->getCommandContainer().cmd_id();
             i.remove();
             // Answer the command instead of dropping it silently: the connection may still
-            // be alive (other traffic keeps lastDataReceived fresh) while this single
+            // be alive (other traffic keeps the liveness clock fresh) while this single
             // command stalled, and awaiters such as TabServer's room-join dedup can only
             // release their in-flight markers when `finished` fires. A silent drop wedges
             // them permanently - e.g. a room whose join timing never surfaces again.
@@ -867,19 +877,17 @@ void RemoteClient::ping()
         }
     }
 
-    const int maxTime = timeRunning - lastDataReceived;
-    emit maxPingTime(maxTime, maxTimeout);
-    if (maxTime >= maxTimeout) {
+    const qint64 sinceLastDataMs = msSinceLastData();
+    emit maxPingTime(static_cast<int>(sinceLastDataMs / 1000), livenessTimeoutMs / 1000);
+    if (sinceLastDataMs >= livenessTimeoutMs) {
         qCWarning(RemoteClientLog).noquote()
-            << "Liveness timeout: no data for" << maxTime << "of" << maxTimeout
-            << "keepalive ticks | peer:" << peerName() << ":" << peerPort()
-            << "| status:" << static_cast<int>(getStatus()) << "| pending commands:" << pendingCommands.size()
-            << "| keepalive interval:" << timer->interval() << "ms";
+            << "Liveness timeout: no data for" << sinceLastDataMs / 1000 << "s of" << livenessTimeoutMs / 1000
+            << "s | peer:" << peerName() << ":" << peerPort() << "| status:" << static_cast<int>(getStatus())
+            << "| pending commands:" << pendingCommands.size() << "| keepalive interval:" << timer->interval() << "ms";
         disconnectFromServer();
         emit serverTimeout();
     } else {
         sendCommand(prepareSessionCommand(Command_Ping()));
-        ++timeRunning;
     }
 }
 

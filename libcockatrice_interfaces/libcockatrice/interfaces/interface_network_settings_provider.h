@@ -11,6 +11,8 @@ public:
 
     [[nodiscard]] virtual int getTimeOut() const = 0;
     [[nodiscard]] virtual int getKeepAlive() const = 0;
+    [[nodiscard]] virtual int getLivenessTimeout() const = 0;
+    [[nodiscard]] virtual int getCommandTimeout() const = 0;
     [[nodiscard]] virtual bool getNotifyAboutUpdates() const = 0;
 
     virtual void setKnownMissingFeatures(const QString &_knownMissingFeatures) = 0;

@@ -56,6 +56,14 @@ public:
     {
         return 60;
     }
+    [[nodiscard]] int getLivenessTimeout() const override
+    {
+        return 60;
+    }
+    [[nodiscard]] int getCommandTimeout() const override
+    {
+        return 30;
+    }
     [[nodiscard]] bool getNotifyAboutUpdates() const override
     {
         return false;
