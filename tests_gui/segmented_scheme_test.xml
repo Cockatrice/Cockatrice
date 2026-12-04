@@ -18,15 +18,15 @@
   <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget" command="expectProperty" arguments="currentIndex,1" />
 
   <!-- One control, three icon-only segments -->
-  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector" command="expectProperty" arguments="visible,true" />
-  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector" command="expectProperty" arguments="toolTip,Active theme palette: light, dark, or follow the system" />
-  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="visible,true" />
-  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="toolTip,Light palette" />
-  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="text," />
-  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="toolTip,Dark palette" />
-  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="text," />
-  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorSystem" command="expectProperty" arguments="toolTip,System palette" />
-  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector/schemeSelectorSystem" command="expectProperty" arguments="text," />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector" command="expectProperty" arguments="visible,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector" command="expectProperty" arguments="toolTip,Active theme palette: light, dark, or follow the system" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="visible,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="toolTip,Light palette" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="text," />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="toolTip,Dark palette" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="text," />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorSystem" command="expectProperty" arguments="toolTip,System palette" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorSystem" command="expectProperty" arguments="text," />
 
   <!-- Settings search still finds the control and lands on it -->
   <event widget="MainWindow/settingsDialog/settingsView/settingsSearchEdit" command="typeText" arguments="palette" />
@@ -34,7 +34,7 @@
   <event widget="MainWindow/settingsDialog/settingsView/settingsSearchEdit" command="key" arguments="16777220" />
   <event widget="MainWindow" command="pause" arguments="400" />
   <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget" command="expectProperty" arguments="currentIndex,1" />
-  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/appearanceSettingsPage/schemeSelector" command="expectProperty" arguments="focus,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector" command="expectProperty" arguments="focus,true" />
 
   <event widget="MainWindow/settingsDialog/settingsOkButton" command="activate" arguments="" />
 </events>

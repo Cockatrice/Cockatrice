@@ -132,6 +132,7 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     styleWarningLabel.setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 
     themeGroupBox = new QGroupBox;
+    themeGroupBox->setObjectName(QStringLiteral("themeGroupBox"));
     themeGroupBox->setLayout(themeGrid);
 
     // Home tab settings
