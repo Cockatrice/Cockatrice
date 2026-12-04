@@ -11,9 +11,11 @@
 
 #include <QDialog>
 #include <QLoggingCategory>
+#include <QPixmap>
 #include <QString>
 #include <QUrl>
 #include <QtGlobal>
+#include <memory>
 #include <qtmetamacros.h>
 
 class QDialogButtonBox;
@@ -36,8 +38,19 @@ public:
      * @param knownCompatible Whether that release has an automatic download for this platform.
      */
     explicit DlgUpdate(QWidget *parent, Release *knownRelease = nullptr, bool knownCompatible = false);
+    ~DlgUpdate() override;
 
     void done(int result) override;
+
+#ifdef WITH_GUI_TEST
+    /**
+     * @brief Shows a canned release instead of waiting for the live check.
+     *
+     * The live GitHub check always reports an update on a master build, so the
+     * up-to-date layout could not be captured deterministically without this.
+     */
+    void showReleaseForTest(bool needToUpdate, bool isCompatible);
+#endif
 
 signals:
     /** Outcome of a live check, for the window's update glyph. */
@@ -65,6 +78,8 @@ private:
     void setDownloading(bool downloading);
     void warnInstallerIsWaiting();
     void markNotesShown();
+    /** Shrinks the dialog to its laid-out content; used by the terminal no-notes states. */
+    void fitToContent();
     [[nodiscard]] static QString localizedChannelName();
 
     Release *release = nullptr;
@@ -75,12 +90,20 @@ private:
     /** Release whose notes this dialog already reported; empty until the first report. */
     QString shownNotesRelease;
 
-    QLabel *titleLabel, *versionLabel, *statusLabel, *headerIcon;
+    QLabel *titleLabel, *versionLabel, *updateNotesLink, *statusLabel, *headerIcon;
+    QPixmap updateAvailablePixmap, upToDatePixmap;
     QTextBrowser *notesView;
     QProgressBar *progress;
     QPushButton *actionButton, *closeButton, *stopDownload;
     QDialogButtonBox *buttonBox;
     UpdateDownloader *uDownloader;
+
+#ifdef WITH_GUI_TEST
+    struct TestRelease;
+    /** Set while a canned release is on screen, so the in-flight live check cannot overwrite it. */
+    bool testDriven = false;
+    std::unique_ptr<TestRelease> testRelease;
+#endif
 };
 
 #endif

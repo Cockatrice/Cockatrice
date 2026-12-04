@@ -412,6 +412,20 @@ void MainWindow::actPlayRecording()
         testUtility->playTests(filename);
     }
 }
+
+void MainWindow::actTestUpdateAvailable()
+{
+    DlgUpdate dlg(this);
+    dlg.showReleaseForTest(true, false);
+    dlg.exec();
+}
+
+void MainWindow::actTestUpdateUpToDate()
+{
+    DlgUpdate dlg(this);
+    dlg.showReleaseForTest(false, false);
+    dlg.exec();
+}
 #endif
 
 void MainWindow::retranslateUi()
@@ -461,6 +475,8 @@ void MainWindow::retranslateUi()
 #ifdef WITH_GUI_TEST
     aRecord->setText(tr("&Record Test..."));
     aPlayRecording->setText(tr("&Play Test..."));
+    aTestUpdateAvailable->setText(tr("Test: Update Available"));
+    aTestUpdateUpToDate->setText(tr("Test: Up To Date"));
 #endif
 
     aShow->setText(tr("Show/Hide"));
@@ -539,6 +555,10 @@ void MainWindow::createActions()
     connect(aRecord, &QAction::triggered, this, &MainWindow::actRecord);
     aPlayRecording = new QAction(this);
     connect(aPlayRecording, &QAction::triggered, this, &MainWindow::actPlayRecording);
+    aTestUpdateAvailable = new QAction(this);
+    connect(aTestUpdateAvailable, &QAction::triggered, this, &MainWindow::actTestUpdateAvailable);
+    aTestUpdateUpToDate = new QAction(this);
+    connect(aTestUpdateUpToDate, &QAction::triggered, this, &MainWindow::actTestUpdateUpToDate);
 #endif
 
     aShow = new QAction(this);
@@ -629,6 +649,9 @@ void MainWindow::createMenus()
     helpMenu->addSeparator();
     helpMenu->addAction(aRecord);
     helpMenu->addAction(aPlayRecording);
+    helpMenu->addSeparator();
+    helpMenu->addAction(aTestUpdateAvailable);
+    helpMenu->addAction(aTestUpdateUpToDate);
 #endif
 }
 
