@@ -1038,16 +1038,11 @@ void TabSupervisor::localGameJoined(const Event_GameJoined &event)
     gameTabs.insert(gameId, tab);
     setCurrentWidget(tab);
 
-    QTimer::singleShot(0, this, [this, gameId] {
-        if (!gameTabs.contains(gameId)) {
-            return;
-        }
         for (int i = 1; i < localClients.size(); ++i) {
             Command_JoinGame cmd;
             cmd.set_game_id(gameId);
             localClients[i]->sendCommand(localClients[i]->prepareRoomCommand(cmd, 0));
         }
-    });
 }
 
 void TabSupervisor::gameLeft(TabGame *tab)
