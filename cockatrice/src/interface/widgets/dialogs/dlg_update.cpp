@@ -144,7 +144,7 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     notesView = new QTextBrowser(this);
     notesView->setObjectName("updateNotesView");
     notesView->setOpenExternalLinks(true);
-    notesView->setMinimumHeight(180);
+    notesView->setMinimumHeight(100);
     notesView->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     progress = new QProgressBar(this);
@@ -256,13 +256,16 @@ void DlgUpdate::beginUpdateCheck()
 {
     titleLabel->setText(tr("Checking for updates"));
     versionLabel->setText(tr("Current version: %1").arg(VERSION_STRING));
-    headerIcon->setVisible(false);
+    headerIcon->setPixmap(loadThemedIcon(QStringLiteral("icons/sync"), IconTint::primary())
+                              .pixmap(QSize(32, 32), qApp->devicePixelRatio()));
+    headerIcon->setVisible(true);
     updateNotesLink->setVisible(false);
     notesView->setVisible(false);
 
     progress->setMinimum(0);
     progress->setMaximum(0);
     progress->setVisible(true);
+    fitToContent();
 
     auto checker = new ClientUpdateChecker(this);
     connect(checker, &ClientUpdateChecker::finishedCheck, this, &DlgUpdate::finishedUpdateCheck);
@@ -434,7 +437,9 @@ void DlgUpdate::updateCheckError(const QString &errorString)
     progress->setVisible(false);
     // Keep the headline in step with the status line; a failed check has nothing to download.
     titleLabel->setText(tr("Could not check for updates"));
-    headerIcon->setVisible(false);
+    headerIcon->setPixmap(loadThemedIcon(QStringLiteral("icons/clearsearch"), IconTint::primary())
+                              .pixmap(QSize(32, 32), qApp->devicePixelRatio()));
+    headerIcon->setVisible(true);
     updateNotesLink->setVisible(false);
     notesView->setVisible(false);
     actionButton->setVisible(false);
