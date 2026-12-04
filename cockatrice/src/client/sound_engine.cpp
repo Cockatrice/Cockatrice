@@ -1,6 +1,5 @@
 #include "sound_engine.h"
 
-#include "../client/sound_engine.h"
 #include "settings/cache_settings.h"
 
 #include <QApplication>
@@ -145,7 +144,7 @@ void SoundEngine::themeChangedSlot()
     static const QStringList fileNames = {
         // Phases
         "untap_step", "upkeep_step", "draw_step", "main_1", "start_combat", "attack_step", "block_step", "damage_step",
-        "end_combat", "main_2", "end_step", "end_combat", "main_2", "end_step",
+        "end_combat", "main_2", "end_step",
         // Game Actions
         "draw_card", "play_card", "tap_card", "untap_card", "shuffle", "roll_dice", "life_change", "flip_card",
         "create_token", "put_in_graveyard", "exile_card", "life_increase", "life_decrease", "from_sideboard",

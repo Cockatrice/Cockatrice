@@ -2,9 +2,9 @@
 
 #include "../../../client/settings/cache_settings.h"
 #include "../../../client/settings/shortcuts_settings.h"
+#include "../../../client/sound_engine.h"
 #include "../../../database/interface/settings_card_preference_provider.h"
 #include "../../../game_graphics/board/abstract_card_item.h"
-#include "../../client/sound_engine.h"
 #include "../game_graphics/board/arrow_item.h"
 #include "../game_graphics/board/card_item.h"
 #include "../game_graphics/deckview/deck_view_container.h"
@@ -744,9 +744,8 @@ bool TabGame::leaveGame()
 }
 
 /**
-!  *Verify the local player is the winner and transmit it to the sound engine
-!  *
-!  **/
+ * Verifies the local player is the winner and plays the game won sound if so.
+ */
 void TabGame::onGameWon(int winnerId)
 {
     if (game->getPlayerManager()->isLocalPlayer(winnerId)) {

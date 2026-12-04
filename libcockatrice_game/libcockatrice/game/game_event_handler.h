@@ -465,7 +465,6 @@ signals:
     void logTurnReversed(PlayerLogic *player, bool reversed);
     void logTurnOrderChanged(QStringList playerNames, bool randomized);
     void logGameClosed();
-    void logGameWon(PlayerLogic *player);
     void logActivePlayer(PlayerLogic *activePlayer);
     void logActivePhaseChanged(int activePhase);
     void logConcede(int playerId);
