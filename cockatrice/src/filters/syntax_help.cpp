@@ -71,7 +71,7 @@ static QTextBrowser *createBrowser(const QString &helpFile)
  */
 QTextBrowser *createSearchSyntaxHelpWindow(QLineEdit *lineEdit)
 {
-    auto browser = createBrowser("theme:help/search.md");
+    auto browser = createBrowser("theme:help/card_search.md");
     QObject::connect(browser, &QTextBrowser::anchorClicked,
                      [lineEdit](const QUrl &link) { lineEdit->setText(link.fragment()); });
     QObject::connect(lineEdit, &QObject::destroyed, browser, &QTextBrowser::close);
