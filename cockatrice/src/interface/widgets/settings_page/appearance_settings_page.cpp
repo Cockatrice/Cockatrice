@@ -78,7 +78,7 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     }
 
     connect(&schemeSelector, &SegmentedChoiceWidget::currentChanged, this,
-            [this](const QString &id) { themeManager->setColorScheme(id); });
+            [](const QString &id) { themeManager->setColorScheme(id); });
 
     // Qt widget style; "System" lets the application decide. The broken Windows
     // native styles are still offered, but selecting one raises a warning.
