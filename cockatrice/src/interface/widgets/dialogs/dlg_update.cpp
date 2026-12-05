@@ -332,7 +332,7 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
     // The full-notes link stays in the fixed header, so it is readable without scrolling the body.
     updateNotesLink->setText(QStringLiteral("<a href=\"%1\">%2</a>")
                                  .arg(release->getDescriptionUrl().toHtmlEscaped(),
-                                      tr("Read the full release notes on GitHub").toHtmlEscaped()));
+                                      tr("Read the complete release notes on GitHub").toHtmlEscaped()));
     updateNotesLink->setVisible(true);
 
     // Report from showEvent(): a dialog built from the startup result is not on screen until
