@@ -1,0 +1,154 @@
+#include "feature_intro_service.h"
+
+#include <QTemporaryDir>
+#include <gtest/gtest.h>
+#include <libcockatrice/settings/cards_display_settings.h>
+#include <memory>
+
+namespace
+{
+using Trigger = CardsDisplaySettings::HoverPanelTrigger;
+
+const QString HOVER_ID = QStringLiteral("cards-hover-panel");
+
+class FeatureIntroServiceTest : public ::testing::Test
+{
+protected:
+    QTemporaryDir tempDir;
+    std::unique_ptr<FeatureIntroSettings> settings;
+    std::unique_ptr<CardsDisplaySettings> cards;
+
+    void SetUp() override
+    {
+        const QString path = tempDir.path() + "/";
+        settings = std::make_unique<FeatureIntroSettings>(path, nullptr);
+        cards = std::make_unique<CardsDisplaySettings>(path, nullptr);
+    }
+};
+
+TEST_F(FeatureIntroServiceTest, CleanInstallBaselinesTheEntry)
+{
+    FeatureIntroService service(*settings, *cards);
+    service.seed(QString(), QStringLiteral("3.2.0"));
+
+    const auto state = settings->getState(HOVER_ID);
+    ASSERT_TRUE(state);
+    EXPECT_EQ(state->decision, FeatureIntroDecision::Baseline);
+    EXPECT_FALSE(FeatureIntroService::isNew(*settings, HOVER_ID));
+    EXPECT_TRUE(service.pendingFor(QStringLiteral("game")).isEmpty());
+}
+
+TEST_F(FeatureIntroServiceTest, UpgradeQueuesTheEntryOnce)
+{
+    FeatureIntroService service(*settings, *cards);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+
+    const auto first = settings->getState(HOVER_ID);
+    ASSERT_TRUE(first);
+    EXPECT_EQ(first->decision, FeatureIntroDecision::Pending);
+    EXPECT_EQ(first->revision, 1);
+    EXPECT_TRUE(FeatureIntroService::isNew(*settings, HOVER_ID));
+
+    // A second seed finds the stored revision and leaves it alone.
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+    const auto second = settings->getState(HOVER_ID);
+    ASSERT_TRUE(second);
+    EXPECT_EQ(second->decision, FeatureIntroDecision::Pending);
+    EXPECT_EQ(second->revision, first->revision);
+}
+
+TEST_F(FeatureIntroServiceTest, PendingEntryAppliesOnlyOnItsSurface)
+{
+    FeatureIntroService service(*settings, *cards);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+
+    EXPECT_EQ(service.pendingFor(QStringLiteral("game")).size(), 1);
+    EXPECT_TRUE(service.pendingFor(QStringLiteral("server")).isEmpty());
+    EXPECT_TRUE(service.pendingFor(QStringLiteral("deck-editor")).isEmpty());
+}
+
+TEST_F(FeatureIntroServiceTest, GlobalSwitchOffHidesTheEntryButKeepsItPending)
+{
+    FeatureIntroService service(*settings, *cards);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+    settings->setGlobalEnabled(false);
+
+    EXPECT_TRUE(service.pendingFor(QStringLiteral("game")).isEmpty());
+    const auto state = settings->getState(HOVER_ID);
+    ASSERT_TRUE(state);
+    EXPECT_EQ(state->decision, FeatureIntroDecision::Pending);
+}
+
+TEST_F(FeatureIntroServiceTest, EntryConfiguredSinceQueueingIsSkipped)
+{
+    FeatureIntroService service(*settings, *cards);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+    cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
+
+    EXPECT_TRUE(service.pendingFor(QStringLiteral("game")).isEmpty());
+    const auto state = settings->getState(HOVER_ID);
+    ASSERT_TRUE(state);
+    EXPECT_EQ(state->decision, FeatureIntroDecision::Skipped);
+}
+
+TEST_F(FeatureIntroServiceTest, MarkShownClearsTheUnseenTone)
+{
+    FeatureIntroService service(*settings, *cards);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+
+    EXPECT_TRUE(service.isUnseen(HOVER_ID));
+    service.markShown(HOVER_ID);
+    EXPECT_FALSE(service.isUnseen(HOVER_ID));
+
+    const auto state = settings->getState(HOVER_ID);
+    ASSERT_TRUE(state);
+    EXPECT_EQ(state->shownRevision, 1);
+}
+
+TEST_F(FeatureIntroServiceTest, DeclineWritesClassicAndUndoRestoresBothTriggers)
+{
+    FeatureIntroService service(*settings, *cards);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+    cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
+    cards->setHoverPanelTrigger(Trigger::HoverPanelTriggerRightClick);
+
+    const FeatureIntroAction undo = service.decide(HOVER_ID, FeatureIntroDecision::Declined);
+    ASSERT_TRUE(undo);
+    EXPECT_EQ(cards->getHoverZoomTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards->getHoverPanelTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(service.decisionFor(HOVER_ID), FeatureIntroDecision::Declined);
+
+    undo();
+    EXPECT_EQ(cards->getHoverZoomTrigger(), Trigger::HoverPanelTriggerHover);
+    EXPECT_EQ(cards->getHoverPanelTrigger(), Trigger::HoverPanelTriggerRightClick);
+}
+
+TEST_F(FeatureIntroServiceTest, AcceptAfterDeclineRestoresTheDeclinedValues)
+{
+    FeatureIntroService service(*settings, *cards);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+    cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
+    cards->setHoverPanelTrigger(Trigger::HoverPanelTriggerOff);
+
+    service.decide(HOVER_ID, FeatureIntroDecision::Declined);
+    const FeatureIntroAction redoDecline = service.decide(HOVER_ID, FeatureIntroDecision::Accepted);
+
+    // Accept restores what the decline replaced, not just the shipped default.
+    EXPECT_EQ(cards->getHoverZoomTrigger(), Trigger::HoverPanelTriggerRightClick);
+    EXPECT_EQ(cards->getHoverPanelTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(service.decisionFor(HOVER_ID), FeatureIntroDecision::Accepted);
+
+    ASSERT_TRUE(redoDecline);
+    redoDecline();
+    EXPECT_EQ(cards->getHoverZoomTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards->getHoverPanelTrigger(), Trigger::HoverPanelTriggerOff);
+}
+
+TEST_F(FeatureIntroServiceTest, UnknownIdHasNoDecision)
+{
+    FeatureIntroService service(*settings, *cards);
+
+    EXPECT_FALSE(service.decide(QStringLiteral("no-such-feature"), FeatureIntroDecision::Accepted));
+    EXPECT_FALSE(settings->getState(QStringLiteral("no-such-feature")));
+}
+} // namespace
