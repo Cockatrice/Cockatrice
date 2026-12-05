@@ -58,6 +58,17 @@ public:
     /** @brief Whether the wall-clock budget of the current run is used up. */
     [[nodiscard]] bool budgetExhausted() const;
 
+    /**
+     * @brief Whether the run must stop now: the attempt cap or the wall-clock budget.
+     *
+     * The single place the two stop conditions are combined, so the caller cannot
+     * drift from the policy.
+     */
+    [[nodiscard]] bool runExhausted(int attempts) const;
+
+    /** @brief Milliseconds left in the current run's budget; 0 once it is spent. */
+    [[nodiscard]] qint64 remainingBudgetMs() const;
+
     /** @brief Clock reading at which the current run's budget expires. */
     [[nodiscard]] qint64 deadlineMs() const;
 

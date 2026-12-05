@@ -36,6 +36,10 @@ class RemoteClient : public AbstractClient
     Q_OBJECT
 signals:
     void serverTimeout();
+    /** @brief Emitted for every connect request, including the owner's own retries. */
+    void connectRequested();
+    /** @brief Emitted for every disconnect request, including the owner's own teardown. */
+    void disconnectRequested();
     void loginError(Response::ResponseCode resp, QString reasonStr, quint32 endTime, QList<QString> missingFeatures);
     void registerError(Response::ResponseCode resp, QString reasonStr, quint32 endTime);
     void activateError();

@@ -896,6 +896,7 @@ void RemoteClient::connectToServer(const QString &hostname,
                                    const QString &_userName,
                                    const QString &_password)
 {
+    emit connectRequested();
     emit sigConnectToServer(hostname, port, _userName, _password);
 }
 
@@ -917,6 +918,7 @@ void RemoteClient::activateToServer(const QString &_token)
 
 void RemoteClient::disconnectFromServer()
 {
+    emit disconnectRequested();
     emit sigDisconnectFromServer();
 }
 
