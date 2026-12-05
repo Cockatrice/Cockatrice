@@ -102,10 +102,14 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
 
     headerIcon = new QLabel(this);
     headerIcon->setObjectName("updateHeaderIcon");
+    checkForUpdatesPixmap = loadThemedIcon(QStringLiteral("icons/sync"), IconTint::primary())
+                                .pixmap(QSize(32, 32), qApp->devicePixelRatio());
     updateAvailablePixmap = loadThemedIcon(QStringLiteral("icons/arrow_to_bottom"), IconTint::primary())
                                 .pixmap(QSize(32, 32), qApp->devicePixelRatio());
     upToDatePixmap = loadThemedIcon(QStringLiteral("icons/ready_start"), AppColor::Positive)
                          .pixmap(QSize(32, 32), qApp->devicePixelRatio());
+    updateErrorPixmap = loadThemedIcon(QStringLiteral("icons/clearsearch"), AppColor::NegativeStrong)
+                            .pixmap(QSize(32, 32), qApp->devicePixelRatio());
     headerIcon->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     headerIcon->setVisible(false);
 
@@ -142,7 +146,7 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     notesView = new QTextBrowser(this);
     notesView->setObjectName("updateNotesView");
     notesView->setOpenExternalLinks(true);
-    notesView->setMinimumHeight(180);
+    notesView->setMinimumHeight(240);
     notesView->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     progress = new QProgressBar(this);
@@ -254,8 +258,7 @@ void DlgUpdate::beginUpdateCheck()
 {
     titleLabel->setText(tr("Checking for updates..."));
     versionLabel->setText(tr("Current version: %1").arg(VERSION_STRING));
-    headerIcon->setPixmap(loadThemedIcon(QStringLiteral("icons/sync"), IconTint::primary())
-                              .pixmap(QSize(32, 32), qApp->devicePixelRatio()));
+    headerIcon->setPixmap(checkForUpdatesPixmap);
     headerIcon->setVisible(true);
     updateNotesLink->setVisible(false);
     notesView->setVisible(false);
@@ -343,7 +346,7 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
 
     actionButton->setVisible(true);
     if (compatible) {
-        actionButton->setText(tr("Download Update"));
+        actionButton->setText(tr("Install Update"));
         actionButton->setDefault(true);
         closeButton->setDefault(false);
     } else {
@@ -437,8 +440,7 @@ void DlgUpdate::updateCheckError(const QString &errorString)
     progress->setVisible(false);
     // Keep the headline in step with the status line; a failed check has nothing to download.
     titleLabel->setText(tr("Could not check for updates"));
-    headerIcon->setPixmap(loadThemedIcon(QStringLiteral("icons/clearsearch"), AppColor::NegativeStrong)
-                              .pixmap(QSize(32, 32), qApp->devicePixelRatio()));
+    headerIcon->setPixmap(updateErrorPixmap);
     headerIcon->setVisible(true);
     updateNotesLink->setVisible(false);
     notesView->setVisible(false);
