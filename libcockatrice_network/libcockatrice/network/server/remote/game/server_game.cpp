@@ -30,6 +30,7 @@
 #include "game/server_game_lifecycle_strategy.h"
 #include "game/server_match_result_strategy.h"
 #include "libcockatrice/protocol/pb/command_move_card.pb.h"
+#include "libcockatrice/protocol/pb/event_game_won.pb.h"
 #include "libcockatrice/protocol/pb/game_event.pb.h"
 #include "libcockatrice/protocol/pb/game_event_container.pb.h"
 #include "libcockatrice/protocol/pb/response.pb.h"
@@ -598,6 +599,12 @@ void Server_Game::stopGameIfFinished()
     }
     if (playing > 1) {
         return;
+    }
+    const int winnerId = (playing == 1 && lastPlayer != nullptr) ? lastPlayer->getPlayerId() : -1;
+    if (winnerId != -1) {
+        Event_GameWon event;
+        event.set_winner_id(winnerId);
+        sendGameEventContainer(prepareGameEvent(event, winnerId));
     }
 
     gameStarted = false;

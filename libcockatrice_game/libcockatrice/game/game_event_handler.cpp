@@ -49,6 +49,7 @@
 #include <libcockatrice/protocol/pb/event_game_host_changed.pb.h>
 #include <libcockatrice/protocol/pb/event_game_say.pb.h>
 #include <libcockatrice/protocol/pb/event_game_state_changed.pb.h>
+#include <libcockatrice/protocol/pb/event_game_won.pb.h>
 #include <libcockatrice/protocol/pb/event_join.pb.h>
 #include <libcockatrice/protocol/pb/event_kicked.pb.h>
 #include <libcockatrice/protocol/pb/event_leave.pb.h>
@@ -194,6 +195,9 @@ void GameEventHandler::processGameEventContainer(const GameEventContainer &cont,
                     break;
                 case GameEvent::PLAYER_ORDER_CHANGED:
                     eventPlayerOrderChanged(event.GetExtension(Event_PlayerOrderChanged::ext), playerId, context);
+                    break;
+                case GameEvent::GAME_WON:
+                    eventGameWon(event.GetExtension(Event_GameWon::ext), playerId, context);
                     break;
 
                 default: {
@@ -701,6 +705,13 @@ void GameEventHandler::eventGameClosed(const Event_GameClosed & /*event*/,
     emit gameClosed();
     emit logGameClosed();
     emitUserEvent();
+}
+
+void GameEventHandler::eventGameWon(const Event_GameWon &event,
+                                    int /*eventPlayerId*/,
+                                    const GameEventContext & /*context*/)
+{
+    emit gameWon(event.winner_id());
 }
 
 void GameEventHandler::eventSetActivePlayer(const Event_SetActivePlayer &event,
