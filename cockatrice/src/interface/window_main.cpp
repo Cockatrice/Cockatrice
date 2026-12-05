@@ -251,6 +251,13 @@ void MainWindow::onReconnected()
     tabSupervisor->onReconnected(roomId);
 }
 
+#ifdef WITH_GUI_TEST
+void MainWindow::startReconnectForTest()
+{
+    connectionController->startReconnectForTest(QStringLiteral("127.0.0.1"), 1);
+}
+#endif
+
 // Actions
 
 void MainWindow::actConnect()
@@ -742,6 +749,7 @@ MainWindow::MainWindow(QWidget *parent)
     // The banner sits outside TabSupervisor so it survives a reconnect window and
     // the tab teardown that follows an exhausted one.
     auto *centralWidget = new QWidget(this);
+    centralWidget->setObjectName("centralContainer");
     auto *centralLayout = QtUtils::makeLayout<QVBoxLayout>(centralWidget);
     reconnectBanner = new ReconnectBanner(centralWidget);
     centralLayout->addWidget(reconnectBanner);

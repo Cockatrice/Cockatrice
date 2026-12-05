@@ -46,7 +46,7 @@ settings, so they stay a local loop for now.
 ## Writing a test
 
 A test is an `<events>` list. Widgets are named by their path from the main window, e.g.
-`MainWindow/tabSupervisor/stackedWidget/TabGame/phasesMenu`. Useful commands:
+`MainWindow/centralContainer/tabSupervisor/stackedWidget/TabGame/phasesMenu`. Useful commands:
 
 | Command          | Arguments                         | Effect                                                                          |
 | ---------------- | --------------------------------- | ------------------------------------------------------------------------------- |
@@ -68,7 +68,8 @@ A test is an `<events>` list. Widgets are named by their path from the main wind
 | `resize`         | `WIDTHxHEIGHT`                    | resizes the addressed widget's window                                           |
 | `selectRow`      | `row[/row…][,column]`             | selects a row of an item view through its selection model                       |
 | `clickRow`       | `row[/row…][,column]`             | left-clicks a cell, so the view's own handlers run                              |
-| `doubleClickRow` | `row[/row…][,column]`             | double-clicks a cell |
+| `doubleClickRow` | `row[/row…][,column]`             | double-clicks a cell                                                            |
+| `reconnect`      | —                                 | addresses `MainWindow`; starts a real reconnect run against an unreachable loopback target, so the banner is reachable with no server |
 
 The card, item and property commands are `pqCockatriceEventPlayer`
 (`cockatrice/src/game_graphics/pq_cockatrice_event_player.h`). They resolve cards by name

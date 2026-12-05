@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QItemSelectionModel>
 #include <QLoggingCategory>
+#include <QMetaObject>
 #include <QMouseEvent>
 #include <QPixmap>
 #include <QTextStream>
@@ -124,6 +125,11 @@ bool pqWidgetTestEventPlayer::playEvent(QObject *object, const QString &command,
     }
     if (command == "doubleClickRow") {
         return run(playClickRow(object, arguments, true));
+    }
+    if (command == "reconnect") {
+        // MainWindow's test-only entry: start a real reconnect run against an
+        // unreachable loopback target, so the banner is reachable with no server.
+        return run(QMetaObject::invokeMethod(object, "startReconnectForTest", Qt::DirectConnection));
     }
     return false;
 }
