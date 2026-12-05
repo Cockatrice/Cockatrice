@@ -160,6 +160,12 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     stopDownload = new QPushButton(tr("Cancel Download"), this);
     stopDownload->setObjectName("updateCancelDownloadButton");
 
+    updateHintLabel = new QLabel(this);
+    updateHintLabel->setObjectName("installHintLabel");
+    updateHintLabel->setWordWrap(true);
+    updateHintLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    updateHintLabel->setVisible(false);
+
     buttonBox = new QDialogButtonBox(this);
     // ActionRole, not AcceptRole: a download starts inside the dialog and must not close it.
     buttonBox->addButton(actionButton, QDialogButtonBox::ActionRole);
@@ -182,6 +188,11 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     auto *header = QtUtils::makeLayout<QHBoxLayout>(nullptr, 12);
     header->addWidget(headerIcon, 0, Qt::AlignTop);
     header->addLayout(headerText, 1);
+
+    auto *actions = QtUtils::makeLayout<QHBoxLayout>(nullptr, 8);
+    actions->addWidget(installHintLabel, 1);
+    actions->addWidget(buttonBox);
+    layout->addLayout(actions);
 
     auto *layout = QtUtils::makeLayout<QVBoxLayout>(this, 12, 12);
     layout->addLayout(header);
@@ -349,10 +360,13 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
         actionButton->setText(tr("Install Update"));
         actionButton->setDefault(true);
         closeButton->setDefault(false);
+        installHintLabel->setText(tr("Installation will complete unattended in the background"));
+        installHintLabel->setVisible(true);
     } else {
         actionButton->setText(tr("Open Download Page"));
         actionButton->setDefault(true);
         closeButton->setDefault(false);
+        installHintLabel->setVisible(false);
         setStatus(QSslSocket::supportsSsl()
                       ? tr("Automatic updates are not available for this system. Download the new version from the "
                            "releases page instead.")
@@ -398,11 +412,24 @@ void DlgUpdate::setDownloading(bool value)
     downloading = value;
     stopDownload->setVisible(value);
     progress->setVisible(value);
+
     if (value) {
+        // Keep the dialog at its current height and shrink the notes area for the progress bar
+        notesView->setMinimumHeight(0);
+        setMinimumHeight(height());
+        setMaximumHeight(height());
+
         actionButton->setVisible(false);
         actionButton->setDefault(false);
         closeButton->setDefault(false);
+    } else {
+        // Allow the notes area to resize to its initial size again
+        setMinimumHeight(0);
+        setMaximumHeight(QWIDGETSIZE_MAX);
+        notesView->setMinimumHeight(240);
     }
+
+    layout()->activate();
 }
 
 void DlgUpdate::setStatus(const QString &text)
