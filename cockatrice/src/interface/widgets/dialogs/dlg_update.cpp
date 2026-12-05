@@ -162,6 +162,7 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
 
     installHintLabel = new QLabel(this);
     installHintLabel->setObjectName("installHintLabel");
+    installHintLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     installHintLabel->setWordWrap(true);
     installHintLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     installHintLabel->setVisible(false);
@@ -337,7 +338,7 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
     titleLabel->setText(tr("Update Available"));
     versionLabel->setText(tr("%1 (released on %2, %3 channel)")
                               .arg(release->getName(),
-                                   release->getPublishDate().toString(QLocale().dateFormat(QLocale::ShortFormat)),
+                                   release->getPublishDate().toString(Qt::ISODate),
                                    localizedChannelName()));
 
     const QString curated = ReleaseNotes::curated(release->getChangelog());
@@ -373,7 +374,10 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
                       : tr("This build has no SSL support, so updates cannot be downloaded automatically. Download "
                            "the new version from the releases page instead."));
     }
+    // Recenter the window when a new version is found instead expanding to the bottom unasymetrically
+    const QPoint oldCenter = frameGeometry().center();
     fitToContent();
+    move(pos() + oldCenter - frameGeometry().center());
 }
 
 void DlgUpdate::startDownload()
