@@ -7,8 +7,12 @@
 
 #include <algorithm>
 #include <gtest/gtest.h>
+#include <libcockatrice/rng/rng_abstract.h>
 #include <libcockatrice/utility/monotonic_clock.h>
 #include <limits>
+
+// Referenced by other translation units in the server_remote library.
+RNG_Abstract *rng = nullptr;
 
 namespace
 {
