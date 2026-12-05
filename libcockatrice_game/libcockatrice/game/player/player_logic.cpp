@@ -33,6 +33,7 @@
 #include <libcockatrice/utility/color.h>
 #include <qalgorithms.h>
 #include <string>
+#include <utility>
 
 PlayerLogic::PlayerLogic(const ServerInfo_User &info,
                          int _id,
@@ -348,12 +349,14 @@ bool PlayerLogic::clearCardsToDelete()
         return false;
     }
 
-    for (auto &i : cardsToDelete) {
-        if (i != nullptr) {
-            i->deleteView();
+    // Take the list first: deleteView() can re-enter deleteCard() and must not mutate the list being iterated.
+    const QList<QPointer<CardState>> pending = std::exchange(cardsToDelete, {});
+    for (const QPointer<CardState> &card : pending) {
+        // A card destroyed while the dialog was open has nulled its guarded pointer; there is no view left to delete.
+        if (!card.isNull()) {
+            card->deleteView();
         }
     }
-    cardsToDelete.clear();
 
     return true;
 }
