@@ -24,7 +24,69 @@ class SpoilerBackgroundUpdater : public QObject
 {
     Q_OBJECT
 public:
+    /**
+     * @brief Where the update is in its lifecycle.
+     *
+     * A terminal state means the update is done, Cancelling means the user asked
+     * to stop, and Reloading means the database worker is running. CancellingReload
+     * keeps the cancellation pending until the database worker, which cannot be
+     * aborted, reports back.
+     */
+    enum class State
+    {
+        Idle,
+        CheckingSeason,
+        Downloading,
+        Reloading,
+        Cancelling,
+        CancellingReload,
+        Finished,
+        Updated,
+        Failed,
+        SeasonEnded,
+        Cancelled,
+    };
+
     explicit SpoilerBackgroundUpdater(QObject *parent = nullptr, bool forceReload = false);
+
+    [[nodiscard]] State getState() const
+    {
+        return state;
+    }
+
+    /**
+     * @brief Whether the update may move from one state to another.
+     *
+     * Exposed so the transition table can be tested without a network reply.
+     */
+    [[nodiscard]] static bool canTransition(State from, State to)
+    {
+        switch (from) {
+            case State::Idle:
+                return to == State::CheckingSeason || to == State::Reloading || to == State::Cancelling ||
+                       to == State::Finished;
+            case State::CheckingSeason:
+                return to == State::Downloading || to == State::Reloading || to == State::Cancelling ||
+                       to == State::Failed || to == State::Finished;
+            case State::Downloading:
+                return to == State::Reloading || to == State::Cancelling || to == State::Failed ||
+                       to == State::Finished;
+            case State::Reloading:
+                return to == State::Updated || to == State::SeasonEnded || to == State::Failed ||
+                       to == State::Finished || to == State::CancellingReload;
+            case State::Cancelling:
+            case State::CancellingReload:
+                return to == State::Cancelled;
+            case State::Finished:
+            case State::Updated:
+            case State::Failed:
+            case State::SeasonEnded:
+            case State::Cancelled:
+                return false;
+        }
+        return false;
+    }
+
     inline QString getCardUpdaterBinaryName()
     {
         return "oracle";
@@ -51,13 +113,14 @@ private:
     QPointer<QNetworkReply> activeReply;
     QPointer<QSystemTrayIcon> notificationIcon;
     QByteArray spoilerData;
-    bool completed = false;
-    bool cancelled = false;
-    bool reloading = false;
-    bool seasonEnded = false;
-    bool reloadOnly = false;
+    bool seasonEnded = false; ///< outcome flag for the terminal notification, not a lifecycle stage
+    bool reloadOnly = false;  ///< whether this operation deletes the spoiler file instead of updating it
+    State state = State::Idle;
 
     bool isCurrent() const;
+    bool isTerminal() const;
+    bool isCancelling() const;
+    void setState(State next);
     void cancel();
     void finish(const QString &error = {}, bool updated = false);
     void downloadFromURL(const QUrl &url, bool saveResults);

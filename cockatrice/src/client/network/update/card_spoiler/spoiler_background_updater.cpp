@@ -61,12 +61,48 @@ SpoilerBackgroundUpdater::SpoilerBackgroundUpdater(QObject *parent, bool forceRe
     QTimer::singleShot(0, this, &SpoilerBackgroundUpdater::begin);
 }
 
-void SpoilerBackgroundUpdater::begin()
+void SpoilerBackgroundUpdater::setState(State next)
 {
-    if (completed) {
+    if (state == next) {
         return;
     }
-    if (cancelled || operationId != newestOperation ||
+    // Every edge is listed in canTransition(). A call that is not legal is a bug in
+    // this class, not a condition a caller can recover from.
+    Q_ASSERT(canTransition(state, next));
+    state = next;
+}
+
+bool SpoilerBackgroundUpdater::isTerminal() const
+{
+    switch (state) {
+        case State::Finished:
+        case State::Updated:
+        case State::Failed:
+        case State::SeasonEnded:
+        case State::Cancelled:
+            return true;
+        case State::Idle:
+        case State::CheckingSeason:
+        case State::Downloading:
+        case State::Reloading:
+        case State::Cancelling:
+        case State::CancellingReload:
+            return false;
+    }
+    return false;
+}
+
+bool SpoilerBackgroundUpdater::isCancelling() const
+{
+    return state == State::Cancelling || state == State::CancellingReload;
+}
+
+void SpoilerBackgroundUpdater::begin()
+{
+    if (isTerminal()) {
+        return;
+    }
+    if (isCancelling() || operationId != newestOperation ||
         (reloadOnly ? SettingsCache::instance().downloads().getDownloadSpoilersStatus()
                     : (!enabledAtStart || !SettingsCache::instance().downloads().getDownloadSpoilersStatus())) ||
         targetPath != SettingsCache::instance().paths().getSpoilerCardDatabasePath()) {
@@ -95,6 +131,7 @@ void SpoilerBackgroundUpdater::begin()
     if (!isCurrent()) {
         finish();
     } else if (reloadOnly) {
+        setState(State::Reloading);
         if (QFileInfo::exists(targetPath) && !removeSpoilerFile(targetPath)) {
             finish(tr("The spoiler database could not be removed. Check its file permissions and use Reload Card "
                       "Database to retry."));
@@ -102,13 +139,29 @@ void SpoilerBackgroundUpdater::begin()
         }
         reloadDatabase(false);
     } else {
+        setState(State::CheckingSeason);
         downloadFromURL(SPOILERS_STATUS_URL, false);
     }
 }
 
 bool SpoilerBackgroundUpdater::isCurrent() const
 {
-    return !completed && !cancelled && currentUpdater == this && operationId == newestOperation &&
+    switch (state) {
+        case State::Idle:
+        case State::CheckingSeason:
+        case State::Downloading:
+        case State::Reloading:
+            break;
+        case State::Cancelling:
+        case State::CancellingReload:
+        case State::Finished:
+        case State::Updated:
+        case State::Failed:
+        case State::SeasonEnded:
+        case State::Cancelled:
+            return false;
+    }
+    return currentUpdater == this && operationId == newestOperation &&
            (reloadOnly != SettingsCache::instance().downloads().getDownloadSpoilersStatus()) &&
            targetPath == SettingsCache::instance().paths().getSpoilerCardDatabasePath();
 }
@@ -123,10 +176,11 @@ void SpoilerBackgroundUpdater::cancelIfSettingsChanged()
 
 void SpoilerBackgroundUpdater::cancel()
 {
-    if (completed) {
+    if (isTerminal() || isCancelling()) {
         return;
     }
-    cancelled = true;
+    const bool wasReloading = state == State::Reloading;
+    setState(wasReloading ? State::CancellingReload : State::Cancelling);
     const auto reply = activeReply;
     activeReply.clear();
     QPointer<SpoilerBackgroundUpdater> guard(this);
@@ -138,7 +192,7 @@ void SpoilerBackgroundUpdater::cancel()
     }
     // A running reload owns no updater state. Allow its completion to retire its
     // watcher before a heap-owned updater is released by the caller.
-    if (guard && !reloading) {
+    if (guard && !wasReloading) {
         finish();
     }
 }
@@ -170,6 +224,7 @@ void SpoilerBackgroundUpdater::actCheckIfSpoilerSeasonEnabled()
         return;
     }
     if (reply->error() == QNetworkReply::NoError) {
+        setState(State::Downloading);
         downloadFromURL(SPOILERS_URL, true);
     } else if (reply->error() == QNetworkReply::ContentNotFoundError) {
         const bool existed = QFileInfo::exists(targetPath);
@@ -218,7 +273,7 @@ void SpoilerBackgroundUpdater::actDownloadFinishedSpoilersFile()
 
 void SpoilerBackgroundUpdater::reloadDatabase(bool updated)
 {
-    reloading = true;
+    setState(State::Reloading);
     auto *database = CardDatabaseManager::getInstance();
     // The job outlives an individual request, so destroying that request cannot
     // let a newer updater overlap the worker that is still completing.
@@ -237,7 +292,6 @@ void SpoilerBackgroundUpdater::reloadDatabase(bool updated)
         } catch (const std::exception &error) {
             qCWarning(SpoilerBackgroundUpdaterLog) << "Spoiler database reload failed:" << error.what();
         }
-        reloading = false;
         if (!isCurrent()) {
             finish();
         } else if (!loaded) {
@@ -257,16 +311,22 @@ void SpoilerBackgroundUpdater::reloadDatabase(bool updated)
 
 void SpoilerBackgroundUpdater::finish(const QString &error, bool updated)
 {
-    if (completed) {
+    if (isTerminal()) {
         return;
     }
-    completed = true;
+    const bool wasCancelling = isCancelling();
+    const State terminal = !error.isEmpty() && !wasCancelling ? State::Failed
+                           : updated && !wasCancelling        ? State::Updated
+                           : seasonEnded && !wasCancelling    ? State::SeasonEnded
+                           : wasCancelling                    ? State::Cancelled
+                                                              : State::Finished;
+    setState(terminal);
     spoilerData = QByteArray();
     if (currentUpdater == this) {
         currentUpdater.clear();
     }
     QPointer<SpoilerBackgroundUpdater> guard(this);
-    if (!error.isEmpty() && !cancelled) {
+    if (terminal == State::Failed) {
         qCWarning(SpoilerBackgroundUpdaterLog) << error;
         if (notificationIcon) {
             notificationIcon->showMessage(tr("Spoiler update failed"), error);
@@ -275,12 +335,12 @@ void SpoilerBackgroundUpdater::finish(const QString &error, bool updated)
             return;
         }
         emit spoilerUpdateFailed(error);
-    } else if (updated && !cancelled) {
+    } else if (terminal == State::Updated) {
         if (notificationIcon) {
             notificationIcon->showMessage(tr("Spoilers have been updated!"),
                                           tr("The card database now includes the downloaded spoilers."));
         }
-    } else if (seasonEnded && !cancelled && notificationIcon) {
+    } else if (terminal == State::SeasonEnded && notificationIcon) {
         notificationIcon->showMessage(tr("Spoiler season has ended"),
                                       tr("The spoiler database was removed. Please run Oracle to get released cards."));
     }
