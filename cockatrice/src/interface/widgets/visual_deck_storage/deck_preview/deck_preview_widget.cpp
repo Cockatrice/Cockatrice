@@ -110,6 +110,8 @@ DeckPreviewWidget::DeckPreviewWidget(QWidget *_parent,
     connect(deckBox, &DeckPreviewDeckBoxWidget::contextMenuRequested, this,
             [this] { createRightClickMenu()->popup(QCursor::pos()); });
 
+    // The box style paints the identity in the lid. The banner style has no lid, so it
+    // keeps the standalone row this widget used to own.
     colorIdentityWidget = new ColorIdentityWidget(this);
     deckTagsDisplayWidget = new DeckPreviewDeckTagsDisplayWidget(this);
     connect(deckTagsDisplayWidget, &DeckPreviewDeckTagsDisplayWidget::tagsChanged, this, &DeckPreviewWidget::setTags);
@@ -183,6 +185,9 @@ void DeckPreviewWidget::setSelectionAnimationEnabled(bool enabled)
 void DeckPreviewWidget::setDeckPreviewStyle(int style)
 {
     deckBox->setStyle(tileStyleForSetting(style));
+    // The band lives in the box lid and the standalone row lives below the banner, so a
+    // style switch moves the identity between the two surfaces.
+    updateColorIdentityVisibility(showColorIdentity);
 }
 
 void DeckPreviewWidget::resizeEvent(QResizeEvent *event)
@@ -298,17 +303,24 @@ void DeckPreviewWidget::syncFromModel()
     deckBox->cardPicture()->setCard(bannerCard);
     refreshBannerCardText();
     updateBannerCardComboBox(bannerCardRef.name);
+    deckBox->setColorIdentity(data.colorIdentity);
     colorIdentityWidget->setColorIdentity(data.colorIdentity);
     deckTagsDisplayWidget->setTags(data.tags);
 }
 
 void DeckPreviewWidget::updateColorIdentityVisibility(bool visible)
 {
-    if (colorIdentityWidget == nullptr) {
-        return;
-    }
+    showColorIdentity = visible;
 
-    colorIdentityWidget->setVisible(visible);
+    if (deckBox != nullptr) {
+        deckBox->setColorIdentityVisible(visible);
+    }
+    if (colorIdentityWidget != nullptr) {
+        // The box style paints the identity in the lid. The banner style has no lid, so it
+        // keeps the standalone row the box style replaced.
+        colorIdentityWidget->setVisible(visible && deckBox != nullptr &&
+                                        deckBox->style() == DeckPreviewDeckBoxWidget::Style::Banner);
+    }
 }
 
 void DeckPreviewWidget::updateBannerCardComboBoxVisibility(bool visible)
