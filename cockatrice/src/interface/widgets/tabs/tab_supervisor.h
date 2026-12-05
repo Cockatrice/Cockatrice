@@ -123,6 +123,8 @@ private:
     QMap<int, TabRoom *> roomTabs;
     QMap<int, TabGame *> gameTabs;
     QList<TabGame *> replayTabs;
+    /** @brief Room whose automatic rejoin is in flight after a reconnect, or -1. */
+    int pendingRejoinRoomId = -1;
     QMap<QString, TabMessage *> messageTabs;
     QMap<QString, TabPublicDecks *> publicDecksTabs;
     QList<AbstractTabDeckEditor *> deckEditorTabs;
@@ -181,6 +183,8 @@ public:
     {
         return roomTabs;
     }
+    /** @brief Room the user is looking at, via its room tab or a game tab; -1 when neither. */
+    [[nodiscard]] int getCurrentRoomId() const;
     [[nodiscard]] QList<AbstractTabDeckEditor *> getDeckEditorTabs() const
     {
         return deckEditorTabs;
@@ -218,6 +222,8 @@ public slots:
     void actTabVisualDeckStorage(bool checked);
     void actTabReplays(bool checked);
     void openTabServer();
+    /** @brief Rebuild session-bound tabs after a reconnect and rejoin @p roomId when it still exists. */
+    void onReconnected(int roomId);
     void addRoomTab(const ServerInfo_Room &info, bool setCurrent);
     void openTabPublicDecks(const QString &userName);
 private slots:
@@ -252,6 +258,8 @@ private slots:
     void localGameJoined(const Event_GameJoined &event);
     void gameLeft(TabGame *tab);
     void roomLeft(TabRoom *tab);
+    void onRoomJoinedAfterReconnect(const ServerInfo_Room &info, bool setCurrent);
+    void onRoomRejoinFailed(int roomId);
     void publicDecksClosed(TabPublicDecks *tab);
     TabMessage *addMessageTab(const QString &userName, bool focus);
     void replayLeft(TabGame *tab);

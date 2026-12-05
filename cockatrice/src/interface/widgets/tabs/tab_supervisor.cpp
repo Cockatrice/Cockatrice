@@ -728,12 +728,89 @@ void TabSupervisor::openTabServer()
 
     tabServer = new TabServer(this, client);
     connect(tabServer, &TabServer::roomJoined, this, &TabSupervisor::addRoomTab);
+    connect(tabServer, &TabServer::roomJoined, this, &TabSupervisor::onRoomJoinedAfterReconnect);
+    connect(tabServer, &TabServer::roomJoinFailed, this, &TabSupervisor::onRoomRejoinFailed);
     myAddTab(tabServer, aTabServer);
     connect(tabServer, &QObject::destroyed, this, [this] {
         tabServer = nullptr;
         aTabServer->setChecked(false);
     });
     aTabServer->setChecked(true);
+}
+
+int TabSupervisor::getCurrentRoomId() const
+{
+    if (auto *room = qobject_cast<TabRoom *>(currentWidget())) {
+        return room->getRoomId();
+    }
+    if (auto *game = qobject_cast<TabGame *>(currentWidget())) {
+        const int roomId = static_cast<int>(game->getGame()->getGameMetaInfo()->proto().room_id());
+        if (roomId > 0) {
+            return roomId;
+        }
+    }
+    return -1;
+}
+
+void TabSupervisor::onReconnected(int roomId)
+{
+    // The retry run re-authenticated on a fresh TCP session, so the stale room
+    // and game tabs belong to the dead one. Closing a game tab does not resign
+    // the seat: TabGame::closeEvent() sends no leave command, and the server
+    // keeps registered players as persistent participants, re-sending a
+    // resuming Event_GameJoined plus the full game state in the login response.
+    // gameJoined() rebuilds the tab from that authoritative state.
+    const QList<TabGame *> games = gameTabs.values();
+    for (TabGame *tab : games) {
+        tab->close();
+    }
+
+    const QList<TabRoom *> rooms = roomTabs.values();
+    for (TabRoom *tab : rooms) {
+        tab->close();
+    }
+
+    if (!tabServer) {
+        openTabServer();
+    }
+    if (!tabServer) {
+        return;
+    }
+
+    tabServer->refreshRoomList();
+
+    if (roomId < 0) {
+        return;
+    }
+
+    // setCurrent stays false so a room that no longer exists reports failure
+    // without a modal box; onRoomRejoinFailed selects TabServer instead.
+    pendingRejoinRoomId = roomId;
+    tabServer->joinRoom(roomId, false);
+}
+
+void TabSupervisor::onRoomJoinedAfterReconnect(const ServerInfo_Room &info, bool /*setCurrent*/)
+{
+    if (info.room_id() != pendingRejoinRoomId) {
+        return;
+    }
+
+    pendingRejoinRoomId = -1;
+    if (auto *room = roomTabs.value(info.room_id(), nullptr)) {
+        setCurrentWidget(room);
+    }
+}
+
+void TabSupervisor::onRoomRejoinFailed(int roomId)
+{
+    if (roomId != pendingRejoinRoomId) {
+        return;
+    }
+
+    pendingRejoinRoomId = -1;
+    if (tabServer) {
+        setCurrentWidget(tabServer);
+    }
 }
 
 void TabSupervisor::actTabAccount(bool checked)
@@ -1007,6 +1084,14 @@ void TabSupervisor::updateLatencyTooltip(const LatencyTracker::Stats &stats)
 void TabSupervisor::gameJoined(const Event_GameJoined &event)
 {
     CrashReporter::addBreadcrumb("tabs", "game joined");
+
+    // A resuming join can arrive while the dead session's tab for the same game
+    // is still open (or a duplicate event repeats the join); replace it instead
+    // of leaving two tabs for one game.
+    if (TabGame *stale = gameTabs.value(event.game_info().game_id())) {
+        stale->close();
+    }
+
     QMap<int, QString> roomGameTypes;
     TabRoom *room = roomTabs.value(event.game_info().room_id());
     if (room) {

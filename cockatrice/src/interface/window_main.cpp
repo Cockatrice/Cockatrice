@@ -53,6 +53,7 @@
 #include "theme_icon.h"
 #include "version_string.h"
 #include "widgets/dialogs/dlg_connect.h"
+#include "widgets/reconnect_banner.h"
 #include "widgets/server/handle_public_servers.h"
 #include "widgets/settings_page/abstract_settings_page.h"
 #include "widgets/tabs/api/commander_spellbook/handle_commander_brackets.h"
@@ -98,6 +99,7 @@
 #include <QSystemTrayIcon>
 #include <QTimer>
 #include <QToolButton>
+#include <QVBoxLayout>
 #include <QWidget>
 #include <QtConcurrentRun>
 #include <QtGlobal>
@@ -203,6 +205,50 @@ void MainWindow::statusChanged(ClientStatus _status)
         default:
             break;
     }
+}
+
+void MainWindow::onReconnectStateChanged(ConnectionController::ReconnectState state, int attempt, int nextDelayMs)
+{
+    switch (state) {
+        case ConnectionController::ReconnectState::Reconnecting:
+            if (lastReconnectState != ConnectionController::ReconnectState::Reconnecting) {
+                // The run starts while the pre-drop tab layout is still intact, so
+                // this is the last moment the visible room is the one to rejoin.
+                reconnectRoomId = tabSupervisor->getCurrentRoomId();
+            }
+            reconnectToastTimer->stop();
+            aCancelReconnect->setEnabled(true);
+            if (nextDelayMs > 0) {
+                reconnectBanner->showWaiting(attempt + 1);
+            } else if (attempt == 0) {
+                reconnectBanner->showWaiting(1);
+            } else {
+                reconnectBanner->showInFlight(attempt, connectionController->reconnectTargetLabel());
+            }
+            break;
+        case ConnectionController::ReconnectState::Recovered:
+            aCancelReconnect->setEnabled(false);
+            reconnectBanner->showRecovered();
+            reconnectToastTimer->start();
+            break;
+        case ConnectionController::ReconnectState::Exhausted:
+        case ConnectionController::ReconnectState::Cancelled:
+        case ConnectionController::ReconnectState::Idle:
+            aCancelReconnect->setEnabled(false);
+            reconnectToastTimer->stop();
+            reconnectBanner->hideBanner();
+            reconnectRoomId = -1;
+            break;
+    }
+
+    lastReconnectState = state;
+}
+
+void MainWindow::onReconnected()
+{
+    const int roomId = reconnectRoomId;
+    reconnectRoomId = -1;
+    tabSupervisor->onReconnected(roomId);
 }
 
 // Actions
@@ -435,6 +481,7 @@ void MainWindow::retranslateUi()
 
     aConnect->setText(tr("&Connect..."));
     aDisconnect->setText(tr("&Disconnect"));
+    aCancelReconnect->setText(tr("Cancel &Reconnect"));
     aSinglePlayer->setText(tr("Start &local game..."));
     aWatchReplay->setText(tr("&Watch replay..."));
     aFullScreen->setText(tr("&Full screen"));
@@ -494,6 +541,11 @@ void MainWindow::createActions()
     aDisconnect->setObjectName("actionDisconnect");
     aDisconnect->setEnabled(false);
     connect(aDisconnect, &QAction::triggered, this, &MainWindow::actDisconnect);
+    aCancelReconnect = new QAction(this);
+    aCancelReconnect->setObjectName("actionCancelReconnect");
+    aCancelReconnect->setEnabled(false);
+    addAction(aCancelReconnect);
+    connect(aCancelReconnect, &QAction::triggered, connectionController, &ConnectionController::cancelReconnect);
     aSinglePlayer = new QAction(this);
     aSinglePlayer->setObjectName("actionSinglePlayer");
     connect(aSinglePlayer, &QAction::triggered, this, &MainWindow::actSinglePlayer);
@@ -687,7 +739,24 @@ MainWindow::MainWindow(QWidget *parent)
             &TabSupervisor::stop);
     tabSupervisor->initStartupTabs();
 
-    setCentralWidget(tabSupervisor);
+    // The banner sits outside TabSupervisor so it survives a reconnect window and
+    // the tab teardown that follows an exhausted one.
+    auto *centralWidget = new QWidget(this);
+    auto *centralLayout = QtUtils::makeLayout<QVBoxLayout>(centralWidget);
+    reconnectBanner = new ReconnectBanner(centralWidget);
+    centralLayout->addWidget(reconnectBanner);
+    centralLayout->addWidget(tabSupervisor, 1);
+    setCentralWidget(centralWidget);
+
+    reconnectToastTimer = new QTimer(this);
+    reconnectToastTimer->setSingleShot(true);
+    reconnectToastTimer->setInterval(2000);
+    connect(reconnectToastTimer, &QTimer::timeout, reconnectBanner, &ReconnectBanner::hideBanner);
+    connect(connectionController, &ConnectionController::reconnectStateChanged, this,
+            &MainWindow::onReconnectStateChanged);
+    connect(connectionController, &ConnectionController::reconnected, this, &MainWindow::onReconnected);
+    connect(reconnectBanner, &ReconnectBanner::cancelRequested, connectionController,
+            &ConnectionController::cancelReconnect);
 
     settingsButton = createCornerToolButton(tabSupervisor);
     connect(settingsButton, &QToolButton::clicked, this, &MainWindow::actSettings);
@@ -1714,6 +1783,7 @@ void MainWindow::refreshShortcuts()
     ShortcutsSettings &shortcuts = SettingsCache::instance().shortcuts();
     aConnect->setShortcuts(shortcuts.getShortcut("MainWindow/aConnect"));
     aDisconnect->setShortcuts(shortcuts.getShortcut("MainWindow/aDisconnect"));
+    aCancelReconnect->setShortcuts(shortcuts.getShortcut("MainWindow/aCancelReconnect"));
     aSinglePlayer->setShortcuts(shortcuts.getShortcut("MainWindow/aSinglePlayer"));
     aWatchReplay->setShortcuts(shortcuts.getShortcut("MainWindow/aWatchReplay"));
     aFullScreen->setShortcuts(shortcuts.getShortcut("MainWindow/aFullScreen"));

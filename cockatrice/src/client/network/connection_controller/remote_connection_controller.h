@@ -67,6 +67,9 @@ public:
     /** @brief Abandon an active retry run and tear the session down once. */
     void cancelReconnect();
 
+    /** @brief "host:port" of the last target, for the reconnect banner's in-flight line. */
+    [[nodiscard]] QString reconnectTargetLabel() const;
+
     void refreshWindowTitle()
     {
         updateWindowTitle();

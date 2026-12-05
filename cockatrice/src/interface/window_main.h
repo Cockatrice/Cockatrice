@@ -46,8 +46,10 @@
 #include <qtmetamacros.h>
 
 class QAction;
+class QTimer;
 class QToolButton;
 class QWidget;
+class ReconnectBanner;
 class pqTestUtility;
 struct LocalGameOptions;
 
@@ -93,6 +95,8 @@ public slots:
 private slots:
     void updateTabMenu(const QList<QMenu *> &newMenuList);
     void statusChanged(ClientStatus _status);
+    void onReconnectStateChanged(ConnectionController::ReconnectState state, int attempt, int nextDelayMs);
+    void onReconnected();
     void localGameEnded();
     void pixmapCacheSizeChanged(int newSizeInMBs);
     void actDisconnect();
@@ -202,7 +206,8 @@ private:
     QToolButton *clientUpdateButton = nullptr;
     Release *pendingClientUpdate = nullptr;
     bool pendingClientUpdateCompatible = false;
-    QAction *aConnect, *aDisconnect, *aRegister, *aForgotPassword, *aSinglePlayer, *aWatchReplay, *aFullScreen;
+    QAction *aConnect, *aDisconnect, *aRegister, *aForgotPassword, *aSinglePlayer, *aWatchReplay, *aFullScreen,
+        *aCancelReconnect;
     QAction *aManageSets, *aEditTokens, *aOpenCustomFolder, *aOpenCustomsetsFolder, *aAddCustomSet,
         *aReloadCardDatabase;
     QAction *aTips, *aUpdate, *aCheckCardUpdates, *aCheckCardUpdatesBackground, *aFirstRunWizard, *aStatusBar,
@@ -212,6 +217,11 @@ private:
 #endif
 
     TabSupervisor *tabSupervisor;
+    ReconnectBanner *reconnectBanner = nullptr;
+    QTimer *reconnectToastTimer = nullptr;
+    /** @brief Room to rejoin after a successful reconnect, captured when the run starts. */
+    int reconnectRoomId = -1;
+    ConnectionController::ReconnectState lastReconnectState{ConnectionController::ReconnectState::Idle};
     IntentUrlParser *urlParser;
     WndSets *wndSets;
     ConnectionController *connectionController;
