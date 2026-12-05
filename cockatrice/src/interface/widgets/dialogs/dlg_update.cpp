@@ -106,9 +106,7 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
                                 .pixmap(QSize(32, 32), qApp->devicePixelRatio());
     upToDatePixmap = loadThemedIcon(QStringLiteral("icons/ready_start"), AppColor::Positive)
                          .pixmap(QSize(32, 32), qApp->devicePixelRatio());
-    headerIcon->setPixmap(updateAvailablePixmap);
     headerIcon->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    // Only an offered update or the up-to-date result shows a glyph.
     headerIcon->setVisible(false);
 
     titleLabel = new QLabel(this);
@@ -254,15 +252,18 @@ void DlgUpdate::gotoDownloadPage()
 
 void DlgUpdate::beginUpdateCheck()
 {
-    titleLabel->setText(tr("Checking for updates"));
+    titleLabel->setText(tr("Checking for updates..."));
     versionLabel->setText(tr("Current version: %1").arg(VERSION_STRING));
-    headerIcon->setVisible(false);
+    headerIcon->setPixmap(loadThemedIcon(QStringLiteral("icons/sync"), IconTint::primary())
+                              .pixmap(QSize(32, 32), qApp->devicePixelRatio()));
+    headerIcon->setVisible(true);
     updateNotesLink->setVisible(false);
     notesView->setVisible(false);
 
     progress->setMinimum(0);
     progress->setMaximum(0);
     progress->setVisible(true);
+    fitToContent();
 
     auto checker = new ClientUpdateChecker(this);
     connect(checker, &ClientUpdateChecker::finishedCheck, this, &DlgUpdate::finishedUpdateCheck);
@@ -283,7 +284,8 @@ void DlgUpdate::finishedUpdateCheck(bool needToUpdate, bool isCompatible, Releas
 
     if (newRelease == nullptr) {
         progress->setVisible(false);
-        setStatus(tr("Finished checking for updates."));
+        setStatus(tr("Finished checking for updates"));
+        fitToContent();
         return;
     }
 
@@ -326,7 +328,7 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
 
     const QString curated = ReleaseNotes::curated(release->getChangelog());
     // Uncurated notes never fall back to the generated commit list in the body.
-    notesView->setMarkdown(curated.isEmpty() ? tr("There are no release notes for this version.") : curated);
+    notesView->setMarkdown(curated.isEmpty() ? tr("There are no changes highlighted for this version") : curated);
     notesView->setVisible(true);
 
     // The full-notes link stays in the fixed header, so it is readable without scrolling the body.
@@ -354,6 +356,7 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
                       : tr("This build has no SSL support, so updates cannot be downloaded automatically. Download "
                            "the new version from the releases page instead."));
     }
+    fitToContent();
 }
 
 void DlgUpdate::startDownload()
@@ -379,7 +382,7 @@ void DlgUpdate::cancelDownload()
     emit uDownloader->stopDownload();
     setDownloading(false);
     progress->setVisible(false);
-    setStatus(tr("Download canceled."));
+    setStatus(tr("Download canceled"));
     if (compatible) {
         actionButton->setText(tr("Download Update"));
         actionButton->setVisible(true);
@@ -434,7 +437,9 @@ void DlgUpdate::updateCheckError(const QString &errorString)
     progress->setVisible(false);
     // Keep the headline in step with the status line; a failed check has nothing to download.
     titleLabel->setText(tr("Could not check for updates"));
-    headerIcon->setVisible(false);
+    headerIcon->setPixmap(loadThemedIcon(QStringLiteral("icons/clearsearch"), AppColor::NegativeStrong)
+                              .pixmap(QSize(32, 32), qApp->devicePixelRatio()));
+    headerIcon->setVisible(true);
     updateNotesLink->setVisible(false);
     notesView->setVisible(false);
     actionButton->setVisible(false);
