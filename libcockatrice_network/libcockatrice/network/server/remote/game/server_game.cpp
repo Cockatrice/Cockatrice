@@ -113,6 +113,11 @@ Server_Game::Server_Game(const GameConfig &config, Server_Room *_room)
     }
 }
 
+RNG_Abstract &Server_Game::getRng() const
+{
+    return room->getServer()->getRng();
+}
+
 Server_Game::~Server_Game()
 {
     room->gamesLock.lockForWrite();
@@ -501,7 +506,7 @@ void Server_Game::shufflePlayerSeats()
     // Fisher-Yates shuffle of the players.
     QList<Server_AbstractParticipant *> shuffledPlayers;
     while (!players.isEmpty()) {
-        const int index = rng->rand(0, players.size() - 1);
+        const int index = getRng().rand(0, players.size() - 1);
         shuffledPlayers.append(players.takeAt(index));
     }
 

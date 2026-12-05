@@ -14,11 +14,8 @@
 #include <gtest/gtest.h>
 #include <libcockatrice/protocol/pb/command_move_card.pb.h>
 #include <libcockatrice/protocol/pb/serverinfo_user.pb.h>
-#include <libcockatrice/rng/rng_abstract.h>
 #include <libcockatrice/utility/zone_names.h>
 #include <string>
-
-RNG_Abstract *rng = nullptr; // this needs to be defined due to other functions in server
 
 TEST(ReverseCardMoveTest, MoveCardFromBottomTest)
 {

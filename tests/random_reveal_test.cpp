@@ -27,7 +27,7 @@ class FirstRng : public RNG_Abstract
     {
         return min;
     }
-} firstRng;
+};
 
 class User : public Server_AbstractUserInterface
 {
@@ -73,6 +73,7 @@ protected:
 
     void SetUp() override
     {
+        server.setRng(new FirstRng);
         GameConfig config;
         config.creatorInfo = *owner.getUserInfo();
         config.gameId = 1;
@@ -140,8 +141,6 @@ TEST_F(RandomReveal, InvalidCountsDoNotQueueAnyReveal)
     }
 }
 } // namespace
-
-RNG_Abstract *rng = &firstRng;
 
 int main(int argc, char **argv)
 {

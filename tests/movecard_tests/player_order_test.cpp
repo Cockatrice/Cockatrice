@@ -15,8 +15,6 @@
 #include <libcockatrice/rng/rng_abstract.h>
 #include <libcockatrice/utility/game_role_info.h>
 
-RNG_Abstract *rng = nullptr; // this needs to be defined due to other functions in server
-
 class ScriptedRng : public RNG_Abstract
 {
 public:
@@ -255,7 +253,7 @@ TEST_F(PlayerOrderTest, ShufflePlayerSeatsIsAPermutation)
     // fisher-yates on [A, B, C]: rand(0, 2) -> 1 (take B), rand(0, 1) -> 0 (take A), rand(0, 0) -> 0 (take C)
     auto *scriptedRng = new ScriptedRng;
     scriptedRng->values = {1, 0, 0};
-    rng = scriptedRng;
+    server.setRng(scriptedRng);
 
     game.shufflePlayerSeats();
 

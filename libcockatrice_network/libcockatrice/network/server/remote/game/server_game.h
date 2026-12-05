@@ -44,6 +44,7 @@
 class QTimer;
 class GameEventContainer;
 class GameReplay;
+class RNG_Abstract;
 class Server_Room;
 class Server_AbstractPlayer;
 class Server_AbstractParticipant;
@@ -132,6 +133,8 @@ public:
     {
         return room;
     }
+    /** @brief The random source handed down from the owning Server. */
+    RNG_Abstract &getRng() const;
     void getInfo(ServerInfo_Game &result) const;
     int getHostId() const
     {
