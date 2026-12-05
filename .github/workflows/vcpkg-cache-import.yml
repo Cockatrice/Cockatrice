@@ -52,6 +52,8 @@ jobs:
     # workflow_run is a low-trust trigger, so cache access is read-only by default even
     # though this run resolves to the default branch. Assert below that this took effect,
     # because a save under read-only access only warns and would import nothing silently.
+    # ACTIONS_CACHE_MODE is exposed only to JavaScript and Docker actions, not to run
+    # steps, so the assert has to be an action rather than a shell test.
     cache-mode: write
     outputs:
       entries: ${{ steps.scan.outputs.entries }}
@@ -66,12 +68,13 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: "Assert write access"
-        shell: bash
-        run: |
-          if [[ $ACTIONS_CACHE_MODE != *write* ]]; then
-            echo "::error::Expected a write-capable cache, got '$ACTIONS_CACHE_MODE'"
-            exit 1
-          fi
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const mode = process.env.ACTIONS_CACHE_MODE ?? '';
+            if (!mode.includes('write')) {
+              core.setFailed(`Expected a write-capable cache, got '${mode}'`);
+            }
 
       - name: "List cache entries"
         id: scan
