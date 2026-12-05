@@ -209,6 +209,7 @@ public slots:
     void actMoveTopCardToBottom();
     void actRequestMoveTopCardsToDialog(const QString &targetZone, const QString &zoneDisplayName, bool faceDown);
     void moveTopCardsTo(int number, const QString &targetZone, bool faceDown);
+    void moveRandomHandCardsTo(int number, const QString &targetZone, int x);
     void actDrawBottomCard();
     void actRequestDrawBottomCardsDialog();
     void actDrawBottomCards(int number);

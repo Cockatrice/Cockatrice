@@ -101,6 +101,33 @@ HandMenu::HandMenu(PlayerGraphicsItem *_player, QWidget *parent) : TearOffMenu(p
 
     addSeparator();
 
+    mMoveRandomCardsMenu = addTearOffMenu(QString());
+
+    if (player->getLogic()->getPlayerInfo()->local || player->getLogic()->getPlayerInfo()->judge) {
+        aMoveRandomCardsToTopLibrary = new QAction(this);
+        aMoveRandomCardsToTopLibrary->setData(QList<QVariant>() << ZoneNames::DECK << 0);
+        aMoveRandomCardsToBottomLibrary = new QAction(this);
+        aMoveRandomCardsToBottomLibrary->setData(QList<QVariant>() << ZoneNames::DECK << -1);
+        aMoveRandomCardsToGrave = new QAction(this);
+        aMoveRandomCardsToGrave->setData(QList<QVariant>() << ZoneNames::GRAVE << 0);
+        aMoveRandomCardsToRfg = new QAction(this);
+        aMoveRandomCardsToRfg->setData(QList<QVariant>() << ZoneNames::EXILE << 0);
+
+        connect(aMoveRandomCardsToTopLibrary, &QAction::triggered, this, &HandMenu::onMoveRandomCardsTriggered);
+        connect(aMoveRandomCardsToBottomLibrary, &QAction::triggered, this, &HandMenu::onMoveRandomCardsTriggered);
+        connect(aMoveRandomCardsToGrave, &QAction::triggered, this, &HandMenu::onMoveRandomCardsTriggered);
+        connect(aMoveRandomCardsToRfg, &QAction::triggered, this, &HandMenu::onMoveRandomCardsTriggered);
+
+        mMoveRandomCardsMenu->addAction(aMoveRandomCardsToTopLibrary);
+        mMoveRandomCardsMenu->addAction(aMoveRandomCardsToBottomLibrary);
+        mMoveRandomCardsMenu->addSeparator();
+        mMoveRandomCardsMenu->addAction(aMoveRandomCardsToGrave);
+        mMoveRandomCardsMenu->addSeparator();
+        mMoveRandomCardsMenu->addAction(aMoveRandomCardsToRfg);
+    }
+
+    addSeparator();
+
     mMoveHandMenu = addTearOffMenu(QString());
 
     if (player->getLogic()->isControllable()) {
@@ -146,6 +173,12 @@ void HandMenu::retranslateUi()
         aMulligan->setText(tr("Take &mulligan (Choose hand size)"));
         aMulliganSame->setText(tr("Take mulligan (Same hand size)"));
         aMulliganMinusOne->setText(tr("Take mulligan (Hand size - 1)"));
+
+        mMoveRandomCardsMenu->setTitle(tr("&Move random cards to..."));
+        aMoveRandomCardsToTopLibrary->setText(tr("&Top of library"));
+        aMoveRandomCardsToBottomLibrary->setText(tr("&Bottom of library"));
+        aMoveRandomCardsToGrave->setText(tr("&Graveyard"));
+        aMoveRandomCardsToRfg->setText(tr("&Exile"));
 
         mMoveHandMenu->setTitle(tr("&Move hand to..."));
         aMoveHandToTopLibrary->setText(tr("&Top of library"));
@@ -286,6 +319,26 @@ void HandMenu::onRevealRandomHandCardsTriggered()
     connect(dialog, &QDialog::accepted, actions,
             [dialog, actions, targetId] { actions->actRevealRandomHandCards(targetId, dialog->intValue()); });
     dialog->open();
+}
+
+void HandMenu::onMoveRandomCardsTriggered()
+{
+    auto *action = qobject_cast<QAction *>(sender());
+    const int handSize = player->getLogic()->getHandZone()->getCards().size();
+    if (!action || handSize == 0) {
+        return;
+    }
+    const QList<QVariant> data = action->data().toList();
+    if (data.size() < 2) {
+        return;
+    }
+    bool ok;
+    int number = QInputDialog::getInt(dialogParent(), tr("Move random cards"),
+                                      tr("Number of cards: (max. %1)").arg(handSize), 1, 1, handSize, 1, &ok);
+    if (!ok) {
+        return;
+    }
+    player->getLogic()->getPlayerActions()->moveRandomHandCardsTo(number, data[0].toString(), data[1].toInt());
 }
 
 QWidget *HandMenu::dialogParent() const
