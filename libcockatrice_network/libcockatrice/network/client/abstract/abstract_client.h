@@ -55,6 +55,30 @@ class Event_ConnectionClosed;
 class Event_ServerShutdown;
 class Event_ReplayAdded;
 
+/**
+ * @brief Where the client stands in the connection and login flow.
+ *
+ * The reader loop, the server-identification handler and the login and
+ * forgot-password responses each branch on this value, so a stage that cannot
+ * follow the previous one is a bug: `canTransition()` lists the edges the
+ * protocol actually walks and `setStatus()` asserts them.
+ *
+ * - `StatusDisconnected`: no session. Every flow starts and ends here.
+ * - `StatusConnecting`, `StatusRegistering`, `StatusActivating`: the transport
+ *   is opening for that purpose, and server identification picks the command.
+ * - `StatusRequestingForgotPassword`, `StatusSubmitForgotPasswordReset`,
+ *   `StatusSubmitForgotPasswordChallenge`: the three one-shot reset flows.
+ *   Their response disconnects.
+ * - `StatusGettingPasswordSalt`: login needs the salt and nonce before it can
+ *   send `Command_Login`.
+ * - `StatusLoggingIn`: `Command_Login` is in flight.
+ * - `StatusLoggedIn`: the session is usable.
+ * - `StatusPasswordChangeRequired`: the credentials are accepted but the
+ *   session serves nothing until `Command_AccountPassword` replaces the
+ *   password.
+ * - `StatusDisconnecting`: a response or a protocol-version mismatch aborts
+ *   the flow, and the reader loop finishes the teardown.
+ */
 enum ClientStatus
 {
     StatusDisconnected,
@@ -154,6 +178,14 @@ public:
         QMutexLocker locker(&clientMutex);
         return status;
     }
+
+    /**
+     * @brief Whether the machine may move from one stage to another.
+     *
+     * Exposed so the transition table can be tested without a connection.
+     */
+    [[nodiscard]] static bool canTransition(ClientStatus from, ClientStatus to);
+
     void sendCommand(const CommandContainer &cont);
     void sendCommand(PendingCommand *pend);
 

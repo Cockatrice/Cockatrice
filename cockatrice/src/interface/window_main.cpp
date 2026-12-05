@@ -204,10 +204,16 @@ void MainWindow::statusChanged(ClientStatus _status)
             aDisconnect->setEnabled(true);
             aForgotPassword->setEnabled(false);
             break;
+        case StatusDisconnecting:
         case StatusConnecting:
         case StatusRegistering:
+        case StatusActivating:
         case StatusLoggedIn:
-        default:
+        case StatusRequestingForgotPassword:
+        case StatusSubmitForgotPasswordReset:
+        case StatusSubmitForgotPasswordChallenge:
+        case StatusGettingPasswordSalt:
+        case StatusPasswordChangeRequired:
             break;
     }
 }
