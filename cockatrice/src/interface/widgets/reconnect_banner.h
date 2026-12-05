@@ -5,6 +5,7 @@
 #include <QWidget>
 
 class QLabel;
+class QPaintEvent;
 class QPushButton;
 
 /**
@@ -36,6 +37,9 @@ public:
 
 signals:
     void cancelRequested();
+
+protected:
+    void paintEvent(QPaintEvent *event) override;
 
 private:
     void setMode(Mode mode, int attempt, const QString &target);
