@@ -6,9 +6,8 @@
 #include "game/game_config.h"
 #include "game/server_game.h"
 #include "libcockatrice/protocol/pb/response.pb.h"
-#include "libcockatrice/server/dev/servatrice_in_memory_database_interface.h"
-#include "server.h"
 #include "server_room.h"
+#include "support/fake_server.h"
 
 #include <QList>
 #include <QString>
@@ -22,15 +21,6 @@ RNG_Abstract *rng = nullptr; // referenced by the server_remote library
 
 namespace
 {
-
-class FakeServer : public Server
-{
-public:
-    FakeServer()
-    {
-        setDatabaseInterface(new Servatrice_InMemoryDatabaseInterface());
-    }
-};
 
 class GameJoinOverrideTest : public ::testing::Test
 {
