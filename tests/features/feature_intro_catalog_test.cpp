@@ -12,7 +12,7 @@ TEST(FeatureIntroCatalog, IdsAreUniqueAndStable)
     for (const FeatureIntro &intro : FeatureIntro::catalog()) {
         ASSERT_FALSE(intro.id.isEmpty());
         ASSERT_FALSE(ids.contains(intro.id)) << "duplicate id: " << intro.id.toStdString();
-        // The id is the settings key; a slash would silently create a subgroup.
+        // The id is the settings key. A slash would silently create a subgroup.
         ASSERT_FALSE(intro.id.contains('/')) << "id must not contain '/': " << intro.id.toStdString();
         ids.insert(intro.id);
     }
@@ -49,6 +49,14 @@ TEST(FeatureIntroCatalog, EveryReworkExplainsItsUndo)
         // "Use classic" flips a real behavior, so the user must be told what they now have.
         EXPECT_FALSE(intro.declinedOutcome.isEmpty()) << intro.id.toStdString();
     }
+}
+
+TEST(FeatureIntroCatalog, HoverCardPanelEntryMatchesTheShippedRollout)
+{
+    const FeatureIntro *intro = FeatureIntro::find(QStringLiteral("cards-hover-panel"));
+    ASSERT_NE(intro, nullptr);
+    ASSERT_EQ(intro->shape, FeatureIntroShape::Rework);
+    ASSERT_EQ(intro->introducedIn, QStringLiteral("3.2.0"));
 }
 
 TEST(FeatureIntroCatalog, UnknownIdIsNotFound)

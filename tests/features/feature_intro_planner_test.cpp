@@ -121,7 +121,7 @@ TEST(FeatureIntroPlanner, PrereleaseSuffixDoesNotHideTheUpdate)
 
 TEST(FeatureIntroPlanner, UnparsablePreviousVersion_IsIgnored)
 {
-    // Only the running build decides whether the feature exists; a previous
+    // Only the running build decides whether the feature exists. A previous
     // version that cannot be parsed no longer hides a new entry.
     const QList<FeatureIntro> catalog = {entry("cards-hover-panel", "3.2.0")};
 

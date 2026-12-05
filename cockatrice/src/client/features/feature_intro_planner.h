@@ -42,7 +42,7 @@ struct FeatureIntroPlan
      *   the new revision, so the following run finds nothing to do.
      *
      * @param catalog         shipped entries, in presentation order
-     * @param knownStates     state per id, as stored; missing ids have never been seen
+     * @param knownStates     state per id, as stored. Missing ids have never been seen
      * @param configuredIds   ids whose settings the user already changed by hand
      * @param previousVersion the version this install ran before, empty on a clean install
      * @param currentVersion  the running `VERSION_STRING`, prerelease suffix included

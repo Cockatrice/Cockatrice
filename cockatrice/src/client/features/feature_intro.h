@@ -10,8 +10,8 @@
  *
  * The catalog is static data: one entry per feature whose rollout deserves an
  * introduction. Deciding *whether* to show an entry is the planner's job
- * (`feature_intro_planner.h`); deciding *when* to show it is the service's
- * (`feature_intro_service.h`); the per-feature settings wiring lives in
+ * (`feature_intro_planner.h`). Deciding *when* to show it is the service's
+ * (`feature_intro_service.h`). The per-feature settings wiring lives in
  * `feature_intro_actions.h` so this type stays free of client dependencies and
  * stays testable on its own.
  */
@@ -25,6 +25,12 @@ enum class FeatureIntroShape
     Rework, ///< The feature ships on in place of the old behavior. The invitation
             ///< explains it and offers the classic path back.
 };
+
+namespace FeatureIntroIds
+{
+/** @brief Settings keys. These must never change. */
+inline constexpr auto HoverCardPanel = "cards-hover-panel";
+} // namespace FeatureIntroIds
 
 struct FeatureIntro
 {
@@ -82,7 +88,7 @@ struct FeatureIntro
     QString badgeTooltip;
     /**
      * @brief Stable key of the settings page holding the feature's controls, e.g.
-     * `user-interface`; `DlgSettings::openSetting` maps it to the page.
+     * `user-interface`. `DlgSettings::openSetting` maps it to the page.
      */
     QString settingsPage;
     /**
