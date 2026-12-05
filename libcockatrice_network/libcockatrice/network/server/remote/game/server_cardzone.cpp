@@ -22,6 +22,7 @@
 #include "libcockatrice/protocol/pb/serverinfo_zone.pb.h"
 #include "server_abstract_player.h"
 #include "server_card.h"
+#include "server_game.h"
 
 #include <QDebug>
 #include <QListIterator>
@@ -74,7 +75,7 @@ void Server_CardZone::shuffle(int start, int end)
     }
 
     for (int i = end; i > start; i--) {
-        int j = rng->rand(start, i);
+        int j = player->getGame()->getRng().rand(start, i);
         cards.swapItemsAt(j, i);
     }
     playersWithWritePermission.clear();

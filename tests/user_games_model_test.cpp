@@ -11,10 +11,7 @@
 #include <libcockatrice/protocol/pb/response_get_games_of_user.pb.h>
 #include <libcockatrice/protocol/pb/server_message.pb.h>
 #include <libcockatrice/protocol/pending_command.h>
-#include <libcockatrice/rng/rng_abstract.h>
 #include <memory>
-
-RNG_Abstract *rng = nullptr; // required by the transitive server library; this suite sends no game commands
 
 namespace
 {

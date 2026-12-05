@@ -56,12 +56,17 @@
 #include <libcockatrice/protocol/pb/event_user_left.pb.h>
 #include <libcockatrice/protocol/pb/isl_message.pb.h>
 #include <libcockatrice/protocol/pb/session_event.pb.h>
+#include <libcockatrice/rng/rng_abstract.h>
+#include <libcockatrice/rng/rng_sfmt.h>
+#include <libcockatrice/utility/cryptoutil.h>
 #include <qlogging.h>
 #include <qnamespace.h>
 #include <string>
 #include <utility>
 
-Server::Server(QObject *parent) : QObject(parent), nextLocalGameId(0), tcpUserCount(0), webSocketUserCount(0)
+Server::Server(QObject *parent)
+    : QObject(parent), nextLocalGameId(0), tcpUserCount(0), webSocketUserCount(0),
+      rng(new RNG_SFMT(CryptoUtil::randomUInt64()))
 {
     qRegisterMetaType<ServerInfo_Ban>("ServerInfo_Ban");
     qRegisterMetaType<ServerInfo_Game>("ServerInfo_Game");
@@ -96,6 +101,18 @@ void Server::setDatabaseInterface(Server_DatabaseInterface *_databaseInterface)
 Server_DatabaseInterface *Server::getDatabaseInterface() const
 {
     return databaseInterfaces.value(QThread::currentThread());
+}
+
+Server::~Server() = default;
+
+RNG_Abstract &Server::getRng() const
+{
+    return *rng;
+}
+
+void Server::setRng(RNG_Abstract *_rng)
+{
+    rng.reset(_rng);
 }
 
 namespace

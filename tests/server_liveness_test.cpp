@@ -16,11 +16,8 @@
 #include <libcockatrice/protocol/pb/server_message.pb.h>
 #include <libcockatrice/protocol/pb/session_commands.pb.h>
 #include <libcockatrice/protocol/pb/session_event.pb.h>
-#include <libcockatrice/rng/rng_abstract.h>
 #include <libcockatrice/utility/monotonic_clock.h>
 #include <memory>
-
-RNG_Abstract *rng = nullptr; // referenced by the server_remote library
 
 namespace
 {
