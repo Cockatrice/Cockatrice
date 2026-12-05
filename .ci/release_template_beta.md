@@ -3,7 +3,7 @@
 This beta release includes --REPLACE-WITH-COMMIT-COUNT-- changes over the previous --REPLACE-WITH-PREVIOUS-RELEASE-TYPE--.
 
 <!-- Curated notes shown inside the client when this beta is the offered update.
-     Add content to the groups, or remove headlines. An all empty block makes the app show a link only-->
+     Add content to the groups, or remove headlines. An all empty block makes the app show a link only. -->
 <!-- app-notes:start -->
 ### 🔖 Highlights
 ### ✨ New Features
