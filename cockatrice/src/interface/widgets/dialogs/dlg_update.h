@@ -91,7 +91,7 @@ private:
     QString shownNotesRelease;
 
     QLabel *titleLabel, *versionLabel, *updateNotesLink, *statusLabel, *headerIcon;
-    QPixmap updateAvailablePixmap, upToDatePixmap;
+    QPixmap checkForUpdatesPixmap, updateAvailablePixmap, updateErrorPixmap, upToDatePixmap;
     QTextBrowser *notesView;
     QProgressBar *progress;
     QPushButton *actionButton, *closeButton, *stopDownload;
