@@ -1,6 +1,7 @@
 #ifndef COCKATRICE_APPEARANCE_SETTINGS_PAGE_H
 #define COCKATRICE_APPEARANCE_SETTINGS_PAGE_H
 
+#include "../utility/segmented_choice_widget.h"
 #include "abstract_settings_page.h"
 
 #include <QCheckBox>
@@ -36,7 +37,7 @@ private:
     QComboBox themeBox;
     QPushButton openThemeButton;
     QLabel schemeComboLabel;
-    QComboBox schemeCombo;
+    SegmentedChoiceWidget schemeSelector;
     QLabel styleComboLabel;
     QComboBox styleCombo;
     QLabel styleWarningLabel;
