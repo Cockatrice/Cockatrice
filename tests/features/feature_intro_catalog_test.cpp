@@ -12,7 +12,7 @@ TEST(FeatureIntroCatalog, IdsAreUniqueAndStable)
     for (const FeatureIntro &intro : FeatureIntro::catalog()) {
         ASSERT_FALSE(intro.id.isEmpty());
         ASSERT_FALSE(ids.contains(intro.id)) << "duplicate id: " << intro.id.toStdString();
-        // The id is the settings key; a slash would silently create a subgroup.
+        // The id is the settings key. A slash would silently create a subgroup.
         ASSERT_FALSE(intro.id.contains('/')) << "id must not contain '/': " << intro.id.toStdString();
         ids.insert(intro.id);
     }
