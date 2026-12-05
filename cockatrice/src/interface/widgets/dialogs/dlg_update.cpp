@@ -189,17 +189,17 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     header->addWidget(headerIcon, 0, Qt::AlignTop);
     header->addLayout(headerText, 1);
 
-    auto *actions = QtUtils::makeLayout<QHBoxLayout>(nullptr, 8);
-    actions->addWidget(installHintLabel, 1);
-    actions->addWidget(buttonBox);
-    layout->addLayout(actions);
-
     auto *layout = QtUtils::makeLayout<QVBoxLayout>(this, 12, 12);
     layout->addLayout(header);
     layout->addWidget(notesView, 1);
     layout->addWidget(statusLabel);
     layout->addWidget(progress);
-    layout->addWidget(buttonBox);
+
+    auto *actions = QtUtils::makeLayout<QHBoxLayout>(nullptr, 8);
+    actions->addWidget(installHintLabel, 1);
+    actions->addWidget(buttonBox);
+    layout->addLayout(actions);
+
     setLayout(layout);
 
     // Initialize the checker and downloader class
@@ -335,9 +335,9 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
     headerIcon->setPixmap(updateAvailablePixmap);
     headerIcon->setVisible(true);
     titleLabel->setText(tr("Update Available"));
-    versionLabel->setText(tr("%1 (released %2, %3 channel)")
+    versionLabel->setText(tr("%1 (released on %2, %3 channel)")
                               .arg(release->getName(),
-                                   release->getPublishDate().toString(QLocale().dateFormat(QLocale::LongFormat)),
+                                   release->getPublishDate().toString(QLocale().dateFormat(QLocale::ShortFormat)),
                                    localizedChannelName()));
 
     const QString curated = ReleaseNotes::curated(release->getChangelog());
