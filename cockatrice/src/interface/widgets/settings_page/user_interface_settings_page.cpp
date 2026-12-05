@@ -364,6 +364,8 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     deckEditorGrid->addWidget(&commanderSpellbookIntegrationBracketNamingSelector, 9, 1);
 
     deckEditorGroupBox = new QGroupBox;
+    // The catalog entry names this object. The settings dialog adds its "New" badge.
+    deckEditorGroupBox->setObjectName(QStringLiteral("deck-editor"));
     deckEditorGroupBox->setLayout(deckEditorGrid);
 
     // replay settings

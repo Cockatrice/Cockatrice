@@ -3,13 +3,16 @@
 #include <QTemporaryDir>
 #include <gtest/gtest.h>
 #include <libcockatrice/settings/cards_display_settings.h>
+#include <libcockatrice/settings/visual_deck_storage_settings.h>
 #include <memory>
 
 namespace
 {
 using Trigger = CardsDisplaySettings::HoverPanelTrigger;
+using PreviewStyle = VisualDeckStorageSettings::DeckPreviewStyle;
 
 const QString HOVER_ID = QStringLiteral("cards-hover-panel");
+const QString DECK_BOX_ID = QStringLiteral("visual-deck-storage-deck-box");
 
 class FeatureIntroServiceTest : public ::testing::Test
 {
@@ -17,18 +20,20 @@ protected:
     QTemporaryDir tempDir;
     std::unique_ptr<FeatureIntroSettings> settings;
     std::unique_ptr<CardsDisplaySettings> cards;
+    std::unique_ptr<VisualDeckStorageSettings> visualDeckStorage;
 
     void SetUp() override
     {
         const QString path = tempDir.path() + "/";
         settings = std::make_unique<FeatureIntroSettings>(path, nullptr);
         cards = std::make_unique<CardsDisplaySettings>(path, nullptr);
+        visualDeckStorage = std::make_unique<VisualDeckStorageSettings>(path, nullptr);
     }
 };
 
 TEST_F(FeatureIntroServiceTest, CleanInstallBaselinesTheEntry)
 {
-    FeatureIntroService service(*settings, *cards);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QString(), QStringLiteral("3.2.0"));
 
     const auto state = settings->getState(HOVER_ID);
@@ -40,7 +45,7 @@ TEST_F(FeatureIntroServiceTest, CleanInstallBaselinesTheEntry)
 
 TEST_F(FeatureIntroServiceTest, UpgradeQueuesTheEntryOnce)
 {
-    FeatureIntroService service(*settings, *cards);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
 
     const auto first = settings->getState(HOVER_ID);
@@ -59,7 +64,7 @@ TEST_F(FeatureIntroServiceTest, UpgradeQueuesTheEntryOnce)
 
 TEST_F(FeatureIntroServiceTest, PendingEntryAppliesOnlyOnItsSurface)
 {
-    FeatureIntroService service(*settings, *cards);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
 
     EXPECT_EQ(service.pendingFor(QStringLiteral("game")).size(), 1);
@@ -69,7 +74,7 @@ TEST_F(FeatureIntroServiceTest, PendingEntryAppliesOnlyOnItsSurface)
 
 TEST_F(FeatureIntroServiceTest, GlobalSwitchOffHidesTheEntryButKeepsItPending)
 {
-    FeatureIntroService service(*settings, *cards);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     EXPECT_TRUE(FeatureIntroService::isNew(*settings, HOVER_ID));
     settings->setGlobalEnabled(false);
@@ -85,7 +90,7 @@ TEST_F(FeatureIntroServiceTest, GlobalSwitchOffHidesTheEntryButKeepsItPending)
 
 TEST_F(FeatureIntroServiceTest, EntryConfiguredSinceQueueingIsSkipped)
 {
-    FeatureIntroService service(*settings, *cards);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
 
@@ -97,7 +102,7 @@ TEST_F(FeatureIntroServiceTest, EntryConfiguredSinceQueueingIsSkipped)
 
 TEST_F(FeatureIntroServiceTest, MarkShownClearsTheUnseenTone)
 {
-    FeatureIntroService service(*settings, *cards);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
 
     EXPECT_TRUE(service.isUnseen(HOVER_ID));
@@ -111,7 +116,7 @@ TEST_F(FeatureIntroServiceTest, MarkShownClearsTheUnseenTone)
 
 TEST_F(FeatureIntroServiceTest, DeclineWritesClassicAndUndoRestoresBothTriggers)
 {
-    FeatureIntroService service(*settings, *cards);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
     cards->setHoverPanelTrigger(Trigger::HoverPanelTriggerRightClick);
@@ -129,7 +134,7 @@ TEST_F(FeatureIntroServiceTest, DeclineWritesClassicAndUndoRestoresBothTriggers)
 
 TEST_F(FeatureIntroServiceTest, AcceptAfterDeclineRestoresTheDeclinedValues)
 {
-    FeatureIntroService service(*settings, *cards);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
     cards->setHoverPanelTrigger(Trigger::HoverPanelTriggerOff);
@@ -148,9 +153,46 @@ TEST_F(FeatureIntroServiceTest, AcceptAfterDeclineRestoresTheDeclinedValues)
     EXPECT_EQ(cards->getHoverPanelTrigger(), Trigger::HoverPanelTriggerOff);
 }
 
+TEST_F(FeatureIntroServiceTest, DeckBoxEntryAppliesOnlyOnTheDeckStorageSurface)
+{
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+
+    const QList<FeatureIntro> deckStorage = service.pendingFor(QStringLiteral("deck-storage"));
+    ASSERT_EQ(deckStorage.size(), 1);
+    EXPECT_EQ(deckStorage.first().id, DECK_BOX_ID);
+    EXPECT_TRUE(service.pendingFor(QStringLiteral("server")).isEmpty());
+}
+
+TEST_F(FeatureIntroServiceTest, DeckBoxEntryConfiguredSinceQueueingIsSkipped)
+{
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+    visualDeckStorage->setVisualDeckStorageDeckPreviewStyle(PreviewStyle::DeckPreviewStyleBanner);
+
+    EXPECT_TRUE(service.pendingFor(QStringLiteral("deck-storage")).isEmpty());
+    const auto state = settings->getState(DECK_BOX_ID);
+    ASSERT_TRUE(state);
+    EXPECT_EQ(state->decision, FeatureIntroDecision::Skipped);
+}
+
+TEST_F(FeatureIntroServiceTest, DeckBoxDeclineWritesBannerAndUndoRestoresBox)
+{
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+
+    const FeatureIntroAction undo = service.decide(DECK_BOX_ID, FeatureIntroDecision::Declined);
+    ASSERT_TRUE(undo);
+    EXPECT_EQ(visualDeckStorage->getVisualDeckStorageDeckPreviewStyle(), PreviewStyle::DeckPreviewStyleBanner);
+    EXPECT_EQ(service.decisionFor(DECK_BOX_ID), FeatureIntroDecision::Declined);
+
+    undo();
+    EXPECT_EQ(visualDeckStorage->getVisualDeckStorageDeckPreviewStyle(), PreviewStyle::DeckPreviewStyleBox);
+}
+
 TEST_F(FeatureIntroServiceTest, UnknownIdHasNoDecision)
 {
-    FeatureIntroService service(*settings, *cards);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
 
     EXPECT_FALSE(service.decide(QStringLiteral("no-such-feature"), FeatureIntroDecision::Accepted));
     EXPECT_FALSE(settings->getState(QStringLiteral("no-such-feature")));

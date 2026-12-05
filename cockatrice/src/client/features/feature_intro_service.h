@@ -13,6 +13,7 @@
 #include <optional>
 
 class CardsDisplaySettings;
+class VisualDeckStorageSettings;
 
 /**
  * @brief Decides when a feature introduction may be shown, and records the answer.
@@ -27,7 +28,10 @@ class FeatureIntroService : public QObject
     Q_OBJECT
 
 public:
-    FeatureIntroService(FeatureIntroSettings &settings, CardsDisplaySettings &cards, QObject *parent = nullptr);
+    FeatureIntroService(FeatureIntroSettings &settings,
+                        CardsDisplaySettings &cards,
+                        VisualDeckStorageSettings &visualDeckStorage,
+                        QObject *parent = nullptr);
 
     /**
      * @brief Seeds and refreshes the stored state for the shipped catalog.
@@ -82,6 +86,7 @@ public:
 private:
     FeatureIntroSettings &featureIntroSettings;
     CardsDisplaySettings &cards;
+    VisualDeckStorageSettings &visualDeckStorage;
 
     /**
      * @brief Undo for a decline made in this process, by entry id.
