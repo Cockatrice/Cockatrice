@@ -160,11 +160,11 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     stopDownload = new QPushButton(tr("Cancel Download"), this);
     stopDownload->setObjectName("updateCancelDownloadButton");
 
-    updateHintLabel = new QLabel(this);
-    updateHintLabel->setObjectName("installHintLabel");
-    updateHintLabel->setWordWrap(true);
-    updateHintLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    updateHintLabel->setVisible(false);
+    installHintLabel = new QLabel(this);
+    installHintLabel->setObjectName("installHintLabel");
+    installHintLabel->setWordWrap(true);
+    installHintLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    installHintLabel->setVisible(false);
 
     buttonBox = new QDialogButtonBox(this);
     // ActionRole, not AcceptRole: a download starts inside the dialog and must not close it.
