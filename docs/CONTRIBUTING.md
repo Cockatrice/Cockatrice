@@ -484,7 +484,7 @@ there's an hardcoded version number and pretty name used when compiling from
 master or custom (not tagged) versions.
 While on tagged versions these numbers are overridden by the version numbers
 coming from the tag title, it's good practice to increment the ones at CMake
-after every full release to stress that master is ahead of the last stable
+after every stable release to stress that master is ahead of the last stable
 release.
 The preferred flow of operation is:
  - Just before a release, make sure the version number in CMakeLists.txt is set
