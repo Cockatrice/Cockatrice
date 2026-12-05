@@ -86,6 +86,10 @@ namespace
 // Public/Private column, in milliseconds.
 constexpr int VISIBILITY_REFRESH_DELAY = 500;
 
+// Deck sync is held back from the next beta: the server side needs a restart
+// before the sync commands are available. Flip this once the servers are ready.
+constexpr bool DECK_SYNC_ENABLED = false;
+
 // Whether the file's name matches one of the deck formats Cockatrice can load.
 bool isSupportedDeckFile(const QString &filePath)
 {
@@ -328,6 +332,11 @@ void TabDeckStorage::retranslateUi()
     aSyncNow->setText(tr("Sync now"));
     aSyncReset->setText(tr("Reset sync direction"));
     aDeckHistory->setText(tr("Version history"));
+    const QString syncUnavailableTooltip =
+        tr("Deck sync is temporarily unavailable and will return once the servers have been updated.");
+    aSyncNow->setToolTip(DECK_SYNC_ENABLED ? QString() : syncUnavailableTooltip);
+    aSyncReset->setToolTip(DECK_SYNC_ENABLED ? QString() : syncUnavailableTooltip);
+    aDeckHistory->setToolTip(DECK_SYNC_ENABLED ? QString() : syncUnavailableTooltip);
     renderSyncStatus();
     shareBar->retranslateUi();
     if (shareBar->isVisible()) {
@@ -383,9 +392,10 @@ void TabDeckStorage::setRemoteEnabled(bool enabled)
     aPublishDeck->setEnabled(enabled);
     aNewFolder->setEnabled(enabled);
     aDeleteRemoteDeck->setEnabled(enabled);
-    aDeckHistory->setEnabled(enabled);
-    aSyncNow->setEnabled(enabled && !syncManager->isSyncing());
-    aSyncReset->setEnabled(enabled && !syncManager->isSyncing());
+    const bool syncEnabled = enabled && DECK_SYNC_ENABLED;
+    aDeckHistory->setEnabled(syncEnabled);
+    aSyncNow->setEnabled(syncEnabled && !syncManager->isSyncing());
+    aSyncReset->setEnabled(syncEnabled && !syncManager->isSyncing());
 
     if (enabled) {
         serverDirView->refreshTree();
@@ -591,6 +601,9 @@ void TabDeckStorage::actOpenDecksFolder()
 
 void TabDeckStorage::actSyncNow()
 {
+    if (!DECK_SYNC_ENABLED) {
+        return;
+    }
     syncManager->setDeckPath(SettingsCache::instance().paths().getDeckPath());
     aSyncNow->setEnabled(false);
     aSyncReset->setEnabled(false);
@@ -599,6 +612,9 @@ void TabDeckStorage::actSyncNow()
 
 void TabDeckStorage::actResetSyncDirection()
 {
+    if (!DECK_SYNC_ENABLED) {
+        return;
+    }
     const DeckSyncProfile profile(client->serverName(), client->serverPort(), syncUsername);
     if (!profile.isValid()) {
         return;
@@ -674,8 +690,9 @@ void TabDeckStorage::onSyncStarted()
 
 void TabDeckStorage::onSyncFinished(const SyncSummary &summary, const QString &error)
 {
-    aSyncNow->setEnabled(remoteEnabled);
-    aSyncReset->setEnabled(remoteEnabled);
+    const bool syncEnabled = remoteEnabled && DECK_SYNC_ENABLED;
+    aSyncNow->setEnabled(syncEnabled);
+    aSyncReset->setEnabled(syncEnabled);
     if (!error.isEmpty()) {
         syncStatusType = SyncStatusType::Failed;
         syncStatusDetail = error;
@@ -726,6 +743,9 @@ void TabDeckStorage::renderSyncStatus()
 
 void TabDeckStorage::actDeckHistory()
 {
+    if (!DECK_SYNC_ENABLED) {
+        return;
+    }
     QList<RemoteDeckList_TreeModel::FileNode *> files;
     for (const auto curRight : serverDirView->getCurrentSelection()) {
         if (auto *file = dynamic_cast<RemoteDeckList_TreeModel::FileNode *>(curRight)) {
