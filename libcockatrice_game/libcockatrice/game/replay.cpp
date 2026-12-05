@@ -16,7 +16,7 @@ Replay::Replay(QObject *_parent,
                ICardPreferenceProvider *cardPreferences)
     : AbstractGame(_parent)
 {
-    gameState = new GameState(this, 0, -1, isLocalGame, {}, false, false, -1, false);
+    gameState = new GameState(this, 0, -1, isLocalGame, {}, -1);
     connect(gameMetaInfo, &GameMetaInfo::startedChanged, gameState, &GameState::onStartedChanged);
     playerManager = new PlayerManager(this, -1, {.isSpectator = true}, interfaceSettings, cardPreferences);
     loadReplay(_replay);
