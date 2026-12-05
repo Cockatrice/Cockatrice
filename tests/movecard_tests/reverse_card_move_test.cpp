@@ -1,3 +1,4 @@
+#include "../support/fake_server.h"
 #include "game/game_config.h"
 #include "game/server_abstract_player.h"
 #include "game/server_card.h"
@@ -7,7 +8,6 @@
 #include "libcockatrice/protocol/pb/serverinfo_zone.pb.h"
 #include "server_response_containers.h"
 #include "server_room.h"
-#include "server_test_helpers.h"
 
 #include <QList>
 #include <QString>
