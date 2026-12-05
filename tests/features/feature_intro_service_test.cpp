@@ -71,12 +71,16 @@ TEST_F(FeatureIntroServiceTest, GlobalSwitchOffHidesTheEntryButKeepsItPending)
 {
     FeatureIntroService service(*settings, *cards);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+    EXPECT_TRUE(FeatureIntroService::isNew(*settings, HOVER_ID));
     settings->setGlobalEnabled(false);
 
     EXPECT_TRUE(service.pendingFor(QStringLiteral("game")).isEmpty());
     const auto state = settings->getState(HOVER_ID);
     ASSERT_TRUE(state);
     EXPECT_EQ(state->decision, FeatureIntroDecision::Pending);
+    // The switch also clears the passive surfaces: badges and "New" chips.
+    EXPECT_FALSE(FeatureIntroService::isNew(*settings, HOVER_ID));
+    EXPECT_FALSE(service.isNew(HOVER_ID));
 }
 
 TEST_F(FeatureIntroServiceTest, EntryConfiguredSinceQueueingIsSkipped)

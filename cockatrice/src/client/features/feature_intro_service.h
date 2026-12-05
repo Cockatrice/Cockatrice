@@ -65,6 +65,8 @@ public:
      * Static so the badge can ask with the stored state and no service instance.
      */
     [[nodiscard]] static bool isNew(const FeatureIntroSettings &settings, const QString &id);
+    /** @brief True while the user has not been asked about @a id and announcements are on. */
+    [[nodiscard]] bool isNew(const QString &id) const;
     [[nodiscard]] bool isConfigured(const QString &id) const;
     /** @brief True when the user currently has the classic / off behavior. */
     [[nodiscard]] bool isAlternativeActive(const QString &id) const;

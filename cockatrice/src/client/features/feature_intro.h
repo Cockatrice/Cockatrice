@@ -96,6 +96,10 @@ struct FeatureIntro
      * context that owns the group title so both lookups agree.
      */
     QString settingsQuery;
+    /// Object name of the settings group that hosts the "New" badge, or empty when
+    /// the entry has no badge. The group must live on `settingsPage` and use a grid
+    /// layout: the settings dialog finds it by this name and adds the badge itself.
+    QString settingsGroup;
 
     /**
      * @brief Every feature that can be introduced, in the order the user should see them.

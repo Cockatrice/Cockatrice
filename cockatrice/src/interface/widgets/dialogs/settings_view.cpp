@@ -31,6 +31,7 @@
 #include <QFlags>
 #include <QGraphicsOpacityEffect>
 #include <QHBoxLayout>
+#include <QHash>
 #include <QIcon>
 #include <QKeyEvent>
 #include <QKeySequence>
@@ -444,6 +445,30 @@ void SettingsView::flashWidget(QWidget *widget)
     connect(group, &QSequentialAnimationGroup::finished, overlay, &QWidget::deleteLater);
 
     group->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+SettingsView::SettingsPage SettingsView::pageForKey(const QString &pageKey)
+{
+    static const QHash<QString, SettingsPage> pageKeys = {
+        {QStringLiteral("general"), GeneralPage},
+        {QStringLiteral("appearance"), AppearancePage},
+        {QStringLiteral("user-interface"), UserInterfacePage},
+        {QStringLiteral("card-sources"), DeckEditorPage},
+        {QStringLiteral("storage"), StoragePage},
+        {QStringLiteral("chat"), MessagesPage},
+        {QStringLiteral("sound"), SoundPage},
+        {QStringLiteral("shortcuts"), ShortcutsPage},
+    };
+    return pageKeys.value(pageKey, GeneralPage);
+}
+
+void SettingsView::openSetting(SettingsPage page, const QString &query)
+{
+    setTab(page);
+    // Setting the text is the whole navigation: textChanged switches to search mode
+    // and selects the first matching row.
+    searchEdit->setText(query);
+    searchEdit->setFocus();
 }
 
 void SettingsView::onSearchTextChanged(const QString &text)
