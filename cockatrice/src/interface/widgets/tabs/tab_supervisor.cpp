@@ -183,8 +183,9 @@ TabSupervisor::TabSupervisor(AbstractClient *_client, QMenu *tabsMenu, QWidget *
 #endif
 
     userListManager = new UserListManager(client, this);
-    featureIntroService = new FeatureIntroService(SettingsCache::instance().featureIntros(),
-                                                  SettingsCache::instance().cardsDisplay(), this);
+    featureIntroService =
+        new FeatureIntroService(SettingsCache::instance().featureIntros(), SettingsCache::instance().cardsDisplay(),
+                                SettingsCache::instance().visualDeckStorage(), this);
 
     // connect tab changes
     connect(this, &TabSupervisor::currentChanged, this, &TabSupervisor::updateCurrent);

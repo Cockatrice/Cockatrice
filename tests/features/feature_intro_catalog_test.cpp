@@ -61,6 +61,17 @@ TEST(FeatureIntroCatalog, HoverCardPanelEntryMatchesTheShippedRollout)
     ASSERT_EQ(intro->settingsGroup, QStringLiteral("hover-panel"));
 }
 
+TEST(FeatureIntroCatalog, DeckBoxEntryMatchesTheShippedRollout)
+{
+    const FeatureIntro *intro = FeatureIntro::find(QStringLiteral("visual-deck-storage-deck-box"));
+    ASSERT_NE(intro, nullptr);
+    ASSERT_EQ(intro->shape, FeatureIntroShape::Rework);
+    ASSERT_EQ(intro->introducedIn, QStringLiteral("3.2.0"));
+    ASSERT_EQ(intro->surface, QStringLiteral("deck-storage"));
+    // Data-driven badge: the dialog finds this group by object name on the page.
+    ASSERT_EQ(intro->settingsGroup, QStringLiteral("deck-editor"));
+}
+
 TEST(FeatureIntroCatalog, BadgeGroupOnlyExistsOnAKnownPage)
 {
     for (const FeatureIntro &intro : FeatureIntro::catalog()) {
