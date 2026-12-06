@@ -167,6 +167,7 @@ protected:
 protected slots:
 
     void releaseListFinished() override;
+    void tagListFinished();
 
     void fileListFinished() override;
 };
