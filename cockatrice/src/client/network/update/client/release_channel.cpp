@@ -254,7 +254,7 @@ void StableReleaseChannel::tagListFinished()
     const QString myHash = QString(VERSION_COMMIT);
     qCInfo(ReleaseChannelLog) << "Current hash=" << myHash << "update hash=" << shortHash;
     const bool needToUpdate = (QString::compare(shortHash, myHash, Qt::CaseInsensitive) != 0);
-    
+
     emit finishedCheck(needToUpdate, lastRelease->isCompatibleVersionFound(), lastRelease);
 }
 
@@ -288,12 +288,11 @@ void BetaReleaseChannel::releaseListFinished()
     QJsonArray array = doc.array();
 
     /*
-     * Get the latest release on GitHub
-     * This can be either a pre-release or a published release
-     * depending on timing. Both are acceptable.
+     * Get the latest release on GitHub.
+     * This can be either a pre-release or a release depending on timing - both are acceptable.
+     * Only published, non-draft releases are included in unauthenticated API requests.
      */
     QVariantMap resultMap = array.at(0).toObject().toVariantMap();
-
     if (array.empty() || resultMap.empty()) {
         qCWarning(ReleaseChannelLog) << "No reply received from the release update server:" << QString(jsonData);
         emit error(tr("No reply received from the release update server."));
@@ -301,7 +300,7 @@ void BetaReleaseChannel::releaseListFinished()
     }
 
     // Make sure resultMap has all elements we'll need
-    if (!resultMap.contains("assets") || !resultMap.contains("author") || !resultMap.contains("tag_name") ||
+    if (!resultMap.contains("assets") || !resultMap.contains("tag_name") ||
         !resultMap.contains("html_url") || !resultMap.contains("published_at")) {
         qCWarning(ReleaseChannelLog) << "Invalid received from the release update server:" << resultMap;
         emit error(tr("Invalid reply received from the release update server."));
