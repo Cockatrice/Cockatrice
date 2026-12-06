@@ -36,7 +36,7 @@ else
   title="Cockatrice $version: $name"
   no_beta=1
   echo "friendly_name=$name" >>"$GITHUB_OUTPUT"
-  echo "Creating full release '$title'"
+  echo "Creating stable release '$title'"
 fi
 echo "title=$title" >>"$GITHUB_OUTPUT"
 
@@ -66,7 +66,7 @@ else
   while
     previous="${before##*
 }" # get the last line
-    # skip this tag if this is a full release and it's a beta or if empty
+    # skip this tag if this is a stable release and its previous is a beta, or if empty
     [[ $no_beta && $previous =~ $beta_regex || ! $previous ]]
   do
     beta_list+=" $previous" # add to list of skipped betas
@@ -81,7 +81,7 @@ else
   if [[ $previous ]]; then
     if generated_list="$(git log "$previous..$TAG" --pretty="- %s")"; then
       count="$(git rev-list --count "$previous..$TAG")"
-      [[ $previous =~ $beta_regex ]] && previousreleasetype="beta release" || previousreleasetype="full release"
+      [[ $previous =~ $beta_regex ]] && previousreleasetype="beta release" || previousreleasetype="stable release"
       echo "Adding list of commits to release notes:"
       echo "'$previous' to '$TAG' ($count commits)"
       # --> is the markdown comment escape sequence, emojis are way better

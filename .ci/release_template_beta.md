@@ -1,9 +1,9 @@
 <!-- this template comes from .ci/release_template_beta.md -->
 
---REPLACE-WITH-COMMIT-COUNT-- changes have been included over the previous --REPLACE-WITH-PREVIOUS-RELEASE-TYPE--
+This beta release includes --REPLACE-WITH-COMMIT-COUNT-- changes over the previous --REPLACE-WITH-PREVIOUS-RELEASE-TYPE--.
 
 <!-- Curated notes shown inside the client when this beta is the offered update.
-     Keep the block populated; an empty block means the app shows a link only. -->
+     Add content to the groups, or remove headlines. An all empty block makes the app show a link to this GH release. -->
 <!-- app-notes:start -->
 ### 🔖 Highlights
 ### ✨ New Features
