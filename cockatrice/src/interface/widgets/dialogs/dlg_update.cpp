@@ -102,13 +102,15 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
 
     headerIcon = new QLabel(this);
     headerIcon->setObjectName("updateHeaderIcon");
+    checkForUpdatesPixmap = loadThemedIcon(QStringLiteral("icons/sync"), IconTint::primary())
+                                .pixmap(QSize(32, 32), qApp->devicePixelRatio());
     updateAvailablePixmap = loadThemedIcon(QStringLiteral("icons/arrow_to_bottom"), IconTint::primary())
                                 .pixmap(QSize(32, 32), qApp->devicePixelRatio());
     upToDatePixmap = loadThemedIcon(QStringLiteral("icons/ready_start"), AppColor::Positive)
                          .pixmap(QSize(32, 32), qApp->devicePixelRatio());
-    headerIcon->setPixmap(updateAvailablePixmap);
+    updateErrorPixmap = loadThemedIcon(QStringLiteral("icons/clearsearch"), AppColor::NegativeStrong)
+                            .pixmap(QSize(32, 32), qApp->devicePixelRatio());
     headerIcon->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    // Only an offered update or the up-to-date result shows a glyph.
     headerIcon->setVisible(false);
 
     titleLabel = new QLabel(this);
@@ -144,7 +146,7 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     notesView = new QTextBrowser(this);
     notesView->setObjectName("updateNotesView");
     notesView->setOpenExternalLinks(true);
-    notesView->setMinimumHeight(180);
+    notesView->setMinimumHeight(240);
     notesView->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     progress = new QProgressBar(this);
@@ -157,6 +159,13 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     closeButton->setObjectName("updateCloseButton");
     stopDownload = new QPushButton(tr("Cancel Download"), this);
     stopDownload->setObjectName("updateCancelDownloadButton");
+
+    installHintLabel = new QLabel(this);
+    installHintLabel->setObjectName("installHintLabel");
+    installHintLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    installHintLabel->setWordWrap(true);
+    installHintLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    installHintLabel->setVisible(false);
 
     buttonBox = new QDialogButtonBox(this);
     // ActionRole, not AcceptRole: a download starts inside the dialog and must not close it.
@@ -186,7 +195,12 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     layout->addWidget(notesView, 1);
     layout->addWidget(statusLabel);
     layout->addWidget(progress);
-    layout->addWidget(buttonBox);
+
+    auto *actions = QtUtils::makeLayout<QHBoxLayout>(nullptr, 8);
+    actions->addWidget(installHintLabel, 1);
+    actions->addWidget(buttonBox);
+    layout->addLayout(actions);
+
     setLayout(layout);
 
     // Initialize the checker and downloader class
@@ -254,15 +268,17 @@ void DlgUpdate::gotoDownloadPage()
 
 void DlgUpdate::beginUpdateCheck()
 {
-    titleLabel->setText(tr("Checking for updates"));
+    titleLabel->setText(tr("Checking for updates..."));
     versionLabel->setText(tr("Current version: %1").arg(VERSION_STRING));
-    headerIcon->setVisible(false);
+    headerIcon->setPixmap(checkForUpdatesPixmap);
+    headerIcon->setVisible(true);
     updateNotesLink->setVisible(false);
     notesView->setVisible(false);
 
     progress->setMinimum(0);
     progress->setMaximum(0);
     progress->setVisible(true);
+    fitToContent();
 
     auto checker = new ClientUpdateChecker(this);
     connect(checker, &ClientUpdateChecker::finishedCheck, this, &DlgUpdate::finishedUpdateCheck);
@@ -283,7 +299,8 @@ void DlgUpdate::finishedUpdateCheck(bool needToUpdate, bool isCompatible, Releas
 
     if (newRelease == nullptr) {
         progress->setVisible(false);
-        setStatus(tr("Finished checking for updates."));
+        setStatus(tr("Finished checking for updates"));
+        fitToContent();
         return;
     }
 
@@ -319,14 +336,13 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
     headerIcon->setPixmap(updateAvailablePixmap);
     headerIcon->setVisible(true);
     titleLabel->setText(tr("Update Available"));
-    versionLabel->setText(tr("%1 (released %2, %3 channel)")
-                              .arg(release->getName(),
-                                   release->getPublishDate().toString(QLocale().dateFormat(QLocale::LongFormat)),
-                                   localizedChannelName()));
+    versionLabel->setText(
+        tr("%1 (released on %2, %3 channel)")
+            .arg(release->getName(), release->getPublishDate().toString(Qt::ISODate), localizedChannelName()));
 
     const QString curated = ReleaseNotes::curated(release->getChangelog());
     // Uncurated notes never fall back to the generated commit list in the body.
-    notesView->setMarkdown(curated.isEmpty() ? tr("There are no release notes for this version.") : curated);
+    notesView->setMarkdown(curated.isEmpty() ? tr("There are no changes highlighted for this version") : curated);
     notesView->setVisible(true);
 
     // The full-notes link stays in the fixed header, so it is readable without scrolling the body.
@@ -341,18 +357,29 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
 
     actionButton->setVisible(true);
     if (compatible) {
-        actionButton->setText(tr("Download Update"));
+        actionButton->setText(tr("Install Update"));
         actionButton->setDefault(true);
         closeButton->setDefault(false);
+        installHintLabel->setText(tr("Installation will complete unattended in the background"));
+        installHintLabel->setVisible(true);
     } else {
         actionButton->setText(tr("Open Download Page"));
         actionButton->setDefault(true);
         closeButton->setDefault(false);
+        installHintLabel->setVisible(false);
         setStatus(QSslSocket::supportsSsl()
                       ? tr("Automatic updates are not available for this system. Download the new version from the "
                            "releases page instead.")
                       : tr("This build has no SSL support, so updates cannot be downloaded automatically. Download "
                            "the new version from the releases page instead."));
+    }
+    // Recenter the window when a new version is found instead expanding to the bottom unasymetrically
+    // Preserve center position when opening a known release through the glyph
+    const bool wasVisible = isVisible();
+    const QPoint oldCenter = wasVisible ? frameGeometry().center() : QPoint();
+    fitToContent();
+    if (wasVisible) {
+        move(pos() + oldCenter - frameGeometry().center());
     }
 }
 
@@ -379,7 +406,7 @@ void DlgUpdate::cancelDownload()
     emit uDownloader->stopDownload();
     setDownloading(false);
     progress->setVisible(false);
-    setStatus(tr("Download canceled."));
+    setStatus(tr("Download canceled"));
     if (compatible) {
         actionButton->setText(tr("Download Update"));
         actionButton->setVisible(true);
@@ -392,11 +419,24 @@ void DlgUpdate::setDownloading(bool value)
     downloading = value;
     stopDownload->setVisible(value);
     progress->setVisible(value);
+
     if (value) {
+        // Keep the dialog at its current height and shrink the notes area for the progress bar
+        notesView->setMinimumHeight(0);
+        setMinimumHeight(height());
+        setMaximumHeight(height());
+
         actionButton->setVisible(false);
         actionButton->setDefault(false);
         closeButton->setDefault(false);
+    } else {
+        // Allow the notes area to resize to its initial size again
+        setMinimumHeight(0);
+        setMaximumHeight(QWIDGETSIZE_MAX);
+        notesView->setMinimumHeight(240);
     }
+
+    layout()->activate();
 }
 
 void DlgUpdate::setStatus(const QString &text)
@@ -434,7 +474,8 @@ void DlgUpdate::updateCheckError(const QString &errorString)
     progress->setVisible(false);
     // Keep the headline in step with the status line; a failed check has nothing to download.
     titleLabel->setText(tr("Could not check for updates"));
-    headerIcon->setVisible(false);
+    headerIcon->setPixmap(updateErrorPixmap);
+    headerIcon->setVisible(true);
     updateNotesLink->setVisible(false);
     notesView->setVisible(false);
     actionButton->setVisible(false);
