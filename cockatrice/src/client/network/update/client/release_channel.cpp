@@ -32,12 +32,11 @@
 
 #define STABLERELEASE_URL "https://api.github.com/repos/Cockatrice/Cockatrice/releases/latest"
 #define STABLEMANUALDOWNLOAD_URL "https://github.com/Cockatrice/Cockatrice/releases/latest"
-#define STABLETAG_URL "https://api.github.com/repos/Cockatrice/Cockatrice/git/refs/tags/"
 
 #define BETARELEASE_URL "https://api.github.com/repos/Cockatrice/Cockatrice/releases"
 #define BETAMANUALDOWNLOAD_URL "https://github.com/Cockatrice/Cockatrice/releases/"
-#define BETARELEASE_CHANGESURL "https://github.com/Cockatrice/Cockatrice/compare/%1...%2"
 
+#define TAG_COMMIT_URL "https://api.github.com/repos/Cockatrice/Cockatrice/commits/"
 #define GIT_SHORT_HASH_LEN 7
 
 namespace
@@ -213,11 +212,9 @@ void StableReleaseChannel::releaseListFinished()
     lastRelease->setPublishDate(resultMap["published_at"].toDate());
     lastRelease->setChangelog(resultMap["body"].toString());
 
-    if (resultMap.contains("assets")) {
-        auto url = findBestDownloadUrl(resultMap["assets"].toList());
-        if (!url.isEmpty()) {
-            lastRelease->setDownloadUrl(url);
-        }
+    const QString downloadUrl = findBestDownloadUrl(resultMap["assets"].toList());
+    if (!downloadUrl.isEmpty()) {
+        lastRelease->setDownloadUrl(downloadUrl);
     }
 
     QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
@@ -225,13 +222,12 @@ void StableReleaseChannel::releaseListFinished()
     qCInfo(ReleaseChannelLog) << "Current hash=" << myHash << "update hash=" << shortHash;
 
     qCInfo(ReleaseChannelLog) << "Got reply from release server, name=" << lastRelease->getName()
-                              << "desc=" << lastRelease->getDescriptionUrl() << "date=" << lastRelease->getPublishDate()
-                              << "url=" << lastRelease->getDownloadUrl();
+                              << "date=" << lastRelease->getPublishDate() << "notes=" << lastRelease->getDescriptionUrl();
 
     const QString &tagName = resultMap["tag_name"].toString();
-    QString url = QString(STABLETAG_URL) + tagName;
+    QString tagUrl = QString(TAG_COMMIT_URL) + tagName;
     qCInfo(ReleaseChannelLog) << "Searching for commit hash corresponding to stable channel tag: " << tagName;
-    response = netMan->get(QNetworkRequest(url));
+    response = netMan->get(QNetworkRequest(tagUrl));
     connect(response, &QNetworkReply::finished, this, &StableReleaseChannel::tagListFinished);
 }
 
@@ -242,20 +238,19 @@ void StableReleaseChannel::tagListFinished()
     QJsonDocument jsonResponse = QJsonDocument::fromJson(reply->readAll(), &parseError);
     reply->deleteLater();
     if (parseError.error != QJsonParseError::NoError) {
-        qCWarning(ReleaseChannelLog) << "No reply received from the tag update server.";
-        emit error(tr("No reply received from the tag update server."));
+        qCWarning(ReleaseChannelLog) << "No reply received from the GitHub API.";
+        emit error(tr("No reply received from the GitHub API."));
         return;
     }
 
     QVariantMap resultMap = jsonResponse.toVariant().toMap();
-    if (!(resultMap.contains("object") && resultMap["object"].toMap().contains("sha"))) {
-        qCWarning(ReleaseChannelLog) << "Invalid received from the tag update server.";
-        emit error(tr("Invalid reply received from the tag update server."));
+    if (!resultMap.contains("sha")) {
+        emit error(tr("Invalid reply received from the GitHub API."));
         return;
     }
 
-    lastRelease->setCommitHash(resultMap["object"].toMap()["sha"].toString());
-    qCInfo(ReleaseChannelLog) << "Got reply from tag server, commit=" << lastRelease->getCommitHash();
+    lastRelease->setCommitHash(resultMap["sha"].toString());
+    qCInfo(ReleaseChannelLog) << "Got reply from GitHub API, commit=" << lastRelease->getCommitHash();
 
     QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
     QString myHash = QString(VERSION_COMMIT);
@@ -309,8 +304,7 @@ void BetaReleaseChannel::releaseListFinished()
 
     // Make sure resultMap has all elements we'll need
     if (!resultMap.contains("assets") || !resultMap.contains("author") || !resultMap.contains("tag_name") ||
-        !resultMap.contains("target_commitish") || !resultMap.contains("assets_url") ||
-        !resultMap.contains("published_at")) {
+        !resultMap.contains("html_url") || !resultMap.contains("published_at")) {
         qCWarning(ReleaseChannelLog) << "Invalid received from the release update server:" << resultMap;
         emit error(tr("Invalid reply received from the release update server."));
         return;
@@ -320,23 +314,52 @@ void BetaReleaseChannel::releaseListFinished()
         lastRelease = new Release;
     }
 
-    lastRelease->setCommitHash(resultMap["target_commitish"].toString());
+    lastRelease->setName(resultMap["tag_name"].toString());
+    lastRelease->setDescriptionUrl(resultMap["html_url"].toString());
     lastRelease->setPublishDate(resultMap["published_at"].toDate());
     lastRelease->setChangelog(resultMap["body"].toString());
-
-    QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
-    lastRelease->setName(QString("%1 (%2)").arg(resultMap["tag_name"].toString()).arg(shortHash));
-    lastRelease->setDescriptionUrl(QString(BETARELEASE_CHANGESURL).arg(VERSION_COMMIT, shortHash));
-
     qCInfo(ReleaseChannelLog) << "Got reply from release server, size=" << resultMap.size()
-                              << "name=" << lastRelease->getName() << "desc=" << lastRelease->getDescriptionUrl()
-                              << "commit=" << lastRelease->getCommitHash() << "date=" << lastRelease->getPublishDate();
+                              << "name=" << lastRelease->getName() << "date=" << lastRelease->getPublishDate()
+                              << "notes=" << lastRelease->getDescriptionUrl();
 
-    QString betaBuildDownloadUrl = resultMap["assets_url"].toString();
+    const QString downloadUrl = findBestDownloadUrl(resultMap["assets"].toList());
+    if (!downloadUrl.isEmpty()) {
+        lastRelease->setDownloadUrl(downloadUrl);
+    }
 
-    qCInfo(ReleaseChannelLog) << "Searching for a corresponding file on the beta channel: " << betaBuildDownloadUrl;
-    response = netMan->get(QNetworkRequest(betaBuildDownloadUrl));
-    connect(response, &QNetworkReply::finished, this, &BetaReleaseChannel::fileListFinished);
+    const QString tagName = resultMap["tag_name"].toString();
+    const QString tagUrl = QString(TAG_COMMIT_URL) + tagName;
+    qCInfo(ReleaseChannelLog) << "Searching for commit hash corresponding to beta channel tag: " << tagName;
+    response = netMan->get(QNetworkRequest(tagUrl));
+    connect(response, &QNetworkReply::finished, this, &BetaReleaseChannel::tagListFinished);
+}
+
+void BetaReleaseChannel::tagListFinished()
+{
+    auto *reply = static_cast<QNetworkReply *>(sender());
+    QJsonParseError parseError{};
+    QJsonDocument jsonResponse = QJsonDocument::fromJson(reply->readAll(), &parseError);
+    reply->deleteLater();
+
+    if (parseError.error != QJsonParseError::NoError) {
+        qCWarning(ReleaseChannelLog) << "No reply received from the beta tag update server.";
+        emit error(tr("No reply received from the tag update server."));
+        return;
+    }
+
+    QVariantMap resultMap = jsonResponse.toVariant().toMap();
+    if (!resultMap.contains("sha")) {
+        emit error(tr("Invalid reply received from the GitHub API."));
+        return;
+    }
+
+    lastRelease->setCommitHash(resultMap["sha"].toString());
+
+    const QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
+    const QString myHash = QString(VERSION_COMMIT);
+    const bool needToUpdate = (QString::compare(shortHash, myHash, Qt::CaseInsensitive) != 0);
+
+    emit finishedCheck(needToUpdate, lastRelease->isCompatibleVersionFound(), lastRelease);
 }
 
 void BetaReleaseChannel::fileListFinished()
