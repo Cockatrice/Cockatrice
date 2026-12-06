@@ -325,6 +325,8 @@ set(cockatrice_SOURCES
     src/interface/widgets/utility/pill_painter.h
     src/interface/widgets/utility/report_utils.cpp
     src/interface/widgets/utility/report_utils.h
+    src/interface/widgets/utility/segmented_choice_widget.cpp
+    src/interface/widgets/utility/segmented_choice_widget.h
     src/interface/widgets/utility/table_activation.cpp
     src/interface/widgets/utility/table_activation.h
     src/interface/widgets/utility/sequence_edit.cpp
