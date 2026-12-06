@@ -190,16 +190,16 @@ void StableReleaseChannel::releaseListFinished()
     QJsonDocument jsonResponse = QJsonDocument::fromJson(reply->readAll(), &parseError);
     reply->deleteLater();
     if (parseError.error != QJsonParseError::NoError) {
-        qCWarning(ReleaseChannelLog) << "No reply received from the release update server.";
-        emit error(tr("No reply received from the release update server."));
+        qCWarning(ReleaseChannelLog) << "No reply received from the GitHub API.";
+        emit error(tr("No reply received from the GitHub API."));
         return;
     }
 
     QVariantMap resultMap = jsonResponse.toVariant().toMap();
     if (!(resultMap.contains("name") && resultMap.contains("html_url") && resultMap.contains("tag_name") &&
           resultMap.contains("published_at"))) {
-        qCWarning(ReleaseChannelLog) << "Invalid received from the release update server:" << resultMap;
-        emit error(tr("Invalid reply received from the release update server."));
+        qCWarning(ReleaseChannelLog) << "Invalid received from the GitHub API: " << resultMap;
+        emit error(tr("Invalid reply received from the GitHub API."));
         return;
     }
 
@@ -220,8 +220,9 @@ void StableReleaseChannel::releaseListFinished()
     QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
     QString myHash = QString(VERSION_COMMIT);
 
-    qCInfo(ReleaseChannelLog) << "Got reply from release server, name=" << lastRelease->getName()
-                              << "date=" << lastRelease->getPublishDate() << "notes=" << lastRelease->getDescriptionUrl();
+    qCInfo(ReleaseChannelLog) << "New release found: " << lastRelease->getName()
+                              << ", published: " << lastRelease->getPublishDate()
+                              << ", notes: " << lastRelease->getDescriptionUrl();
 
     const QString &tagName = resultMap["tag_name"].toString();
     QString tagUrl = QString(TAG_COMMIT_URL) + tagName;
@@ -294,16 +295,16 @@ void BetaReleaseChannel::releaseListFinished()
      */
     QVariantMap resultMap = array.at(0).toObject().toVariantMap();
     if (array.empty() || resultMap.empty()) {
-        qCWarning(ReleaseChannelLog) << "No reply received from the release update server:" << QString(jsonData);
-        emit error(tr("No reply received from the release update server."));
+        qCWarning(ReleaseChannelLog) << "No reply received from the GitHub API: " << QString(jsonData);
+        emit error(tr("No reply received from the GitHub API."));
         return;
     }
 
     // Make sure resultMap has all elements we'll need
     if (!resultMap.contains("assets") || !resultMap.contains("tag_name") ||
         !resultMap.contains("html_url") || !resultMap.contains("published_at")) {
-        qCWarning(ReleaseChannelLog) << "Invalid received from the release update server:" << resultMap;
-        emit error(tr("Invalid reply received from the release update server."));
+        qCWarning(ReleaseChannelLog) << "Invalid received from the GitHub API: " << resultMap;
+        emit error(tr("Invalid reply received from the GitHub API."));
         return;
     }
 
@@ -315,9 +316,9 @@ void BetaReleaseChannel::releaseListFinished()
     lastRelease->setDescriptionUrl(resultMap["html_url"].toString());
     lastRelease->setPublishDate(resultMap["published_at"].toDate());
     lastRelease->setChangelog(resultMap["body"].toString());
-    qCInfo(ReleaseChannelLog) << "Got reply from release server, size=" << resultMap.size()
-                              << "name=" << lastRelease->getName() << "date=" << lastRelease->getPublishDate()
-                              << "notes=" << lastRelease->getDescriptionUrl();
+    qCInfo(ReleaseChannelLog) << "New release found: " << lastRelease->getName()
+                              << ", published: " << lastRelease->getPublishDate()
+                              << ", notes: " << lastRelease->getDescriptionUrl();
 
     const QString downloadUrl = findBestDownloadUrl(resultMap["assets"].toList());
     if (!downloadUrl.isEmpty()) {
@@ -339,8 +340,8 @@ void BetaReleaseChannel::tagListFinished()
     reply->deleteLater();
 
     if (parseError.error != QJsonParseError::NoError) {
-        qCWarning(ReleaseChannelLog) << "No reply received from the beta tag update server.";
-        emit error(tr("No reply received from the tag update server."));
+        qCWarning(ReleaseChannelLog) << "No reply received from the GitHub API.";
+        emit error(tr("No reply received from the GitHub API."));
         return;
     }
 
