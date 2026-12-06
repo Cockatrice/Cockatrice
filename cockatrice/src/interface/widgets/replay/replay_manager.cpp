@@ -65,6 +65,25 @@ ReplayManager::~ReplayManager()
     delete replay;
 }
 
+void ReplayManager::setState(State next)
+{
+    if (state == next) {
+        return;
+    }
+    // Every edge is listed in canTransition(). A call that is not legal is a bug in
+    // this class, not a condition a caller can recover from.
+    Q_ASSERT(canTransition(state, next));
+    state = next;
+}
+
+void ReplayManager::reconcileStateWithTimeline()
+{
+    // A seek away from the last event means Finished no longer describes the replay.
+    if (state == State::Finished && currentEvent != replayTimeline.size()) {
+        setState(State::Stopped);
+    }
+}
+
 void ReplayManager::skipToTime(int newTime, bool doRewindBuffering, bool includeEventsAtTime)
 {
     // check boundary conditions
@@ -164,6 +183,14 @@ void ReplayManager::processNewEvents(PlaybackMode playbackMode, bool includeEven
     if (currentEvent == replayTimeline.size()) {
         emit replayFinished();
         replayTimer->stop();
+        // A handler may have seeked away from the end while the signal was emitted.
+        if (currentEvent == replayTimeline.size()) {
+            setState(State::Finished);
+        } else {
+            reconcileStateWithTimeline();
+        }
+    } else {
+        reconcileStateWithTimeline();
     }
 }
 
@@ -226,12 +253,14 @@ void ReplayManager::setSkipEmptySections(bool value)
 
 void ReplayManager::startReplay()
 {
+    setState(State::Playing);
     replayTimer->start();
 }
 
 void ReplayManager::stopReplay()
 {
     replayTimer->stop();
+    setState(State::Stopped);
 }
 
 void ReplayManager::setTime(int time)
