@@ -240,7 +240,9 @@ void StableReleaseChannel::tagListFinished()
     }
 
     QVariantMap resultMap = jsonResponse.toVariant().toMap();
+
     if (!resultMap.contains("sha")) {
+        qCWarning(ReleaseChannelLog) << "Invalid reply received from the GitHub API.";
         emit error(tr("Invalid reply received from the GitHub API."));
         return;
     }
@@ -347,7 +349,9 @@ void BetaReleaseChannel::tagListFinished()
     }
 
     QVariantMap resultMap = jsonResponse.toVariant().toMap();
+
     if (!resultMap.contains("sha")) {
+        qCWarning(ReleaseChannelLog) << "Invalid reply received from the GitHub API.";
         emit error(tr("Invalid reply received from the GitHub API."));
         return;
     }
