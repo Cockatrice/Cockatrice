@@ -336,10 +336,9 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
     headerIcon->setPixmap(updateAvailablePixmap);
     headerIcon->setVisible(true);
     titleLabel->setText(tr("Update Available"));
-    versionLabel->setText(tr("%1 (released on %2, %3 channel)")
-                              .arg(release->getName(),
-                                   release->getPublishDate().toString(Qt::ISODate),
-                                   localizedChannelName()));
+    versionLabel->setText(
+        tr("%1 (released on %2, %3 channel)")
+            .arg(release->getName(), release->getPublishDate().toString(Qt::ISODate), localizedChannelName()));
 
     const QString curated = ReleaseNotes::curated(release->getChangelog());
     // Uncurated notes never fall back to the generated commit list in the body.
