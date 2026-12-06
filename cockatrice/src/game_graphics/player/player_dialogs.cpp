@@ -15,10 +15,43 @@
 #include <QChar>
 #include <QInputDialog>
 #include <QLineEdit>
+#include <QPointer>
 #include <libcockatrice/card/relation/card_relation.h>
 #include <libcockatrice/game/player/player_actions.h>
 #include <libcockatrice/game/player/player_logic.h>
 #include <libcockatrice/utility/string_limits.h>
+
+namespace
+{
+
+/**
+ * The selection is captured before a modal dialog and used after it. The dialog's nested event loop can destroy a
+ * selected card in the meantime (server events, zone/player teardown), so hold it through guarded pointers.
+ */
+QList<QPointer<CardState>> guardCards(const QList<CardState *> &cards)
+{
+    QList<QPointer<CardState>> guarded;
+    guarded.reserve(cards.size());
+    for (CardState *card : cards) {
+        guarded.append(card);
+    }
+    return guarded;
+}
+
+/** @return the guarded cards that survived the dialog. */
+QList<CardState *> survivingCards(const QList<QPointer<CardState>> &guarded)
+{
+    QList<CardState *> cards;
+    cards.reserve(guarded.size());
+    for (const QPointer<CardState> &card : guarded) {
+        if (!card.isNull()) {
+            cards.append(card.data());
+        }
+    }
+    return cards;
+}
+
+} // namespace
 
 PlayerDialogs::PlayerDialogs(PlayerGraphicsItem *_player, PlayerActions *_playerActions)
     : QObject(_player), player(_player), playerActions(_playerActions)
@@ -281,7 +314,7 @@ void PlayerDialogs::onMoveCardXCardsFromTopDialogRequested(int defaultNumberTopC
 void PlayerDialogs::onSetPTDialogRequested(const QString &oldPT)
 {
     bool ok;
-    auto cards = player->getGameScene()->selectedCardStates();
+    auto cards = guardCards(player->getGameScene()->selectedCardStates());
     emit requestDialogSemaphore(true);
     QPointer<PlayerDialogs> self(this);
     QString pt = getTextWithMax(dialogParent(), tr("Change power/toughness"), tr("Change stats to:"), QLineEdit::Normal,
@@ -295,12 +328,12 @@ void PlayerDialogs::onSetPTDialogRequested(const QString &oldPT)
         return;
     }
 
-    playerActions->actSetPT(cards, pt);
+    playerActions->actSetPT(survivingCards(cards), pt);
 }
 
 void PlayerDialogs::onSetAnnotationDialogRequested(const QString &oldAnnotation)
 {
-    auto cards = player->getGameScene()->selectedCardStates();
+    auto cards = guardCards(player->getGameScene()->selectedCardStates());
     emit requestDialogSemaphore(true);
     AnnotationDialog *dialog = new AnnotationDialog(dialogParent());
     dialog->setOptions(QInputDialog::UsePlainTextEditForTextInput);
@@ -317,12 +350,12 @@ void PlayerDialogs::onSetAnnotationDialogRequested(const QString &oldAnnotation)
         return;
     }
     QString annotation = dialog->textValue().left(MAX_NAME_LENGTH);
-    playerActions->actSetAnnotation(cards, annotation);
+    playerActions->actSetAnnotation(survivingCards(cards), annotation);
 }
 
 void PlayerDialogs::onSetCardCounterDialogRequested(int counterId, const QString &oldValueForDlg)
 {
-    auto cards = player->getGameScene()->selectedCardStates();
+    auto cards = guardCards(player->getGameScene()->selectedCardStates());
     emit requestDialogSemaphore(true);
 
     auto &cardCounterSettings = SettingsCache::instance().cardCounters();
@@ -339,5 +372,5 @@ void PlayerDialogs::onSetCardCounterDialogRequested(int counterId, const QString
     if (!ok || player->getLogic()->clearCardsToDelete()) {
         return;
     }
-    playerActions->actSetCardCounter(cards, counterId, dialog.textValue());
+    playerActions->actSetCardCounter(survivingCards(cards), counterId, dialog.textValue());
 }
