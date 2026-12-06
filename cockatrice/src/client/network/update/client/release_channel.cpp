@@ -219,7 +219,6 @@ void StableReleaseChannel::releaseListFinished()
 
     QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
     QString myHash = QString(VERSION_COMMIT);
-    qCInfo(ReleaseChannelLog) << "Current hash=" << myHash << "update hash=" << shortHash;
 
     qCInfo(ReleaseChannelLog) << "Got reply from release server, name=" << lastRelease->getName()
                               << "date=" << lastRelease->getPublishDate() << "notes=" << lastRelease->getDescriptionUrl();
@@ -250,13 +249,12 @@ void StableReleaseChannel::tagListFinished()
     }
 
     lastRelease->setCommitHash(resultMap["sha"].toString());
-    qCInfo(ReleaseChannelLog) << "Got reply from GitHub API, commit=" << lastRelease->getCommitHash();
 
-    QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
-    QString myHash = QString(VERSION_COMMIT);
+    const QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
+    const QString myHash = QString(VERSION_COMMIT);
     qCInfo(ReleaseChannelLog) << "Current hash=" << myHash << "update hash=" << shortHash;
     const bool needToUpdate = (QString::compare(shortHash, myHash, Qt::CaseInsensitive) != 0);
-
+    
     emit finishedCheck(needToUpdate, lastRelease->isCompatibleVersionFound(), lastRelease);
 }
 
@@ -357,6 +355,7 @@ void BetaReleaseChannel::tagListFinished()
 
     const QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
     const QString myHash = QString(VERSION_COMMIT);
+    qCInfo(ReleaseChannelLog) << "Current hash=" << myHash << "update hash=" << shortHash;
     const bool needToUpdate = (QString::compare(shortHash, myHash, Qt::CaseInsensitive) != 0);
 
     emit finishedCheck(needToUpdate, lastRelease->isCompatibleVersionFound(), lastRelease);
@@ -364,29 +363,5 @@ void BetaReleaseChannel::tagListFinished()
 
 void BetaReleaseChannel::fileListFinished()
 {
-    auto *reply = static_cast<QNetworkReply *>(sender());
-    QJsonParseError parseError{};
-    QJsonDocument jsonResponse = QJsonDocument::fromJson(reply->readAll(), &parseError);
-    reply->deleteLater();
-    if (parseError.error != QJsonParseError::NoError) {
-        qCWarning(ReleaseChannelLog) << "No reply received from the file update server.";
-        emit error(tr("No reply received from the file update server."));
-        return;
-    }
-
-    QVariantList resultList = jsonResponse.toVariant().toList();
-    QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
-    QString myHash = QString(VERSION_COMMIT);
-    qCInfo(ReleaseChannelLog) << "Current hash=" << myHash << "update hash=" << shortHash;
-
-    bool needToUpdate = (QString::compare(shortHash, myHash, Qt::CaseInsensitive) != 0);
-    bool compatibleVersion = false;
-
-    QString downloadUrl = findBestDownloadUrl(resultList);
-    if (!downloadUrl.isEmpty()) {
-        compatibleVersion = true;
-        lastRelease->setDownloadUrl(downloadUrl);
-    }
-
-    emit finishedCheck(needToUpdate, compatibleVersion, lastRelease);
+    // Asset metadata for beta is handled directly from the release response
 }
