@@ -198,8 +198,8 @@ void StableReleaseChannel::releaseListFinished()
     QVariantMap resultMap = jsonResponse.toVariant().toMap();
     if (!(resultMap.contains("assets") && resultMap.contains("name") && resultMap.contains("tag_name") &&
           resultMap.contains("published_at") && resultMap.contains("html_url"))) {
-        qCWarning(ReleaseChannelLog) << "Invalid received from the GitHub API: " << resultMap;
-        emit error(tr("Invalid reply received from the GitHub API."));
+        qCWarning(ReleaseChannelLog) << "Invalid response received from the GitHub API: " << resultMap;
+        emit error(tr("Invalid response received from the GitHub API."));
         return;
     }
 
@@ -242,8 +242,8 @@ void StableReleaseChannel::tagListFinished()
     QVariantMap resultMap = jsonResponse.toVariant().toMap();
 
     if (!resultMap.contains("sha")) {
-        qCWarning(ReleaseChannelLog) << "Invalid reply received from the GitHub API.";
-        emit error(tr("Invalid reply received from the GitHub API."));
+        qCWarning(ReleaseChannelLog) << "Invalid response received from the GitHub API.";
+        emit error(tr("Invalid response received from the GitHub API."));
         return;
     }
 
@@ -307,8 +307,8 @@ void BetaReleaseChannel::releaseListFinished()
     // Make sure resultMap has all elements we'll need
     if (!(resultMap.contains("assets") && resultMap.contains("name") && resultMap.contains("tag_name") &&
           resultMap.contains("published_at") && resultMap.contains("html_url"))) {
-        qCWarning(ReleaseChannelLog) << "Invalid received from the GitHub API: " << resultMap;
-        emit error(tr("Invalid reply received from the GitHub API."));
+        qCWarning(ReleaseChannelLog) << "Invalid response received from the GitHub API: " << resultMap;
+        emit error(tr("Invalid response received from the GitHub API."));
         return;
     }
 
@@ -351,8 +351,8 @@ void BetaReleaseChannel::tagListFinished()
     QVariantMap resultMap = jsonResponse.toVariant().toMap();
 
     if (!resultMap.contains("sha")) {
-        qCWarning(ReleaseChannelLog) << "Invalid reply received from the GitHub API.";
-        emit error(tr("Invalid reply received from the GitHub API."));
+        qCWarning(ReleaseChannelLog) << "Invalid response received from the GitHub API.";
+        emit error(tr("Invalid response received from the GitHub API."));
         return;
     }
 
