@@ -190,7 +190,8 @@ void MainWindow::statusChanged(ClientStatus _status)
     connectionController->refreshWindowTitle();
     switch (_status) {
         case StatusDisconnected:
-            tabSupervisor->stop();
+            // Teardown is owned by ConnectionController::tabSupervisorStopRequested;
+            // a status flap during a retry run must not destroy the tabs.
             aSinglePlayer->setEnabled(true);
             aConnect->setEnabled(true);
             aRegister->setEnabled(true);
