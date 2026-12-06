@@ -14,11 +14,7 @@
 #include <libcockatrice/network/server/local/local_server.h>
 #include <libcockatrice/network/server/local/local_server_interface.h>
 #include <libcockatrice/protocol/pb/commands.pb.h>
-#include <libcockatrice/rng/rng_abstract.h>
 #include <memory>
-
-// The server library refers to this global; the real applications define it in main.cpp.
-RNG_Abstract *rng = nullptr;
 
 namespace
 {

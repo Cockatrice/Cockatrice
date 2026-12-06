@@ -17,6 +17,4 @@ public:
     [[nodiscard]] double testRandom(const QList<int> &numbers) const;
 };
 
-extern RNG_Abstract *rng;
-
 #endif

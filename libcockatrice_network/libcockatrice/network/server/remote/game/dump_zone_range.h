@@ -15,8 +15,7 @@
  * exceeds the zone and off the back when @c numberCards is -1.
  *
  * Kept in its own translation unit so it can be exercised without the rest of
- * server_abstract_player.cpp, which refers to the RNG global that only the servatrice
- * binary defines.
+ * server_abstract_player.cpp, which pulls in the whole game state machine.
  *
  * @param cardCount number of cards the zone actually holds
  * @param numberCards the requested count, -1 for the whole zone

@@ -10,10 +10,12 @@
 #include <QMutexLocker>
 #include <QObject>
 #include <QReadWriteLock>
+#include <QScopedPointer>
 #include <QString>
 #include <QtGlobal>
 #include <qtmetamacros.h>
 
+class RNG_Abstract;
 class Server_DatabaseInterface;
 class Server_Room;
 class Server_ProtocolHandler;
@@ -57,7 +59,7 @@ private slots:
 public:
     mutable QReadWriteLock clientsLock, roomsLock; // locking order: roomsLock before clientsLock
     explicit Server(QObject *parent = nullptr);
-    ~Server() override = default;
+    ~Server() override;
     AuthenticationResult loginUser(Server_ProtocolHandler *session,
                                    QString &name,
                                    const QString &password,
@@ -227,6 +229,10 @@ public:
     }
 
     Server_DatabaseInterface *getDatabaseInterface() const;
+    /** @brief The random source every game on this server draws from. */
+    RNG_Abstract &getRng() const;
+    /** @brief Replace the random source, e.g. with a seeded or scripted one. Takes ownership. */
+    void setRng(RNG_Abstract *_rng);
     int getNextLocalGameId()
     {
         QMutexLocker locker(&nextLocalGameIdMutex);
@@ -264,6 +270,7 @@ private:
     mutable QReadWriteLock persistentPlayersLock;
     int nextLocalGameId, tcpUserCount, webSocketUserCount;
     QMutex nextLocalGameIdMutex;
+    QScopedPointer<RNG_Abstract> rng;
 
 protected slots:
     void externalUserJoined(const ServerInfo_User &userInfo);

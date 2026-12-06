@@ -25,10 +25,7 @@
 #include <libcockatrice/protocol/pb/serverinfo_room_channel.pb.h>
 #include <libcockatrice/protocol/pb/serverinfo_user.pb.h>
 #include <libcockatrice/protocol/pb/session_commands.pb.h>
-#include <libcockatrice/rng/rng_abstract.h>
 #include <string>
-
-RNG_Abstract *rng = nullptr; // referenced by the server_remote library
 
 namespace
 {

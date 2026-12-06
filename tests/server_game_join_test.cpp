@@ -14,11 +14,8 @@
 #include <QString>
 #include <gtest/gtest.h>
 #include <libcockatrice/protocol/pb/serverinfo_user.pb.h>
-#include <libcockatrice/rng/rng_abstract.h>
 #include <libcockatrice/utility/game_role_info.h>
 #include <string>
-
-RNG_Abstract *rng = nullptr; // referenced by the server_remote library
 
 namespace
 {
