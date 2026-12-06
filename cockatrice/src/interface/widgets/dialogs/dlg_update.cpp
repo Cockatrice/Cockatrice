@@ -374,9 +374,13 @@ void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompa
                            "the new version from the releases page instead."));
     }
     // Recenter the window when a new version is found instead expanding to the bottom unasymetrically
-    const QPoint oldCenter = frameGeometry().center();
+    // Preserve center position when opening a known release through the glyph
+    const bool wasVisible = isVisible();
+    const QPoint oldCenter = wasVisible ? frameGeometry().center() : QPoint();
     fitToContent();
-    move(pos() + oldCenter - frameGeometry().center());
+    if (wasVisible) {
+        move(pos() + oldCenter - frameGeometry().center());
+    }
 }
 
 void DlgUpdate::startDownload()
