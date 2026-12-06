@@ -216,9 +216,6 @@ void StableReleaseChannel::releaseListFinished()
         lastRelease->setDownloadUrl(downloadUrl);
     }
 
-    QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
-    QString myHash = QString(VERSION_COMMIT);
-
     qCInfo(ReleaseChannelLog) << "New release found: " << lastRelease->getName()
                               << ", published: " << lastRelease->getPublishDate()
                               << ", notes: " << lastRelease->getDescriptionUrl();
@@ -292,8 +289,14 @@ void BetaReleaseChannel::releaseListFinished()
      * This can be either a pre-release or a release depending on timing - both are acceptable.
      * Only published, non-draft releases are included in unauthenticated API requests.
      */
+    if (array.isEmpty()) {
+        qCWarning(ReleaseChannelLog) << "No reply received from the GitHub API: " << QString(jsonData);
+        emit error(tr("No reply received from the GitHub API."));
+        return;
+    }
+
     QVariantMap resultMap = array.at(0).toObject().toVariantMap();
-    if (array.empty() || resultMap.empty()) {
+    if (resultMap.empty()) {
         qCWarning(ReleaseChannelLog) << "No reply received from the GitHub API: " << QString(jsonData);
         emit error(tr("No reply received from the GitHub API."));
         return;
