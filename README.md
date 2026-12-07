@@ -137,7 +137,7 @@ make
 ```
 
 You can then
- - Create a Cockatrice installation inside the `release` folder:
+ - Create a Cockatrice installation (into `release` on macOS, `rundir/<build type>` on Windows, or `/usr/local` on Linux):
     ```bash
     make install
     ```
