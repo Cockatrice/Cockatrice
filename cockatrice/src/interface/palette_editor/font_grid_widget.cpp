@@ -3,13 +3,16 @@
 #include "../theme_manager.h"
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QFont>
 #include <QFontComboBox>
+#include <QFontDatabase>
 #include <QGridLayout>
 #include <QLabel>
 #include <QMetaEnum>
 #include <QSpinBox>
+#include <QStackedWidget>
 #include <QtGlobal>
 
 static constexpr int FALLBACK_FONT_SIZE = 10;
@@ -48,6 +51,7 @@ FontGridWidget::FontGridWidget(QWidget *parent) : QWidget(parent)
     grid->setColumnStretch(3, 0);
 
     QMetaEnum fontEnum = QMetaEnum::fromType<AppFont::Role>();
+    const QStringList allFamilies = QFontDatabase::families();
     for (int i = 0; i < fontEnum.keyCount(); ++i) {
         auto role = static_cast<AppFont::Role>(fontEnum.value(i));
 
@@ -55,12 +59,32 @@ FontGridWidget::FontGridWidget(QWidget *parent) : QWidget(parent)
         grid->addWidget(label, i, 0);
 
         auto *familyCombo = new QFontComboBox(this);
-        grid->addWidget(familyCombo, i, 1);
+        // QFontComboBox filters private families out of its model, so the macOS
+        // system font cannot be picked there. The plain combo lists every
+        // family QFontDatabase knows about and takes over when the checkbox is
+        // checked; both live in a stack so switching keeps the same slot.
+        auto *allFamiliesCombo = new QComboBox(this);
+        allFamiliesCombo->addItems(allFamilies);
+        auto *familyStack = new QStackedWidget(this);
+        familyStack->addWidget(familyCombo);
+        familyStack->addWidget(allFamiliesCombo);
+        grid->addWidget(familyStack, i, 1);
+
         connect(familyCombo, &QFontComboBox::currentFontChanged, this, [this] { emit fontsChanged(); });
+        connect(allFamiliesCombo, &QComboBox::currentTextChanged, this, [this] { emit fontsChanged(); });
         // Only an explicit choice overrides the resolved family. setCurrentFont
         // also reports its fallback family when the requested one is missing
         // from the combo, which is not an edit.
-        connect(familyCombo, &QComboBox::activated, this, [this, role] { fontRows[role].familyPicked = true; });
+        connect(familyCombo, &QComboBox::activated, this, [this, role, familyCombo](int) {
+            auto &row = fontRows[role];
+            row.familyPicked = true;
+            row.pickedFamily = familyCombo->currentFont().family();
+        });
+        connect(allFamiliesCombo, &QComboBox::activated, this, [this, role, allFamiliesCombo](int) {
+            auto &row = fontRows[role];
+            row.familyPicked = true;
+            row.pickedFamily = allFamiliesCombo->currentText();
+        });
 
         if (role == AppFont::CardText) {
             auto *minSpin = new QSpinBox(this);
@@ -87,10 +111,13 @@ FontGridWidget::FontGridWidget(QWidget *parent) : QWidget(parent)
 
             fontRows[role] = FontRow{.label = label,
                                      .familyCombo = familyCombo,
+                                     .allFamiliesCombo = allFamiliesCombo,
+                                     .familyStack = familyStack,
                                      .sizeSpin = maxSpin,
                                      .minSpin = minSpin,
                                      .resolvedFont = QFont(),
-                                     .familyPicked = false};
+                                     .familyPicked = false,
+                                     .pickedFamily = QString()};
             continue;
         }
 
@@ -103,11 +130,18 @@ FontGridWidget::FontGridWidget(QWidget *parent) : QWidget(parent)
 
         fontRows[role] = FontRow{.label = label,
                                  .familyCombo = familyCombo,
+                                 .allFamiliesCombo = allFamiliesCombo,
+                                 .familyStack = familyStack,
                                  .sizeSpin = sizeSpin,
                                  .minSpin = nullptr,
                                  .resolvedFont = QFont(),
-                                 .familyPicked = false};
+                                 .familyPicked = false,
+                                 .pickedFamily = QString()};
     }
+
+    showPrivateFontsCheckBox = new QCheckBox(this);
+    grid->addWidget(showPrivateFontsCheckBox, fontEnum.keyCount(), 0, 1, 4);
+    connect(showPrivateFontsCheckBox, &QCheckBox::toggled, this, &FontGridWidget::setShowPrivateFonts);
 
     retranslateUi();
 }
@@ -133,7 +167,9 @@ void FontGridWidget::loadFonts(const FontConfig &cfg)
         // the first public family instead; that fallback must not be saved.
         row.resolvedFont = font;
         row.familyPicked = false;
+        row.pickedFamily.clear();
         row.familyCombo->setCurrentFont(font);
+        row.allFamiliesCombo->setCurrentIndex(row.allFamiliesCombo->findText(font.family()));
 
         if (role == AppFont::CardText && row.minSpin != nullptr) {
             // A previous load may have narrowed the linked bounds (min 20 pulls
@@ -179,8 +215,7 @@ FontConfig FontGridWidget::currentFontConfig() const
         // Keep the resolved family unless the user picked one, so the combo's
         // fallback for a family it cannot show (macOS's private system font, or
         // a theme font that is not installed) never replaces the real one.
-        const QFont familySource = row.familyPicked ? row.familyCombo->currentFont() : row.resolvedFont;
-        QFont font(familySource.family());
+        QFont font(activeFamily(row));
         font.setPointSize(row.sizeSpin->value());
         cfg.fonts[role] = font;
 
@@ -190,6 +225,31 @@ FontConfig FontGridWidget::currentFontConfig() const
         }
     }
     return cfg;
+}
+
+QString FontGridWidget::activeFamily(const FontRow &row) const
+{
+    return row.familyPicked ? row.pickedFamily : row.resolvedFont.family();
+}
+
+void FontGridWidget::setShowPrivateFonts(bool show)
+{
+    // Switching the visible selector is a display change, not an edit, so keep
+    // fontsChanged silent and the picked state untouched.
+    blockSignals(true);
+    for (auto &row : fontRows) {
+        const QString family = activeFamily(row);
+        if (show) {
+            row.familyStack->setCurrentWidget(row.allFamiliesCombo);
+            row.allFamiliesCombo->setCurrentIndex(row.allFamiliesCombo->findText(family));
+            row.label->setBuddy(row.allFamiliesCombo);
+        } else {
+            row.familyStack->setCurrentWidget(row.familyCombo);
+            row.familyCombo->setCurrentFont(QFont(family));
+            row.label->setBuddy(row.familyCombo);
+        }
+    }
+    blockSignals(false);
 }
 
 void FontGridWidget::retranslateUi()
@@ -203,6 +263,8 @@ void FontGridWidget::retranslateUi()
         row.label->setToolTip(tr(APP_FONT_DESCRIPTIONS.value(role, "")));
         row.familyCombo->setToolTip(tr(APP_FONT_DESCRIPTIONS.value(role, "")));
         row.familyCombo->setAccessibleName(roleDisplayName(role));
+        row.allFamiliesCombo->setToolTip(tr(APP_FONT_DESCRIPTIONS.value(role, "")));
+        row.allFamiliesCombo->setAccessibleName(roleDisplayName(role));
         if (role == AppFont::CardText && row.minSpin != nullptr) {
             row.minSpin->setToolTip(tr("Minimum card text size"));
             row.minSpin->setAccessibleName(tr("Minimum card text size"));
@@ -216,4 +278,9 @@ void FontGridWidget::retranslateUi()
         row.sizeSpin->setAccessibleName(tr("Point size for %1").arg(roleDisplayName(role)));
         row.sizeSpin->setSuffix(tr(" pt"));
     }
+
+    showPrivateFontsCheckBox->setText(tr("Show private fonts"));
+    showPrivateFontsCheckBox->setToolTip(
+        tr("List font families that Qt normally hides, such as the macOS system font"));
+    showPrivateFontsCheckBox->setAccessibleName(tr("Show private fonts"));
 }
