@@ -75,8 +75,8 @@ CounterState *EssencePoolItem::stateFor(QChar code) const
 
 QChar EssencePoolItem::codeAt(const QPointF &position) const
 {
-    const qreal x = position.x() - Padding;
-    const qreal y = position.y() - HeaderHeight;
+    const qreal x = position.x() * 2 - Padding;
+    const qreal y = position.y() * 2 - HeaderHeight;
     if (x < 0 || y < 0 || x >= Columns * CellWidth || y >= 4 * CellHeight) {
         return QChar();
     }
@@ -90,17 +90,19 @@ QChar EssencePoolItem::codeAt(const QPointF &position) const
 void EssencePoolItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
     painter->save();
+    // Keep drawing and hit testing in the original design coordinates.
+    painter->scale(0.5, 0.5);
     painter->setRenderHint(QPainter::Antialiasing, true);
     painter->setPen(QPen(QColor(118, 125, 158), 1));
     painter->setBrush(QColor(16, 19, 31, 232));
-    painter->drawRoundedRect(boundingRect().adjusted(0.5, 0.5, -0.5, -0.5), 7, 7);
+    painter->drawRoundedRect(QRectF(0, 0, Width * 2, Height * 2).adjusted(0.5, 0.5, -0.5, -0.5), 7, 7);
 
     QFont titleFont = painter->font();
     titleFont.setBold(true);
     titleFont.setPixelSize(15);
     painter->setFont(titleFont);
     painter->setPen(QColor(236, 238, 248));
-    painter->drawText(QRectF(8, 3, Width - 16, 24), Qt::AlignCenter, tr("ESSENCE POOL"));
+    painter->drawText(QRectF(8, 3, Width * 2 - 16, 24), Qt::AlignCenter, tr("ESSENCE POOL"));
 
     QFont countFont = painter->font();
     countFont.setBold(true);

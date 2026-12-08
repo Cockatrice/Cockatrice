@@ -10,6 +10,8 @@
         <file>resources/piles/limbo.svg</file>
         <file>resources/piles/refuge.svg</file>
         <file>resources/piles/oblivion.svg</file>
+        <file>resources/piles/graveyard.svg</file>
+        <file>resources/piles/banishment.svg</file>
 
         <file>resources/icons/arrow_down.svg</file>
         <file>resources/icons/arrow_history.svg</file>

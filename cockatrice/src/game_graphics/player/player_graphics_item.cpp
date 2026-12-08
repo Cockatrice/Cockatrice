@@ -53,10 +53,8 @@
 
 namespace
 {
-// Reserve a third, compact column for the synchronized 4x4 Essence pool.
-// This keeps the 16 resource balances visible without obscuring the table.
-constexpr qreal EXTRA_PILE_COLUMN_WIDTH =
-    CardDimensions::HEIGHT_F + 24 + EssencePoolItem::Width + 16;
+// The compact pool and three public piles share one column beside the deck.
+constexpr qreal EXTRA_PILE_COLUMN_WIDTH = EssencePoolItem::Width + 16;
 } // namespace
 
 PlayerGraphicsItem::PlayerGraphicsItem(PlayerLogic *_player) : player(_player)
@@ -111,8 +109,7 @@ PlayerGraphicsItem::PlayerGraphicsItem(PlayerLogic *_player) : player(_player)
     // Board-owned renderer only. All Essence balances live in player runtime
     // CounterState and are sent/validated by the server.
     essencePool = new EssencePoolItem(player, this);
-    const qreal essenceLeft = CardDimensions::HEIGHT_F + counterAreaWidth + 15 + 8 +
-                              CardDimensions::HEIGHT_F + 14;
+    const qreal essenceLeft = CardDimensions::HEIGHT_F + counterAreaWidth + 15 + 8;
     essencePool->setPos(essenceLeft, 14);
 
     connect(player, &PlayerLogic::addViewCustomZoneActionToCustomZoneMenu, this,
@@ -163,21 +160,27 @@ void PlayerGraphicsItem::initializeZones()
     handCounter->setPos(base + QPointF(0, h + 10));
     qreal h2 = handCounter->boundingRect().height();
 
-    graveyardZoneGraphicsItem = new PileZone(player->getGraveZone(), this);
+    graveyardZoneGraphicsItem = new PileZone(player->getGraveZone(), this, tr("Graveyard"),
+                                            QStringLiteral("graveyard"));
     graveyardZoneGraphicsItem->setPos(base + QPointF(0, h + h2 + 10));
 
-    rfgZoneGraphicsItem = new PileZone(player->getRfgZone(), this);
+    rfgZoneGraphicsItem = new PileZone(player->getRfgZone(), this, tr("Banishment"),
+                                      QStringLiteral("banishment"));
     rfgZoneGraphicsItem->setPos(base + QPointF(0, 2 * h + h2 + 10));
 
     // Three public piles in a second column, beside the legacy piles.
-    const qreal extraPileX = CardDimensions::HEIGHT_F + counterAreaWidth + 15 + 8;
+    // PileZone rotates around its portrait center: compensate so its visible
+    // landscape rectangle fits the column, just as the deck does.
+    const qreal rotationOffset = (CardDimensions::HEIGHT_F - CardDimensions::WIDTH_F) / 2;
+    const qreal extraPileX = CardDimensions::HEIGHT_F + counterAreaWidth + 15 + 8 + rotationOffset;
+    const qreal extraPileY = 14 + EssencePoolItem::Height + 10 - rotationOffset;
     limboZoneGraphicsItem = new PileZone(player->getLimboZone(), this, tr("Limbo"), QStringLiteral("limbo"));
-    limboZoneGraphicsItem->setPos(QPointF(extraPileX, base.y()));
+    limboZoneGraphicsItem->setPos(QPointF(extraPileX, extraPileY));
     refugeZoneGraphicsItem = new PileZone(player->getRefugeZone(), this, tr("Refuge"), QStringLiteral("refuge"));
-    refugeZoneGraphicsItem->setPos(QPointF(extraPileX, base.y() + h + h2 + 10));
+    refugeZoneGraphicsItem->setPos(QPointF(extraPileX, extraPileY + h));
     oblivionZoneGraphicsItem = new PileZone(player->getOblivionZone(), this, tr("Oblivion"),
                                            QStringLiteral("oblivion"));
-    oblivionZoneGraphicsItem->setPos(QPointF(extraPileX, base.y() + 2 * h + h2 + 10));
+    oblivionZoneGraphicsItem->setPos(QPointF(extraPileX, extraPileY + 2 * h));
 
     tableZoneGraphicsItem = new TableZone(player->getTableZone(), mirrored, this);
     connect(this, &PlayerGraphicsItem::mirroredChanged, tableZoneGraphicsItem, &TableZone::setMirrored);

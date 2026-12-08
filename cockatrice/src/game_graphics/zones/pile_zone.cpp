@@ -88,7 +88,25 @@ QPainterPath PileZone::shape() const
 
 void PileZone::paint(QPainter *painter, const QStyleOptionGraphicsItem * /*option*/, QWidget * /*widget*/)
 {
+    painter->save();
+    if (!customIconAsset.isEmpty()) {
+        painter->setBrush(QColor(30, 33, 44));
+        painter->setPen(QPen(QColor(130, 136, 158), 1));
+    }
     painter->drawPath(shape());
+    painter->restore();
+
+    if (cardItems().isEmpty() && !customIconPixmap.isNull()) {
+        painter->save();
+        painter->setClipPath(shape());
+        painter->translate(CardDimensions::WIDTH_HALF_F, CardDimensions::HEIGHT_HALF_F);
+        painter->rotate(-90);
+        const QSizeF size = customIconPixmap.size().scaled(QSize(CardDimensions::HEIGHT - 4,
+                                                               CardDimensions::WIDTH - 4), Qt::KeepAspectRatio);
+        const QRectF target(-size.width() / 2, -size.height() / 2, size.width(), size.height());
+        painter->drawPixmap(target, customIconPixmap, customIconPixmap.rect());
+        painter->restore();
+    }
 
     if (!cardItems().isEmpty()) {
         cardItems().at(0)->paintPicture(painter, cardItems().at(0)->getTranslatedSize(painter), 90);
@@ -98,7 +116,9 @@ void PileZone::paint(QPainter *painter, const QStyleOptionGraphicsItem * /*optio
     painter->translate(CardDimensions::WIDTH_HALF_F, CardDimensions::HEIGHT_HALF_F);
     painter->rotate(-90);
     painter->translate(-CardDimensions::WIDTH_HALF_F, -CardDimensions::HEIGHT_HALF_F);
-    paintNumberEllipse(cardItems().size(), 28, Qt::white, -1, -1, painter);
+    if (customDisplayName.isEmpty()) {
+        paintNumberEllipse(cardItems().size(), 28, Qt::white, -1, -1, painter);
+    }
     painter->restore();
 
     if (!customDisplayName.isEmpty()) {
@@ -109,16 +129,27 @@ void PileZone::paint(QPainter *painter, const QStyleOptionGraphicsItem * /*optio
         painter->translate(-CardDimensions::HEIGHT_HALF_F, -CardDimensions::WIDTH_HALF_F);
 
         const qreal labelWidth = CardDimensions::HEIGHT_F;
-        painter->fillRect(QRectF(2, 2, labelWidth - 4, 29), QColor(16, 18, 28, 220));
+        // Keep the count in a corner so an empty pile's artwork remains visible.
+        const QRectF countRect(labelWidth - 26, CardDimensions::WIDTH_F - 26, 22, 22);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(Qt::white);
+        painter->drawEllipse(countRect);
+        QFont countFont = painter->font();
+        countFont.setPixelSize(14);
+        countFont.setBold(true);
+        painter->setFont(countFont);
+        painter->setPen(Qt::black);
+        painter->drawText(countRect, Qt::AlignCenter, QString::number(cardItems().size()));
+        painter->fillRect(QRectF(2, 2, labelWidth - 4, 15), QColor(16, 18, 28, 220));
         if (!customIconPixmap.isNull()) {
-            painter->drawPixmap(QRect(7, 6, 21, 21), customIconPixmap);
+            painter->drawPixmap(QRect(4, 4, 11, 11), customIconPixmap);
         }
         QFont font = painter->font();
-        font.setPixelSize(12);
+        font.setPixelSize(8);
         font.setBold(true);
         painter->setFont(font);
         painter->setPen(Qt::white);
-        painter->drawText(QRectF(31, 3, labelWidth - 34, 26), Qt::AlignLeft | Qt::AlignVCenter,
+        painter->drawText(QRectF(18, 2, labelWidth - 21, 15), Qt::AlignLeft | Qt::AlignVCenter,
                           customDisplayName.toUpper());
         painter->restore();
     }
