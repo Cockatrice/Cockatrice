@@ -39,12 +39,12 @@ The highest-value missing feature is the authoring-to-card-catalogue pipeline. T
 
 1. **XML root documentation — fixed.** README now states that Continuumatrice XML v4 uses the continuumatrice_carddatabase root and that legacy cockatrice_carddatabase v4 remains accepted.
 2. **Essence comment — fixed.** The server setup comment now agrees with the helper's canonical order: M,S,O,G,E,A,Q,C,J,B,R,L,V,T,D,N. D is canonical; P is a legacy input alias.
-3. **Commander/EDHRec UI — fixed.** Removed the card-browser Commander detection and EDHRec actions, their deck-editor signal chain, and the top-level EDHRec tab action.
-4. **Runtime verification — pending.** Source review confirms the custom piles and Essence use the existing server-owned zone/counter protocol. C++ style passes; a Continuum-Servatrice Debian job compiled and linked, then failed in the package-rename step with “could not find package.” Desktop build/tests and CodeQL remain in progress. No fresh live local/dedicated-server match has been run, so replay/reconnect parity is not verified.
+3. **Commander/EDHRec UI — fixed.** Removed the card-browser Commander detection and EDHRec actions, their deck-editor signal chain, the home-screen EDHRec button, and the top-level EDHRec tab action. The first desktop CI run caught the stale `HomeWidget` connection; it was removed with the unused member in commit `851f231`.
+4. **Runtime verification — pending.** Source review confirms the custom piles and Essence use the existing server-owned zone/counter protocol. C++ style passed on the prior commit. The desktop build and CodeQL run failed because of the stale EDHRec home-screen connection, now fixed in `851f231`; the Servatrice Debian job compiled and linked but failed in the package-rename step with “could not find package,” and its test step was skipped. No CI status has appeared yet for the fix commit. No fresh live local/dedicated-server match has been run, so replay/reconnect parity is not verified.
 
 ## Manual smoke checklist
 
-Source-level compatibility fixes are complete. The following runtime checks are still pending; no local desktop match was run during this pass.
+Source-level fixes are in the PR, including the EDHRec home-screen build fix. CI must be rerun/confirmed and the following runtime checks remain pending; no local desktop match was run during this pass.
 
 - [ ] Launch Continuumatrice beside Cockatrice and verify separate process identity, profile paths, settings, and URL handler.
 - [ ] Load a native Continuumatrice XML v4 set and a legacy Cockatrice XML v4 set; verify card lookup and matching custom images.
