@@ -15,6 +15,7 @@
 #include <QColor>
 #include <QCursor>
 #include <QFlags>
+#include <QFont>
 #include <QGraphicsItem>
 #include <QGraphicsScene>
 #include <QGraphicsSceneMouseEvent>
@@ -26,6 +27,7 @@
 #include <QRectF>
 #include <QSharedPointer>
 #include <QSizeF>
+#include <QStringList>
 #include <QTransform>
 #include <QVariant>
 #include <QtGlobal>
@@ -143,23 +145,49 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
     QSizeF translatedSize = getTranslatedSize(painter);
     qreal scaleFactor = translatedSize.width() / boundingRect().width();
 
-    if (!state->getPT().isEmpty()) {
-        painter->save();
-        transformPainter(painter, translatedSize, tapAngle);
-
-        if (!getFaceDown() && state->getPT() == state->getCardInfo().getPowTough()) {
-            painter->setPen(Qt::white);
-        } else {
-            painter->setPen(QColor(255, 150, 0)); // dark orange
+    if (!getFaceDown() && !state->getPT().isEmpty()) {
+        QStringList values = state->getPT().split(QLatin1Char('/'));
+        if (values.size() == 2) {
+            values.insert(1, QStringLiteral("0"));
         }
+        if (values.size() == 3) {
+            painter->save();
+            transformPainter(painter, translatedSize, tapAngle);
+            // Cover the fixed numbers baked into card art with the live match values.
+            const qreal rowHeight = 8 * scaleFactor;
+            const QRectF panel(translatedSize.width() - 32 * scaleFactor,
+                               translatedSize.height() - 41 * scaleFactor, 30 * scaleFactor, 26 * scaleFactor);
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            painter->setPen(QPen(QColor(190, 190, 190), scaleFactor));
+            painter->setBrush(QColor(5, 7, 10));
+            painter->drawRoundedRect(panel, 3 * scaleFactor, 3 * scaleFactor);
 
-        painter->setBackground(Qt::black);
-        painter->setBackgroundMode(Qt::OpaqueMode);
+            QFont statFont = painter->font();
+            statFont.setPixelSize(qMax(5, qRound(7 * scaleFactor)));
+            statFont.setStretch(QFont::Condensed);
+            painter->setFont(statFont);
 
-        painter->drawText(QRectF(4 * scaleFactor, 4 * scaleFactor, translatedSize.width() - 10 * scaleFactor,
-                                 translatedSize.height() - 8 * scaleFactor),
-                          Qt::AlignRight | Qt::AlignBottom, state->getPT());
-        painter->restore();
+            const bool damaged = state->getHpDamaged();
+            const QStringList labels{tr("Armor"), tr("Attack"), tr("HP")};
+            auto displayValue = [](const QString &value) {
+                return value == QLatin1String("?") ? QStringLiteral("—") : value;
+            };
+            const QStringList orderedValues{displayValue(values.at(1)), displayValue(values.at(0)),
+                                            displayValue(values.at(2))};
+            for (int row = 0; row < 3; ++row) {
+                const qreal y = panel.top() + 1 * scaleFactor + row * rowHeight;
+                const QRectF labelRect(panel.left() + 2 * scaleFactor, y, 19 * scaleFactor, rowHeight);
+                const QRectF valueRect(panel.left() + 21 * scaleFactor, y, 7 * scaleFactor, rowHeight);
+                if (row == 2 && damaged) {
+                    painter->fillRect(QRectF(panel.left() + 2 * scaleFactor, y,
+                                             panel.width() - 4 * scaleFactor, rowHeight), QColor(85, 0, 0));
+                }
+                painter->setPen(row == 2 && damaged ? QColor(255, 75, 75) : Qt::white);
+                painter->drawText(labelRect, Qt::AlignLeft | Qt::AlignVCenter, labels.at(row));
+                painter->drawText(valueRect, Qt::AlignRight | Qt::AlignVCenter, orderedValues.at(row));
+            }
+            painter->restore();
+        }
     }
 
     if (!state->getAnnotation().isEmpty()) {

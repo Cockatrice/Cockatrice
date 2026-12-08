@@ -59,7 +59,7 @@ QVariant CardDatabaseModel::data(const QModelIndex &index, int role) const
         case CardTypeColumn:
             return card->getCardType();
         case AtkHpColumn:
-            return card->getAtkHp();
+            return card->getCombatStats();
         case ColorColumn:
             return card->getColors();
         case IdentityColumn:
@@ -93,7 +93,7 @@ QVariant CardDatabaseModel::headerData(int section, Qt::Orientation orientation,
         case CardTypeColumn:
             return QString(tr("Card type"));
         case AtkHpColumn:
-            return QString(tr("ATK/HP"));
+            return QString(tr("Attack/Armor/HP"));
         case ColorColumn:
             return QString(tr("Essence"));
         case IdentityColumn:
@@ -101,9 +101,9 @@ QVariant CardDatabaseModel::headerData(int section, Qt::Orientation orientation,
         case AttackColumn:
             return QString(tr("Attack"));
         case ArmourColumn:
-            return QString(tr("Armour"));
+            return QString(tr("Armor"));
         case HealthColumn:
-            return QString(tr("Health"));
+            return QString(tr("HP"));
         default:
             return QVariant();
     }

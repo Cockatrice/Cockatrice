@@ -393,7 +393,9 @@ private:
             case AttrColor:
                 return tr("changed %1's color to %2.").arg(name, value);
             case AttrPT:
-                return tr("set %1's power/toughness to %2.").arg(name, value);
+                return tr("set %1's attack/armor/HP to %2.").arg(name, value);
+            case AttrDamage:
+                return tr("dealt %1 damage to %2.").arg(value, name);
             case AttrAnnotation:
                 return value.isEmpty() ? tr("cleared %1's annotation.").arg(name)
                                        : tr("annotated %1: %2").arg(name, value);
@@ -417,7 +419,9 @@ private:
             case AttrColor:
                 return tr("COLOR");
             case AttrPT:
-                return tr("PT");
+                return tr("STATS");
+            case AttrDamage:
+                return tr("DAMAGE");
             case AttrAnnotation:
                 return tr("NOTE");
             case AttrDoesntUntap:

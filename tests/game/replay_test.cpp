@@ -337,7 +337,7 @@ TEST(ReplayTest, AppliesMovesAttributesAndCountersInOrder)
     CardState *moved = table->getCard(7);
     ASSERT_NE(moved, nullptr);
     EXPECT_EQ(moved->getGridPoint(), QPoint(3, TableZoneLogic::tableRowToGridY(1)));
-    EXPECT_EQ(moved->getPT(), QStringLiteral("3/3"));
+    EXPECT_EQ(moved->getPT(), QStringLiteral("3/0/3"));
     EXPECT_TRUE(moved->getTapped());
     EXPECT_EQ(moved->getCounters().value(1), 2);
 

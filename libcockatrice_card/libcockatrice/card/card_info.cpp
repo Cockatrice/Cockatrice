@@ -12,6 +12,7 @@
 #include <QRegularExpression>
 #include <QSharedPointer>
 #include <QString>
+#include <QStringList>
 #include <utility>
 
 using CardInfoPtr = QSharedPointer<CardInfo>;
@@ -369,17 +370,26 @@ QString CardInfo::getAttack() const
 }
 QString CardInfo::getArmour() const
 {
-    return hasProperty(ContinuumCardProperties::Armour) ? getProperty(ContinuumCardProperties::Armour)
-                                                        : getProperty(ContinuumCardProperties::Armor);
+    if (hasProperty(ContinuumCardProperties::Armour)) {
+        return getProperty(ContinuumCardProperties::Armour);
+    }
+    if (hasProperty(ContinuumCardProperties::Armor)) {
+        return getProperty(ContinuumCardProperties::Armor);
+    }
+    const QStringList parts = getProperty(Mtg::PowTough).split(QLatin1Char('/'));
+    return parts.size() == 3 ? parts.at(1) : QString();
 }
 QString CardInfo::getHealth() const
 {
+    if (hasProperty(ContinuumCardProperties::Hp)) {
+        return getProperty(ContinuumCardProperties::Hp);
+    }
     if (hasProperty(ContinuumCardProperties::Health)) {
         return getProperty(ContinuumCardProperties::Health);
     }
     const QString legacyStats = getProperty(Mtg::PowTough);
     const qsizetype slash = legacyStats.indexOf(QLatin1Char('/'));
-    return slash < 0 ? QString() : legacyStats.mid(slash + 1);
+    return slash < 0 ? QString() : legacyStats.mid(legacyStats.lastIndexOf(QLatin1Char('/')) + 1);
 }
 QString CardInfo::getAtkHp() const
 {
@@ -391,12 +401,32 @@ QString CardInfo::getAtkHp() const
     return (attack.isEmpty() ? QStringLiteral("?") : attack) + QLatin1Char('/') +
            (health.isEmpty() ? QStringLiteral("?") : health);
 }
+QString CardInfo::getCombatStats() const
+{
+    const QString attack = getAttack();
+    const QString armour = getArmour();
+    const QString health = getHealth();
+    if (attack.isEmpty() && armour.isEmpty() && health.isEmpty()) {
+        return QString();
+    }
+    // The middle value is armour. Old two-value card definitions have none.
+    return (attack.isEmpty() ? QStringLiteral("?") : attack) + QLatin1Char('/') +
+           (armour.isEmpty() ? QStringLiteral("0") : armour) + QLatin1Char('/') +
+           (health.isEmpty() ? QStringLiteral("?") : health);
+}
 QString CardInfo::getPowTough() const
 {
-    // Compatibility accessor. Display terminology is always ATK/HP.
+    // Compatibility accessor for older callers. Live stats use getCombatStats().
     return getAtkHp();
 }
 void CardInfo::setPowTough(const QString &value)
 {
     setProperty(Mtg::PowTough, value);
+    const QStringList parts = value.split(QLatin1Char('/'));
+    if (parts.size() == 3) {
+        setProperty(ContinuumCardProperties::Attack, parts.at(0));
+        setProperty(ContinuumCardProperties::Armour, parts.at(1));
+        setProperty(ContinuumCardProperties::Health, parts.at(2));
+        setProperty(ContinuumCardProperties::Hp, parts.at(2));
+    }
 }

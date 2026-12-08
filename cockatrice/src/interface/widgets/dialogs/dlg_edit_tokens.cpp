@@ -59,7 +59,7 @@ DlgEditTokens::DlgEditTokens(QWidget *parent) : QDialog(parent), currentCard(nul
     colorLabel->setBuddy(colorEdit);
     connect(colorEdit, qOverload<int>(&QComboBox::currentIndexChanged), this, &DlgEditTokens::colorChanged);
 
-    ptLabel = new QLabel(tr("&P/T:"));
+    ptLabel = new QLabel(tr("&Attack / Armor / HP:"));
     ptEdit = new QLineEdit;
     ptEdit->setMaxLength(MAX_NAME_LENGTH);
     ptLabel->setBuddy(ptEdit);
@@ -152,7 +152,7 @@ void DlgEditTokens::tokenSelectionChanged(const QModelIndex &current, const QMod
         nameEdit->setText(currentCard->getName());
         const QChar cardColor = currentCard->getColorChar();
         colorEdit->setCurrentIndex(colorEdit->findData(cardColor, Qt::UserRole, Qt::MatchFixedString));
-        ptEdit->setText(currentCard->getPowTough());
+        ptEdit->setText(currentCard->getCombatStats());
         annotationEdit->setText(currentCard->getText());
     } else {
         nameEdit->setText("");

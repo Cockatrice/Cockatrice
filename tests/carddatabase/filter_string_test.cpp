@@ -108,6 +108,19 @@ QUERY(OracleSpacesAroundColon, cat, "o : meow", true)
 QUERY(OracleSpaceAfterColonNoMatch, cat, "o: woof", false)
 QUERY(TypeSpaceAfterColon, cat, "t: creature", true)
 QUERY(FieldSpaceAfterColon, cat, "pt: \"3/3\"", true)
+
+TEST_F(CardQuery, CombatStatQueriesUseNativeFields)
+{
+    auto card = CardInfo::newInstance("Armored Cat");
+    card->setProperty("attack", "4");
+    card->setProperty("armor", "2");
+    card->setProperty("hp", "7");
+    EXPECT_TRUE(FilterString("attack>=4").check(card));
+    EXPECT_TRUE(FilterString("armor=2").check(card));
+    EXPECT_TRUE(FilterString("hp>6").check(card));
+    EXPECT_TRUE(FilterString("HP=7").check(card));
+    EXPECT_FALSE(FilterString("hp<7").check(card));
+}
 QUERY(ColorSpaceAfterColon, cat, "c: g", true)
 QUERY(ColorSpaceBeforeOperator, cat, "c !g", true)
 QUERY(SetSpaceAfterColon, cat, "set: cat", true)

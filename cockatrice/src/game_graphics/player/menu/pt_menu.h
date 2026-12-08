@@ -33,6 +33,7 @@ public:
     QAction *aDecPT = nullptr;
     QAction *aSetPT = nullptr;
     QAction *aResetPT = nullptr;
+    QAction *aDamage = nullptr;
 };
 
 #endif // COCKATRICE_PT_MENU_H

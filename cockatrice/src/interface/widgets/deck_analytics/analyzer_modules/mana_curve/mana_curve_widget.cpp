@@ -111,9 +111,15 @@ void ManaCurveWidget::updateDisplay()
     } else if (config.groupBy == "subtype") {
         categoryCounts = analyzer->getManaCurveBySubtype();
         categoryCards = analyzer->getManaCurveCardsBySubtype();
-    } else if (config.groupBy == "power") {
-        categoryCounts = analyzer->getManaCurveByPower();
-        categoryCards = analyzer->getManaCurveCardsByPower();
+    } else if (config.groupBy == "attack" || config.groupBy == "power") {
+        categoryCounts = analyzer->getManaCurveByAttack();
+        categoryCards = analyzer->getManaCurveCardsByAttack();
+    } else if (config.groupBy == "armor") {
+        categoryCounts = analyzer->getManaCurveByArmor();
+        categoryCards = analyzer->getManaCurveCardsByArmor();
+    } else if (config.groupBy == "hp" || config.groupBy == "toughness") {
+        categoryCounts = analyzer->getManaCurveByHp();
+        categoryCards = analyzer->getManaCurveCardsByHp();
     } else {
         categoryCounts = analyzer->getManaCurveByType();
         categoryCards = analyzer->getManaCurveCardsByType();

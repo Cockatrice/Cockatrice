@@ -265,6 +265,7 @@ public slots:
     void actDecPT(QList<CardState *> selectedCards);
     void actFlowP(QList<CardState *> selectedCards);
     void actFlowT(QList<CardState *> selectedCards);
+    void actDamage(QList<CardState *> selectedCards, int amount);
 
     /** @brief Adjusts a player counter by a signed delta. */
     void actIncrementCounter(int counterId, int delta);

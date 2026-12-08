@@ -108,3 +108,27 @@ TEST(CardStateTest, ParsePT)
 
     EXPECT_TRUE(CardState::parsePT(QString()).isEmpty());
 }
+
+TEST(CardStateTest, HpTurnsRedAfterDamageAndClearsAfterHealing)
+{
+    CardState card(nullptr, nullptr, cardRefFor(QStringLiteral("Character")), 1);
+    card.setPT(QStringLiteral("8/2/8"));
+    EXPECT_FALSE(card.getHpDamaged());
+
+    card.setPT(QStringLiteral("8/2/10"));
+    EXPECT_FALSE(card.getHpDamaged());
+
+    card.setPT(QStringLiteral("8/2/9"));
+    EXPECT_TRUE(card.getHpDamaged());
+
+    card.setPT(QStringLiteral("8/2/10"));
+    EXPECT_FALSE(card.getHpDamaged());
+
+    card.setPT(QStringLiteral("?/5/15"));
+    EXPECT_FALSE(card.getHpDamaged());
+    card.setPT(QStringLiteral("?/5/12"));
+    EXPECT_TRUE(card.getHpDamaged());
+
+    card.resetState(false);
+    EXPECT_FALSE(card.getHpDamaged());
+}

@@ -53,8 +53,9 @@ void DeckListStatisticsAnalyzer::analyze()
         QStringList types = info->getMainCardType().split(' ');
         QStringList subtypes = info->getCardType().split('-').last().split(" ");
         QString colors = info->getColors();
-        int power = info->getPowTough().split("/").first().toInt();
-        int toughness = info->getPowTough().split("/").last().toInt();
+        int attack = info->getAttack().toInt();
+        int armor = info->getArmour().toInt();
+        int hp = info->getHealth().toInt();
 
         // For each copy of card
         // ---------------- Mana Curve ----------------
@@ -80,11 +81,13 @@ void DeckListStatisticsAnalyzer::analyze()
             manaCurveCardsByColor[c][cmc] << copiesOfName;
         }
 
-        // Power/toughness
-        manaCurveByPower[QString::number(power)][cmc] += amount;
-        manaCurveCardsByPower[QString::number(power)][cmc] << copiesOfName;
-        manaCurveByToughness[QString::number(toughness)][cmc] += amount;
-        manaCurveCardsByToughness[QString::number(toughness)][cmc] << copiesOfName;
+        // Printed combat stats
+        manaCurveByAttack[QString::number(attack)][cmc] += amount;
+        manaCurveCardsByAttack[QString::number(attack)][cmc] << copiesOfName;
+        manaCurveByArmor[QString::number(armor)][cmc] += amount;
+        manaCurveCardsByArmor[QString::number(armor)][cmc] << copiesOfName;
+        manaCurveByHp[QString::number(hp)][cmc] += amount;
+        manaCurveCardsByHp[QString::number(hp)][cmc] << copiesOfName;
 
         // ========== Category Counts ===========
         for (auto &t : types) {
@@ -203,14 +206,16 @@ void DeckListStatisticsAnalyzer::clearData()
     manaCurveByType.clear();
     manaCurveBySubtype.clear();
     manaCurveByColor.clear();
-    manaCurveByPower.clear();
-    manaCurveByToughness.clear();
+    manaCurveByAttack.clear();
+    manaCurveByArmor.clear();
+    manaCurveByHp.clear();
 
     manaCurveCardsByType.clear();
     manaCurveCardsBySubtype.clear();
     manaCurveCardsByColor.clear();
-    manaCurveCardsByPower.clear();
-    manaCurveCardsByToughness.clear();
+    manaCurveCardsByAttack.clear();
+    manaCurveCardsByArmor.clear();
+    manaCurveCardsByHp.clear();
 
     typeCount.clear();
     subtypeCount.clear();

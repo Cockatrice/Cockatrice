@@ -7,4 +7,7 @@ enum CardAttribute {
     AttrPT = 5;
     AttrAnnotation = 6;
     AttrDoesntUntap = 7;
+    // Command only: server subtracts this amount from the card's current HP
+    // and broadcasts the resulting AttrPT value for replay compatibility.
+    AttrDamage = 8;
 }

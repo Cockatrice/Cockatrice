@@ -492,13 +492,12 @@ bool FilterItem::acceptLoyalty(const CardInfoPtr &info) const
 
 bool FilterItem::acceptPowerToughness(const CardInfoPtr &info, CardFilter::Attr attr) const
 {
-    const QString powTough = info->getPowTough();
-    const qsizetype slash = powTough.indexOf("/");
-    if (slash == -1) {
+    const QString valueString = attr == CardFilter::AttrPow ? info->getAttack()
+                                : attr == CardFilter::AttrArmor ? info->getArmour()
+                                                                : info->getHealth();
+    if (valueString.isEmpty()) {
         return false;
     }
-
-    QString valueString = attr == CardFilter::AttrPow ? powTough.mid(0, slash) : powTough.mid(slash + 1);
     if (term == valueString) {
         return true;
     }
@@ -567,6 +566,7 @@ bool FilterItem::acceptCardAttr(const CardInfoPtr &info,
             return acceptRarity(info);
         case CardFilter::AttrPow:
         case CardFilter::AttrTough:
+        case CardFilter::AttrArmor:
             // intentional fallthrough
             return acceptPowerToughness(info, attr);
         case CardFilter::AttrLoyalty:

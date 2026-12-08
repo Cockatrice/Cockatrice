@@ -107,7 +107,7 @@ TEST(GameEventHandlerTest, MoveCardMovesBetweenZones)
     EXPECT_EQ(cat->getId(), 7);
     EXPECT_EQ(cat->getCardRef().name, QStringLiteral("Cat"));
     EXPECT_FALSE(cat->getFaceDown());
-    EXPECT_EQ(cat->getPT(), QStringLiteral("3/3"));
+    EXPECT_EQ(cat->getPT(), QStringLiteral("3/0/3"));
     EXPECT_EQ(cat->getGridPoint(), QPoint(0, TableZoneLogic::tableRowToGridY(0)));
 }
 
@@ -378,7 +378,7 @@ TEST(GameEventHandlerTest, CreateTokenUsesDatabasePTUnlessFaceDown)
 
     ASSERT_EQ(created.size(), 1);
     // The event carries no P/T, so the token takes the printed one.
-    EXPECT_EQ(created.first().pt(), "1/1");
+    EXPECT_EQ(created.first().pt(), "1/0/1");
     EXPECT_EQ(created.first().name(), "Kitten");
     EXPECT_EQ(created.first().x(), 2);
     EXPECT_EQ(created.first().y(), 1);

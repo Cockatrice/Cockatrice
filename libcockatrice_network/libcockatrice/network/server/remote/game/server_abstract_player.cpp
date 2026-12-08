@@ -647,6 +647,9 @@ Response::ResponseCode Server_AbstractPlayer::setCardAttrHelper(GameEventStorage
 
     QString result;
     if (cardId == -1) {
+        if (attribute == AttrDamage) {
+            return Response::RespInvalidCommand;
+        }
         QListIterator<Server_Card *> CardIterator(zone->getCards());
         while (CardIterator.hasNext()) {
             result = CardIterator.next()->setAttribute(attribute, attrValue, true);
@@ -670,7 +673,7 @@ Response::ResponseCode Server_AbstractPlayer::setCardAttrHelper(GameEventStorage
     if (cardId != -1) {
         event.set_card_id(cardId);
     }
-    event.set_attribute(attribute);
+    event.set_attribute(attribute == AttrDamage ? AttrPT : attribute);
     event.set_attr_value(result.toStdString());
     ges.enqueueGameEvent(event, targetPlayerId);
 
@@ -1340,8 +1343,18 @@ Server_AbstractPlayer::cmdSetCardAttr(const Command_SetCardAttr &cmd, ResponseCo
         return Response::RespContextError;
     }
 
-    return setCardAttrHelper(ges, playerId, nameFromStdString(cmd.zone()), cmd.card_id(), cmd.attribute(),
-                             nameFromStdString(cmd.attr_value()));
+    Server_AbstractPlayer *target = this;
+    if (cmd.has_target_player_id() && cmd.target_player_id() != playerId) {
+        if (cmd.attribute() != AttrDamage) {
+            return Response::RespContextError;
+        }
+        target = game->getPlayer(cmd.target_player_id());
+        if (!target) {
+            return Response::RespNameNotFound;
+        }
+    }
+    return target->setCardAttrHelper(ges, target->playerId, nameFromStdString(cmd.zone()), cmd.card_id(),
+                                      cmd.attribute(), nameFromStdString(cmd.attr_value()));
 }
 
 Response::ResponseCode Server_AbstractPlayer::cmdSetCardCounter(const Command_SetCardCounter &cmd,

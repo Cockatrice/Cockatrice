@@ -17,6 +17,7 @@
 #include <QAction>
 #include <QColor>
 #include <QIcon>
+#include <QInputDialog>
 #include <QMap>
 #include <QObject>
 #include <QPainter>
@@ -107,6 +108,14 @@ CardMenu::CardMenu(PlayerGraphicsItem *_player, CardItem *_card, bool _shortcuts
     aPlayFacedown = makeAction(this, [actions, sel]() { actions->actPlayFacedown(sel()); });
     aHide = makeAction(this, [actions, sel]() { actions->actHide(sel()); });
     aReduceLifeByPower = makeAction(this, [actions, sel]() { actions->actReduceLifeByPower(sel()); });
+    aDealDamage = makeAction(this, [this, actions, sel]() {
+        bool accepted = false;
+        const int amount = QInputDialog::getInt(this, tr("Deal damage"), tr("Damage to subtract from HP:"),
+                                                 1, 1, 9999, 1, &accepted);
+        if (accepted) {
+            actions->actDamage(sel(), amount);
+        }
+    });
 
     // Actions bound to the card this menu was opened for, not to the current selection
     aAttach = new QAction(this);
@@ -211,6 +220,9 @@ void CardMenu::createTableMenu(bool canModifyCard)
         addSeparator();
         addAction(aClone);
         addSeparator();
+        if (!card->getFaceDown()) {
+            addAction(aDealDamage);
+        }
         addAction(aReduceLifeByPower);
         addSeparator();
         addAction(aSelectAll);
@@ -460,8 +472,8 @@ void CardMenu::addRelatedCardActions()
         }
 
         QString relatedCardName;
-        if (relatedCard.getInfo().getPowTough().size() > 0) {
-            relatedCardName = relatedCard.getInfo().getPowTough() + " " + relatedCard.getName(); // "n/n name"
+        if (relatedCard.getInfo().getCombatStats().size() > 0) {
+            relatedCardName = relatedCard.getInfo().getCombatStats() + " " + relatedCard.getName(); // "n/n name"
         } else {
             relatedCardName = relatedCard.getName(); // "name"
         }
@@ -543,7 +555,8 @@ void CardMenu::retranslateUi()
     aUnattach->setText(tr("Unattac&h"));
     aDrawArrow->setText(tr("&Draw arrow..."));
     aSetAnnotation->setText(tr("&Set annotation..."));
-    aReduceLifeByPower->setText(tr("Reduce life by power"));
+    aReduceLifeByPower->setText(tr("Reduce life by attack"));
+    aDealDamage->setText(tr("Deal damage..."));
 
     mCardCounters->setTitle(tr("Ca&rd counters"));
 

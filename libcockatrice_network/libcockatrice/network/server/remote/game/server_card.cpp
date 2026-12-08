@@ -21,6 +21,7 @@
 
 #include "game/server_abstract_player.h"
 #include "libcockatrice/protocol/pb/card_attributes.pb.h"
+#include "libcockatrice/card/combat_stats.h"
 #include "libcockatrice/protocol/pb/serverinfo_cardcounter.pb.h"
 #include "libcockatrice/utility/card_ref.h"
 #include "server_cardzone.h"
@@ -106,6 +107,25 @@ QString Server_Card::setAttribute(CardAttribute attribute, const QString &avalue
                 event->set_attr_value(getPT().toStdString());
             }
             return getPT();
+        case AttrDamage: {
+            const qsizetype separator = avalue.indexOf(QLatin1Char('|'));
+            const QString amountText = separator < 0 ? avalue : avalue.left(separator);
+            bool amountOk = false;
+            const int amount = amountText.toInt(&amountOk);
+            bool statsOk = false;
+            const QString baseline = separator < 0 ? QString() : avalue.mid(separator + 1);
+            const QString currentStats = getPT().isEmpty() ? baseline : getPT();
+            const QString damaged = CombatStats::damaged(currentStats, amount, &statsOk);
+            if (!amountOk || amount == 0 || !statsOk) {
+                return QString();
+            }
+            setPT(damaged);
+            if (event) {
+                event->set_attribute(AttrPT);
+                event->set_attr_value(getPT().toStdString());
+            }
+            return getPT();
+        }
         case AttrAnnotation:
             setAnnotation(avalue);
             break;

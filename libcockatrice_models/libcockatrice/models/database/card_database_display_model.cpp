@@ -100,22 +100,27 @@ bool CardDatabaseDisplayModel::lessThan(const QModelIndex &left, const QModelInd
         return lessThanNumerically(leftString, rightString) < 0;
     } else if (right.column() == CardDatabaseModel::AtkHpColumn &&
                left.column() == CardDatabaseModel::AtkHpColumn) {
-        // ATK/HP sorts by Attack first, then Health, both numerically.
-        // Operate on views to avoid allocations during large database sorts.
+        // Compare Attack, then Armor, then HP numerically.
         const QStringView leftPT = leftString;
         const QStringView rightPT = rightString;
         const qsizetype leftSlash = leftPT.indexOf(u'/');
         const qsizetype rightSlash = rightPT.indexOf(u'/');
-        const bool leftIsWellFormed = leftSlash >= 0 && leftPT.indexOf(u'/', leftSlash + 1) < 0;
-        const bool rightIsWellFormed = rightSlash >= 0 && rightPT.indexOf(u'/', rightSlash + 1) < 0;
+        const qsizetype leftSecondSlash = leftPT.indexOf(u'/', leftSlash + 1);
+        const qsizetype rightSecondSlash = rightPT.indexOf(u'/', rightSlash + 1);
+        const bool leftIsWellFormed = leftSlash >= 0 && leftSecondSlash >= 0;
+        const bool rightIsWellFormed = rightSlash >= 0 && rightSecondSlash >= 0;
 
         if (leftIsWellFormed && rightIsWellFormed) {
             const int attackComparison = lessThanNumerically(leftPT.left(leftSlash), rightPT.left(rightSlash));
             if (attackComparison != 0) {
                 return attackComparison < 0;
             }
-            // Attack equal, compare Health
-            return lessThanNumerically(leftPT.mid(leftSlash + 1), rightPT.mid(rightSlash + 1)) < 0;
+            const int armorComparison = lessThanNumerically(leftPT.mid(leftSlash + 1, leftSecondSlash - leftSlash - 1),
+                                                            rightPT.mid(rightSlash + 1, rightSecondSlash - rightSlash - 1));
+            if (armorComparison != 0) {
+                return armorComparison < 0;
+            }
+            return lessThanNumerically(leftPT.mid(leftSecondSlash + 1), rightPT.mid(rightSecondSlash + 1)) < 0;
         }
     }
     return collator.compare(leftString, rightString) < 0;

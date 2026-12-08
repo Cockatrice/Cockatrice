@@ -15,6 +15,8 @@
 #include <QChar>
 #include <QInputDialog>
 #include <QLineEdit>
+#include <QMessageBox>
+#include <libcockatrice/card/combat_stats.h>
 #include <libcockatrice/card/relation/card_relation.h>
 #include <libcockatrice/game/player/player_actions.h>
 #include <libcockatrice/game/player/player_logic.h>
@@ -266,11 +268,18 @@ void PlayerDialogs::onSetPTDialogRequested(const QString &oldPT)
     bool ok;
     auto cards = player->getGameScene()->selectedCardStates();
     emit requestDialogSemaphore(true);
-    QString pt = getTextWithMax(dialogParent(), tr("Change power/toughness"), tr("Change stats to:"), QLineEdit::Normal,
+    QString pt = getTextWithMax(dialogParent(), tr("Change combat stats"), tr("Attack / Armor / HP:"), QLineEdit::Normal,
                                 oldPT, &ok);
     emit requestDialogSemaphore(false);
 
     if (!ok || player->getLogic()->clearCardsToDelete()) {
+        return;
+    }
+
+    const CombatStats stats = CombatStats::parse(pt);
+    if (pt.count(QLatin1Char('/')) != 2 || !stats.valid || stats.hp < 0) {
+        QMessageBox::warning(dialogParent(), tr("Invalid combat stats"),
+                             tr("Enter Attack/Armor/HP as three whole numbers, with HP at least zero."));
         return;
     }
 

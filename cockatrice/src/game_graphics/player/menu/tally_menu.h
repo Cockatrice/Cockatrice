@@ -28,6 +28,7 @@ private:
     QAction *aTallySubtypes = nullptr;
     QAction *aTallyTotalPower = nullptr;
     QAction *aTallyTotalToughness = nullptr;
+    QAction *aTallyTotalHp = nullptr;
 
     QAction *createTallyAction(TallyType tallyType);
 };

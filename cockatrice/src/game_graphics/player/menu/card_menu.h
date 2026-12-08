@@ -48,6 +48,7 @@ public:
     QAction *aAttach, *aUnattach;
     QAction *aSetAnnotation;
     QAction *aReduceLifeByPower;
+    QAction *aDealDamage;
 
     QList<QAction *> aAddCounter, aSetCounter, aRemoveCounter;
 

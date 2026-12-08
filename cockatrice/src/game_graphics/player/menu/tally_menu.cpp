@@ -16,12 +16,14 @@ TallyMenu::TallyMenu()
     aTallySubtypes = createTallyAction(TallyType::Subtypes);
     aTallyTotalPower = createTallyAction(TallyType::TotalPower);
     aTallyTotalToughness = createTallyAction(TallyType::TotalToughness);
+    aTallyTotalHp = createTallyAction(TallyType::TotalHp);
 
     addAction(aTallyNone);
     addSeparator();
     addAction(aTallySubtypes);
     addAction(aTallyTotalPower);
     addAction(aTallyTotalToughness);
+    addAction(aTallyTotalHp);
 
     retranslateUi();
 }
@@ -58,6 +60,7 @@ void TallyMenu::retranslateUi()
 
     aTallyNone->setText(tr("None"));
     aTallySubtypes->setText(tr("Subtypes"));
-    aTallyTotalPower->setText(tr("Total Power"));
-    aTallyTotalToughness->setText(tr("Total Toughness"));
+    aTallyTotalPower->setText(tr("Total Attack"));
+    aTallyTotalToughness->setText(tr("Total Armor"));
+    aTallyTotalHp->setText(tr("Total HP"));
 }
