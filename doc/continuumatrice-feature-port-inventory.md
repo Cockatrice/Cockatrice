@@ -1,6 +1,6 @@
 # Continuumatrice Cockatrice Feature Inventory
 
-Status: Port 0 compatibility fixes are in PR #25. This document records repository behavior and the fixes made on that branch. Source-level checks are complete; a fresh client/server build and live-match verification are tracked separately.
+Status: Port 0 compatibility fixes are in PR #25. The source changes are in place. C++ style passes; one Continuum-Servatrice Debian CI job compiled/linked but failed at package renaming. The remaining desktop build/test matrix and CodeQL are still running. No live-match verification has been run.
 
 ## Summary
 
@@ -40,7 +40,7 @@ The highest-value missing feature is the authoring-to-card-catalogue pipeline. T
 1. **XML root documentation — fixed.** README now states that Continuumatrice XML v4 uses the continuumatrice_carddatabase root and that legacy cockatrice_carddatabase v4 remains accepted.
 2. **Essence comment — fixed.** The server setup comment now agrees with the helper's canonical order: M,S,O,G,E,A,Q,C,J,B,R,L,V,T,D,N. D is canonical; P is a legacy input alias.
 3. **Commander/EDHRec UI — fixed.** Removed the card-browser Commander detection and EDHRec actions, their deck-editor signal chain, and the top-level EDHRec tab action.
-4. **Runtime verification — pending.** Source review confirms the custom piles and Essence use the existing server-owned zone/counter protocol, but no fresh live local/dedicated-server match has been run. CI build results will be recorded here when available; a passing build alone does not establish replay/reconnect parity.
+4. **Runtime verification — pending.** Source review confirms the custom piles and Essence use the existing server-owned zone/counter protocol. C++ style passes; a Continuum-Servatrice Debian job compiled and linked, then failed in the package-rename step with “could not find package.” Desktop build/tests and CodeQL remain in progress. No fresh live local/dedicated-server match has been run, so replay/reconnect parity is not verified.
 
 ## Manual smoke checklist
 
