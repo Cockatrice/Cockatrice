@@ -66,6 +66,7 @@ Source-level fixes are in the PR, including the EDHRec home-screen build fix. CI
 
 - [Continuumatrice README](../README.md)
 - [Card data and profile isolation](continuumatrice-card-data.md)
+- [Card export field contract](continuumatrice-card-contract.md)
 - [Special piles](continuumatrice-special-piles.md)
 - [Essence pools](continuumatrice-match-essence.md)
 - [Battlefield bands](continuumatrice-battlefield.md)
