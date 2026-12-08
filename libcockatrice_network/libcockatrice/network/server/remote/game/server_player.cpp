@@ -115,7 +115,7 @@ void Server_Player::setupZones()
     // Essence pool. It starts at zero and can change without drawing lands.
     // These counters are the authoritative game-state source: the existing
     // counter protocol automatically handles spectators, replays and reconnect.
-    // Stable ids 1..16 correspond to M,S,O,G,E,A,Q,C,J,B,R,L,V,T,P,N.
+    // Stable ids 1..16 follow EssenceCounter::symbols(): M,S,O,G,E,A,Q,C,J,B,R,L,V,T,D,N.
     int essenceId = 1;
     for (const QChar code : EssenceCounter::symbols()) {
         addCounter(new Server_Counter(essenceId++, EssenceCounter::name(code),
