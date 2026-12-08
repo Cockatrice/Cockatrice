@@ -444,7 +444,14 @@ void PlayerGraphicsItem::updateBoundingRect()
             0, 0, width + handZoneGraphicsItem->boundingRect().width() + tableZoneGraphicsItem->boundingRect().width(),
             tableZoneGraphicsItem->boundingRect().height());
     }
-    playerArea->setSize(CardDimensions::HEIGHT_F + counterAreaWidth + 15, bRect.height());
+    // Fill the player-side columns up to the first zone, which paints the
+    // remaining strip beside the battlefield (and keeps its playmat visible).
+    qreal firstZoneLeft = stackZoneGraphicsItem->pos().x();
+    if (handVisible) {
+        firstZoneLeft = qMin(firstZoneLeft, handZoneGraphicsItem->pos().x());
+    }
+    const qreal playerControlsWidth = CardDimensions::HEIGHT_F + counterAreaWidth + 15;
+    playerArea->setSize(qMax(playerControlsWidth, firstZoneLeft), bRect.height());
 
     emit sizeChanged();
 }

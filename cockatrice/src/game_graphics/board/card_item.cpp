@@ -155,20 +155,19 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
             transformPainter(painter, translatedSize, tapAngle);
             // Cover the fixed numbers baked into card art with the live match values.
             const qreal rowHeight = 8 * scaleFactor;
-            const QRectF panel(translatedSize.width() - 32 * scaleFactor,
-                               translatedSize.height() - 41 * scaleFactor, 30 * scaleFactor, 26 * scaleFactor);
+            const QRectF panel(translatedSize.width() - 18 * scaleFactor,
+                               translatedSize.height() - 41 * scaleFactor, 16 * scaleFactor, 26 * scaleFactor);
             painter->setRenderHint(QPainter::Antialiasing, true);
             painter->setPen(QPen(QColor(190, 190, 190), scaleFactor));
             painter->setBrush(QColor(5, 7, 10));
             painter->drawRoundedRect(panel, 3 * scaleFactor, 3 * scaleFactor);
 
             QFont statFont = painter->font();
-            statFont.setPixelSize(qMax(5, qRound(7 * scaleFactor)));
+            statFont.setPixelSize(qMax(5, qRound(8 * scaleFactor)));
             statFont.setStretch(QFont::Condensed);
             painter->setFont(statFont);
 
             const bool damaged = state->getHpDamaged();
-            const QStringList labels{tr("Armor"), tr("Attack"), tr("HP")};
             auto displayValue = [](const QString &value) {
                 return value == QLatin1String("?") ? QStringLiteral("—") : value;
             };
@@ -176,15 +175,13 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
                                             displayValue(values.at(2))};
             for (int row = 0; row < 3; ++row) {
                 const qreal y = panel.top() + 1 * scaleFactor + row * rowHeight;
-                const QRectF labelRect(panel.left() + 2 * scaleFactor, y, 19 * scaleFactor, rowHeight);
-                const QRectF valueRect(panel.left() + 21 * scaleFactor, y, 7 * scaleFactor, rowHeight);
+                const QRectF valueRect(panel.left() + scaleFactor, y, panel.width() - 2 * scaleFactor, rowHeight);
                 if (row == 2 && damaged) {
                     painter->fillRect(QRectF(panel.left() + 2 * scaleFactor, y,
                                              panel.width() - 4 * scaleFactor, rowHeight), QColor(85, 0, 0));
                 }
                 painter->setPen(row == 2 && damaged ? QColor(255, 75, 75) : Qt::white);
-                painter->drawText(labelRect, Qt::AlignLeft | Qt::AlignVCenter, labels.at(row));
-                painter->drawText(valueRect, Qt::AlignRight | Qt::AlignVCenter, orderedValues.at(row));
+                painter->drawText(valueRect, Qt::AlignCenter, orderedValues.at(row));
             }
             painter->restore();
         }
