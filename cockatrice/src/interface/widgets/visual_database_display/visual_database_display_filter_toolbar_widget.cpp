@@ -105,7 +105,7 @@ VisualDatabaseDisplayFilterToolbarWidget::VisualDatabaseDisplayFilterToolbarWidg
     quickFilterSetWidget->setButtonIcon(loadThemedIcon(QStringLiteral("icons/scroll")));
 
     quickFilterGenderWidget = new SettingsButtonWidget(this);
-    quickFilterGenderWidget->setButtonIcon(themePixmap(QStringLiteral("icons/filter")));
+    quickFilterGenderWidget->setButtonIcon(loadThemedIcon(QStringLiteral("icons/filter")));
 
     quickFilterFormatLegalityWidget = new SettingsButtonWidget(this);
     quickFilterFormatLegalityWidget->setButtonIcon(loadThemedIcon(QStringLiteral("icons/scales")));

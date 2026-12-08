@@ -69,6 +69,29 @@ void VisualDatabaseDisplayColorFilterWidget::retranslateUi()
     modeComboBox->blockSignals(false);
 }
 
+void VisualDatabaseDisplayColorFilterWidget::setFilterMode(FilterMode filterMode)
+{
+    currentMode = filterMode;
+    if (filterMode == FilterMode::Custom) {
+        addCustomFilterModeItem();
+    }
+
+    modeComboBox->blockSignals(true);
+    const int index = modeComboBox->findData(QVariant::fromValue(filterMode));
+    if (index >= 0) {
+        modeComboBox->setCurrentIndex(index);
+    }
+    modeComboBox->blockSignals(false);
+}
+
+void VisualDatabaseDisplayColorFilterWidget::addCustomFilterModeItem()
+{
+    const QVariant customMode = QVariant::fromValue(FilterMode::Custom);
+    if (modeComboBox->findData(customMode) < 0) {
+        modeComboBox->addItem(tr("Custom"), customMode);
+    }
+}
+
 void VisualDatabaseDisplayColorFilterWidget::handleColorToggled(QChar essence, bool active)
 {
     if (active) {

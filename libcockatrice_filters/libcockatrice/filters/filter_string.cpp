@@ -25,6 +25,7 @@
 #include <functional>
 #include <libcockatrice/card/database/card_database_manager.h>
 #include <libcockatrice/utility/peglib.h>
+#include <libcockatrice/utility/latin_search.h>
 #include <mutex>
 #include <qnamespace.h>
 #include <stddef.h>
@@ -266,9 +267,9 @@ static void setupParserRules()
     search["StringValue"] = [](const peg::SemanticValues &sv) -> StringMatcher {
         // Helper function for word boundary matching
         auto createWordBoundaryMatcher = [](const QString &target) {
-            QString pattern = QString("\\b%1\\b").arg(QRegularExpression::escape(target));
+            QString pattern = QString("\\b%1\\b").arg(QRegularExpression::escape(latinSearchForm(target)));
             QRegularExpression regex(pattern, QRegularExpression::CaseInsensitiveOption);
-            return [regex](const QString &s) { return regex.match(s).hasMatch(); };
+            return [regex](const QString &s) { return regex.match(latinSearchForm(s)).hasMatch(); };
         };
 
         if (sv.choice() == 0) {
@@ -297,14 +298,24 @@ static void setupParserRules()
             const auto target = std::any_cast<QStringList>(sv[0]);
             return [=](const QString &s) {
                 auto containsString = [&s](const QString &str) {
-                    return s.split(" ").contains(str, Qt::CaseInsensitive);
+                    const QString normalized = latinSearchForm(str);
+                    const auto words = s.split(" ");
+                    return std::any_of(words.begin(), words.end(), [&normalized](const QString &word) {
+                        return latinSearchForm(word) == normalized;
+                    });
                 };
                 return std::any_of(target.begin(), target.end(), containsString);
             };
         }
 
         const auto target = std::any_cast<QString>(sv[0]);
-        return [=](const QString &s) { return s.split(" ").contains(target, Qt::CaseInsensitive); };
+        return [=](const QString &s) {
+            const QString normalized = latinSearchForm(target);
+            const auto words = s.split(" ");
+            return std::any_of(words.begin(), words.end(), [&normalized](const QString &word) {
+                return latinSearchForm(word) == normalized;
+            });
+        };
     };
     search["CompactStringSet"] = [](const peg::SemanticValues &sv) -> QStringList {
         QStringList result;
@@ -379,13 +390,14 @@ static void setupParserRules()
         auto sanitizedTarget = QString(target);
         sanitizedTarget.replace("\\\"", "\"");
         sanitizedTarget.replace("\\'", "'");
-        return [=](const QString &s) { return s.contains(sanitizedTarget, Qt::CaseInsensitive); };
+        const QString normalizedTarget = latinSearchForm(sanitizedTarget);
+        return [=](const QString &s) { return latinSearchForm(s).contains(normalizedTarget); };
     };
 
     search["RegexMatcher"] = [](const peg::SemanticValues &sv) -> StringMatcher {
         auto target = std::any_cast<QString>(sv[0]);
-        auto regex = QRegularExpression(target, QRegularExpression::CaseInsensitiveOption);
-        return [=](const QString &s) { return regex.match(s).hasMatch(); };
+        auto regex = QRegularExpression(latinSearchForm(target), QRegularExpression::CaseInsensitiveOption);
+        return [=](const QString &s) { return regex.match(latinSearchForm(s)).hasMatch(); };
     };
 
     search["RegexMatcherString"] = [](const peg::SemanticValues &sv) -> QString {
