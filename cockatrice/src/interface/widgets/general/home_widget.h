@@ -58,7 +58,6 @@ private:
     HomeStyledButton *visualDeckEditorButton = nullptr;
     HomeStyledButton *visualDeckStorageButton = nullptr;
     HomeStyledButton *visualDatabaseDisplayButton = nullptr;
-    HomeStyledButton *edhrecButton = nullptr;
     HomeStyledButton *archidektButton = nullptr;
     HomeStyledButton *replayButton = nullptr;
     HomeStyledButton *exitButton = nullptr;
