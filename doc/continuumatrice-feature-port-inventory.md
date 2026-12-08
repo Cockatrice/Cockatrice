@@ -1,6 +1,6 @@
 # Continuumatrice Cockatrice Feature Inventory
 
-Status: implementation audit for issue #16. This document records current repository behavior from source and project documentation. It does not claim that the listed client/server paths have passed a fresh build or live-match validation.
+Status: Port 0 compatibility fixes are in PR #25. This document records repository behavior and the fixes made on that branch. Source-level checks are complete; a fresh client/server build and live-match verification are tracked separately.
 
 ## Summary
 
@@ -12,17 +12,17 @@ The highest-value missing feature is the authoring-to-card-catalogue pipeline. T
 
 | Capability | Status in Continuumatrice | Evidence / implementation | Porting decision |
 |---|---|---|---|
-| Desktop client, card table, deck editor, database browser | Inherited, Continuumatrice-branded | The repository describes itself as a standalone client based on Cockatrice. The inherited deck database view still contains an EDHRec/Commander context action. | Reuse the existing client and editor. Audit and remove or disable Magic-only context actions that have no Continuum Universes purpose. |
+| Desktop client, card table, deck editor, database browser | Inherited, Continuumatrice-branded | The repository describes itself as a standalone client based on Cockatrice. Its EDHRec/Commander context and tab-menu entry points were removed in the Port 0 compatibility update. | Reuse the existing client and editor. Keep Magic-specific browser actions out of the Continuumatrice UI. |
 | Multiplayer rooms, server synchronization, accounts, replay framework | Inherited, with a dedicated Continuum server target | Continuum-Servatrice is built from the existing Servatrice implementation and documents accounts, lobbies, rooms, replays, game synchronization, TCP/WebSocket, and MySQL. | Reuse. Verify fork-specific state across local and dedicated-server play. |
 | Product identity and user data isolation | Fork-specific and implemented | Application identity is set in main.cpp; documentation lists Continuumatrice-specific app/profile/cache paths and continuumatrice:// handling. | Preserve. Do not claim or overwrite Cockatrice paths, executable, desktop entry, URL scheme, or user data. |
-| Card database loading | Fork-specific boundary over inherited XML v4 parsing | The card-data guide documents Continuumatrice XML v4 and legacy Cockatrice XML v4 support, customsets, card images, and image matching. | Preserve compatibility with existing sets. Resolve the documentation conflict noted below before changing the root/schema contract. |
+| Card database loading | Continuumatrice XML v4 plus legacy Cockatrice XML v4 input | README and the card-data guide now agree: the native root is continuumatrice_carddatabase; the parser also accepts cockatrice_carddatabase v4 input. | Preserve both supported roots while implementing the authoring exporter. |
 | Card authoring export/import | Missing pipeline | The card-data guide says MSE's project format is not XML v4 and calls for an export script/template or conversion pipeline. README also lists a native importer as separate work. | Implement after the card field contract is agreed; do not connect to Magic/Scryfall downloads. |
 | Front / Support / Command presentation | Implemented as visual table rows | The battlefield guide maps XML tablerow 0/1/2 to Front/Support/Command and states that the server still sees one table zone. | Preserve as presentation. Do not treat these bands as independent gameplay zones without a separate rules decision. |
 | Limbo / Refuge / Oblivion | Fork-specific, implemented as public server-backed piles | The special-piles guide describes three public piles, standard move/view interactions, and matching client/server requirements. Server_Player::setupZones registers each public zone. | Preserve stable wire names and shared local/dedicated server setup. Verify multiplayer, reconnect, and replay. |
 | 16-type Essence pool | Fork-specific, implemented with server-owned counters | essence_counter.h defines the shared symbol order and P-to-D normalization. Server_Player initializes the counters and clamps balance changes. EssencePoolItem renders controls while reading server-owned CounterState. | Preserve the counter names/order and server authority. Do not add automatic generation, spending, or cost rules in this client-layer port unless separately specified. |
 | Reconnect and replay of Essence / custom piles | Supported by the inherited state/protocol design; fresh end-to-end verification is pending | Project documentation states counter snapshots/replays/reconnect use the existing protocol and calls for manual verification of custom piles and counters. | Keep existing serialization. Validate rather than create a second replay/state system. |
 | Magic Oracle / Scryfall catalogue download | Intentionally excluded | README states that no MTG catalogue is required and excludes automatic Magic imports; server hosting instructions use WITH_ORACLE=OFF. | Keep excluded from normal Continuumatrice builds and setup. |
-| Magic-specific deck legality and external services | Inherited residue / intentionally excluded pending audit | card_database_view.cpp contains Commander detection and EDHRec menu actions. The README says Continuumatrice does not enforce game rules automatically. | Do not carry over Magic legality assumptions. Review and remove or gate EDHRec actions as part of the baseline cleanup. |
+| Magic-specific deck legality and EDHRec entry points | Magic-only UI entry points removed | The card-browser context actions, deck-editor signal chain, and Tabs-menu EDHRec action were removed. No Magic-specific deck legality was added. | Keep the generic client focused on Continuum Universes. Assess any other external integrations separately before exposing them. |
 | Cross-platform release validation | Incomplete / unverified | README warns that packaging changes in draft pull requests are not released or validated and lists full multi-platform validation as separate engineering work. | Track separately after core card-data workflow; do not claim release readiness from source inspection alone. |
 
 ## Compatibility boundaries to preserve
@@ -31,20 +31,20 @@ The highest-value missing feature is the authoring-to-card-catalogue pipeline. T
 - Keep the existing card loader backward-compatible with legacy Cockatrice XML while making the Continuumatrice format explicit.
 - Keep Limbo, Refuge, and Oblivion public and registered in both local and dedicated server paths; their wire names are protocol identifiers.
 - Keep Essence balances in server-authoritative runtime counters, not card definitions or UI-owned mutable values.
-- Treat P-to-D as a legacy-boundary migration only. New metadata and match state should use D.
+- D is the canonical Essence code. Normalize P to D only when reading legacy card data, snapshots, or replays; all new metadata and match state use D.
 - Keep Front/Support/Command as display labels over the current shared table zone until game rules explicitly require another model.
 - Preserve upstream attribution, license headers, and GPL obligations documented by the repository.
 
-## Audit findings to resolve
+## Port 0 findings and resolution
 
-1. **README/schema wording conflicts with the card-data guide.** README says the inherited card XML root remains, while the card-data guide says Continuumatrice generates/accepts a Continuumatrice-specific root and also accepts the legacy Cockatrice root. Confirm the parser and settle on one accurate description before implementing the exporter.
-2. **Stale Essence comment in server setup.** server_player.cpp initializes counters by iterating EssenceCounter::symbols(), whose current order uses D, but the nearby comment still lists P. Update the comment when this source area is next edited.
-3. **Commander/EDHRec residue remains in the generic card browser.** The repository's product boundary excludes Magic-specific workflows, but card_database_view.cpp still exposes EDHRec card/Commander actions. Decide whether to remove or hide these.
-4. **Live-state behavior is documented but not freshly verified.** The special-piles guide says the change was not compiled or visually run; the Essence guide says its implementation was not compiled or tested in a live match. Do not mark replay/reconnect parity as verified until the smoke scenarios below pass.
+1. **XML root documentation — fixed.** README now states that Continuumatrice XML v4 uses the continuumatrice_carddatabase root and that legacy cockatrice_carddatabase v4 remains accepted.
+2. **Essence comment — fixed.** The server setup comment now agrees with the helper's canonical order: M,S,O,G,E,A,Q,C,J,B,R,L,V,T,D,N. D is canonical; P is a legacy input alias.
+3. **Commander/EDHRec UI — fixed.** Removed the card-browser Commander detection and EDHRec actions, their deck-editor signal chain, and the top-level EDHRec tab action.
+4. **Runtime verification — pending.** Source review confirms the custom piles and Essence use the existing server-owned zone/counter protocol, but no fresh live local/dedicated-server match has been run. CI build results will be recorded here when available; a passing build alone does not establish replay/reconnect parity.
 
 ## Manual smoke checklist
 
-This checklist is proposed for maintainers; it was not run as part of this documentation audit.
+Source-level compatibility fixes are complete. The following runtime checks are still pending; no local desktop match was run during this pass.
 
 - [ ] Launch Continuumatrice beside Cockatrice and verify separate process identity, profile paths, settings, and URL handler.
 - [ ] Load a native Continuumatrice XML v4 set and a legacy Cockatrice XML v4 set; verify card lookup and matching custom images.
@@ -73,6 +73,7 @@ This checklist is proposed for maintainers; it was not run as part of this docum
 - [Continuum-Servatrice hosting](continuum-servatrice-hosting.md)
 - [Application identity](../cockatrice/src/main.cpp)
 - [Card database context actions](../cockatrice/src/interface/widgets/deck_editor/card_database_view.cpp)
+- [Tabs menu and EDHRec entry point removal](../cockatrice/src/interface/widgets/tabs/tab_supervisor.cpp)
 - [Special zones and server counters](../libcockatrice_network/libcockatrice/network/server/remote/game/server_player.cpp)
 - [Essence protocol identifiers](../libcockatrice_utility/libcockatrice/utility/essence_counter.h)
 - [Essence pool display](../cockatrice/src/game_graphics/player/essence_pool_item.cpp)
