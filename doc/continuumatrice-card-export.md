@@ -1,5 +1,7 @@
 # Exporting Continuumatrice card sets
 
+The field-by-field manifest/XML/loader contract and unresolved authoring decisions are documented in [Continuumatrice card-data contract](continuumatrice-card-contract.md).
+
 `tools/continuum-card-export/export_cards.py` converts a small JSON authoring manifest into the native Continuumatrice XML v4 database and copies optional local art into the client's `pics/CUSTOM/` directory. It uses only Python's standard library and does not contact Magic or Scryfall services.
 
 ## Run it
