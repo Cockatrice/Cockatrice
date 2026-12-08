@@ -8,7 +8,6 @@
 #include <QStringList>
 #include <QTreeView>
 #include <functional>
-#include <libcockatrice/card/card_info.h>
 #include <qtmetamacros.h>
 
 class CardDatabaseDisplayModel;
@@ -65,7 +64,6 @@ signals:
     void cardAdded(const QString &cardName, const QString &zoneName);
     void cardDecremented(const QString &cardName, const QString &zoneName);
 
-    void edhrecClicked(const CardInfoPtr &cardInfo, bool isCommander);
     void selectPrintingClicked();
     void relatedCardClicked(const QString &relatedCard);
 
