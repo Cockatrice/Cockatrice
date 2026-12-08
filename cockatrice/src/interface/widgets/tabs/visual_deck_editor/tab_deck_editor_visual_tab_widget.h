@@ -1,8 +1,6 @@
 #ifndef TAB_DECK_EDITOR_VISUAL_TAB_WIDGET_H
 #define TAB_DECK_EDITOR_VISUAL_TAB_WIDGET_H
 
-#include "libcockatrice/card/card_info.h"
-
 #include <QMouseEvent>
 #include <QString>
 #include <QTabWidget>
@@ -139,7 +137,6 @@ signals:
 
     void cardAdded(const ExactCard &card, const QString &zoneName);
     void cardDecremented(const ExactCard &card, const QString &zoneName);
-    void edhrecRequested(const CardInfoPtr &cardInfo, bool isCommander);
     void printingSelectorRequested();
     void cardInfoRequested(const ExactCard &cardName);
 

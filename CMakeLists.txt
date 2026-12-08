@@ -97,6 +97,56 @@ endif()
 # Version can be overriden by git tags, see cmake/getversion.cmake
 project("Continuumatrice" VERSION 3.2.0)
 
+# The card-set exporter is a standalone Python tool exposed through the same
+# CMake build used for the client and server. Its target is opt-in at build
+# time, so it does not add work to normal builds.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+  set(
+    CONTINUUMATRICE_CARD_MANIFEST
+    "${PROJECT_SOURCE_DIR}/tools/continuum-card-export/examples/continuum-sample.json"
+    CACHE FILEPATH "Authoring manifest for the Continuumatrice card export target"
+  )
+  set(
+    CONTINUUMATRICE_CARD_EXPORT_DIR
+    "${PROJECT_BINARY_DIR}/continuum-card-export"
+    CACHE PATH "Output directory for the Continuumatrice card export target"
+  )
+
+  set(CONTINUUMATRICE_CARD_EXPORTER "${PROJECT_SOURCE_DIR}/tools/continuum-card-export/export_cards.py")
+  set(CONTINUUMATRICE_CARD_EXPORT_SCHEMA "${PROJECT_SOURCE_DIR}/tools/continuum-card-export/manifest.schema.json")
+
+  add_custom_target(
+    continuumatrice-card-export
+    COMMAND
+      "${Python3_EXECUTABLE}" "${CONTINUUMATRICE_CARD_EXPORTER}"
+      "${CONTINUUMATRICE_CARD_MANIFEST}" "${CONTINUUMATRICE_CARD_EXPORT_DIR}"
+    BYPRODUCTS "${CONTINUUMATRICE_CARD_EXPORT_DIR}/cards.xml"
+    DEPENDS
+      "${CONTINUUMATRICE_CARD_EXPORTER}"
+      "${CONTINUUMATRICE_CARD_EXPORT_SCHEMA}"
+      "${CONTINUUMATRICE_CARD_MANIFEST}"
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+    COMMENT "Exporting Continuumatrice card database and art"
+    VERBATIM
+  )
+  add_custom_target(
+    continuumatrice-card-export-check
+    COMMAND
+      "${Python3_EXECUTABLE}" "${CONTINUUMATRICE_CARD_EXPORTER}"
+      "${CONTINUUMATRICE_CARD_MANIFEST}" --check
+    DEPENDS
+      "${CONTINUUMATRICE_CARD_EXPORTER}"
+      "${CONTINUUMATRICE_CARD_EXPORT_SCHEMA}"
+      "${CONTINUUMATRICE_CARD_MANIFEST}"
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+    COMMENT "Validating Continuumatrice card manifest"
+    VERBATIM
+  )
+else()
+  message(STATUS "Python 3 interpreter not found; Continuumatrice card export targets are unavailable")
+endif()
+
 # Set release name if not provided via env/cmake var
 if(NOT DEFINED GIT_TAG_RELEASENAME)
   set(GIT_TAG_RELEASENAME "Reality Check")

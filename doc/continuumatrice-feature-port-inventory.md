@@ -6,7 +6,7 @@ Status: Port 0 compatibility fixes are in PR #25. The source changes are in plac
 
 Continuumatrice is already a Cockatrice-derived C++/Qt client and server. The first porting step is therefore to preserve and selectively adapt existing systems, not reimplement the Cockatrice client, deck editor, multiplayer protocol, or replay framework.
 
-The highest-value missing feature is the authoring-to-card-catalogue pipeline. The current repository documents XML v4 loading and image matching, but says a repeatable exporter/converter from Magic Set Editor or the canonical card source remains separate work.
+The authoring-to-card-catalogue pipeline now has a deterministic JSON-manifest exporter and validator. A direct MSE adapter remains a separate integration; the manifest contract keeps MSE fields explicit without depending on private `.mse-set` parsing.
 
 ## Capability inventory
 
@@ -15,8 +15,8 @@ The highest-value missing feature is the authoring-to-card-catalogue pipeline. T
 | Desktop client, card table, deck editor, database browser | Inherited, Continuumatrice-branded | The repository describes itself as a standalone client based on Cockatrice. Its EDHRec/Commander context and tab-menu entry points were removed in the Port 0 compatibility update. | Reuse the existing client and editor. Keep Magic-specific browser actions out of the Continuumatrice UI. |
 | Multiplayer rooms, server synchronization, accounts, replay framework | Inherited, with a dedicated Continuum server target | Continuum-Servatrice is built from the existing Servatrice implementation and documents accounts, lobbies, rooms, replays, game synchronization, TCP/WebSocket, and MySQL. | Reuse. Verify fork-specific state across local and dedicated-server play. |
 | Product identity and user data isolation | Fork-specific and implemented | Application identity is set in main.cpp; documentation lists Continuumatrice-specific app/profile/cache paths and continuumatrice:// handling. | Preserve. Do not claim or overwrite Cockatrice paths, executable, desktop entry, URL scheme, or user data. |
-| Card database loading | Continuumatrice XML v4 plus legacy Cockatrice XML v4 input | README and the card-data guide now agree: the native root is continuumatrice_carddatabase; the parser also accepts cockatrice_carddatabase v4 input. | Preserve both supported roots while implementing the authoring exporter. |
-| Card authoring export/import | Missing pipeline | The card-data guide says MSE's project format is not XML v4 and calls for an export script/template or conversion pipeline. README also lists a native importer as separate work. | Implement after the card field contract is agreed; do not connect to Magic/Scryfall downloads. |
+| Card database loading | Continuumatrice XML v4 plus legacy Cockatrice XML v4 input | README and the card-data guide now agree: the native root is continuumatrice_carddatabase; the parser also accepts cockatrice_carddatabase v4 input. | Preserve both supported roots in generated exports. |
+| Card authoring export/import | JSON manifest exporter implemented; direct MSE adapter remains | `tools/continuum-card-export/export_cards.py` validates authoring data and emits deterministic native XML v4 plus matching optional art. | Keep the manifest adapter small and add a direct MSE export template when the MSE project consumes this repository's contract. |
 | Front / Support / Command presentation | Implemented as visual table rows | The battlefield guide maps XML tablerow 0/1/2 to Front/Support/Command and states that the server still sees one table zone. | Preserve as presentation. Do not treat these bands as independent gameplay zones without a separate rules decision. |
 | Limbo / Refuge / Oblivion | Fork-specific, implemented as public server-backed piles | The special-piles guide describes three public piles, standard move/view interactions, and matching client/server requirements. Server_Player::setupZones registers each public zone. | Preserve stable wire names and shared local/dedicated server setup. Verify multiplayer, reconnect, and replay. |
 | 16-type Essence pool | Fork-specific, implemented with server-owned counters | essence_counter.h defines the shared symbol order and P-to-D normalization. Server_Player initializes the counters and clamps balance changes. EssencePoolItem renders controls while reading server-owned CounterState. | Preserve the counter names/order and server authority. Do not add automatic generation, spending, or cost rules in this client-layer port unless separately specified. |
@@ -58,10 +58,9 @@ Source-level fixes are in the PR, including the EDHRec home-screen build fix. CI
 
 ## Recommended next steps
 
-1. Resolve the XML-root wording and approved card-field mapping in issue #17.
-2. Implement the repeatable authoring-source exporter and validator in issue #18.
-3. Adapt the card database/search and deck editor only after the field contract and confirmed game rules are available.
-4. Use issue #23 to verify custom state through replay/reconnect; use issue #24 to make upstream updates reviewable.
+1. Add a direct MSE export template that emits the versioned manifest defined in `doc/continuumatrice-card-export.md`.
+2. Adapt the card database/search and deck editor only after the field contract and confirmed game rules are available.
+3. Use issue #23 to verify custom state through replay/reconnect; use issue #24 to make upstream updates reviewable.
 
 ## Source references
 

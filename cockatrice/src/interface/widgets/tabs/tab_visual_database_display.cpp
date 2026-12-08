@@ -13,9 +13,6 @@ TabVisualDatabaseDisplay::TabVisualDatabaseDisplay(TabSupervisor *_tabSupervisor
 
     visualDatabaseDisplayWidget = new VisualDatabaseDisplayWidget(this, databaseModel);
 
-    connect(visualDatabaseDisplayWidget, &VisualDatabaseDisplayWidget::edhrecRequested, this,
-            &TabVisualDatabaseDisplay::openEdhrecTab);
-
     setCentralWidget(visualDatabaseDisplayWidget);
 
     TabVisualDatabaseDisplay::retranslateUi();
@@ -26,7 +23,3 @@ void TabVisualDatabaseDisplay::retranslateUi()
     visualDatabaseDisplayWidget->retranslateUi();
 }
 
-void TabVisualDatabaseDisplay::openEdhrecTab(const CardInfoPtr &info, bool isCommander) const
-{
-    getTabSupervisor()->addEdhrecTab(info, isCommander);
-}

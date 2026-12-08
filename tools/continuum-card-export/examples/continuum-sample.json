@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "sets": [
+    {
+      "code": "CUX",
+      "name": "Continuumatrice Export Fixture",
+      "set_type": "test"
+    },
+    {
+      "code": "CUX2",
+      "name": "Continuumatrice Export Fixture Two",
+      "set_type": "test"
+    }
+  ],
+  "cards": [
+    {
+      "name": "Fixture Vanguard",
+      "text": "Fixture card used to demonstrate XML and image export.",
+      "properties": {
+        "type": "Character",
+        "identity": "The Example Vanguard",
+        "attack": "4",
+        "armour": "2",
+        "health": "5",
+        "essencecost": "{2}{M}{D}",
+        "essence": "MD"
+      },
+      "tablerow": 0,
+      "printings": [
+        {
+          "set": "CUX",
+          "number": "001",
+          "rarity": "fixture",
+          "image": "art/fixture-vanguard.svg"
+        },
+        {
+          "set": "CUX2",
+          "number": "004",
+          "rarity": "fixture"
+        }
+      ]
+    },
+    {
+      "name": "Fixture Tactic",
+      "text": "Fixture card; intentionally has no art.",
+      "properties": {
+        "type": "Tactic",
+        "essencecost": "{N}",
+        "essence": "N"
+      },
+      "tablerow": 1,
+      "printings": [
+        {
+          "set": "CUX",
+          "number": "002"
+        }
+      ]
+    }
+  ]
+}
