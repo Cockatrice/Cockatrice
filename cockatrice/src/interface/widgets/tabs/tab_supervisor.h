@@ -9,6 +9,7 @@
 #define TAB_SUPERVISOR_H
 
 #include "../interface/widgets/server/game_link.h"
+
 #include <QAbstractButton>
 #include <QList>
 #include <QLoggingCategory>
