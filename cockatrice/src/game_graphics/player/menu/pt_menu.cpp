@@ -6,10 +6,11 @@
 #include "../player_graphics_item.h"
 
 #include <QAction>
+#include <QInputDialog>
 #include <libcockatrice/game/player/player_actions.h>
 #include <libcockatrice/game/player/player_logic.h>
 
-PtMenu::PtMenu(PlayerGraphicsItem *player, QWidget *parent) : QMenu(tr("Power / toughness"), parent)
+PtMenu::PtMenu(PlayerGraphicsItem *player, QWidget *parent) : QMenu(tr("Combat stats"), parent)
 {
     PlayerActions *playerActions = player->getLogic()->getPlayerActions();
 
@@ -44,17 +45,25 @@ PtMenu::PtMenu(PlayerGraphicsItem *player, QWidget *parent) : QMenu(tr("Power / 
     aResetPT = new QAction(this);
     connect(aResetPT, &QAction::triggered, playerActions,
             [player, playerActions] { playerActions->actResetPT(player->getGameScene()->selectedCardStates()); });
+    aDamage = new QAction(this);
+    connect(aDamage, &QAction::triggered, this, [this, player, playerActions] {
+        bool accepted = false;
+        const int damage = QInputDialog::getInt(this, tr("Deal damage"), tr("Damage to subtract from HP:"),
+                                                 1, 1, 9999, 1, &accepted);
+        if (accepted) {
+            playerActions->actDamage(player->getGameScene()->selectedCardStates(), damage);
+        }
+    });
 
     addAction(aIncP);
     addAction(aDecP);
-    addAction(aFlowP);
     addSeparator();
     addAction(aIncT);
     addAction(aDecT);
-    addAction(aFlowT);
     addSeparator();
     addAction(aIncPT);
     addAction(aDecPT);
+    addAction(aDamage);
     addSeparator();
     addAction(aSetPT);
     addAction(aResetPT);
@@ -66,16 +75,15 @@ PtMenu::PtMenu(PlayerGraphicsItem *player, QWidget *parent) : QMenu(tr("Power / 
 
 void PtMenu::retranslateUi()
 {
-    aIncP->setText(tr("&Increase power"));
-    aDecP->setText(tr("&Decrease power"));
-    aIncT->setText(tr("I&ncrease toughness"));
-    aDecT->setText(tr("D&ecrease toughness"));
-    aIncPT->setText(tr("In&crease power and toughness"));
-    aDecPT->setText(tr("Dec&rease power and toughness"));
-    aFlowP->setText(tr("Increase power and decrease toughness"));
-    aFlowT->setText(tr("Decrease power and increase toughness"));
-    aSetPT->setText(tr("Set &power and toughness..."));
-    aResetPT->setText(tr("Reset p&ower and toughness"));
+    aIncP->setText(tr("&Increase attack"));
+    aDecP->setText(tr("&Decrease attack"));
+    aIncT->setText(tr("I&ncrease armor"));
+    aDecT->setText(tr("D&ecrease armor"));
+    aIncPT->setText(tr("&Heal 1 HP"));
+    aDecPT->setText(tr("&Deal 1 damage"));
+    aDamage->setText(tr("Deal damage..."));
+    aSetPT->setText(tr("Set attack / armor / HP..."));
+    aResetPT->setText(tr("Reset attack / armor / HP"));
 }
 
 void PtMenu::setShortcutsActive()

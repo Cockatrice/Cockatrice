@@ -108,24 +108,25 @@ void VisualDatabaseDisplayColorFilterWidget::retranslateUi()
 
 void VisualDatabaseDisplayColorFilterWidget::setFilterMode(FilterMode filterMode)
 {
-    int index = modeComboBox->findData(QVariant::fromValue(filterMode));
-
-    if (index < 0 && filterMode == FilterMode::Custom) {
-        index = modeComboBox->count();
+    currentMode = filterMode;
+    if (filterMode == FilterMode::Custom) {
         addCustomFilterModeItem();
     }
 
+    modeComboBox->blockSignals(true);
+    const int index = modeComboBox->findData(QVariant::fromValue(filterMode));
     if (index >= 0) {
         modeComboBox->setCurrentIndex(index);
     }
+    modeComboBox->blockSignals(false);
 }
 
 void VisualDatabaseDisplayColorFilterWidget::addCustomFilterModeItem()
 {
-    int customIndex = modeComboBox->count();
-    modeComboBox->addItem(tr("Custom"), QVariant::fromValue(FilterMode::Custom));
-    modeComboBox->setItemData(customIndex, tr("Cards matching an unknown combination of Essence filters"),
-                              Qt::ToolTipRole);
+    const QVariant customMode = QVariant::fromValue(FilterMode::Custom);
+    if (modeComboBox->findData(customMode) < 0) {
+        modeComboBox->addItem(tr("Custom"), customMode);
+    }
 }
 
 void VisualDatabaseDisplayColorFilterWidget::handleColorToggled(QChar essence, bool active)

@@ -164,7 +164,7 @@ void PlayerEventHandler::eventCreateToken(const Event_CreateToken &event)
     if (pt.isEmpty() && !event.face_down()) {
         ExactCard dbCard = CardDatabaseManager::query()->getCard(cardRef);
         if (dbCard) {
-            pt = dbCard.getInfo().getPowTough();
+            pt = dbCard.getInfo().getCombatStats();
         }
     }
 
@@ -264,6 +264,9 @@ void PlayerEventHandler::setCardAttrHelper(const GameEventContext &context,
             card->setPT(avalue);
             break;
         }
+        case AttrDamage:
+            // Damage commands become AttrPT events on the server.
+            break;
     }
 }
 

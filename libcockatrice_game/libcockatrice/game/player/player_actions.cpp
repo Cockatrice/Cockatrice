@@ -11,6 +11,7 @@
 #include "../zones/table_zone_logic.h"
 #include "../zones/view_zone_logic.h"
 #include "libcockatrice/card/database/card_database_querier.h"
+#include "libcockatrice/card/combat_stats.h"
 #include "libcockatrice/card/printing/exact_card.h"
 #include "libcockatrice/card/printing/printing_info.h"
 #include "libcockatrice/card/relation/card_relation_type.h"
@@ -150,7 +151,7 @@ void PlayerActions::playCard(CardState *card, bool faceDown)
         QPoint gridPoint = QPoint(-1, TableZoneLogic::tableRowToGridY(tableRow));
         cardToMove->set_face_down(faceDown);
         if (!faceDown) {
-            cardToMove->set_pt(info.getPowTough().toStdString());
+            cardToMove->set_pt(info.getCombatStats().toStdString());
         }
         cardToMove->set_tapped(!faceDown && info.getUiAttributes().cipt);
         if (tableRow != 3) {
@@ -190,7 +191,7 @@ void PlayerActions::playCardToTable(const CardState *card, bool faceDown)
     QPoint gridPoint = QPoint(-1, TableZoneLogic::tableRowToGridY(tableRow));
     cardToMove->set_face_down(faceDown);
     if (!faceDown) {
-        cardToMove->set_pt(info.getPowTough().toStdString());
+        cardToMove->set_pt(info.getCombatStats().toStdString());
     }
     cardToMove->set_tapped(!faceDown && info.getUiAttributes().cipt);
     cmd.set_target_zone(ZoneNames::TABLE);
@@ -952,7 +953,7 @@ void PlayerActions::actCreateToken(TokenInfo tokenToCreate)
         int tableRow = lastTokenInfo.faceDown ? 2 : correctedCard.getInfo().getUiAttributes().tableRow;
         lastTokenTableRow = TableZoneLogic::tableRowToGridY(tableRow);
         if (lastTokenInfo.pt.isEmpty()) {
-            lastTokenInfo.pt = correctedCard.getInfo().getPowTough();
+            lastTokenInfo.pt = correctedCard.getInfo().getCombatStats();
         }
     }
 
@@ -998,7 +999,7 @@ void PlayerActions::setLastTokenInfo(CardInfoPtr cardInfo)
 
     lastTokenInfo = {.name = cardInfo->getName(),
                      .color = cardInfo->getColors().isEmpty() ? QString() : cardInfo->getColors().left(1).toLower(),
-                     .pt = cardInfo->getPowTough(),
+                     .pt = cardInfo->getCombatStats(),
                      .annotation = getAnnotateTokens() ? cardInfo->getText() : "",
                      .destroy = true,
                      .providerId = getCardPreferenceOverride(cardInfo->getName())};
@@ -1228,7 +1229,7 @@ void PlayerActions::createCard(const CardState *sourceCard,
             break;
     }
 
-    cmd.set_pt(cardInfo->getPowTough().toStdString());
+    cmd.set_pt(cardInfo->getCombatStats().toStdString());
     if (getAnnotateTokens()) {
         cmd.set_annotation(cardInfo->getText().toStdString());
     } else {
@@ -1324,23 +1325,17 @@ void PlayerActions::actIncPT(QList<CardState *> selectedCards, int deltaP, int d
 
     QList<const ::google::protobuf::Message *> commandList;
     for (auto card : selectedCards) {
-        QString pt = card->getPT();
-        const auto ptList = CardState::parsePT(pt);
-        QString newpt;
-        if (ptList.isEmpty()) {
-            newpt = QString::number(deltaP) + (deltaT ? "/" + QString::number(deltaT) : "");
-        } else if (ptList.size() == 1) {
-            newpt = QString::number(ptList.at(0).toInt() + deltaP) + (deltaT ? "/" + QString::number(deltaT) : "");
-        } else {
-            newpt =
-                QString::number(ptList.at(0).toInt() + deltaP) + "/" + QString::number(ptList.at(1).toInt() + deltaT);
+        bool valid = false;
+        const QString adjusted = CombatStats::adjustedAttackArmor(card->getPT(), deltaP, deltaT, &valid);
+        if (!valid) {
+            continue;
         }
 
         auto *cmd = new Command_SetCardAttr;
         cmd->set_zone(card->getZone()->getName().toStdString());
         cmd->set_card_id(card->getId());
         cmd->set_attribute(AttrPT);
-        cmd->set_attr_value(newpt.toStdString());
+        cmd->set_attr_value(adjusted.toStdString());
         commandList.append(cmd);
 
         if (player->getPlayerInfo()->getLocal()) {
@@ -1360,7 +1355,7 @@ void PlayerActions::actResetPT(QList<CardState *> selectedCards)
         if (!card->getFaceDown()) { // leave the pt empty if the card is face down
             ExactCard ec = card->getCard();
             if (ec) {
-                ptString = ec.getInfo().getPowTough();
+                ptString = ec.getInfo().getCombatStats();
             }
         }
         if (ptString == card->getPT()) {
@@ -1399,34 +1394,20 @@ void PlayerActions::actRequestSetPTDialog(QList<CardState *> selectedCards)
 
 void PlayerActions::actSetPT(QList<CardState *> selectedCards, const QString &pt)
 {
+    const CombatStats replacement = CombatStats::parse(pt);
+    if (!replacement.valid || replacement.hp < 0 || pt.count(QLatin1Char('/')) != 2) {
+        return;
+    }
     int playerid = player->getPlayerInfo()->getId();
-
-    const auto ptList = CardState::parsePT(pt);
-    bool empty = ptList.isEmpty();
 
     QList<const ::google::protobuf::Message *> commandList;
     for (auto card : selectedCards) {
         auto *cmd = new Command_SetCardAttr;
-        QString newpt = QString();
-        if (!empty) {
-            const auto oldpt = CardState::parsePT(card->getPT());
-            int ptIter = 0;
-            for (const auto &_item : ptList) {
-                if (_item.typeId() == QMetaType::Type::Int) {
-                    int oldItem = ptIter < oldpt.size() ? oldpt.at(ptIter).toInt() : 0;
-                    newpt += '/' + QString::number(oldItem + _item.toInt());
-                } else {
-                    newpt += '/' + _item.toString();
-                }
-                ++ptIter;
-            }
-            newpt = newpt.mid(1);
-        }
 
         cmd->set_zone(card->getZone()->getName().toStdString());
         cmd->set_card_id(card->getId());
         cmd->set_attribute(AttrPT);
-        cmd->set_attr_value(newpt.toStdString());
+        cmd->set_attr_value(replacement.toString().toStdString());
         commandList.append(cmd);
 
         if (player->getPlayerInfo()->local) {
@@ -1459,12 +1440,43 @@ void PlayerActions::actDecT(QList<CardState *> selectedCards)
 
 void PlayerActions::actIncPT(QList<CardState *> selectedCards)
 {
-    actIncPT(selectedCards, 1, 1);
+    actDamage(selectedCards, -1);
 }
 
 void PlayerActions::actDecPT(QList<CardState *> selectedCards)
 {
-    actIncPT(selectedCards, -1, -1);
+    actDamage(selectedCards, 1);
+}
+
+void PlayerActions::actDamage(QList<CardState *> selectedCards, int amount)
+{
+    if (amount == 0) {
+        return;
+    }
+    QList<const ::google::protobuf::Message *> commands;
+    for (auto card : selectedCards) {
+        if (card->getFaceDown()) {
+            continue;
+        }
+        const QString currentStats = card->getPT().isEmpty() ? card->getCardInfo().getCombatStats() : card->getPT();
+        bool valid = false;
+        CombatStats::damaged(currentStats, amount, &valid);
+        if (!valid) {
+            continue;
+        }
+        auto *cmd = new Command_SetCardAttr;
+        cmd->set_zone(card->getZone()->getName().toStdString());
+        cmd->set_card_id(card->getId());
+        cmd->set_target_player_id(card->getZone()->getPlayer()->getPlayerInfo()->getId());
+        cmd->set_attribute(AttrDamage);
+        // A card dragged onto the table may have printed stats only on the client.
+        // The server uses this baseline only if its live stat field is still empty.
+        cmd->set_attr_value((QString::number(amount) + QLatin1Char('|') + currentStats).toStdString());
+        commands.append(cmd);
+    }
+    if (!commands.isEmpty()) {
+        player->getGame()->getGameEventHandler()->sendGameCommand(prepareGameCommand(commands));
+    }
 }
 
 void PlayerActions::actFlowP(QList<CardState *> selectedCards)
@@ -1842,7 +1854,7 @@ void PlayerActions::cardMenuAction(QList<CardState *> selectedCards, CardMenuAct
                     if (card->getFaceDown()) {
                         ExactCard ec = card->getCard();
                         if (ec) {
-                            cmd->set_pt(ec.getInfo().getPowTough().toStdString());
+                            cmd->set_pt(ec.getInfo().getCombatStats().toStdString());
                         }
                     }
                     commandList.append(cmd);
@@ -2010,7 +2022,7 @@ void PlayerActions::cardMenuAction(QList<CardState *> selectedCards, CardMenuAct
                     if (exactCard) {
                         const CardInfo &info = exactCard.getInfo();
                         tableRow = info.getUiAttributes().tableRow;
-                        ctm->set_pt(info.getPowTough().toStdString());
+                        ctm->set_pt(info.getCombatStats().toStdString());
                         ctm->set_tapped(info.getUiAttributes().cipt);
                     }
 

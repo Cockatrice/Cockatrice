@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://continuum-universes.com/schemas/continuum-card-export-v1.json",
+  "title": "Continuumatrice card export manifest",
+  "type": "object",
+  "required": ["schema_version", "sets", "cards"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "sets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["code", "name"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "set_type": { "type": "string" },
+          "releasedate": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "printings"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "text": { "type": "string" },
+          "properties": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "tablerow": { "type": ["integer", "null"], "enum": [0, 1, 2, null] },
+          "token": { "type": "boolean" },
+          "printings": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["set", "number"],
+              "properties": {
+                "set": { "type": "string", "minLength": 1 },
+                "number": { "type": "string", "minLength": 1 },
+                "rarity": { "type": "string" },
+                "uuid": { "type": "string" },
+                "muid": { "type": "string" },
+                "image": { "type": ["string", "null"] }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

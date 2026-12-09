@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="1039" viewBox="0 0 744 1039">
+  <rect width="744" height="1039" fill="#ece6d6"/>
+  <rect x="24" y="24" width="696" height="991" rx="28" fill="none" stroke="#243348" stroke-width="12"/>
+  <rect x="58" y="60" width="628" height="90" rx="12" fill="#243348"/>
+  <text x="372" y="118" fill="#fff" font-family="sans-serif" font-size="36" text-anchor="middle">FIXTURE VANGUARD</text>
+  <circle cx="372" cy="470" r="205" fill="#c6a86a" stroke="#243348" stroke-width="14"/>
+  <path d="M372 300 420 425 550 470 420 515 372 640 324 515 194 470 324 425Z" fill="#243348"/>
+  <text x="372" y="912" fill="#243348" font-family="sans-serif" font-size="30" text-anchor="middle">EXPORT EXAMPLE ART</text>
+</svg>

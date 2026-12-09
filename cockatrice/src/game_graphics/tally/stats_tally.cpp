@@ -9,61 +9,35 @@
 #include <QVariant>
 #include <QVariantList>
 #include <QtGlobal>
+#include <libcockatrice/card/combat_stats.h>
 #include <algorithm>
 
-static int sumPowers(const QList<CardItem *> &cards)
+static QList<TallyRow> sumStat(const QList<CardItem *> &cards, int CombatStats::*member, const char *name)
 {
-    // calculate total power;
     int total = 0;
+    bool hasStats = false;
     for (auto card : cards) {
-        QVariantList parsed = CardState::parsePT(card->getPT());
-        if (!parsed.isEmpty()) {
-            int power = parsed.first().toInt(); // toInt will default to 0 if it's not an int
-            total += qMax(power, 0);
+        const CombatStats stats = CombatStats::parse(card->getPT());
+        if (stats.valid) {
+            hasStats = true;
+            total += qMax(stats.*member, 0);
         }
     }
-    return total;
+    return hasStats ? QList<TallyRow>{{QCoreApplication::translate("StatsTally", name), QString::number(total)}}
+                    : QList<TallyRow>{};
 }
 
 QList<TallyRow> StatsTally::computeTotalPower(const QList<CardItem *> &cards)
 {
-    // don't bother if none of the cards have pt
-    bool hasPT =
-        std::any_of(cards.cbegin(), cards.cend(), [](const CardItem *card) { return !card->getPT().isEmpty(); });
-    if (!hasPT) {
-        return {};
-    }
-
-    int total = sumPowers(cards);
-
-    QString name = QCoreApplication::translate("StatsTally", "Total Power");
-    return {TallyRow{name, QString::number(total)}};
-}
-
-static int sumToughness(const QList<CardItem *> &cards)
-{
-    int total = 0;
-    for (auto card : cards) {
-        QVariantList parsed = CardState::parsePT(card->getPT());
-        if (parsed.size() == 2) {
-            int toughness = parsed.at(1).toInt(); // toInt will default to 0 if it's not an int
-            total += qMax(toughness, 0);
-        }
-    }
-    return total;
+    return sumStat(cards, &CombatStats::attack, "Total Attack");
 }
 
 QList<TallyRow> StatsTally::computeTotalToughness(const QList<CardItem *> &cards)
 {
-    // don't bother if none of the cards have pt
-    bool hasPT =
-        std::any_of(cards.cbegin(), cards.cend(), [](const CardItem *card) { return !card->getPT().isEmpty(); });
-    if (!hasPT) {
-        return {};
-    }
+    return sumStat(cards, &CombatStats::armor, "Total Armor");
+}
 
-    int total = sumToughness(cards);
-
-    QString name = QCoreApplication::translate("StatsTally", "Total Toughness");
-    return {TallyRow{name, QString::number(total)}};
+QList<TallyRow> StatsTally::computeTotalHp(const QList<CardItem *> &cards)
+{
+    return sumStat(cards, &CombatStats::hp, "Total HP");
 }

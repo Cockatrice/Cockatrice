@@ -76,7 +76,6 @@ DeckEditorDatabaseDisplayWidget::DeckEditorDatabaseDisplayWidget(QWidget *parent
     connect(databaseView, &CardDatabaseView::cardDecremented, this, &DeckEditorDatabaseDisplayWidget::decrementCard);
     connect(databaseView, &CardDatabaseView::cardChanged, this, &DeckEditorDatabaseDisplayWidget::updateCard);
 
-    connect(databaseView, &CardDatabaseView::edhrecClicked, this, &DeckEditorDatabaseDisplayWidget::edhrecRequested);
     connect(databaseView, &CardDatabaseView::selectPrintingClicked, this,
             &DeckEditorDatabaseDisplayWidget::printingSelectorRequested);
     connect(databaseView, &CardDatabaseView::relatedCardClicked, this,

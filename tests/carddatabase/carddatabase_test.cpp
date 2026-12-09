@@ -102,6 +102,7 @@ TEST(CardInfoTest, ContinuumIdentityAndStatsHaveNativeAndLegacyPropertyAccess)
     EXPECT_EQ(native->getArmour(), "3");
     EXPECT_EQ(native->getHealth(), "12");
     EXPECT_EQ(native->getAtkHp(), "10/12");
+    EXPECT_EQ(native->getCombatStats(), "10/3/12");
     EXPECT_EQ(native->getPowTough(), "10/12"); // Legacy accessor remains useful.
 
     auto legacyMse = CardInfo::newInstance("Legacy Continuum Card");
@@ -114,17 +115,35 @@ TEST(CardInfoTest, ContinuumIdentityAndStatsHaveNativeAndLegacyPropertyAccess)
     EXPECT_EQ(legacyMse->getArmour(), "4");
     EXPECT_EQ(legacyMse->getHealth(), "8");
     EXPECT_EQ(legacyMse->getAtkHp(), "9/8");
+    EXPECT_EQ(legacyMse->getCombatStats(), "9/4/8");
 
     auto oldPt = CardInfo::newInstance("Old Imported Card");
     oldPt->setProperty(Mtg::PowTough, "2/7");
     EXPECT_EQ(oldPt->getAttack(), "2");
     EXPECT_EQ(oldPt->getHealth(), "7");
     EXPECT_EQ(oldPt->getAtkHp(), "2/7");
+    EXPECT_EQ(oldPt->getCombatStats(), "2/0/7");
+
+    auto token = CardInfo::newInstance("Edited Token");
+    token->setPowTough("5/2/9");
+    EXPECT_EQ(token->getAttack(), "5");
+    EXPECT_EQ(token->getArmour(), "2");
+    EXPECT_EQ(token->getHealth(), "9");
+
+    auto hpCard = CardInfo::newInstance("HP Field Card");
+    hpCard->setProperty("attack", "2");
+    hpCard->setProperty("armor", "1");
+    hpCard->setProperty("hp", "6");
+    EXPECT_EQ(hpCard->getCombatStats(), "2/1/6");
 
     // Missing values should not be represented as false zeroes.
     auto blank = CardInfo::newInstance("No Stats");
     EXPECT_TRUE(blank->getAtkHp().isEmpty());
     EXPECT_TRUE(blank->getArmour().isEmpty());
+
+    auto partial = CardInfo::newInstance("Unknown HP");
+    partial->setProperty("attack", "3");
+    EXPECT_EQ(partial->getCombatStats(), "3/0/?");
 }
 
 TEST(CardDatabaseTest, LazyPropertiesHashStreamsBlobAccessors)

@@ -9,7 +9,6 @@
 #define TAB_SUPERVISOR_H
 
 #include "../interface/widgets/server/game_link.h"
-#include "libcockatrice/card/card_info.h"
 
 #include <QAbstractButton>
 #include <QList>
@@ -30,8 +29,6 @@ class QWidget;
 class TabArchidekt;
 class TabDeckEditorVisual;
 class TabDeckStorageVisual;
-class TabEdhRec;
-class TabEdhRecMain;
 class TabVisualDatabaseDisplay;
 struct LoadedDeck;
 
@@ -125,7 +122,7 @@ private:
     QList<AbstractTabDeckEditor *> deckEditorTabs;
     bool isLocalGame;
 
-    QAction *aTabHome, *aTabDeckEditor, *aTabVisualDeckEditor, *aTabEdhRec, *aTabArchidekt, *aTabVisualDeckStorage,
+    QAction *aTabHome, *aTabDeckEditor, *aTabVisualDeckEditor, *aTabArchidekt, *aTabVisualDeckStorage,
         *aTabVisualDatabaseDisplay, *aTabServer, *aTabAccount, *aTabDeckStorage, *aTabReplays, *aTabAdmin,
         *aTabCardArtRules, *aTabLog, *aTabReport, *aTabModeration, *aTabDeveloper;
 
@@ -201,9 +198,7 @@ public slots:
     TabDeckEditor *addDeckEditorTab(const LoadedDeck &deckToOpen);
     TabDeckEditorVisual *addVisualDeckEditorTab(const LoadedDeck &deckToOpen);
     TabVisualDatabaseDisplay *addVisualDatabaseDisplayTab();
-    TabEdhRecMain *addEdhrecMainTab();
     TabArchidekt *addArchidektTab();
-    TabEdhRec *addEdhrecTab(const CardInfoPtr &cardToQuery, bool isCommander = false);
     void openReplay(GameReplay *replay);
     void joinReportGame(int gameId, int roomId);
     /** Joins or spectates a game listed on a user's profile hover card. */

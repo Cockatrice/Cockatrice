@@ -27,6 +27,7 @@ QList<TallyRow> computeTotalPower(const QList<CardItem *> &cards);
  * @return A single row containing the total, or an empty list if none of the cards have pt
  */
 QList<TallyRow> computeTotalToughness(const QList<CardItem *> &cards);
+QList<TallyRow> computeTotalHp(const QList<CardItem *> &cards);
 
 } // namespace StatsTally
 

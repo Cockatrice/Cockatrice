@@ -1,5 +1,7 @@
 #include "filter_tree.h"
 
+#include "libcockatrice/utility/latin_search.h"
+
 #include "filter_card.h"
 #include "libcockatrice/card/card_localization.h"
 #include <libcockatrice/card/essence_types.h>
@@ -280,20 +282,24 @@ bool FilterItem::acceptName(const CardInfoPtr &info, const CardSearchLanguage &s
 {
     const QString &englishName = info->getName();
     const QString &localizedName = info->getLocalizedName(searchLanguage.language);
+    const QString normalizedTerm = latinSearchForm(term);
+    const auto matches = [&normalizedTerm](const QString &text) {
+        return latinSearchForm(text).contains(normalizedTerm);
+    };
 
     switch (searchLanguage.mode) {
         case SearchLanguageMode::English:
-            return englishName.contains(term, Qt::CaseInsensitive);
+            return matches(englishName);
         case SearchLanguageMode::Both:
-            if (englishName.contains(term, Qt::CaseInsensitive)) {
+            if (matches(englishName)) {
                 return true;
             }
-            return !searchLanguage.isEnglishOnly() && localizedName.contains(term, Qt::CaseInsensitive);
+            return !searchLanguage.isEnglishOnly() && matches(localizedName);
         case SearchLanguageMode::Selected:
             if (searchLanguage.isEnglishOnly()) {
-                return englishName.contains(term, Qt::CaseInsensitive);
+                return matches(englishName);
             }
-            return localizedName.contains(term, Qt::CaseInsensitive);
+            return matches(localizedName);
     }
 
     return false;
@@ -303,20 +309,22 @@ bool FilterItem::acceptNameExact(const CardInfoPtr &info, const CardSearchLangua
 {
     const QString &englishName = info->getName();
     const QString &localizedName = info->getLocalizedName(searchLanguage.language);
+    const QString normalizedTerm = latinSearchForm(term);
+    const auto matches = [&normalizedTerm](const QString &text) { return latinSearchForm(text) == normalizedTerm; };
 
     switch (searchLanguage.mode) {
         case SearchLanguageMode::English:
-            return englishName == term;
+            return matches(englishName);
         case SearchLanguageMode::Both:
-            if (englishName == term) {
+            if (matches(englishName)) {
                 return true;
             }
-            return !searchLanguage.isEnglishOnly() && localizedName == term;
+            return !searchLanguage.isEnglishOnly() && matches(localizedName);
         case SearchLanguageMode::Selected:
             if (searchLanguage.isEnglishOnly()) {
-                return englishName == term;
+                return matches(englishName);
             }
-            return localizedName == term;
+            return matches(localizedName);
     }
 
     return false;
@@ -324,7 +332,7 @@ bool FilterItem::acceptNameExact(const CardInfoPtr &info, const CardSearchLangua
 
 bool FilterItem::acceptType(const CardInfoPtr &info) const
 {
-    return info->getCardType().contains(term, Qt::CaseInsensitive);
+    return latinSearchForm(info->getCardType()).contains(latinSearchForm(term));
 }
 
 bool FilterItem::acceptMainType(const CardInfoPtr &info) const
@@ -332,9 +340,9 @@ bool FilterItem::acceptMainType(const CardInfoPtr &info) const
     const QString type = info->getCardType();
     const qsizetype separator = type.indexOf(MAIN_SUB_TYPE_SEPARATOR);
     if (separator >= 0) {
-        return QStringView(type).left(separator).contains(term, Qt::CaseInsensitive);
+        return latinSearchForm(QStringView(type).left(separator).toString()).contains(latinSearchForm(term));
     }
-    return type.contains(term, Qt::CaseInsensitive);
+    return latinSearchForm(type).contains(latinSearchForm(term));
 }
 
 bool FilterItem::acceptSubType(const CardInfoPtr &info) const
@@ -349,7 +357,7 @@ bool FilterItem::acceptSubType(const CardInfoPtr &info) const
     const qsizetype nextSeparator = type.indexOf(MAIN_SUB_TYPE_SEPARATOR, subTypeStart);
     const QStringView subType = nextSeparator < 0 ? QStringView(type).mid(subTypeStart)
                                                   : QStringView(type).mid(subTypeStart, nextSeparator - subTypeStart);
-    return subType.contains(term, Qt::CaseInsensitive);
+    return latinSearchForm(subType.toString()).contains(latinSearchForm(term));
 }
 
 bool FilterItem::acceptGender(const CardInfoPtr &info) const
@@ -386,20 +394,24 @@ bool FilterItem::acceptText(const CardInfoPtr &info, const CardSearchLanguage &s
 {
     const QString &englishText = info->getText();
     const QString &localizedText = info->getLocalizedText(searchLanguage.language);
+    const QString normalizedTerm = latinSearchForm(term);
+    const auto matches = [&normalizedTerm](const QString &text) {
+        return latinSearchForm(text).contains(normalizedTerm);
+    };
 
     switch (searchLanguage.mode) {
         case SearchLanguageMode::English:
-            return englishText.contains(term, Qt::CaseInsensitive);
+            return matches(englishText);
         case SearchLanguageMode::Both:
-            if (englishText.contains(term, Qt::CaseInsensitive)) {
+            if (matches(englishText)) {
                 return true;
             }
-            return !searchLanguage.isEnglishOnly() && localizedText.contains(term, Qt::CaseInsensitive);
+            return !searchLanguage.isEnglishOnly() && matches(localizedText);
         case SearchLanguageMode::Selected:
             if (searchLanguage.isEnglishOnly()) {
-                return englishText.contains(term, Qt::CaseInsensitive);
+                return matches(englishText);
             }
-            return localizedText.contains(term, Qt::CaseInsensitive);
+            return matches(localizedText);
     }
 
     return false;
@@ -479,13 +491,12 @@ bool FilterItem::acceptLoyalty(const CardInfoPtr &info) const
 
 bool FilterItem::acceptPowerToughness(const CardInfoPtr &info, CardFilter::Attr attr) const
 {
-    const QString powTough = info->getPowTough();
-    const qsizetype slash = powTough.indexOf("/");
-    if (slash == -1) {
+    const QString valueString = attr == CardFilter::AttrPow ? info->getAttack()
+                                : attr == CardFilter::AttrArmor ? info->getArmour()
+                                                                : info->getHealth();
+    if (valueString.isEmpty()) {
         return false;
     }
-
-    QString valueString = attr == CardFilter::AttrPow ? powTough.mid(0, slash) : powTough.mid(slash + 1);
     if (term == valueString) {
         return true;
     }
@@ -554,6 +565,7 @@ bool FilterItem::acceptCardAttr(const CardInfoPtr &info,
             return acceptRarity(info);
         case CardFilter::AttrPow:
         case CardFilter::AttrTough:
+        case CardFilter::AttrArmor:
             // intentional fallthrough
             return acceptPowerToughness(info, attr);
         case CardFilter::AttrLoyalty:

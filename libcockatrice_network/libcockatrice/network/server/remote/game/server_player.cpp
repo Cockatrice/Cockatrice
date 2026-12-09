@@ -115,11 +115,10 @@ void Server_Player::setupZones()
     // Essence pool. It starts at zero and can change without drawing lands.
     // These counters are the authoritative game-state source: the existing
     // counter protocol automatically handles spectators, replays and reconnect.
-    // Stable ids 1..16 correspond to M,S,O,G,E,A,Q,C,J,B,R,L,V,T,P,N.
+    // Stable ids 1..16 follow EssenceCounter::symbols(): M,S,O,G,E,A,Q,C,J,B,R,L,V,T,D,N.
     int essenceId = 1;
     for (const QChar code : EssenceCounter::symbols()) {
-        addCounter(new Server_Counter(essenceId++, EssenceCounter::name(code),
-                                      makeColor(168, 172, 189), 18, 0));
+        addCounter(new Server_Counter(essenceId++, EssenceCounter::name(code), makeColor(168, 172, 189), 18, 0));
     }
 
     // ------------------------------------------------------------------
@@ -518,8 +517,7 @@ Server_Player::cmdCreateCounter(const Command_CreateCounter &cmd, ResponseContai
     if (EssenceCounter::isEssenceCounter(requestedName)) {
         return Response::RespContextError;
     }
-    auto *c = new Server_Counter(newCounterId(), requestedName, cmd.counter_color(),
-                                 cmd.radius(), cmd.value());
+    auto *c = new Server_Counter(newCounterId(), requestedName, cmd.counter_color(), cmd.radius(), cmd.value());
     addCounter(c);
 
     Event_CreateCounter event;
@@ -550,7 +548,8 @@ Server_Player::cmdSetCounter(const Command_SetCounter &cmd, ResponseContainer & 
         return Response::RespNameNotFound;
     }
 
-    const int newValue = EssenceCounter::isEssenceCounter(c->getName()) ? EssenceCounter::clampBalance(cmd.value()) : cmd.value();
+    const int newValue =
+        EssenceCounter::isEssenceCounter(c->getName()) ? EssenceCounter::clampBalance(cmd.value()) : cmd.value();
     const bool didChange = c->setCount(newValue);
     if (didChange) {
         Event_SetCounter event;

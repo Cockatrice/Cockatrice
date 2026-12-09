@@ -167,13 +167,6 @@ public slots:
     /** @brief Shows the printing selector dock and updates it with the current card. */
     void showPrintingSelector();
 
-    /**
-     * @brief Opens an EDHRec tab for the given card
-     * @param info The card
-     * @param isCommander The type of search
-     */
-    void openEdhrecTab(const CardInfoPtr &info, bool isCommander);
-
 signals:
     /** @brief Emitted when a deck should be opened in a new editor tab. */
     void openDeckEditor(const LoadedDeck &deck);

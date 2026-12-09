@@ -82,9 +82,11 @@ const QString CardFilter::attrName(Attr a)
         case AttrRarity:
             return tr("Rarity");
         case AttrPow:
-            return tr("Power");
+            return tr("Attack");
         case AttrTough:
-            return tr("Toughness");
+            return tr("HP");
+        case AttrArmor:
+            return tr("Armor");
         case AttrLoyalty:
             return tr("Loyalty");
         case AttrFormat:

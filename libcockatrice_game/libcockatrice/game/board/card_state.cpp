@@ -12,6 +12,8 @@ void CardState::resetState(bool keepAnnotations)
     attacking = false;
     counters.clear();
     pt.clear();
+    maxObservedHp = -1;
+    hpDamaged = false;
     if (!keepAnnotations) {
         annotation.clear();
     }
@@ -44,6 +46,8 @@ void CardState::setCardRef(const CardRef &_cardRef)
         disconnect(exactCard.getCardPtr().data(), nullptr, this, nullptr);
     }
     cardRef = _cardRef;
+    maxObservedHp = -1;
+    hpDamaged = false;
 
     emit cardRefChanged(oldCardRef, cardRef);
     refreshCardInfo();
@@ -178,6 +182,19 @@ void CardState::setPT(const QString &_pt)
         return;
     }
     pt = _pt;
+    bool hpOk = false;
+    const int hp = pt.section(QLatin1Char('/'), -1).toInt(&hpOk);
+    if (pt.count(QLatin1Char('/')) == 2 && hpOk) {
+        if (maxObservedHp < 0) {
+            bool printedHpOk = false;
+            const int printedHp = getCardInfo().getHealth().toInt(&printedHpOk);
+            maxObservedHp = printedHpOk ? printedHp : hp;
+        }
+        maxObservedHp = qMax(maxObservedHp, hp);
+        hpDamaged = hp < maxObservedHp;
+    } else {
+        hpDamaged = false;
+    }
     emit ptChanged(pt);
     emit stateChanged();
 }

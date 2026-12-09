@@ -47,6 +47,7 @@ public:
         AttrSubType,
         AttrFormat,
         AttrGender,
+        AttrArmor,
         AttrEnd,
     };
 

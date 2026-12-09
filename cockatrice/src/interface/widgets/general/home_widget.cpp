@@ -126,7 +126,6 @@ void HomeWidget::retranslateUi()
     visualDeckEditorButton->setText(tr("Create New Deck"));
     visualDeckStorageButton->setText(tr("Browse Decks"));
     visualDatabaseDisplayButton->setText(tr("Browse Card Database"));
-    edhrecButton->setText(tr("Browse EDHRec"));
     archidektButton->setText(tr("Browse Archidekt"));
     replayButton->setText(tr("View Replays"));
     if (exitButton) {
@@ -340,10 +339,6 @@ QGroupBox *HomeWidget::createButtons()
     connect(visualDatabaseDisplayButton, &QPushButton::clicked, tabSupervisor,
             &TabSupervisor::addVisualDatabaseDisplayTab);
     boxLayout->addWidget(visualDatabaseDisplayButton);
-    edhrecButton = new HomeStyledButton(QString(), gradientColors);
-    edhrecButton->setObjectName("homeBrowseEdhrecButton");
-    connect(edhrecButton, &QPushButton::clicked, tabSupervisor, &TabSupervisor::addEdhrecMainTab);
-    boxLayout->addWidget(edhrecButton);
     archidektButton = new HomeStyledButton(QString(), gradientColors);
     archidektButton->setObjectName("homeBrowseArchidektButton");
     connect(archidektButton, &QPushButton::clicked, tabSupervisor, &TabSupervisor::addArchidektTab);

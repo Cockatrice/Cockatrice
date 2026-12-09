@@ -25,6 +25,7 @@
 #include <functional>
 #include <libcockatrice/card/database/card_database_manager.h>
 #include <libcockatrice/utility/peglib.h>
+#include <libcockatrice/utility/latin_search.h>
 #include <mutex>
 #include <qnamespace.h>
 #include <stddef.h>
@@ -41,7 +42,7 @@ ComplexQueryPart <- SomewhatComplexQueryPart ws "OR" ws ComplexQueryPart / Somew
 
 SomewhatComplexQueryPart <- [(] QueryPartList [)] / QueryPart
 
-QueryPart <- NotQuery / SetQuery / RarityQuery / CMCQuery / FormatQuery / PowerQuery / ToughnessQuery / ColorQuery / TypeQuery / OracleQuery / FieldQuery / GenericQuery
+QueryPart <- NotQuery / SetQuery / RarityQuery / CMCQuery / FormatQuery / AttackQuery / ArmorQuery / HPQuery / PowerQuery / ToughnessQuery / ColorQuery / TypeQuery / OracleQuery / FieldQuery / GenericQuery
 
 NotQuery <- ('NOT' ws/'-') SomewhatComplexQueryPart
 SetQuery <- ('e'/'set') ws? SetQueryValue
@@ -52,6 +53,9 @@ OracleQuery <- 'o' ws? [:] ws? MatcherString
 CMCQuery <- ('cmc'/'mv') ws? NumericExpression
 PowerQuery <- [Pp] 'ow' 'er'? ws? NumericExpression
 ToughnessQuery <- [Tt] 'ou' 'ghness'? ws? NumericExpression
+AttackQuery <- ([Aa] 'ttack' / [Aa] 'tk') ws? NumericExpression
+ArmorQuery <- ([Aa] 'rmor' / [Aa] 'rmour') ws? NumericExpression
+HPQuery <- ([Hh] [Pp] / [Hh] 'ealth') ws? NumericExpression
 
 RarityQuery <- [rR] ws? ':' ws? Rarity
 Rarity <- [Cc] 'ommon'? / [Uu] 'ncommon'? / [Rr] 'are'? / [Mm] 'ythic'? / [Ss] 'pecial'? / [a-zA-Z] [a-z]*
@@ -266,9 +270,9 @@ static void setupParserRules()
     search["StringValue"] = [](const peg::SemanticValues &sv) -> StringMatcher {
         // Helper function for word boundary matching
         auto createWordBoundaryMatcher = [](const QString &target) {
-            QString pattern = QString("\\b%1\\b").arg(QRegularExpression::escape(target));
+            QString pattern = QString("\\b%1\\b").arg(QRegularExpression::escape(latinSearchForm(target)));
             QRegularExpression regex(pattern, QRegularExpression::CaseInsensitiveOption);
-            return [regex](const QString &s) { return regex.match(s).hasMatch(); };
+            return [regex](const QString &s) { return regex.match(latinSearchForm(s)).hasMatch(); };
         };
 
         if (sv.choice() == 0) {
@@ -297,14 +301,24 @@ static void setupParserRules()
             const auto target = std::any_cast<QStringList>(sv[0]);
             return [=](const QString &s) {
                 auto containsString = [&s](const QString &str) {
-                    return s.split(" ").contains(str, Qt::CaseInsensitive);
+                    const QString normalized = latinSearchForm(str);
+                    const auto words = s.split(" ");
+                    return std::any_of(words.begin(), words.end(), [&normalized](const QString &word) {
+                        return latinSearchForm(word) == normalized;
+                    });
                 };
                 return std::any_of(target.begin(), target.end(), containsString);
             };
         }
 
         const auto target = std::any_cast<QString>(sv[0]);
-        return [=](const QString &s) { return s.split(" ").contains(target, Qt::CaseInsensitive); };
+        return [=](const QString &s) {
+            const QString normalized = latinSearchForm(target);
+            const auto words = s.split(" ");
+            return std::any_of(words.begin(), words.end(), [&normalized](const QString &word) {
+                return latinSearchForm(word) == normalized;
+            });
+        };
     };
     search["CompactStringSet"] = [](const peg::SemanticValues &sv) -> QStringList {
         QStringList result;
@@ -379,13 +393,14 @@ static void setupParserRules()
         auto sanitizedTarget = QString(target);
         sanitizedTarget.replace("\\\"", "\"");
         sanitizedTarget.replace("\\'", "'");
-        return [=](const QString &s) { return s.contains(sanitizedTarget, Qt::CaseInsensitive); };
+        const QString normalizedTarget = latinSearchForm(sanitizedTarget);
+        return [=](const QString &s) { return latinSearchForm(s).contains(normalizedTarget); };
     };
 
     search["RegexMatcher"] = [](const peg::SemanticValues &sv) -> StringMatcher {
         auto target = std::any_cast<QString>(sv[0]);
-        auto regex = QRegularExpression(target, QRegularExpression::CaseInsensitiveOption);
-        return [=](const QString &s) { return regex.match(s).hasMatch(); };
+        auto regex = QRegularExpression(latinSearchForm(target), QRegularExpression::CaseInsensitiveOption);
+        return [=](const QString &s) { return regex.match(latinSearchForm(s)).hasMatch(); };
     };
 
     search["RegexMatcherString"] = [](const peg::SemanticValues &sv) -> QString {
@@ -453,19 +468,23 @@ static void setupParserRules()
     };
     search["PowerQuery"] = [](const peg::SemanticValues &sv) -> Filter {
         const auto matcher = std::any_cast<NumberMatcher>(sv[0]);
-        return [=](const CardData &x) -> bool {
-            const QString &powTough = x->getPowTough();
-            const qsizetype slash = powTough.indexOf('/');
-            return matcher(slash < 0 ? powTough.toInt() : QStringView(powTough).left(slash).toInt());
-        };
+        return [=](const CardData &x) -> bool { return matcher(x->getAttack().toInt()); };
     };
     search["ToughnessQuery"] = [](const peg::SemanticValues &sv) -> Filter {
         const auto matcher = std::any_cast<NumberMatcher>(sv[0]);
-        return [=](const CardData &x) -> bool {
-            const QString &powTough = x->getPowTough();
-            const qsizetype slash = powTough.indexOf('/');
-            return matcher(slash < 0 ? 0 : QStringView(powTough).mid(slash + 1).toInt());
-        };
+        return [=](const CardData &x) -> bool { return matcher(x->getHealth().toInt()); };
+    };
+    search["AttackQuery"] = [](const peg::SemanticValues &sv) -> Filter {
+        const auto matcher = std::any_cast<NumberMatcher>(sv[0]);
+        return [=](const CardData &x) -> bool { return matcher(x->getAttack().toInt()); };
+    };
+    search["ArmorQuery"] = [](const peg::SemanticValues &sv) -> Filter {
+        const auto matcher = std::any_cast<NumberMatcher>(sv[0]);
+        return [=](const CardData &x) -> bool { return matcher(x->getArmour().toInt()); };
+    };
+    search["HPQuery"] = [](const peg::SemanticValues &sv) -> Filter {
+        const auto matcher = std::any_cast<NumberMatcher>(sv[0]);
+        return [=](const CardData &x) -> bool { return matcher(x->getHealth().toInt()); };
     };
     search["FieldQuery"] = [](const peg::SemanticValues &sv) -> Filter {
         const auto field = std::any_cast<QString>(sv[0]);

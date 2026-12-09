@@ -333,7 +333,7 @@ void TableZone::handleDropEventByGrid(const QList<CardDragItem *> &dragItems,
         if (startZone->getName() != getLogic()->getName() && !item->isForceFaceDown()) {
             const auto &cardInfo = item->getItem()->getCard();
             if (cardInfo) {
-                card.pt = cardInfo.getInfo().getPowTough();
+                card.pt = cardInfo.getInfo().getCombatStats();
             }
         }
         cards.append(card);

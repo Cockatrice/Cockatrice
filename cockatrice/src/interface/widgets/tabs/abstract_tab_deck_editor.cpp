@@ -643,8 +643,3 @@ void AbstractTabDeckEditor::showPrintingSelector()
     printingSelectorDockWidget->printingSelector->updateDisplay();
     printingSelectorDockWidget->setVisible(true);
 }
-
-void AbstractTabDeckEditor::openEdhrecTab(const CardInfoPtr &info, bool isCommander)
-{
-    getTabSupervisor()->addEdhrecTab(info, isCommander);
-}

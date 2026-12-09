@@ -18,7 +18,7 @@ void TableZoneLogic::addCardImpl(CardState *card, int _x, int _y)
 {
     cards.append(card);
     if (!card->getFaceDown() && card->getPT().isEmpty()) {
-        card->setPT(card->getCardInfo().getPowTough());
+        card->setPT(card->getCardInfo().getCombatStats());
     }
     if (card->getCardInfo().getUiAttributes().cipt && card->getCardInfo().getUiAttributes().landscapeOrientation) {
         card->setDoesntUntap(true);

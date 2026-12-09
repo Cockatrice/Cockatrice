@@ -28,6 +28,8 @@ private:
     QMap<int, int> counters;
     QString annotation;
     QString pt;
+    int maxObservedHp = -1;
+    bool hpDamaged = false;
     bool doesntUntap = false;
     bool destroyOnZoneChange = false;
     QString color;
@@ -172,6 +174,11 @@ public:
     QString getPT() const
     {
         return pt;
+    }
+
+    bool getHpDamaged() const
+    {
+        return hpDamaged;
     }
 
     void setPT(const QString &_pt);

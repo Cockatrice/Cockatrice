@@ -26,8 +26,8 @@ class EssencePoolItem final : public QGraphicsObject
     Q_OBJECT
 
 public:
-    static constexpr int Width = 224;
-    static constexpr int Height = 258;
+    static constexpr int Width = 112;
+    static constexpr int Height = 129;
 
     explicit EssencePoolItem(PlayerLogic *player, QGraphicsItem *parent = nullptr);
 

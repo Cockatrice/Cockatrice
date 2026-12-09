@@ -31,13 +31,6 @@
 
 class QWidget;
 
-static bool canBeCommander(const CardInfo &cardInfo)
-{
-    return (cardInfo.getCardType().contains("Legendary", Qt::CaseInsensitive) &&
-            cardInfo.getCardType().contains("Creature", Qt::CaseInsensitive)) ||
-           cardInfo.getText().contains("can be your commander", Qt::CaseInsensitive);
-}
-
 CardDatabaseView::CardDatabaseView(QWidget *parent, CardDatabaseDisplayModel *model)
     : QTreeView(parent), databaseDisplayModel(model)
 {
@@ -210,13 +203,6 @@ void CardDatabaseView::openCustomMenu(QPoint point)
             });
         }
     }
-
-    if (canBeCommander(*card)) {
-        QAction *edhRecCommander = menu.addAction(tr("Show on EDHRec (Commander)"));
-        connect(edhRecCommander, &QAction::triggered, this, [this, card] { emit edhrecClicked(card, true); });
-    }
-    QAction *edhRecCard = menu.addAction(tr("Show on EDHRec (Card)"));
-    connect(edhRecCard, &QAction::triggered, this, [this, card] { emit edhrecClicked(card, false); });
 
     // filling out the related cards submenu
     auto *relatedMenu = new QMenu(tr("Show Related cards"));

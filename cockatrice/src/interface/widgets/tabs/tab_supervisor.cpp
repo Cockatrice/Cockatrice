@@ -14,8 +14,6 @@
 #include "../main.h"
 #include "abstract_tab_deck_editor.h"
 #include "api/archidekt/tab_archidekt.h"
-#include "api/edhrec/tab_edhrec.h"
-#include "api/edhrec/tab_edhrec_main.h"
 #include "latency_tracker.h"
 #include "libcockatrice/protocol/pb/serverinfo_game.pb.h"
 #include "libcockatrice/protocol/pb/serverinfo_gametype.pb.h"
@@ -199,9 +197,6 @@ TabSupervisor::TabSupervisor(AbstractClient *_client, QMenu *tabsMenu, QWidget *
     aTabVisualDeckEditor = new QAction(this);
     connect(aTabVisualDeckEditor, &QAction::triggered, this, [this] { addVisualDeckEditorTab(LoadedDeck()); });
 
-    aTabEdhRec = new QAction(this);
-    connect(aTabEdhRec, &QAction::triggered, this, [this] { addEdhrecMainTab(); });
-
     aTabArchidekt = new QAction(this);
     connect(aTabArchidekt, &QAction::triggered, this, [this] { addArchidektTab(); });
 
@@ -284,7 +279,6 @@ void TabSupervisor::retranslateUi()
     // tab menu actions
     aTabDeckEditor->setText(tr("Deck Editor"));
     aTabVisualDeckEditor->setText(tr("Visual Deck Editor"));
-    aTabEdhRec->setText(tr("EDHRec"));
     aTabArchidekt->setText(tr("Archidekt"));
     aTabHome->setText(tr("Home"));
     aTabVisualDeckStorage->setText(tr("&Visual Deck Storage"));
@@ -493,7 +487,6 @@ void TabSupervisor::resetTabsMenu()
     tabsMenu->clear();
     tabsMenu->addAction(aTabDeckEditor);
     tabsMenu->addAction(aTabVisualDeckEditor);
-    tabsMenu->addAction(aTabEdhRec);
     tabsMenu->addAction(aTabArchidekt);
     tabsMenu->addSeparator();
     tabsMenu->addAction(aTabHome);
@@ -1308,15 +1301,6 @@ TabDeckEditorVisual *TabSupervisor::addVisualDeckEditorTab(const LoadedDeck &dec
     return tab;
 }
 
-TabEdhRecMain *TabSupervisor::addEdhrecMainTab()
-{
-    auto *tab = new TabEdhRecMain(this);
-
-    myAddTab(tab);
-    setCurrentWidget(tab);
-    return tab;
-}
-
 TabArchidekt *TabSupervisor::addArchidektTab()
 {
     auto *tab = new TabArchidekt(this);
@@ -1329,18 +1313,6 @@ TabArchidekt *TabSupervisor::addArchidektTab()
 TabVisualDatabaseDisplay *TabSupervisor::addVisualDatabaseDisplayTab()
 {
     auto *tab = new TabVisualDatabaseDisplay(this);
-    myAddTab(tab);
-    setCurrentWidget(tab);
-    return tab;
-}
-
-TabEdhRec *TabSupervisor::addEdhrecTab(const CardInfoPtr &cardToQuery, bool isCommander)
-{
-    auto *tab = new TabEdhRec(this);
-    if (cardToQuery) {
-        tab->setCard(cardToQuery, isCommander);
-    }
-
     myAddTab(tab);
     setCurrentWidget(tab);
     return tab;
@@ -1525,7 +1497,8 @@ void TabSupervisor::processNotifyUserEvent(const Event_NotifyUser &event)
             QMessageBox::information(
                 this, tr("Unknown Event"),
                 tr("The server has sent you a message that your client does not understand.\nThis message might mean "
-                   "there is a new version of Continuumatrice available or this server is running a custom or pre-release "
+                   "there is a new version of Continuumatrice available or this server is running a custom or "
+                   "pre-release "
                    "version.\n\nTo update your client, go to Help -> Check for Updates."));
             break;
         case Event_NotifyUser::IDLEWARNING:

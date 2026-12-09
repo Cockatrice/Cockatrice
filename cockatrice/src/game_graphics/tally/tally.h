@@ -23,7 +23,8 @@ enum class TallyType
     Subtypes,
     TotalPower,
     TotalToughness,
-    MaxValue = TotalToughness // sentinel value
+    TotalHp,
+    MaxValue = TotalHp // sentinel value
 };
 
 namespace Tally

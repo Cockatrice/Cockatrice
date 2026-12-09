@@ -484,6 +484,7 @@ public:
     [[nodiscard]] QString getAttack() const;
     [[nodiscard]] QString getArmour() const;
     [[nodiscard]] QString getHealth() const;
+    [[nodiscard]] QString getCombatStats() const;
     [[nodiscard]] QString getAtkHp() const;
     [[nodiscard]] QString getPowTough() const;
     void setPowTough(const QString &value);

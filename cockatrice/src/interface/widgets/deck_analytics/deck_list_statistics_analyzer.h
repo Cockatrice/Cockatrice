@@ -97,13 +97,17 @@ public:
     {
         return manaCurveByColor;
     }
-    const QHash<QString, QHash<int, int>> &getManaCurveByPower() const
+    const QHash<QString, QHash<int, int>> &getManaCurveByAttack() const
     {
-        return manaCurveByPower;
+        return manaCurveByAttack;
     }
-    const QHash<QString, QHash<int, int>> &getManaCurveByToughness() const
+    const QHash<QString, QHash<int, int>> &getManaCurveByArmor() const
     {
-        return manaCurveByToughness;
+        return manaCurveByArmor;
+    }
+    const QHash<QString, QHash<int, int>> &getManaCurveByHp() const
+    {
+        return manaCurveByHp;
     }
 
     const QHash<QString, QHash<int, QStringList>> &getManaCurveCardsByType() const
@@ -121,14 +125,18 @@ public:
         return manaCurveCardsByColor;
     }
 
-    const QHash<QString, QHash<int, QStringList>> &getManaCurveCardsByPower() const
+    const QHash<QString, QHash<int, QStringList>> &getManaCurveCardsByAttack() const
     {
-        return manaCurveCardsByPower;
+        return manaCurveCardsByAttack;
+    }
+    const QHash<QString, QHash<int, QStringList>> &getManaCurveCardsByArmor() const
+    {
+        return manaCurveCardsByArmor;
     }
 
-    const QHash<QString, QHash<int, QStringList>> &getManaCurveCardsByToughness() const
+    const QHash<QString, QHash<int, QStringList>> &getManaCurveCardsByHp() const
     {
-        return manaCurveCardsByToughness;
+        return manaCurveCardsByHp;
     }
 
     DeckListModel *getModel() const
@@ -167,14 +175,16 @@ private:
     QHash<QString, QHash<int, int>> manaCurveByType;
     QHash<QString, QHash<int, int>> manaCurveBySubtype;
     QHash<QString, QHash<int, int>> manaCurveByColor;
-    QHash<QString, QHash<int, int>> manaCurveByPower;
-    QHash<QString, QHash<int, int>> manaCurveByToughness;
+    QHash<QString, QHash<int, int>> manaCurveByAttack;
+    QHash<QString, QHash<int, int>> manaCurveByArmor;
+    QHash<QString, QHash<int, int>> manaCurveByHp;
 
     QHash<QString, QHash<int, QStringList>> manaCurveCardsByType;
     QHash<QString, QHash<int, QStringList>> manaCurveCardsBySubtype;
     QHash<QString, QHash<int, QStringList>> manaCurveCardsByColor;
-    QHash<QString, QHash<int, QStringList>> manaCurveCardsByPower;
-    QHash<QString, QHash<int, QStringList>> manaCurveCardsByToughness;
+    QHash<QString, QHash<int, QStringList>> manaCurveCardsByAttack;
+    QHash<QString, QHash<int, QStringList>> manaCurveCardsByArmor;
+    QHash<QString, QHash<int, QStringList>> manaCurveCardsByHp;
 
     // Not storing card info — only numeric results.
     QHash<QString, QHash<int, QHash<int, double>>> probabilityExact;

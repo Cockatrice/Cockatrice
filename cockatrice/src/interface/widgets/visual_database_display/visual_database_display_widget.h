@@ -7,8 +7,6 @@
 #ifndef VISUAL_DATABASE_DISPLAY_WIDGET_H
 #define VISUAL_DATABASE_DISPLAY_WIDGET_H
 
-#include "libcockatrice/card/card_info.h"
-
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -87,7 +85,6 @@ signals:
 
     void cardAdded(const ExactCard &card, const QString &zoneName);
     void cardDecremented(const ExactCard &card, const QString &zoneName);
-    void edhrecRequested(const CardInfoPtr &cardInfo, bool isCommander);
     void printingSelectorRequested();
     void cardInfoRequested(const ExactCard &cardName);
 

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <compare>
 #include <libcockatrice/card/card_info.h>
+#include <libcockatrice/card/combat_stats.h>
 
 CardList::CardList(bool _contentsKnown) : QList<CardState *>(), contentsKnown(_contentsKnown)
 {
@@ -148,9 +149,20 @@ std::function<QString(CardState *)> CardList::getExtractorFor(SortOption option)
         case SortByColors:
             return [](CardState *c) { return c->getCard() ? getColorSortString(c->getCardInfo(), true) : ""; };
         case SortByPt:
-            // do the same padding trick as above
-            return
-                [](CardState *c) { return c->getCard() ? c->getCardInfo().getPowTough().rightJustified(10, '0') : ""; };
+            return [](CardState *c) {
+                if (!c->getCard()) {
+                    return QString();
+                }
+                const QString printed = c->getCardInfo().getCombatStats();
+                const CombatStats stats = CombatStats::parse(printed);
+                if (!stats.valid) {
+                    return printed;
+                }
+                auto sortable = [](int value) {
+                    return QString::number(qint64(value) + 2147483648LL).rightJustified(10, QLatin1Char('0'));
+                };
+                return sortable(stats.attack) + sortable(stats.armor) + sortable(stats.hp);
+            };
         case SortBySet:
             return [](CardState *c) { return c->getCardInfo().getSetsNames(); };
         case SortByPrinting:

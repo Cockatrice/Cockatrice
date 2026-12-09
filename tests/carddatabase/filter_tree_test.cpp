@@ -53,6 +53,24 @@ TEST_F(FilterTreeTest, Color)
     ASSERT_TRUE(filterTree.acceptsCard(maelstromAngel, language));
 }
 
+TEST_F(FilterTreeTest, CombatStatsUseAttackArmorAndHp)
+{
+    auto card = CardInfo::newInstance("Armored Cat");
+    card->setProperty("attack", "4");
+    card->setProperty("armor", "2");
+    card->setProperty("hp", "7");
+    FilterTree filterTree;
+    filterTree.termNode(CardFilter::Attr::AttrPow, CardFilter::Type::TypeAnd, "4");
+    EXPECT_TRUE(filterTree.acceptsCard(card, language));
+    filterTree.clear();
+    filterTree.termNode(CardFilter::Attr::AttrArmor, CardFilter::Type::TypeAnd, "2");
+    EXPECT_TRUE(filterTree.acceptsCard(card, language));
+    filterTree.clear();
+    filterTree.termNode(CardFilter::Attr::AttrTough, CardFilter::Type::TypeAnd, "7");
+    EXPECT_TRUE(filterTree.acceptsCard(card, language));
+}
+
+
 TEST_F(FilterTreeTest, ColorColorless)
 {
     FilterTree filterTree;

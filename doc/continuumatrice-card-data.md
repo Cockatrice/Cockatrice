@@ -102,7 +102,7 @@ For reliable matching across reprints, the importer also recognizes names incorp
 6. Ensure your set is enabled; test dragging cards and checking Front/Support/Command placement.
 7. Check normal Cockatrice's profile is still intact and can open separately.
 
-**Magic Set Editor** is an editor for card layouts and card content, but its native project format is not Cockatrice XML v4. You will need a matching export script/template or a conversion pipeline that writes this XML and the image files.
+**Magic Set Editor** is an editor for card layouts and card content, but its native project format is not Cockatrice XML v4. The repository includes a JSON-manifest exporter and validator for deterministic XML v4 generation. An MSE export template that feeds this manifest is a separate integration: [Exporting Continuumatrice card sets](continuumatrice-card-export.md).
 
 ## Native XML root
 

@@ -66,7 +66,7 @@ DlgCreateToken::DlgCreateToken(const QStringList &_predefinedTokens, QWidget *pa
     colorEdit->addItem(tr("colorless"), QChar());
     colorLabel->setBuddy(colorEdit);
 
-    ptLabel = new QLabel(tr("&P/T:"));
+    ptLabel = new QLabel(tr("&Attack / Armor / HP:"));
     ptEdit = new QLineEdit;
     ptEdit->setMaxLength(MAX_NAME_LENGTH);
     ptLabel->setBuddy(ptEdit);
@@ -212,7 +212,7 @@ void DlgCreateToken::tokenSelectionChanged(const QModelIndex &current, const QMo
         updateSearchFieldWithoutUpdatingFilter(cardInfo->getName());
         const QChar cardColor = cardInfo->getColorChar();
         colorEdit->setCurrentIndex(colorEdit->findData(cardColor, Qt::UserRole, Qt::MatchFixedString));
-        ptEdit->setText(cardInfo->getPowTough());
+        ptEdit->setText(cardInfo->getCombatStats());
         if (SettingsCache::instance().userInterface().getAnnotateTokens()) {
             annotationEdit->setText(cardInfo->getText());
         }

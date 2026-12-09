@@ -23,6 +23,8 @@ QList<TallyRow> Tally::compute(const QList<CardItem *> &cards, const TallyType t
             return StatsTally::computeTotalPower(cards);
         case TallyType::TotalToughness:
             return StatsTally::computeTotalToughness(cards);
+        case TallyType::TotalHp:
+            return StatsTally::computeTotalHp(cards);
     }
     return {};
 }

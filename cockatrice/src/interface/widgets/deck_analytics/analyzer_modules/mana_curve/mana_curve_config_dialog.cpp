@@ -14,6 +14,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVBoxLayout>
+#include <QtGlobal>
 
 class QWidget;
 
@@ -55,7 +56,10 @@ ManaCurveConfigDialog::ManaCurveConfigDialog(DeckListStatisticsAnalyzer *analyze
     cats.sort();
     filterList->addItems(cats);
 
-    groupBy->addItems({"type", "color", "subtype", "power", "toughness"});
+    groupBy->addItems({"type", "color", "subtype", "attack", "hp", "armor"});
+    for (int i = 0; i < groupBy->count(); ++i) {
+        groupBy->setItemData(i, groupBy->itemText(i));
+    }
 
     retranslateUi();
 }
@@ -66,8 +70,9 @@ void ManaCurveConfigDialog::retranslateUi()
     groupBy->setItemText(0, tr("type"));
     groupBy->setItemText(1, tr("Essence"));
     groupBy->setItemText(2, tr("subtype"));
-    groupBy->setItemText(3, tr("power"));
-    groupBy->setItemText(4, tr("toughness"));
+    groupBy->setItemText(3, tr("attack"));
+    groupBy->setItemText(4, tr("hp"));
+    groupBy->setItemText(5, tr("armor"));
 
     labelFilters->setText(tr("Filters (optional):"));
 
@@ -77,7 +82,10 @@ void ManaCurveConfigDialog::retranslateUi()
 
 void ManaCurveConfigDialog::setFromConfig(const ManaCurveConfig &cfg)
 {
-    groupBy->setCurrentText(cfg.groupBy);
+    const QString group = cfg.groupBy == QLatin1String("power") ? QStringLiteral("attack")
+                          : cfg.groupBy == QLatin1String("toughness") ? QStringLiteral("hp")
+                                                                       : cfg.groupBy;
+    groupBy->setCurrentIndex(qMax(0, groupBy->findData(group)));
     // restore filters
     for (int i = 0; i < filterList->count(); ++i) {
         filterList->item(i)->setSelected(cfg.filters.contains(filterList->item(i)->text()));
@@ -89,7 +97,7 @@ void ManaCurveConfigDialog::setFromConfig(const ManaCurveConfig &cfg)
 
 void ManaCurveConfigDialog::accept()
 {
-    cfg.groupBy = groupBy->currentText();
+    cfg.groupBy = groupBy->currentData().toString();
 
     cfg.filters.clear();
     for (auto *item : filterList->selectedItems()) {

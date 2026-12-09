@@ -46,11 +46,13 @@ Inspect `CMAKE_INSTALL_PREFIX` before installing, particularly on a machine that
 
 ## Card catalogue
 
-The fork accepts XML version 4 for the time being. An empty `cards.xml` is created on a fresh profile; store your Continuum Universes sets in `~/.local/share/Continuumatrice/customsets/`, then reload the card database.
+The native Continuumatrice card database uses XML v4 with a <continuumatrice_carddatabase> root. The loader also accepts legacy Cockatrice XML v4 with a <cockatrice_carddatabase> root. An empty cards.xml is created on a fresh profile; store your Continuum Universes sets in ~/.local/share/Continuumatrice/customsets/, then reload the card database.
 
 Images live under `~/.local/share/Continuumatrice/pics/`. Custom graphics and themed pile icons are supported; no MTG catalogue is required.
 
 - [Card XML and assets](doc/continuumatrice-card-data.md)
+- [Card export field contract](doc/continuumatrice-card-contract.md)
+- [Export and validate card sets](doc/continuumatrice-card-export.md)
 - [Special piles and theme icons](doc/continuumatrice-special-piles.md)
 - [Battlefield bands](doc/continuumatrice-battlefield.md)
 - [Linux coexistence with Cockatrice](doc/continuumatrice-linux-install.md)
@@ -59,7 +61,7 @@ Images live under `~/.local/share/Continuumatrice/pics/`. Custom graphics and th
 
 The fork **must not** use upstream Cockatrice software-update releases, automatically import Magic card databases, register `.cod` as its own file type, or interfere with the original Cockatrice installation. A native Continuumatrice card importer and full multi-platform release validation are separate engineering work.
 
-Legacy class names, the `cockatrice/` source directory, `libcockatrice_*` internal libraries, Protobuf protocol, and inherited card XML root element remain for source and wire compatibility; they do not represent the installed product name.
+Legacy class names, the cockatrice/ source directory, libcockatrice_* internal libraries, the Protobuf protocol, and the XML v4 field/schema structure remain for source, wire, and data compatibility. The native Continuumatrice XML root is Continuumatrice-specific; these legacy names do not represent the installed product name.
 
 ## License and upstream attribution
 

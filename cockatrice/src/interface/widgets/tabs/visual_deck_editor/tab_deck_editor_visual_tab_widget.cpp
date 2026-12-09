@@ -62,8 +62,6 @@ TabDeckEditorVisualTabWidget::TabDeckEditorVisualTabWidget(QWidget *parent,
             &TabDeckEditorVisualTabWidget::cardAdded);
     connect(visualDatabaseDisplay, &VisualDatabaseDisplayWidget::cardDecremented, this,
             &TabDeckEditorVisualTabWidget::cardDecremented);
-    connect(visualDatabaseDisplay, &VisualDatabaseDisplayWidget::edhrecRequested, this,
-            &TabDeckEditorVisualTabWidget::edhrecRequested);
     connect(visualDatabaseDisplay, &VisualDatabaseDisplayWidget::printingSelectorRequested, this,
             &TabDeckEditorVisualTabWidget::printingSelectorRequested);
     connect(visualDatabaseDisplay, &VisualDatabaseDisplayWidget::cardInfoRequested, this,
