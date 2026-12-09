@@ -287,7 +287,7 @@ void ZoneViewWidget::retranslateUi()
         sortBySelector.addItem(tr("Sort by Type"), CardList::SortByType);
         sortBySelector.addItem(tr("Sort by Mana Cost"), CardList::SortByManaCost);
         sortBySelector.addItem(tr("Sort by Colors"), CardList::SortByColors);
-    sortBySelector.addItem(tr("Sort by attack / armour / health"), CardList::SortByPt);
+        sortBySelector.addItem(tr("Sort by attack / armour / health"), CardList::SortByPt);
         sortBySelector.addItem(tr("Sort by Set"), CardList::SortBySet);
         sortBySelector.setCurrentIndex(oldIndex);
     }

@@ -77,8 +77,8 @@ void PtMenu::retranslateUi()
 {
     aIncP->setText(tr("&Increase attack"));
     aDecP->setText(tr("&Decrease attack"));
-    aIncT->setText(tr("I&ncrease armor"));
-    aDecT->setText(tr("D&ecrease armor"));
+    aIncT->setText(tr("I&ncrease armour"));
+    aDecT->setText(tr("D&ecrease armour"));
     aIncPT->setText(tr("&Heal 1 Health"));
     aDecPT->setText(tr("&Deal 1 damage"));
     aDamage->setText(tr("Deal damage..."));
