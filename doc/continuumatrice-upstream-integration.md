@@ -30,16 +30,16 @@ git switch -c upstream/review-YYYYMMDD master
 
 If Continuumatrice and upstream share commit ancestry, calculate and inspect the merge base:
 
-\`\`\`bash
+```bash
 BASE=$(git merge-base master upstream/master)
 printf 'Verified merge base candidate: %s\n' "$BASE"
 git log --oneline --decorate --graph --boundary "$BASE..upstream/master"
 git diff --stat "$BASE..upstream/master"
-\`\`\`
+```
 
 If history was re-authored or cherry-picked and no reliable merge base exists, compare the known import boundary to Cockatrice directly. Verify both the resulting tree and the ordered patches; do not infer equivalence from matching commit subjects. Replace the sample SHA labels with the revisions you verified:
 
-\`\`\`bash
+```bash
 LOCAL_BASE=local-import-boundary-sha
 LOCAL_PARENT=local-parent-sha
 CANDIDATE=candidate-upstream-sha
@@ -47,7 +47,7 @@ git show --format=fuller --stat "$LOCAL_BASE"
 git show "$LOCAL_BASE^{tree}"
 git show "$CANDIDATE^{tree}"
 git range-diff "$CANDIDATE^..$CANDIDATE" "$LOCAL_PARENT..$LOCAL_BASE"
-\`\`\`
+```
 
 A tree mismatch is expected when Continuumatrice changes are already present. Identify and account for those changes explicitly. Record the verified canonical Cockatrice SHA, the local comparison SHA, and the method in this document before importing upstream commits.
 
