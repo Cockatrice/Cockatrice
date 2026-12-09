@@ -117,6 +117,10 @@ clip columns of wide tables. A headless run renders through the offscreen platfo
 the palette and layout are the real ones, but `raise()`, keyboard-grab and
 `propagateSizeHints()` warnings on stderr are normal.
 
+Capture scripts that exist only to produce images for a PR, or that change saved
+settings, live in `tests_gui/labs/`. `run_test.sh` and its `--all` glob do not pick
+them up; run one explicitly when a PR needs fresh screenshots.
+
 ### Waiting for a server
 
 `pause` blocks, so a reply that has to arrive over the network never does. Use
