@@ -613,9 +613,9 @@ void AppearanceSettingsPage::retranslateUi()
     schemeComboLabel.setText(tr("Active theme palette:"));
     schemeSelector.setToolTip(tr("Active theme palette: light, dark, or follow the system"));
     schemeSelector.setAccessibleName(tr("Active theme palette: light, dark, or follow the system"));
-    schemeSelector.setSegmentTooltip(QStringLiteral("Light"), tr("Light palette"));
-    schemeSelector.setSegmentTooltip(QStringLiteral("Dark"), tr("Dark palette"));
-    schemeSelector.setSegmentTooltip(QStringLiteral("System"), tr("System palette"));
+    schemeSelector.setSegmentTooltip(QStringLiteral("Light"), tr("Light"));
+    schemeSelector.setSegmentTooltip(QStringLiteral("Dark"), tr("Dark"));
+    schemeSelector.setSegmentTooltip(QStringLiteral("System"), tr("System"));
     styleComboLabel.setText(tr("Active theme style:"));
     styleCombo.setToolTip(tr("Qt widget style saved to this theme (\"System\" lets the application decide)"));
     styleWarningLabel.setText(
