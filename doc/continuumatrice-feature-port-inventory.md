@@ -1,6 +1,6 @@
 # Continuumatrice Cockatrice Feature Inventory
 
-Status: Port 0 compatibility fixes are in PR #25. The source changes are in place. C++ style passes; one Continuum-Servatrice Debian CI job compiled/linked but failed at package renaming. The remaining desktop build/test matrix and CodeQL are still running. No live-match verification has been run.
+Status: Port 0 compatibility changes merged in PR #25, and the card-data contract and fixtures merged in PR #26. The developer reports that the current branch compiles locally. GitHub reports no workflow runs or commit statuses for the merge commits checked on 2026-12-09. The live two-player checks for custom piles, Essence, disconnect/reconnect, and replay remain pending. The direct MSE JSON adapter is proposed in MSE Templates PR #40.
 
 ## Summary
 
@@ -16,7 +16,7 @@ The authoring-to-card-catalogue pipeline now has a deterministic JSON-manifest e
 | Multiplayer rooms, server synchronization, accounts, replay framework | Inherited, with a dedicated Continuum server target | Continuum-Servatrice is built from the existing Servatrice implementation and documents accounts, lobbies, rooms, replays, game synchronization, TCP/WebSocket, and MySQL. | Reuse. Verify fork-specific state across local and dedicated-server play. |
 | Product identity and user data isolation | Fork-specific and implemented | Application identity is set in main.cpp; documentation lists Continuumatrice-specific app/profile/cache paths and continuumatrice:// handling. | Preserve. Do not claim or overwrite Cockatrice paths, executable, desktop entry, URL scheme, or user data. |
 | Card database loading | Continuumatrice XML v4 plus legacy Cockatrice XML v4 input | README and the card-data guide now agree: the native root is continuumatrice_carddatabase; the parser also accepts cockatrice_carddatabase v4 input. | Preserve both supported roots in generated exports. |
-| Card authoring export/import | JSON manifest exporter implemented; direct MSE adapter remains | `tools/continuum-card-export/export_cards.py` validates authoring data and emits deterministic native XML v4 plus matching optional art. | Keep the manifest adapter small and add a direct MSE export template when the MSE project consumes this repository's contract. |
+| Card authoring export/import | JSON manifest exporter, validator, and contract/fixtures merged; MSE adapter review pending | `tools/continuum-card-export/export_cards.py` validates authoring data and emits deterministic native XML v4 plus matching optional art. The sibling MSE JSON exporter is proposed in [MSE Templates PR #40](https://github.com/Continuum-Universes-Studio/Continuum-Universes-MSE-Templates/pull/40); no MSE-generated manifest has been validated yet. | Keep the manifest adapter small; validate an actual MSE export against the schema and importer before claiming end-to-end authoring integration. |
 | Front / Support / Command presentation | Implemented as visual table rows | The battlefield guide maps XML tablerow 0/1/2 to Front/Support/Command and states that the server still sees one table zone. | Preserve as presentation. Do not treat these bands as independent gameplay zones without a separate rules decision. |
 | Limbo / Refuge / Oblivion | Fork-specific, implemented as public server-backed piles | The special-piles guide describes three public piles, standard move/view interactions, and matching client/server requirements. Server_Player::setupZones registers each public zone. | Preserve stable wire names and shared local/dedicated server setup. Verify multiplayer, reconnect, and replay. |
 | 16-type Essence pool | Fork-specific, implemented with server-owned counters | essence_counter.h defines the shared symbol order and P-to-D normalization. Server_Player initializes the counters and clamps balance changes. EssencePoolItem renders controls while reading server-owned CounterState. | Preserve the counter names/order and server authority. Do not add automatic generation, spending, or cost rules in this client-layer port unless separately specified. |
@@ -40,11 +40,11 @@ The authoring-to-card-catalogue pipeline now has a deterministic JSON-manifest e
 1. **XML root documentation — fixed.** README now states that Continuumatrice XML v4 uses the continuumatrice_carddatabase root and that legacy cockatrice_carddatabase v4 remains accepted.
 2. **Essence comment — fixed.** The server setup comment now agrees with the helper's canonical order: M,S,O,G,E,A,Q,C,J,B,R,L,V,T,D,N. D is canonical; P is a legacy input alias.
 3. **Commander/EDHRec UI — fixed.** Removed the card-browser Commander detection and EDHRec actions, their deck-editor signal chain, the home-screen EDHRec button, and the top-level EDHRec tab action. The first desktop CI run caught the stale `HomeWidget` connection; it was removed with the unused member in commit `851f231`.
-4. **Runtime verification — pending.** Source review confirms the custom piles and Essence use the existing server-owned zone/counter protocol. C++ style passed on the prior commit. The desktop build and CodeQL run failed because of the stale EDHRec home-screen connection, now fixed in `851f231`; the Servatrice Debian job compiled and linked but failed in the package-rename step with “could not find package,” and its test step was skipped. No CI status has appeared yet for the fix commit. No fresh live local/dedicated-server match has been run, so replay/reconnect parity is not verified.
+4. **Runtime verification — pending.** The user reports that the current branch compiles locally. The earlier desktop and CodeQL failure from the stale EDHRec home-screen connection was fixed in `851f231`; the earlier Servatrice Debian job compiled and linked but failed at package renaming, so its test step was skipped. GitHub reports no workflow runs or commit statuses for merge commits `1406978` (PR #25) and `8eb33b0` (PR #26), checked 2026-12-09. No two-player local or dedicated-server match has been reported, so custom piles, Essence, reconnect, and replay remain unverified.
 
 ## Manual smoke checklist
 
-Source-level fixes are in the PR, including the EDHRec home-screen build fix. CI must be rerun/confirmed and the following runtime checks remain pending; no local desktop match was run during this pass.
+Port 0 changes are merged and the developer reports a successful local compile. GitHub currently shows no workflow runs/statuses for the merge commits. The following interactive checks remain pending.
 
 - [ ] Launch Continuumatrice beside Cockatrice and verify separate process identity, profile paths, settings, and URL handler.
 - [ ] Load a native Continuumatrice XML v4 set and a legacy Cockatrice XML v4 set; verify card lookup and matching custom images.
@@ -58,15 +58,16 @@ Source-level fixes are in the PR, including the EDHRec home-screen build fix. CI
 
 ## Recommended next steps
 
-1. Add a direct MSE export template that emits the versioned manifest defined in `doc/continuumatrice-card-export.md`.
-2. Adapt the card database/search and deck editor only after the field contract and confirmed game rules are available.
-3. Use issue #23 to verify custom state through replay/reconnect; use issue #24 to make upstream updates reviewable.
+1. Review and run the direct MSE JSON adapter proposed in [MSE Templates PR #40](https://github.com/Continuum-Universes-Studio/Continuum-Universes-MSE-Templates/pull/40); validate its output against the schema and importer.
+2. Continue issue #19 and #20 only for approved fields. Faction shape, keyword source/cardinality, and card-type vocabulary remain open in the contract; do not add guessed semantics.
+3. Complete issue #23's live replay/reconnect scenario. The upstream review procedure is in [continuumatrice-upstream-integration.md](continuumatrice-upstream-integration.md), proposed for issue #24.
 
 ## Source references
 
 - [Continuumatrice README](../README.md)
 - [Card data and profile isolation](continuumatrice-card-data.md)
 - [Card export field contract](continuumatrice-card-contract.md)
+- [Cockatrice upstream review procedure](continuumatrice-upstream-integration.md)
 - [Special piles](continuumatrice-special-piles.md)
 - [Essence pools](continuumatrice-match-essence.md)
 - [Battlefield bands](continuumatrice-battlefield.md)
