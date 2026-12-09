@@ -4,6 +4,7 @@
 
 #include "filter_card.h"
 #include "libcockatrice/card/card_localization.h"
+#include "libcockatrice/card/game_specific_terms.h"
 #include <libcockatrice/card/essence_types.h>
 #include "libcockatrice/card/printing/printing_info.h"
 #include "libcockatrice/card/set/card_set.h"
@@ -387,7 +388,9 @@ bool FilterItem::acceptColor(const CardInfoPtr &info) const
 
 bool FilterItem::acceptColorIdentity(const CardInfoPtr &info) const
 {
-    return matchesEssence(convertedColorTerm, info->getColorIdentity());
+    const QString identity = info->hasProperty(EssenceProperties::Types) ? info->getEssenceTypes()
+                                                                         : info->getColorIdentity();
+    return matchesEssence(convertedColorTerm, identity);
 }
 
 bool FilterItem::acceptText(const CardInfoPtr &info, const CardSearchLanguage &searchLanguage) const
