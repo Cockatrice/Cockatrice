@@ -34,10 +34,10 @@ QList<TallyRow> StatsTally::computeTotalPower(const QList<CardItem *> &cards)
 
 QList<TallyRow> StatsTally::computeTotalToughness(const QList<CardItem *> &cards)
 {
-    return sumStat(cards, &CombatStats::armor, "Total Armor");
+    return sumStat(cards, &CombatStats::armor, "Total Armour");
 }
 
 QList<TallyRow> StatsTally::computeTotalHp(const QList<CardItem *> &cards)
 {
-    return sumStat(cards, &CombatStats::hp, "Total HP");
+    return sumStat(cards, &CombatStats::hp, "Total Health");
 }

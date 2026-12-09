@@ -61,6 +61,6 @@ void TallyMenu::retranslateUi()
     aTallyNone->setText(tr("None"));
     aTallySubtypes->setText(tr("Subtypes"));
     aTallyTotalPower->setText(tr("Total Attack"));
-    aTallyTotalToughness->setText(tr("Total Armor"));
-    aTallyTotalHp->setText(tr("Total HP"));
+    aTallyTotalToughness->setText(tr("Total Armour"));
+    aTallyTotalHp->setText(tr("Total Health"));
 }

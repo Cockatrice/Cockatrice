@@ -66,7 +66,7 @@ DlgCreateToken::DlgCreateToken(const QStringList &_predefinedTokens, QWidget *pa
     colorEdit->addItem(tr("colorless"), QChar());
     colorLabel->setBuddy(colorEdit);
 
-    ptLabel = new QLabel(tr("&Attack / Armor / HP:"));
+    ptLabel = new QLabel(tr("&Attack / Armour / Health:"));
     ptEdit = new QLineEdit;
     ptEdit->setMaxLength(MAX_NAME_LENGTH);
     ptLabel->setBuddy(ptEdit);

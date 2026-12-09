@@ -59,7 +59,7 @@ DlgEditTokens::DlgEditTokens(QWidget *parent) : QDialog(parent), currentCard(nul
     colorLabel->setBuddy(colorEdit);
     connect(colorEdit, qOverload<int>(&QComboBox::currentIndexChanged), this, &DlgEditTokens::colorChanged);
 
-    ptLabel = new QLabel(tr("&Attack / Armor / HP:"));
+    ptLabel = new QLabel(tr("&Attack / Armour / Health:"));
     ptEdit = new QLineEdit;
     ptEdit->setMaxLength(MAX_NAME_LENGTH);
     ptLabel->setBuddy(ptEdit);

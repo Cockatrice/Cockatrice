@@ -68,10 +68,10 @@ inline static const QString getNicePropertyName(QString key)
         return QCoreApplication::translate("Continuum", "Attack");
     }
     if (key == ContinuumCardProperties::Armour || key == ContinuumCardProperties::Armor) {
-        return QCoreApplication::translate("Continuum", "Armor");
+        return QCoreApplication::translate("Continuum", "Armour");
     }
     if (key == ContinuumCardProperties::Health || key == ContinuumCardProperties::Hp) {
-        return QCoreApplication::translate("Continuum", "HP");
+        return QCoreApplication::translate("Continuum", "Health");
     }
     if (key == CardType) {
         return QCoreApplication::translate("Mtg", "Card Type");
@@ -83,7 +83,7 @@ inline static const QString getNicePropertyName(QString key)
         return QCoreApplication::translate("Mtg", "Main Card Type");
     }
     if (key == PowTough) {
-        return QCoreApplication::translate("Continuum", "Attack/Armor/HP");
+        return QCoreApplication::translate("Continuum", "Attack/Armour/Health");
     }
     if (key == Side) {
         return QCoreApplication::translate("Mtg", "Side");

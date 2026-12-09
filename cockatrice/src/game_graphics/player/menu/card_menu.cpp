@@ -110,7 +110,7 @@ CardMenu::CardMenu(PlayerGraphicsItem *_player, CardItem *_card, bool _shortcuts
     aReduceLifeByPower = makeAction(this, [actions, sel]() { actions->actReduceLifeByPower(sel()); });
     aDealDamage = makeAction(this, [this, actions, sel]() {
         bool accepted = false;
-        const int amount = QInputDialog::getInt(this, tr("Deal damage"), tr("Damage to subtract from HP:"),
+        const int amount = QInputDialog::getInt(this, tr("Deal damage"), tr("Damage to subtract from health:"),
                                                  1, 1, 9999, 1, &accepted);
         if (accepted) {
             actions->actDamage(sel(), amount);
