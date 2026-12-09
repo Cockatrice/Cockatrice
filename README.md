@@ -51,6 +51,7 @@ The native Continuumatrice card database uses XML v4 with a <continuumatrice_car
 Images live under `~/.local/share/Continuumatrice/pics/`. Custom graphics and themed pile icons are supported; no MTG catalogue is required.
 
 - [Card XML and assets](doc/continuumatrice-card-data.md)
+- [Card export field contract](doc/continuumatrice-card-contract.md)
 - [Export and validate card sets](doc/continuumatrice-card-export.md)
 - [Special piles and theme icons](doc/continuumatrice-special-piles.md)
 - [Battlefield bands](doc/continuumatrice-battlefield.md)
