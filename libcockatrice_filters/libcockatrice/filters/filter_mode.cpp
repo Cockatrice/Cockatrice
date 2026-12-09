@@ -4,6 +4,7 @@
  */
 
 #include "libcockatrice/filters/filter_mode.h"
+#include "libcockatrice/card/essence_types.h"
 
 #include <QString>
 
@@ -31,7 +32,7 @@ FilterMode deriveFilterMode(const QList<const CardFilter *> &filters, FilterMode
 {
     constexpr int modeCount = static_cast<int>(FilterMode::End);
     bool modeImpossible[modeCount] = {};
-    const QString colors = "WUBRG";
+    const QString &colors = Essence::symbols();
 
     for (int i = 0; i < modeCount; ++i) {
         const FilterModeInfo modeInfo = getFilterModeInfo(static_cast<FilterMode>(i));

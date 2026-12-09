@@ -14,26 +14,26 @@ protected:
     {
         language = CardSearchLanguage{};
 
-        island = CardInfo::newInstance("Island", "", false, {{"colors", ""}, {"coloridentity", "U"}}, {}, {}, {}, {});
+        island = CardInfo::newInstance("Island", "", false, {{"colors", "N"}, {"coloridentity", "S"}}, {}, {}, {}, {});
         artifact =
-            CardInfo::newInstance("Artifact", "", false, {{"colors", ""}, {"coloridentity", ""}}, {}, {}, {}, {});
-        truth = CardInfo::newInstance("Truth", "", false, {{"colors", "U"}, {"coloridentity", "U"}}, {}, {}, {}, {});
+            CardInfo::newInstance("Artifact", "", false, {{"colors", "N"}, {"coloridentity", "N"}}, {}, {}, {}, {});
+        truth = CardInfo::newInstance("Truth", "", false, {{"colors", "S"}, {"coloridentity", "S"}}, {}, {}, {}, {});
         notDead =
-            CardInfo::newInstance("Not Dead", "", false, {{"colors", "B"}, {"coloridentity", "B"}}, {}, {}, {}, {});
-        wallOfDenial = CardInfo::newInstance("Wall of Denial", "", false, {{"colors", "WU"}, {"coloridentity", "WU"}},
+            CardInfo::newInstance("Not Dead", "", false, {{"colors", "O"}, {"coloridentity", "O"}}, {}, {}, {}, {});
+        wallOfDenial = CardInfo::newInstance("Wall of Denial", "", false, {{"colors", "MS"}, {"coloridentity", "MS"}},
                                              {}, {}, {}, {});
         maelstromAngel = CardInfo::newInstance("Maelstrom Archangel", "", false,
-                                               {{"colors", "WUBRG"}, {"coloridentity", "WUBRG"}}, {}, {}, {}, {});
+                                               {{"colors", "MSOGE"}, {"coloridentity", "MSOGE"}}, {}, {}, {}, {});
     }
 
     CardSearchLanguage language;
 
-    CardData island;         // c/u
-    CardData artifact;       // c
-    CardData truth;          // u
-    CardData notDead;        // b
-    CardData wallOfDenial;   // wu
-    CardData maelstromAngel; // wubrg
+    CardData island;         // N/S
+    CardData artifact;       // N
+    CardData truth;          // S
+    CardData notDead;        // O
+    CardData wallOfDenial;   // MS
+    CardData maelstromAngel; // MSOGE
 };
 } // namespace
 
@@ -44,7 +44,7 @@ protected:
 TEST_F(FilterTreeTest, Color)
 {
     FilterTree filterTree;
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "wu");
+    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "ms");
     ASSERT_FALSE(filterTree.acceptsCard(island, language));
     ASSERT_FALSE(filterTree.acceptsCard(artifact, language));
     ASSERT_FALSE(filterTree.acceptsCard(truth, language));
@@ -70,10 +70,11 @@ TEST_F(FilterTreeTest, CombatStatsUseAttackArmorAndHp)
     EXPECT_TRUE(filterTree.acceptsCard(card, language));
 }
 
+
 TEST_F(FilterTreeTest, ColorColorless)
 {
     FilterTree filterTree;
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "c");
+    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "N");
     ASSERT_TRUE(filterTree.acceptsCard(island, language));
     ASSERT_TRUE(filterTree.acceptsCard(artifact, language));
     ASSERT_FALSE(filterTree.acceptsCard(truth, language));
@@ -85,78 +86,13 @@ TEST_F(FilterTreeTest, ColorColorless)
 TEST_F(FilterTreeTest, ColorNot)
 {
     FilterTree filterTree;
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAndNot, "b");
+    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAndNot, "o");
     ASSERT_TRUE(filterTree.acceptsCard(island, language));
     ASSERT_TRUE(filterTree.acceptsCard(artifact, language));
     ASSERT_TRUE(filterTree.acceptsCard(truth, language));
     ASSERT_FALSE(filterTree.acceptsCard(notDead, language));
     ASSERT_TRUE(filterTree.acceptsCard(wallOfDenial, language));
     ASSERT_FALSE(filterTree.acceptsCard(maelstromAngel, language));
-}
-
-TEST_F(FilterTreeTest, ColorAliases)
-{
-    FilterTree filterTree;
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "green");
-    ASSERT_FALSE(filterTree.acceptsCard(truth, language));
-    ASSERT_TRUE(filterTree.acceptsCard(maelstromAngel, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "grn");
-    ASSERT_FALSE(filterTree.acceptsCard(truth, language));
-    ASSERT_TRUE(filterTree.acceptsCard(maelstromAngel, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "blue");
-    ASSERT_TRUE(filterTree.acceptsCard(truth, language));
-    ASSERT_FALSE(filterTree.acceptsCard(notDead, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "blu");
-    ASSERT_TRUE(filterTree.acceptsCard(truth, language));
-    ASSERT_FALSE(filterTree.acceptsCard(notDead, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "black");
-    ASSERT_FALSE(filterTree.acceptsCard(truth, language));
-    ASSERT_TRUE(filterTree.acceptsCard(notDead, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "blk");
-    ASSERT_FALSE(filterTree.acceptsCard(truth, language));
-    ASSERT_TRUE(filterTree.acceptsCard(notDead, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "red");
-    ASSERT_FALSE(filterTree.acceptsCard(truth, language));
-    ASSERT_TRUE(filterTree.acceptsCard(maelstromAngel, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "white");
-    ASSERT_FALSE(filterTree.acceptsCard(truth, language));
-    ASSERT_TRUE(filterTree.acceptsCard(wallOfDenial, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "wht");
-    ASSERT_FALSE(filterTree.acceptsCard(truth, language));
-    ASSERT_TRUE(filterTree.acceptsCard(wallOfDenial, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "colorless");
-    ASSERT_FALSE(filterTree.acceptsCard(truth, language));
-    ASSERT_TRUE(filterTree.acceptsCard(artifact, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "colourless");
-    ASSERT_FALSE(filterTree.acceptsCard(truth, language));
-    ASSERT_TRUE(filterTree.acceptsCard(artifact, language));
-    filterTree.clear();
-
-    filterTree.termNode(CardFilter::Attr::AttrColor, CardFilter::Type::TypeAnd, "none");
-    ASSERT_FALSE(filterTree.acceptsCard(truth, language));
-    ASSERT_TRUE(filterTree.acceptsCard(artifact, language));
-    filterTree.clear();
 }
 
 // =====================================================================================================================
@@ -166,7 +102,7 @@ TEST_F(FilterTreeTest, ColorAliases)
 TEST_F(FilterTreeTest, ColorIdentity)
 {
     FilterTree filterTree;
-    filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAnd, "wu");
+    filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAnd, "ms");
     ASSERT_FALSE(filterTree.acceptsCard(island, language));
     ASSERT_FALSE(filterTree.acceptsCard(artifact, language));
     ASSERT_FALSE(filterTree.acceptsCard(truth, language));
@@ -178,7 +114,7 @@ TEST_F(FilterTreeTest, ColorIdentity)
 TEST_F(FilterTreeTest, ColorIdentityColorless)
 {
     FilterTree filterTree;
-    filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAnd, "c");
+    filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAnd, "N");
     ASSERT_FALSE(filterTree.acceptsCard(island, language));
     ASSERT_TRUE(filterTree.acceptsCard(artifact, language));
     ASSERT_FALSE(filterTree.acceptsCard(truth, language));
@@ -190,7 +126,7 @@ TEST_F(FilterTreeTest, ColorIdentityColorless)
 TEST_F(FilterTreeTest, ColorIdentityNot)
 {
     FilterTree filterTree;
-    filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAndNot, "b");
+    filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAndNot, "o");
     ASSERT_TRUE(filterTree.acceptsCard(island, language));
     ASSERT_TRUE(filterTree.acceptsCard(artifact, language));
     ASSERT_TRUE(filterTree.acceptsCard(truth, language));
@@ -201,11 +137,11 @@ TEST_F(FilterTreeTest, ColorIdentityNot)
 
 TEST_F(FilterTreeTest, ColorIdentityMultiple)
 {
-    // Simulate a WU commander.
+    // Simulate a card whose identity allows M and S.
     FilterTree filterTree;
-    filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAndNot, "b");
-    filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAndNot, "r");
+    filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAndNot, "o");
     filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAndNot, "g");
+    filterTree.termNode(CardFilter::Attr::AttrColorIdentity, CardFilter::Type::TypeAndNot, "e");
     ASSERT_TRUE(filterTree.acceptsCard(island, language));
     ASSERT_TRUE(filterTree.acceptsCard(artifact, language));
     ASSERT_TRUE(filterTree.acceptsCard(truth, language));

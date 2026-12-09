@@ -1,4 +1,5 @@
 #include "libcockatrice/filters/filter_mode.h"
+#include "libcockatrice/card/essence_types.h"
 
 #include <gtest/gtest.h>
 
@@ -55,7 +56,7 @@ TEST_F(FilterModeTest, EmptyFilterSetKeepsACompatibleMode)
     EXPECT_EQ(deriveFilterMode(filters, FilterMode::ColorIdentity), FilterMode::ColorIdentity);
 }
 
-// Include / Exclude and Exact match always hold one filter per color, so an empty set cannot have come from
+// Include / Exclude and Exact match always hold one filter per Essence, so an empty set cannot have come from
 // them and falls back to the first mode that can describe it.
 TEST_F(FilterModeTest, EmptyFilterSetFallsBackWhenTheModeNeedsOneFilterPerColor)
 {
@@ -65,7 +66,7 @@ TEST_F(FilterModeTest, EmptyFilterSetFallsBackWhenTheModeNeedsOneFilterPerColor)
 
 TEST_F(FilterModeTest, IncludesFromOrFilters)
 {
-    add("W", CardFilter::Type::TypeOr);
+    add("M", CardFilter::Type::TypeOr);
 
     EXPECT_EQ(deriveFilterMode(filters, FilterMode::Includes), FilterMode::Includes);
     // A single OR filter cannot come from Excludes, so the first mode that can produce it is selected.
@@ -74,7 +75,7 @@ TEST_F(FilterModeTest, IncludesFromOrFilters)
 
 TEST_F(FilterModeTest, ExcludesFromAndNotFilters)
 {
-    add("W", CardFilter::Type::TypeAndNot);
+    add("M", CardFilter::Type::TypeAndNot);
 
     EXPECT_EQ(deriveFilterMode(filters, FilterMode::Excludes), FilterMode::Excludes);
     // Includes needs an OR or an end filter, so an AND NOT filter selects Excludes.
@@ -83,8 +84,8 @@ TEST_F(FilterModeTest, ExcludesFromAndNotFilters)
 
 TEST_F(FilterModeTest, IncludeExcludeNeedsOneFilterPerColor)
 {
-    add("W", CardFilter::Type::TypeOr);
-    for (const QChar color : QString("UBRG")) {
+    add("M", CardFilter::Type::TypeOr);
+    for (const QChar color : Essence::symbols().mid(1)) {
         add(QString(color), CardFilter::Type::TypeAndNot);
     }
 
@@ -93,16 +94,16 @@ TEST_F(FilterModeTest, IncludeExcludeNeedsOneFilterPerColor)
 
 TEST_F(FilterModeTest, IncludeExcludeRejectsAnIncompleteColorSet)
 {
-    add("W", CardFilter::Type::TypeOr);
-    add("U", CardFilter::Type::TypeAndNot);
+    add("M", CardFilter::Type::TypeOr);
+    add("S", CardFilter::Type::TypeAndNot);
 
     EXPECT_EQ(deriveFilterMode(filters, FilterMode::IncludeExclude), FilterMode::Custom);
 }
 
 TEST_F(FilterModeTest, ExactMatchFromAndAndAndNotFilters)
 {
-    add("W", CardFilter::Type::TypeAnd);
-    for (const QChar color : QString("UBRG")) {
+    add("M", CardFilter::Type::TypeAnd);
+    for (const QChar color : Essence::symbols().mid(1)) {
         add(QString(color), CardFilter::Type::TypeAndNot);
     }
 
@@ -111,7 +112,8 @@ TEST_F(FilterModeTest, ExactMatchFromAndAndAndNotFilters)
 
 TEST_F(FilterModeTest, ColorIdentityFromIdentityAndNotFilters)
 {
-    for (const QChar color : QString("BRG")) {
+    // Every other Essence, including explicit colorless N, is excluded.
+    for (const QChar color : Essence::symbols().mid(2)) {
         add(QString(color), CardFilter::Type::TypeAndNot, CardFilter::Attr::AttrColorIdentity);
     }
 
@@ -120,15 +122,15 @@ TEST_F(FilterModeTest, ColorIdentityFromIdentityAndNotFilters)
 
 TEST_F(FilterModeTest, MixedAttributesAreCustom)
 {
-    add("W", CardFilter::Type::TypeOr, CardFilter::Attr::AttrColor);
-    add("U", CardFilter::Type::TypeAndNot, CardFilter::Attr::AttrColorIdentity);
+    add("M", CardFilter::Type::TypeOr, CardFilter::Attr::AttrColor);
+    add("S", CardFilter::Type::TypeAndNot, CardFilter::Attr::AttrColorIdentity);
 
     EXPECT_EQ(deriveFilterMode(filters, FilterMode::Includes), FilterMode::Custom);
 }
 
 TEST_F(FilterModeTest, CustomLeavesAsSoonAsAModeCanExplainTheFilters)
 {
-    add("W", CardFilter::Type::TypeOr);
+    add("M", CardFilter::Type::TypeOr);
 
     EXPECT_EQ(deriveFilterMode(filters, FilterMode::Custom), FilterMode::Includes);
 }
@@ -138,7 +140,7 @@ TEST_F(FilterModeTest, CustomLeavesAsSoonAsAModeCanExplainTheFilters)
 // the identical filters.
 TEST_F(FilterModeTest, FullyExcludedColorSetIsExactMatchOrExcludes)
 {
-    for (const QChar color : QString("WUBRG")) {
+    for (const QChar color : Essence::symbols()) {
         add(QString(color), CardFilter::Type::TypeAndNot);
     }
 

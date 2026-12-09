@@ -22,7 +22,7 @@ if(WITH_ORACLE)
   message(FATAL_ERROR "The upstream Oracle importer fetches Magic data and cannot be distributed as Continuumatrice. Build with -DWITH_ORACLE=OFF; use your own card XML.")
 endif()
 # Compile Servatrice
-option(WITH_SERVER "Build Cockatrice server (Servatrice)" OFF)
+option(WITH_SERVER "Build Continuum-Servatrice dedicated multiplayer server" ON)
 # Compile GUI tests (QtTesting widget-level playback)
 option(WITH_GUI_TEST "Build the QtTesting-based GUI test harness" OFF)
 # Compile tests
