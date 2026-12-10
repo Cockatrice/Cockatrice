@@ -21,6 +21,7 @@ This document defines the boundary between authored static card metadata and the
 | `cards[].properties.armour` | `<card><prop><armour>` | `CardInfo::getArmour()` and armour column/filter | Canonical static card stat. Legacy readers may fall back to `armor`, then the middle component of a three-part `pt`. |
 | `cards[].properties.health` | `<card><prop><health>` | `CardInfo::getHealth()` and health column/filter | Canonical static card stat. Legacy readers may fall back to `hp`, then the last component of `pt`. |
 | `cards[].properties.faction` | `<card><prop><faction>` | `faction:` catalogue search | Optional scalar text copied from the MSE card's faction field. No delimiter splitting or multi-faction inference is performed. |
+| `cards[].properties.keywords` | `<card><prop><keywords>` | `keyword:` catalogue search | Optional comma-separated keyword names, emitted from MSE's `keyword_usage(card, unique:true)` function. Names are trimmed and matched individually; ordinary rules text is not parsed. |
 | `cards[].properties.essence` | `<card><prop><essence>` | `CardInfo::getEssenceTypes()` and Essence filter | Distinct authored Essence identity/types. D is canonical; legacy P is converted to D at this data boundary. Values are emitted in the canonical symbol order. |
 | `cards[].properties.essencecost` | `<card><prop><essencecost>` | `CardInfo::getEssenceCost()` and cost filter/display | Optional authored cost. The exporter validates individual symbols and generic numeric amounts; it does not calculate or balance costs. |
 | `cards[].properties.essencevalue` | `<card><prop><essencevalue>` | `CardInfo::getEssenceValue()` and value filter/display | Optional nonnegative numeric value. It is never derived from the authored cost. |
@@ -49,10 +50,9 @@ The canonical Essence code is **D**. **P is accepted only as a legacy alias** an
 
 These questions are intentionally not guessed by the exporter:
 
-1. **Keyword source and shape:** The current MSE XML exporter includes keyword-rendered rules text in `<text>` but does not emit a dedicated keyword property. A precise keyword filter needs an authored/exported field that distinguishes keywords from ordinary rules text and defines how multiple keywords are represented.
-2. **Card-type vocabulary:** The exporter preserves the `type` string. Any enforced type hierarchy or subtype split needs an approved, versioned vocabulary.
-3. **Rarity taxonomy and ordering:** Printing rarity is preserved as text. The exporter does not validate a canonical rarity list or assign sort order.
-4. **Identity semantics:** `identity` currently means a display alias. If cards need a stable machine identity distinct from name/printing identifiers, that requires a separate approved field.
+1. **Card-type vocabulary:** The exporter preserves the `type` string. Any enforced type hierarchy or subtype split needs an approved, versioned vocabulary.
+2. **Rarity taxonomy and ordering:** Printing rarity is preserved as text. The exporter does not validate a canonical rarity list or assign sort order.
+3. **Identity semantics:** `identity` currently means a display alias. If cards need a stable machine identity distinct from name/printing identifiers, that requires a separate approved field.
 
 ## Related implementation
 

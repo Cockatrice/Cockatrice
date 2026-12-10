@@ -36,6 +36,7 @@ inline const QString Armor = QStringLiteral("armor"); // Legacy American spellin
 inline const QString Health = QStringLiteral("health");
 inline const QString Hp = QStringLiteral("hp");
 inline const QString Faction = QStringLiteral("faction");
+inline const QString Keywords = QStringLiteral("keywords");
 }
 
 namespace Mtg
