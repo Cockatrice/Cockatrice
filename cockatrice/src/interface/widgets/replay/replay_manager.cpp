@@ -70,9 +70,9 @@ void ReplayManager::setState(State next)
     if (state == next) {
         return;
     }
-    // Every edge is listed in canTransition(). A call that is not legal is a bug in
-    // this class, not a condition a caller can recover from.
-    Q_ASSERT(canTransition(state, next));
+    // Every edge is listed in ReplayPlayback::canTransition(). A call that is not legal
+    // is a bug in this class, not a condition a caller can recover from.
+    Q_ASSERT(ReplayPlayback::canTransition(state, next));
     state = next;
 }
 
@@ -80,7 +80,7 @@ void ReplayManager::reconcileStateWithTimeline()
 {
     // A seek away from the last event means Finished no longer describes the replay.
     if (state == State::Finished && currentEvent != replayTimeline.size()) {
-        setState(State::Stopped);
+        setState(State::Paused);
     }
 }
 
@@ -260,7 +260,7 @@ void ReplayManager::startReplay()
 void ReplayManager::stopReplay()
 {
     replayTimer->stop();
-    setState(State::Stopped);
+    setState(State::Paused);
 }
 
 void ReplayManager::setTime(int time)

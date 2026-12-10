@@ -1,6 +1,8 @@
 #ifndef COCKATRICE_REPLAY_MANAGER_H
 #define COCKATRICE_REPLAY_MANAGER_H
 
+#include "replay_playback_state.h"
+
 #include <QList>
 #include <QObject>
 #include <QtGlobal>
@@ -19,19 +21,7 @@ class ReplayManager : public QObject
     Q_OBJECT
 
 public:
-    /**
-     * @brief Whether playback is running, paused, or has processed the last event.
-     *
-     * Stopped is the initial state and the state after a seek that leaves events
-     * pending. startReplay() moves to Playing, and reaching the end of the timeline
-     * moves to Finished, so playback mode and timer activity stay in step.
-     */
-    enum class State
-    {
-        Stopped,
-        Playing,
-        Finished,
-    };
+    using State = ReplayPlaybackState;
 
 private:
     enum PlaybackMode
@@ -55,11 +45,11 @@ private:
     int currentProcessedTime = 0; ///< time that events are currently processed up to. Could differ from visual time due
                                   ///< to rewind buffering
     int currentEvent = 0;         ///< current event's index
-    State state = State::Stopped;
+    State state = State::Paused;
 
     void setState(State next);
 
-    /** @brief Moves Finished back to Stopped when a seek leaves events to replay. */
+    /** @brief Moves Finished back to Paused when a seek leaves events to replay. */
     void reconcileStateWithTimeline();
 
     void skipToTime(int newTime, bool doRewindBuffering, bool includeEventsAtTime = false);
@@ -86,24 +76,6 @@ public:
     [[nodiscard]] State getState() const
     {
         return state;
-    }
-
-    /**
-     * @brief Whether the playback machine may move from one state to another.
-     *
-     * Exposed so the transition table can be tested without a replay.
-     */
-    [[nodiscard]] static bool canTransition(State from, State to)
-    {
-        switch (from) {
-            case State::Stopped:
-                return to == State::Playing || to == State::Finished;
-            case State::Playing:
-                return to == State::Stopped || to == State::Finished;
-            case State::Finished:
-                return to == State::Stopped || to == State::Playing;
-        }
-        return false;
     }
 
     const QList<int> &getReplayTimeline() const
