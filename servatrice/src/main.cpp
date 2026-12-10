@@ -57,14 +57,14 @@ SignalHandler *signalhandler;
 
 /* Prototypes */
 
-void testRNG();
+void testRNG(RNG_Abstract &rng);
 void testHash();
 void myMessageOutput(QtMsgType type, const QMessageLogContext &, const QString &msg);
 void myMessageOutput2(QtMsgType type, const QMessageLogContext &, const QString &msg);
 
 /* Implementations */
 
-void testRNG()
+void testRNG(RNG_Abstract &rng)
 {
     const int n = 500000;
     std::cerr << "Testing random number generator (n = " << n << " * bins)..." << std::endl;
@@ -76,8 +76,8 @@ void testRNG()
     QList<QList<int>> numbers(maxMax - minMax + 1);
     QList<double> chisq(maxMax - minMax + 1);
     for (int max = minMax; max <= maxMax; ++max) {
-        numbers[max - minMax] = rng->makeNumbersVector(n * (max - min + 1), min, max);
-        chisq[max - minMax] = rng->testRandom(numbers[max - minMax]);
+        numbers[max - minMax] = rng.makeNumbersVector(n * (max - min + 1), min, max);
+        chisq[max - minMax] = rng.testRandom(numbers[max - minMax]);
     }
     for (int i = 0; i <= maxMax - min; ++i) {
         std::cerr << (min + i);
@@ -234,13 +234,12 @@ int main(int argc, char *argv[])
 
     signalhandler = new SignalHandler();
 
-    rng = new RNG_SFMT(CryptoUtil::randomUInt64());
-
     std::cerr << "Servatrice " << VERSION_STRING << " starting." << std::endl;
     std::cerr << "-------------------------" << std::endl;
 
     if (testRandom) {
-        testRNG();
+        RNG_SFMT testRng(CryptoUtil::randomUInt64());
+        testRNG(testRng);
     }
     if (testHashFunction) {
         testHash();
@@ -275,7 +274,6 @@ int main(int argc, char *argv[])
     qInstallMessageHandler(nullptr);
 
     delete smtpClient;
-    delete rng;
     delete signalhandler;
     delete settingsCache;
 

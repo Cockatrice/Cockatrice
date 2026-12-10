@@ -14,14 +14,8 @@
 #include <libcockatrice/protocol/pb/commands.pb.h>
 #include <libcockatrice/protocol/pb/moderator_commands.pb.h>
 #include <libcockatrice/protocol/pb/serverinfo_user.pb.h>
-#include <libcockatrice/rng/rng_abstract.h>
 #include <stdint.h>
 #include <string>
-
-// The server_remote library references the global RNG, which is normally
-// defined by the servatrice/client executable main(). Provide a stub so the
-// unit test can link against it.
-RNG_Abstract *rng = nullptr;
 
 namespace
 {
