@@ -485,6 +485,18 @@ cockatrice_add_test(
   LABELS
   server
 )
+# The login lifecycle header is header-only, so the transition table is tested
+# without constructing a session or opening a socket.
+cockatrice_add_test(
+  NAME
+  session_auth_state_test
+  SOURCES
+  session_auth_state_test.cpp
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/libcockatrice_network/libcockatrice/network/server/remote
+  LABELS
+  ci
+)
 cockatrice_add_test(
   NAME
   servatrice_in_memory_database_test

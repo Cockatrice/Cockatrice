@@ -3,6 +3,7 @@
 
 #include "server.h"
 #include "server_abstractuserinterface.h"
+#include "session_auth_state.h"
 
 #include <QByteArray>
 #include <QDateTime>
@@ -45,14 +46,8 @@ protected:
 
     bool deleted;
     Server_DatabaseInterface *databaseInterface;
-    AuthenticationResult authState;
+    SessionAuthState authState;
     bool usingRealPassword;
-    /**
-     * @brief True when the credentials were right but the account must choose a new password
-     *        before it may use the server. Only ping, the password change and disconnecting
-     *        are served while this is set.
-     */
-    bool passwordChangePending;
     bool acceptsUserListChanges;
     bool acceptsRoomListChanges;
     bool idleClientWarningSent;
@@ -73,6 +68,53 @@ protected:
     {
         return false;
     }
+    /**
+     * @brief Whether the session has a user identity, guest or registered.
+     *
+     * Guests play the game too: before login only the pre-auth session commands
+     * are refused, and a forced password change is narrowed separately.
+     */
+    [[nodiscard]] bool isAuthenticated() const
+    {
+        return authState != SessionAuthState::NotLoggedIn;
+    }
+    /**
+     * @brief Whether the session logged in against a registered account.
+     *
+     * Guests are logged in but have no account row, so deck storage, replays and
+     * account edits are closed to them.
+     */
+    [[nodiscard]] bool isLoggedIn() const
+    {
+        return authState == SessionAuthState::LoggedIn;
+    }
+    /**
+     * @brief Whether the session owes a forced password change before it may log in.
+     *
+     * Only ping and the password change itself are served in this state.
+     */
+    [[nodiscard]] bool isPasswordChangePending() const
+    {
+        return authState == SessionAuthState::PasswordChangePending;
+    }
+    /**
+     * @brief Whether the credentials named a registered account or one that must change its password.
+     *
+     * A session that owes a forced password change still counts as verified,
+     * because the change itself needs it.
+     */
+    [[nodiscard]] bool hasVerifiedCredentials() const
+    {
+        return isLoggedIn() || isPasswordChangePending();
+    }
+
+    /**
+     * @brief Move to the next state, asserting that the edge is legal.
+     *
+     * A session logs in once, so a call from any state but `NotLoggedIn` is a
+     * bug in this class, not a condition a caller can recover from.
+     */
+    void setAuthState(SessionAuthState next);
 
 private:
     QList<int> messageSizeOverTime, messageCountOverTime, commandCountOverTime;
