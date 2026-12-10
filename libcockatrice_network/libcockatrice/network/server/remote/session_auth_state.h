@@ -4,29 +4,16 @@
 /**
  * @brief Where a server session stands in the login lifecycle.
  *
- * `AuthenticationResult` answers "how did the login attempt end" and mixes
- * success with refusal reasons. A session keeps only the success half of that
- * answer, and the different questions this session answers are separate:
- *
- * - "does this session have a user identity at all?" is true for everything but
- *   `NotLoggedIn`, because guests play the game too.
- * - "do these credentials name a registered account?" is true for `LoggedIn`
- *   and `PasswordChangePending` only. Guests have no account to store decks or
- *   replay data under.
- * - "must this session change its password before anything else?" is true for
- *   `PasswordChangePending` only. The command dispatcher narrows it to ping and
- *   the change itself.
- *
- * A session logs in once: `NotLoggedIn` is the only source state, and no state
- * returns there. After a forced password change the session stays in
- * `PasswordChangePending` for the rest of its life, and the client reconnects.
+ * A session logs in once: `NotLoggedIn` is the only source state and no state
+ * returns there. A forced password change keeps the session in
+ * `PasswordChangePending` for the rest of its life; the client reconnects.
  */
 enum class SessionAuthState
 {
-    NotLoggedIn,
-    LoggedInGuest,
-    LoggedIn,
-    PasswordChangePending,
+    NotLoggedIn,           ///< No identity yet, so only the pre-auth commands are served.
+    LoggedInGuest,         ///< A user identity without an account row. Guests can play but own no decks or replays.
+    LoggedIn,              ///< A registered account, signed in with its password.
+    PasswordChangePending, ///< The credentials are right, but the password has to be replaced before anything else.
 };
 
 namespace SessionAuth
