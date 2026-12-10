@@ -6,6 +6,8 @@
 #ifndef COCKATRICE_SPOILER_DOWNLOADER_H
 #define COCKATRICE_SPOILER_DOWNLOADER_H
 
+#include "spoiler_update_state.h"
+
 #include <QByteArray>
 #include <QLoggingCategory>
 #include <QObject>
@@ -24,7 +26,15 @@ class SpoilerBackgroundUpdater : public QObject
 {
     Q_OBJECT
 public:
+    using State = SpoilerUpdateState;
+
     explicit SpoilerBackgroundUpdater(QObject *parent = nullptr, bool forceReload = false);
+
+    [[nodiscard]] State getState() const
+    {
+        return state;
+    }
+
     inline QString getCardUpdaterBinaryName()
     {
         return "oracle";
@@ -51,15 +61,18 @@ private:
     QPointer<QNetworkReply> activeReply;
     QPointer<QSystemTrayIcon> notificationIcon;
     QByteArray spoilerData;
-    bool completed = false;
-    bool cancelled = false;
-    bool reloading = false;
-    bool seasonEnded = false;
-    bool reloadOnly = false;
+    bool seasonEnded = false; ///< outcome flag for the terminal notification, not a lifecycle stage
+    bool reloadOnly = false;  ///< whether this operation deletes the spoiler file instead of updating it
+    State state = State::Idle;
 
     bool isCurrent() const;
+    bool isTerminal() const;
+    bool isCancelling() const;
+    void setState(State next);
     void cancel();
     void finish(const QString &error = {}, bool updated = false);
+    /** @brief The terminal state `finish()` lands in; cancelling wins over every outcome. */
+    [[nodiscard]] State terminalState(const QString &error, bool updated) const;
     void downloadFromURL(const QUrl &url, bool saveResults);
     void reloadDatabase(bool updated);
 
