@@ -10,9 +10,9 @@
 #include <QMutexLocker>
 #include <QObject>
 #include <QReadWriteLock>
-#include <QScopedPointer>
 #include <QString>
 #include <QtGlobal>
+#include <memory>
 #include <qtmetamacros.h>
 
 class RNG_Abstract;
@@ -270,7 +270,7 @@ private:
     mutable QReadWriteLock persistentPlayersLock;
     int nextLocalGameId, tcpUserCount, webSocketUserCount;
     QMutex nextLocalGameIdMutex;
-    QScopedPointer<RNG_Abstract> rng;
+    std::unique_ptr<RNG_Abstract> rng;
 
 protected slots:
     void externalUserJoined(const ServerInfo_User &userInfo);
