@@ -55,21 +55,28 @@ class Event_ConnectionClosed;
 class Event_ServerShutdown;
 class Event_ReplayAdded;
 
+/**
+ * @brief Where the client stands in the connection and login flow.
+ *
+ * The reader loop, the server-identification handler and the login and
+ * forgot-password responses each branch on this value, so a stage that cannot
+ * follow the previous one is a bug: `canTransition()` lists the edges the
+ * protocol actually walks and `setStatus()` asserts them.
+ */
 enum ClientStatus
 {
-    StatusDisconnected,
-    StatusDisconnecting,
-    StatusConnecting,
-    StatusRegistering,
-    StatusActivating,
-    StatusLoggingIn,
-    StatusLoggedIn,
-    StatusRequestingForgotPassword,
-    StatusSubmitForgotPasswordReset,
-    StatusSubmitForgotPasswordChallenge,
-    StatusGettingPasswordSalt,
-    //! The server accepted the credentials but keeps the session open until the account
-    //! password is replaced; the connection must survive for `Command_AccountPassword`.
+    StatusDisconnected,              ///< No session. Every flow starts and ends here.
+    StatusDisconnecting,             ///< A response or a version mismatch aborted the flow; the reader loop tears down.
+    StatusConnecting,                ///< Opening; server identification picks the command that runs next.
+    StatusRegistering,               ///< Opening for registration; server identification picks the command.
+    StatusActivating,                ///< Opening for account activation; server identification picks the command.
+    StatusLoggingIn,                 ///< `Command_Login` is in flight.
+    StatusLoggedIn,                  ///< The session is usable.
+    StatusRequestingForgotPassword,  ///< One-shot reset flow; its response disconnects.
+    StatusSubmitForgotPasswordReset, ///< One-shot reset flow; its response disconnects.
+    StatusSubmitForgotPasswordChallenge, ///< One-shot reset flow; its response disconnects.
+    StatusGettingPasswordSalt,           ///< Login needs the salt and nonce before it can send `Command_Login`.
+    /// Credentials accepted; the session serves nothing until the password is replaced.
     StatusPasswordChangeRequired,
 };
 
@@ -154,6 +161,14 @@ public:
         QMutexLocker locker(&clientMutex);
         return status;
     }
+
+    /**
+     * @brief Whether the machine may move from one stage to another.
+     *
+     * Exposed so the transition table can be tested without a connection.
+     */
+    [[nodiscard]] static bool canTransition(ClientStatus from, ClientStatus to);
+
     void sendCommand(const CommandContainer &cont);
     void sendCommand(PendingCommand *pend);
 
