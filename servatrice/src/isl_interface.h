@@ -14,6 +14,7 @@
 #include <QtGlobal>
 #include <libcockatrice/protocol/pb/serverinfo_game.pb.h>
 #include <libcockatrice/protocol/pb/serverinfo_user.pb.h>
+#include <libcockatrice/utility/socket_frame_decoder.h>
 #include <qtmetamacros.h>
 
 class Servatrice;
@@ -70,8 +71,7 @@ private:
     QSslSocket *socket;
 
     QByteArray inputBuffer, outputBuffer;
-    bool messageInProgress;
-    int messageLength;
+    SocketFrameDecoder frameDecoder;
 
     void sessionEvent_ServerCompleteList(const Event_ServerCompleteList &event);
     void sessionEvent_UserJoined(const Event_UserJoined &event);

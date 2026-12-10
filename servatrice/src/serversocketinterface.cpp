@@ -3816,8 +3816,8 @@ Response::ResponseCode AbstractServerSocketInterface::cmdUpdateAdminNotes(const 
 TcpServerSocketInterface::TcpServerSocketInterface(Servatrice *_server,
                                                    Server_DatabaseInterface *_databaseInterface,
                                                    QObject *parent)
-    : AbstractServerSocketInterface(_server, _databaseInterface, parent), messageInProgress(false),
-      handshakeStarted(false)
+    : AbstractServerSocketInterface(_server, _databaseInterface, parent), handshakeStarted(false),
+      frameDecoder(MAX_TCP_MESSAGE_SIZE)
 {
     socket = new QTcpSocket(this);
     socket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
@@ -3905,74 +3905,59 @@ void TcpServerSocketInterface::readClient()
     // per message; the consumed prefix is dropped once parsing stops.
     qsizetype readOffset = 0;
 
-    while (true) {
-        if (!messageInProgress) {
-            if (inputBuffer.size() - readOffset >= 4) {
-                const auto *header = reinterpret_cast<const unsigned char *>(inputBuffer.constData() + readOffset);
-                messageLength = (static_cast<quint32>(header[0]) << 24) + (static_cast<quint32>(header[1]) << 16) +
-                                (static_cast<quint32>(header[2]) << 8) + static_cast<quint32>(header[3]);
-                // Reject implausible lengths instead of buffering until they arrive.
-                // This also handles lengths that overflow into negative int values.
-                if (messageLength < 0 || messageLength > MAX_TCP_MESSAGE_SIZE) {
-                    qCWarning(TcpServerSocketInterfaceLog)
-                        << "Invalid message length" << messageLength << "from" << getAddress();
-                    prepareDestroy();
-                    return;
+    const auto result =
+        frameDecoder.read(inputBuffer, readOffset, [this](qsizetype messageOffset, qsizetype messageLength) {
+            CommandContainer newCommandContainer;
+            bool ok = false;
+            try {
+                ok = newCommandContainer.ParseFromArray(inputBuffer.constData() + messageOffset,
+                                                        static_cast<int>(messageLength));
+            } catch (std::exception &e) {
+                qCWarning(TcpServerSocketInterfaceLog)
+                    << "Caught std::exception in" << __FILE__ << __LINE__ <<
+#ifdef _MSC_VER // Visual Studio
+                    __FUNCTION__
+#else
+                __PRETTY_FUNCTION__
+#endif
+                    << Qt::endl
+                    << "Exception:" << e.what() << Qt::endl
+                    << "Message coming from:" << getAddress() << Qt::endl
+                    << "Message length:" << messageLength << Qt::endl
+                    << "Message content:" << inputBuffer.mid(messageOffset, messageLength).toHex();
+            } catch (...) {
+                qCWarning(TcpServerSocketInterfaceLog) << "Unhandled exception in" << __FILE__ << __LINE__ <<
+#ifdef _MSC_VER // Visual Studio
+                    __FUNCTION__
+#else
+                __PRETTY_FUNCTION__
+#endif
+                                                       << Qt::endl
+                                                       << "Message coming from:" << getAddress();
+            }
+
+            if (ok) {
+                // dirty hack to make v13 client display the correct error message
+                if (handshakeStarted) {
+                    processCommandContainer(newCommandContainer);
+                } else if (!newCommandContainer.has_cmd_id()) {
+                    handshakeStarted = true;
+                    if (!initTcpSession()) {
+                        prepareDestroy();
+                    }
                 }
-                readOffset += 4;
-                messageInProgress = true;
+                // end of hack
             } else {
-                break;
+                qCWarning(TcpServerSocketInterfaceLog) << "parsing error!";
             }
-        }
-        if (inputBuffer.size() - readOffset < messageLength) {
-            break;
-        }
+        });
 
-        CommandContainer newCommandContainer;
-        bool ok = false;
-        try {
-            ok = newCommandContainer.ParseFromArray(inputBuffer.constData() + readOffset, messageLength);
-        } catch (std::exception &e) {
-            qCWarning(TcpServerSocketInterfaceLog)
-                << "Caught std::exception in" << __FILE__ << __LINE__ <<
-#ifdef _MSC_VER // Visual Studio
-                __FUNCTION__
-#else
-                __PRETTY_FUNCTION__
-#endif
-                << Qt::endl
-                << "Exception:" << e.what() << Qt::endl
-                << "Message coming from:" << getAddress() << Qt::endl
-                << "Message length:" << messageLength << Qt::endl
-                << "Message content:" << inputBuffer.mid(readOffset, messageLength).toHex();
-        } catch (...) {
-            qCWarning(TcpServerSocketInterfaceLog) << "Unhandled exception in" << __FILE__ << __LINE__ <<
-#ifdef _MSC_VER // Visual Studio
-                __FUNCTION__
-#else
-                __PRETTY_FUNCTION__
-#endif
-                                                   << Qt::endl
-                                                   << "Message coming from:" << getAddress();
-        }
-        readOffset += messageLength;
-        messageInProgress = false;
-
-        if (ok) {
-            // dirty hack to make v13 client display the correct error message
-            if (handshakeStarted) {
-                processCommandContainer(newCommandContainer);
-            } else if (!newCommandContainer.has_cmd_id()) {
-                handshakeStarted = true;
-                if (!initTcpSession()) {
-                    prepareDestroy();
-                }
-            }
-            // end of hack
-        } else {
-            qCWarning(TcpServerSocketInterfaceLog) << "parsing error!";
-        }
+    // Reject implausible lengths instead of buffering until they arrive.
+    if (result == SocketFrameDecoder::Result::Invalid) {
+        qCWarning(TcpServerSocketInterfaceLog)
+            << "Invalid message length" << frameDecoder.getPendingLength() << "from" << getAddress();
+        prepareDestroy();
+        return;
     }
 
     // Drop the consumed prefix once, instead of shifting the buffer per message.
