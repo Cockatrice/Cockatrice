@@ -33,6 +33,40 @@ void GameState::setState(State next)
     state = next;
 }
 
+bool GameState::canTransition(State from, State to)
+{
+    switch (from) {
+        case State::Joining:
+            return to == State::Resuming || to == State::Stopped || to == State::Closed;
+        case State::Resuming:
+            return to == State::Stopped || to == State::Closed;
+        case State::Running:
+            return to == State::Stopped || to == State::Closed;
+        case State::Stopped:
+            return to == State::Running || to == State::Closed;
+        case State::Closed:
+            return false;
+    }
+    return false;
+}
+
+void GameState::onStartedChanged(bool _started)
+{
+    if (_started) {
+        if (state == State::Joining) {
+            setState(State::Resuming);
+        } else if (state == State::Stopped) {
+            setState(State::Running);
+        }
+        emit gameStarted(_started);
+    } else {
+        if (state == State::Running || state == State::Resuming) {
+            setState(State::Stopped);
+        }
+        emit gameStopped();
+    }
+}
+
 void GameState::incrementGameTime()
 {
     setGameTime(++secondsElapsed);

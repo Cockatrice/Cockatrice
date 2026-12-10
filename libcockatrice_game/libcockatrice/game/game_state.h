@@ -24,29 +24,19 @@ public:
     /**
      * @brief Where the client stands in the life of one game.
      *
-     * The client learns the game in two steps: it joins (the server sends the
-     * join event, then a full game state), and later the game starts, stops or
-     * is closed. The enum keeps those moments apart, so combinations such as
-     * "closed but unknown" or "resuming without ever running" cannot exist:
-     *
-     * - `Joining`: joined, no game state received yet.
-     * - `Resuming`: the first game state already showed a running game, so this
-     *   client is re-entering a match in progress rather than seeing it start.
-     * - `Running`: the game started after its state was known.
-     * - `Stopped`: the state is known and the game is not running (waiting for a
-     *   start, or the game ended while the tab is still open).
-     * - `Closed`: the server closed the game.
-     *
-     * `GameMetaInfo::started` stays the protobuf-facing flag. This machine is
-     * its client-side lifecycle and is what the event handler branches on.
+     * The client learns the game in two steps: it joins (the join event, then a
+     * full game state), and then the game starts, stops or is closed. The enum
+     * keeps those moments apart, so combinations such as "closed but unknown"
+     * cannot exist.
      */
     enum class State
     {
-        Joining,
-        Resuming,
-        Running,
-        Stopped,
-        Closed,
+        Joining,  ///< Joined, but no game state has arrived yet.
+        Resuming, ///< The first game state already showed a running game, so this is a match joined in progress.
+        Running,  ///< The game started after its state was known.
+        Stopped,  ///< The state is known and the game is not running: waiting for a start, or ended with the tab still
+                  ///< open.
+        Closed,   ///< The server closed the game. Terminal.
     };
 
     explicit GameState(AbstractGame *parent,
@@ -147,44 +137,14 @@ public:
      * `Stopped`. The signals are emitted after the transition, so a receiver
      * that reads the state during the slot sees the new one.
      */
-    void onStartedChanged(bool _started)
-    {
-        if (_started) {
-            if (state == State::Joining) {
-                setState(State::Resuming);
-            } else if (state == State::Stopped) {
-                setState(State::Running);
-            }
-            emit gameStarted(_started);
-        } else {
-            if (state == State::Running || state == State::Resuming) {
-                setState(State::Stopped);
-            }
-            emit gameStopped();
-        }
-    }
+    void onStartedChanged(bool _started);
 
     /**
      * @brief Whether the machine may move from one state to another.
      *
      * Exposed so the transition table can be tested without a game.
      */
-    [[nodiscard]] static bool canTransition(State from, State to)
-    {
-        switch (from) {
-            case State::Joining:
-                return to == State::Resuming || to == State::Stopped || to == State::Closed;
-            case State::Resuming:
-                return to == State::Stopped || to == State::Closed;
-            case State::Running:
-                return to == State::Stopped || to == State::Closed;
-            case State::Stopped:
-                return to == State::Running || to == State::Closed;
-            case State::Closed:
-                return false;
-        }
-        return false;
-    }
+    [[nodiscard]] static bool canTransition(State from, State to);
 
     int getHostId() const
     {
