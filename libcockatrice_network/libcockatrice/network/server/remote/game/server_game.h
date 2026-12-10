@@ -72,27 +72,16 @@ public:
     /**
      * @brief Where the server-side game stands in its lifecycle.
      *
-     * The enum keeps the room's moments apart instead of inferring them from
-     * independent bools:
-     *
-     * - `Forming`: the room is open and no match has started yet. New players
-     *   may join and take a seat.
-     * - `Running`: a match is in progress.
-     * - `BetweenGames`: a match ended and the room stayed open, waiting for the
-     *   next start. A room that already finished a match rotates the replay
-     *   when the next one starts.
-     * - `Closed`: the room is being torn down. Terminal.
-     *
      * Every transition happens under `gameMutex`. Start requests arrive through
      * the queued `sigStartGameIfReady` connection, so a start that was already
      * satisfied still runs its body and must find its edge here.
      */
     enum class State
     {
-        Forming,
-        Running,
-        BetweenGames,
-        Closed,
+        Forming,      ///< The room is open and no match has started yet. New players may join and take a seat.
+        Running,      ///< A match is in progress.
+        BetweenGames, ///< A match ended and the room stayed open. The next start rotates the replay.
+        Closed,       ///< The room is being torn down. Terminal.
     };
 
 private:
@@ -185,20 +174,7 @@ public:
      *
      * Exposed so the transition table can be tested without a running game.
      */
-    [[nodiscard]] static bool canTransition(State from, State to)
-    {
-        switch (from) {
-            case State::Forming:
-                return to == State::Running || to == State::Closed;
-            case State::Running:
-                return to == State::Running || to == State::BetweenGames || to == State::Closed;
-            case State::BetweenGames:
-                return to == State::Running || to == State::Closed;
-            case State::Closed:
-                return false;
-        }
-        return false;
-    }
+    [[nodiscard]] static bool canTransition(State from, State to);
     int getPlayerCount() const;
     /// Total cards across all players' zones. Takes gameMutex itself.
     int getCardsInGame() const;

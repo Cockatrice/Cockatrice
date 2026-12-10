@@ -129,6 +129,21 @@ void Server_Game::setState(State next)
     state = next;
 }
 
+bool Server_Game::canTransition(State from, State to)
+{
+    switch (from) {
+        case State::Forming:
+            return to == State::Running || to == State::Closed;
+        case State::Running:
+            return to == State::Running || to == State::BetweenGames || to == State::Closed;
+        case State::BetweenGames:
+            return to == State::Running || to == State::Closed;
+        case State::Closed:
+            return false;
+    }
+    return false;
+}
+
 Server_Game::~Server_Game()
 {
     room->gamesLock.lockForWrite();
