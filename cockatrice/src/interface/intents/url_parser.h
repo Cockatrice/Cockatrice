@@ -1,6 +1,8 @@
 #ifndef COCKATRICE_URL_PARSER_H
 #define COCKATRICE_URL_PARSER_H
 
+#include "intent_url_parser_state.h"
+
 #include <QList>
 #include <QMetaObject>
 #include <QObject>
@@ -49,32 +51,10 @@ class IntentUrlParser : public QObject
     Q_OBJECT
 
 public:
-    /**
-     * @brief Whether the head of the queue is executing.
-     *
-     * Every chain end passes through `Idle` before `startNextChain()` picks the
-     * next one, so `Idle` means "nothing executing now" and, once the parser
-     * settles, "queue empty" as well. `Running` always has a head chain.
-     */
-    enum class State
-    {
-        Idle,
-        Running,
-    };
+    using State = IntentUrlParserState;
 
     IntentUrlParser(QObject *parent, MainWindow *mainWindow);
     void handle(const QString &urlStr);
-
-    [[nodiscard]] static bool canTransition(State from, State to)
-    {
-        switch (from) {
-            case State::Idle:
-                return to == State::Running;
-            case State::Running:
-                return to == State::Idle;
-        }
-        return false;
-    }
 
 signals:
     /** @brief Emitted when the last queued chain ended; carries whether the client is logged in. */

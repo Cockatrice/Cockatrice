@@ -3,20 +3,20 @@
  *  @ingroup Tests
  */
 
-#include "interface/intents/url_parser.h"
+#include "interface/intents/intent_url_parser_state.h"
 
 #include <gtest/gtest.h>
 
 namespace
 {
-using State = IntentUrlParser::State;
+using State = IntentUrlParserState;
 
 TEST(IntentUrlParserStateTest, RunningAndIdleAlternate)
 {
-    EXPECT_TRUE(IntentUrlParser::canTransition(State::Idle, State::Running));
-    EXPECT_TRUE(IntentUrlParser::canTransition(State::Running, State::Idle));
-    EXPECT_FALSE(IntentUrlParser::canTransition(State::Idle, State::Idle));
-    EXPECT_FALSE(IntentUrlParser::canTransition(State::Running, State::Running))
+    EXPECT_TRUE(UrlParser::canTransition(State::Idle, State::Running));
+    EXPECT_TRUE(UrlParser::canTransition(State::Running, State::Idle));
+    EXPECT_FALSE(UrlParser::canTransition(State::Idle, State::Idle));
+    EXPECT_FALSE(UrlParser::canTransition(State::Running, State::Running))
         << "a running chain cannot start a second one; the next chain waits in the queue";
 }
 } // namespace

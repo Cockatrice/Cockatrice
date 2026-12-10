@@ -361,7 +361,7 @@ void IntentUrlParser::chainEnded(bool chainSucceeded)
 
 void IntentUrlParser::setState(State next)
 {
-    Q_ASSERT(canTransition(state, next));
+    Q_ASSERT(UrlParser::canTransition(state, next));
     state = next;
 }
 
