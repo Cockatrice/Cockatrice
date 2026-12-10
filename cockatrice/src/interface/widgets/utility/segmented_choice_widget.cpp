@@ -4,6 +4,7 @@
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QPushButton>
+#include <libcockatrice/utility/qt_utils.h>
 
 namespace
 {
@@ -66,9 +67,7 @@ private:
 
 SegmentedChoiceWidget::SegmentedChoiceWidget(QWidget *parent) : QWidget(parent)
 {
-    segmentLayout = new QHBoxLayout(this);
-    segmentLayout->setContentsMargins(0, 0, 0, 0);
-    segmentLayout->setSpacing(SEGMENT_SPACING);
+    segmentLayout = QtUtils::makeLayout<QHBoxLayout>(this, SEGMENT_SPACING);
 
     group = new QButtonGroup(this);
     group->setExclusive(true);
