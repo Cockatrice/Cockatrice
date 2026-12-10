@@ -20,6 +20,7 @@ This document defines the boundary between authored static card metadata and the
 | `cards[].properties.attack` | `<card><prop><attack>` | `CardInfo::getAttack()` and attack column/filter | Canonical static card stat. Legacy readers may fall back to `strength`, then the first component of `pt`. |
 | `cards[].properties.armour` | `<card><prop><armour>` | `CardInfo::getArmour()` and armour column/filter | Canonical static card stat. Legacy readers may fall back to `armor`, then the middle component of a three-part `pt`. |
 | `cards[].properties.health` | `<card><prop><health>` | `CardInfo::getHealth()` and health column/filter | Canonical static card stat. Legacy readers may fall back to `hp`, then the last component of `pt`. |
+| `cards[].properties.faction` | `<card><prop><faction>` | `faction:` catalogue search | Optional scalar text copied from the MSE card's faction field. No delimiter splitting or multi-faction inference is performed. |
 | `cards[].properties.essence` | `<card><prop><essence>` | `CardInfo::getEssenceTypes()` and Essence filter | Distinct authored Essence identity/types. D is canonical; legacy P is converted to D at this data boundary. Values are emitted in the canonical symbol order. |
 | `cards[].properties.essencecost` | `<card><prop><essencecost>` | `CardInfo::getEssenceCost()` and cost filter/display | Optional authored cost. The exporter validates individual symbols and generic numeric amounts; it does not calculate or balance costs. |
 | `cards[].properties.essencevalue` | `<card><prop><essencevalue>` | `CardInfo::getEssenceValue()` and value filter/display | Optional nonnegative numeric value. It is never derived from the authored cost. |
@@ -48,15 +49,14 @@ The canonical Essence code is **D**. **P is accepted only as a legacy alias** an
 
 These questions are intentionally not guessed by the exporter:
 
-1. **Faction source and shape:** Which authoring field is authoritative, can a card have multiple factions, and how are multiple values represented?
-2. **Keyword source and shape:** Which authoring field contains keyword values, and are they free-text labels, repeated values, or a delimited string? The exporter currently passes through `properties` without parsing keywords.
-3. **Card-type vocabulary:** The exporter preserves the `type` string. Any enforced type hierarchy or subtype split needs an approved, versioned vocabulary.
-4. **Rarity taxonomy and ordering:** Printing rarity is preserved as text. The exporter does not validate a canonical rarity list or assign sort order.
-5. **Identity semantics:** `identity` currently means a display alias. If cards need a stable machine identity distinct from name/printing identifiers, that requires a separate approved field.
-6. **MSE adapter mapping:** The current documentation maps the existing MSE fields `alias`, `strength`, `armor`, and `health` to the native identity/stat fields. Additional MSE authoring fields should be mapped only after their names and cardinality are confirmed.
+1. **Keyword source and shape:** The current MSE XML exporter includes keyword-rendered rules text in `<text>` but does not emit a dedicated keyword property. A precise keyword filter needs an authored/exported field that distinguishes keywords from ordinary rules text and defines how multiple keywords are represented.
+2. **Card-type vocabulary:** The exporter preserves the `type` string. Any enforced type hierarchy or subtype split needs an approved, versioned vocabulary.
+3. **Rarity taxonomy and ordering:** Printing rarity is preserved as text. The exporter does not validate a canonical rarity list or assign sort order.
+4. **Identity semantics:** `identity` currently means a display alias. If cards need a stable machine identity distinct from name/printing identifiers, that requires a separate approved field.
 
 ## Related implementation
 
 - [Exporter and manifest instructions](continuumatrice-card-export.md)
+- [Catalogue search examples](continuumatrice-card-catalogue-search.md)
 - [Card-field sorting and legacy stat fallbacks](continuumatrice-card-fields.md)
 - [Native and legacy XML database behavior](continuumatrice-card-data.md)
