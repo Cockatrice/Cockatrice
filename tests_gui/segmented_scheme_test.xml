@@ -1,0 +1,40 @@
+<events>
+  <!--
+      Appearance scheme selector (non-mutating).
+
+      Checks that the segmented control replaced the scheme combobox, that each
+      segment is icon-only with a translated tooltip, and that the settings
+      search still resolves "palette" to this control and focuses it.
+
+      This test never activates a segment, so the operator's saved scheme is
+      left alone.
+  -->
+  <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+  <event widget="MainWindow" command="pause" arguments="600" />
+
+  <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget" command="expectProperty" arguments="currentIndex,1" />
+
+  <!-- One control, three icon-only segments -->
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector" command="expectProperty" arguments="visible,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector" command="expectProperty" arguments="toolTip,Active theme palette: light, dark, or follow the system" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="visible,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="toolTip,Light" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorLight" command="expectProperty" arguments="text," />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="toolTip,Dark" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="text," />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorSystem" command="expectProperty" arguments="toolTip,System" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorSystem" command="expectProperty" arguments="text," />
+
+  <!-- Settings search still finds the control and lands on it -->
+  <event widget="MainWindow/settingsDialog/settingsView/settingsSearchEdit" command="typeText" arguments="palette" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/settingsDialog/settingsView/settingsSearchEdit" command="key" arguments="16777220" />
+  <event widget="MainWindow" command="pause" arguments="400" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget" command="expectProperty" arguments="currentIndex,1" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector" command="expectProperty" arguments="focus,true" />
+
+  <event widget="MainWindow/settingsDialog/settingsOkButton" command="activate" arguments="" />
+</events>
