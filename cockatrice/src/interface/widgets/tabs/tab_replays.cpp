@@ -637,7 +637,7 @@ void TabReplays::actSubmitReplayCode()
     }
 
     Command_ReplaySubmitCode cmd;
-    cmd.set_replay_code(code.toStdString());
+    cmd.set_replay_code(code.trimmed().toStdString());
 
     PendingCommand *pend = client->prepareSessionCommand(cmd);
     connect(pend, &PendingCommand::finished, this, &TabReplays::submitReplayCodeFinished);
