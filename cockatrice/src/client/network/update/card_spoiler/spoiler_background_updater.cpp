@@ -66,10 +66,29 @@ void SpoilerBackgroundUpdater::setState(State next)
     if (state == next) {
         return;
     }
-    // Every edge is listed in canTransition(). A call that is not legal is a bug in
-    // this class, not a condition a caller can recover from.
-    Q_ASSERT(canTransition(state, next));
+    // Every edge is listed in SpoilerUpdate::canTransition(). A call that is not legal
+    // is a bug in this class, not a condition a caller can recover from.
+    Q_ASSERT(SpoilerUpdate::canTransition(state, next));
     state = next;
+}
+
+SpoilerBackgroundUpdater::State SpoilerBackgroundUpdater::terminalState(const QString &error, bool updated) const
+{
+    // Cancelling wins: the user asked to stop, so the outcome is not reported as
+    // a failure or a success.
+    if (isCancelling()) {
+        return State::Cancelled;
+    }
+    if (!error.isEmpty()) {
+        return State::Failed;
+    }
+    if (updated) {
+        return State::Updated;
+    }
+    if (seasonEnded) {
+        return State::SeasonEnded;
+    }
+    return State::Finished;
 }
 
 bool SpoilerBackgroundUpdater::isTerminal() const
@@ -314,12 +333,7 @@ void SpoilerBackgroundUpdater::finish(const QString &error, bool updated)
     if (isTerminal()) {
         return;
     }
-    const bool wasCancelling = isCancelling();
-    const State terminal = !error.isEmpty() && !wasCancelling ? State::Failed
-                           : updated && !wasCancelling        ? State::Updated
-                           : seasonEnded && !wasCancelling    ? State::SeasonEnded
-                           : wasCancelling                    ? State::Cancelled
-                                                              : State::Finished;
+    const State terminal = terminalState(error, updated);
     setState(terminal);
     spoilerData = QByteArray();
     if (currentUpdater == this) {

@@ -3,13 +3,13 @@
  *  @ingroup Tests
  */
 
-#include "client/network/update/card_spoiler/spoiler_background_updater.h"
+#include "client/network/update/card_spoiler/spoiler_update_state.h"
 
 #include <gtest/gtest.h>
 
 namespace
 {
-using State = SpoilerBackgroundUpdater::State;
+using State = SpoilerUpdateState;
 
 // Idle, Checking, Downloading, Reloading, Cancelling, CancellingReload,
 // Finished, Updated, Failed, SeasonEnded, Cancelled.
@@ -39,7 +39,7 @@ TEST(SpoilerBackgroundUpdaterStateTest, TransitionTableIsExact)
     for (int from = 0; from < 11; ++from) {
         for (int to = 0; to < 11; ++to) {
             const bool expected = ALLOWED[from][to] == 'x';
-            EXPECT_EQ(expected, SpoilerBackgroundUpdater::canTransition(ALL_STATES[from], ALL_STATES[to]))
+            EXPECT_EQ(expected, SpoilerUpdate::canTransition(ALL_STATES[from], ALL_STATES[to]))
                 << "from " << from << " to " << to;
         }
     }
@@ -47,9 +47,9 @@ TEST(SpoilerBackgroundUpdaterStateTest, TransitionTableIsExact)
 
 TEST(SpoilerBackgroundUpdaterStateTest, CancellingDuringReloadWaitsForTheWorker)
 {
-    EXPECT_TRUE(SpoilerBackgroundUpdater::canTransition(State::Reloading, State::CancellingReload));
-    EXPECT_FALSE(SpoilerBackgroundUpdater::canTransition(State::Reloading, State::Cancelling));
-    EXPECT_TRUE(SpoilerBackgroundUpdater::canTransition(State::CancellingReload, State::Cancelled));
+    EXPECT_TRUE(SpoilerUpdate::canTransition(State::Reloading, State::CancellingReload));
+    EXPECT_FALSE(SpoilerUpdate::canTransition(State::Reloading, State::Cancelling));
+    EXPECT_TRUE(SpoilerUpdate::canTransition(State::CancellingReload, State::Cancelled));
 }
 
 TEST(SpoilerBackgroundUpdaterStateTest, TerminalStatesAreTerminal)
@@ -57,7 +57,7 @@ TEST(SpoilerBackgroundUpdaterStateTest, TerminalStatesAreTerminal)
     for (const State terminal :
          {State::Finished, State::Updated, State::Failed, State::SeasonEnded, State::Cancelled}) {
         for (const State to : ALL_STATES) {
-            EXPECT_FALSE(SpoilerBackgroundUpdater::canTransition(terminal, to));
+            EXPECT_FALSE(SpoilerUpdate::canTransition(terminal, to));
         }
     }
 }

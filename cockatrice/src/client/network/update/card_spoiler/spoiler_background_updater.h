@@ -6,6 +6,8 @@
 #ifndef COCKATRICE_SPOILER_DOWNLOADER_H
 #define COCKATRICE_SPOILER_DOWNLOADER_H
 
+#include "spoiler_update_state.h"
+
 #include <QByteArray>
 #include <QLoggingCategory>
 #include <QObject>
@@ -24,67 +26,13 @@ class SpoilerBackgroundUpdater : public QObject
 {
     Q_OBJECT
 public:
-    /**
-     * @brief Where the update is in its lifecycle.
-     *
-     * A terminal state means the update is done, Cancelling means the user asked
-     * to stop, and Reloading means the database worker is running. CancellingReload
-     * keeps the cancellation pending until the database worker, which cannot be
-     * aborted, reports back.
-     */
-    enum class State
-    {
-        Idle,
-        CheckingSeason,
-        Downloading,
-        Reloading,
-        Cancelling,
-        CancellingReload,
-        Finished,
-        Updated,
-        Failed,
-        SeasonEnded,
-        Cancelled,
-    };
+    using State = SpoilerUpdateState;
 
     explicit SpoilerBackgroundUpdater(QObject *parent = nullptr, bool forceReload = false);
 
     [[nodiscard]] State getState() const
     {
         return state;
-    }
-
-    /**
-     * @brief Whether the update may move from one state to another.
-     *
-     * Exposed so the transition table can be tested without a network reply.
-     */
-    [[nodiscard]] static bool canTransition(State from, State to)
-    {
-        switch (from) {
-            case State::Idle:
-                return to == State::CheckingSeason || to == State::Reloading || to == State::Cancelling ||
-                       to == State::Finished;
-            case State::CheckingSeason:
-                return to == State::Downloading || to == State::Reloading || to == State::Cancelling ||
-                       to == State::Failed || to == State::Finished;
-            case State::Downloading:
-                return to == State::Reloading || to == State::Cancelling || to == State::Failed ||
-                       to == State::Finished;
-            case State::Reloading:
-                return to == State::Updated || to == State::SeasonEnded || to == State::Failed ||
-                       to == State::Finished || to == State::CancellingReload;
-            case State::Cancelling:
-            case State::CancellingReload:
-                return to == State::Cancelled;
-            case State::Finished:
-            case State::Updated:
-            case State::Failed:
-            case State::SeasonEnded:
-            case State::Cancelled:
-                return false;
-        }
-        return false;
     }
 
     inline QString getCardUpdaterBinaryName()
@@ -123,6 +71,8 @@ private:
     void setState(State next);
     void cancel();
     void finish(const QString &error = {}, bool updated = false);
+    /** @brief The terminal state `finish()` lands in; cancelling wins over every outcome. */
+    [[nodiscard]] State terminalState(const QString &error, bool updated) const;
     void downloadFromURL(const QUrl &url, bool saveResults);
     void reloadDatabase(bool updated);
 
