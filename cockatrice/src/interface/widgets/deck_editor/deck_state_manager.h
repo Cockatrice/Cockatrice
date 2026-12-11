@@ -261,6 +261,27 @@ public:
     bool moveCardToZone(const QModelIndex &idx, const QString &targetZoneName);
 
     /**
+     * @brief Checks whether at least one of the given indexes can be moved to the target zone.
+     * Mirrors the validation used by moveCardsToZone without modifying the deck.
+     *
+     * @param indices The model indexes to check
+     * @param targetZoneName The zone the cards would be moved to
+     * @return Whether any index holds a card that can be moved there
+     */
+    [[nodiscard]] bool canMoveCardsToZone(const QModelIndexList &indices, const QString &targetZoneName) const;
+
+    /**
+     * @brief Moves all copies of every movable card in the given indexes to the target zone.
+     * Invalid indexes, non-card rows, tokens, and cards already in the target zone are
+     * skipped. The whole operation is saved to history as a single step.
+     *
+     * @param indices The model indexes of the cards to move
+     * @param targetZoneName The zone to move the cards to (board zone or custom zone name)
+     * @return Whether at least one card was moved
+     */
+    bool moveCardsToZone(const QModelIndexList &indices, const QString &targetZoneName);
+
+    /**
      * @brief Creates a new custom zone nested under a board zone.
      * Saves the operation to history if successful.
      *
