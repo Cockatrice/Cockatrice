@@ -477,7 +477,7 @@ void DlgFeedbackReport::handleResult(const FeedbackResult &result)
             FeedbackResult saved;
             saved.status = FeedbackResult::Status::SavedLocally;
             saved.path = savedPath;
-            showResultPage(saved);
+            showResultPage(saved, true);
             return;
         }
         if (choice == QMessageBox::Discard) {
@@ -490,7 +490,7 @@ void DlgFeedbackReport::handleResult(const FeedbackResult &result)
     showResultPage(result);
 }
 
-void DlgFeedbackReport::showResultPage(const FeedbackResult &result)
+void DlgFeedbackReport::showResultPage(const FeedbackResult &result, bool savedAfterFailure)
 {
     // Only a report that actually left the app (or was written down) counts
     // against the limit, so a failed transport does not cost the user a slot.
@@ -499,7 +499,9 @@ void DlgFeedbackReport::showResultPage(const FeedbackResult &result)
 
     if (result.status == FeedbackResult::Status::SavedLocally) {
         resultLabel->setText(
-            tr("No feedback project is configured, so the report was saved locally to:\n%1").arg(result.path));
+            savedAfterFailure
+                ? tr("The report could not be sent, so it was saved locally to:\n%1").arg(result.path)
+                : tr("No feedback project is configured, so the report was saved locally to:\n%1").arg(result.path));
         eventIdEdit->setVisible(false);
         eventIdHintLabel->setVisible(false);
         copyIdButton->setVisible(false);
@@ -549,17 +551,28 @@ void DlgFeedbackReport::changeEvent(QEvent *event)
 
 QString DlgFeedbackReport::buildLogExcerpt()
 {
+    // Feedback is normally about this session, unlike the crash dialog, where
+    // the previous run is the crashed process. Keep both: the current buffer
+    // first, then the previous session's tail under a plain separator. Each
+    // section is capped on its own so neither starves the other.
+    const auto redactedTail = [](const QList<QString> &lines) {
+        QStringList tail;
+        const int start = lines.size() > LogExcerptLines ? lines.size() - LogExcerptLines : 0;
+        tail.reserve(LogExcerptLines);
+        for (int i = start; i < lines.size(); ++i) {
+            tail.append(FeedbackReport::redactLocalPaths(
+                CrashReporter::redactCockatriceUrls(CrashReporter::sanitizeLogLine(lines.at(i)))));
+        }
+        return tail;
+    };
+
     Logger &logger = Logger::getInstance();
-    QList<QString> lines = logger.getPreviousSessionTail();
-    if (lines.isEmpty()) {
-        lines = logger.getLogBuffer();
-    }
-    const int start = lines.size() > LogExcerptLines ? lines.size() - LogExcerptLines : 0;
-    QStringList excerpt;
-    excerpt.reserve(LogExcerptLines);
-    for (int i = start; i < lines.size(); ++i) {
-        excerpt.append(FeedbackReport::redactLocalPaths(
-            CrashReporter::redactCockatriceUrls(CrashReporter::sanitizeLogLine(lines.at(i)))));
+    QStringList excerpt = redactedTail(logger.getLogBuffer());
+    const QStringList previous = redactedTail(logger.getPreviousSessionTail());
+    if (!previous.isEmpty()) {
+        // The separator is ours, not log text: it skips the redactors.
+        excerpt.append(QStringLiteral("--- previous session ---"));
+        excerpt.append(previous);
     }
     return excerpt.join(QStringLiteral("\n"));
 }

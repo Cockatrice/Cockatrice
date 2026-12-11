@@ -38,8 +38,9 @@ struct FeedbackResult;
  * excerpt) plus the privacy line, the install id and the rate-limit message.
  * Send stays disabled while a required field is missing, while the rate limit
  * blocks, or while a submission is in flight. The result page replaces it in
- * the same dialog: the Sentry event id, or the path of a locally saved report in
- * mock mode.
+ * the same dialog: the Sentry event id, or the path of a locally saved report —
+ * either the mock mode fallback or the save offered after a failed send, which
+ * carries its own wording.
  *
  * The submitter is injected (created in main(), like CrashReporter). The dialog
  * never calls sentry-native; a failed send offers Save locally / Discard /
@@ -108,7 +109,7 @@ private:
     [[nodiscard]] FeedbackType selectedType() const;
     [[nodiscard]] bool formIsValid() const;
     [[nodiscard]] FeedbackReport makeReport();
-    void showResultPage(const FeedbackResult &result);
+    void showResultPage(const FeedbackResult &result, bool savedAfterFailure = false);
 
 private slots:
     void actSend();
