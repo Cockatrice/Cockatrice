@@ -62,7 +62,8 @@ constexpr qreal kWheelZoomBase = 1.15; // zoom factor per wheel notch
 
 CardArtPreviewWidget::CardArtPreviewWidget(QWidget *parent) : QWidget(parent)
 {
-    setMinimumSize(400, 72);
+    setFixedHeight(UserListPainter::sizeHint().height());
+    setMinimumWidth(400);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     setFocusPolicy(Qt::StrongFocus);
     setAccessibleName(tr("Banner preview"));
@@ -142,9 +143,9 @@ void CardArtPreviewWidget::paintEvent(QPaintEvent *)
     );
 
     // Avatar placeholder so the left margin interaction is visible
-    const int avatarX = rect.left() + 14;
-    const int avatarY = rect.top() + (rect.height() - 36) / 2;
-    const QRect avatarRect(avatarX, avatarY, 36, 36);
+    const int avatarX = rect.left() + 16;
+    const int avatarY = rect.top() + (rect.height() - 50) / 2;
+    const QRect avatarRect(avatarX, avatarY, 50, 50);
 
     QPainterPath clip;
     clip.addEllipse(avatarRect);
