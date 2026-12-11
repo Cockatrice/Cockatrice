@@ -35,6 +35,8 @@ set(cockatrice_SOURCES
     src/client/presence/discord_frame.h
     src/client/presence/discord_presence_client.cpp
     src/client/presence/discord_presence_client.h
+    src/client/presence/discord_presence_coordinator.cpp
+    src/client/presence/discord_presence_coordinator.h
     src/client/presence/discord_presence_identity.cpp
     src/client/presence/discord_presence_identity.h
     src/client/sound_engine.cpp

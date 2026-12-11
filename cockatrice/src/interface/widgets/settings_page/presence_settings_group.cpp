@@ -1,14 +1,33 @@
 #include "presence_settings_group.h"
 
+#include "../../../client/presence/discord_presence_identity.h"
+
 #include <QGridLayout>
+#include <QKeyEvent>
 #include <QLineEdit>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
 #include <QStringLiteral>
 #include <libcockatrice/settings/discord_presence_settings.h>
 #include <libcockatrice/utility/macros.h>
 
-PresenceSettingsGroup::PresenceSettingsGroup(DiscordPresenceSettings &settings, QWidget *parent)
-    : QGroupBox(parent), settings(settings)
+namespace
 {
+/// Discord snowflake IDs for applications are 17 to 20 decimal digits; empty is "not set".
+const QRegularExpression &applicationIdPattern()
+{
+    static const QRegularExpression pattern(QStringLiteral("^$|^[0-9]{17,20}$"));
+    return pattern;
+}
+} // namespace
+
+PresenceSettingsGroup::PresenceSettingsGroup(DiscordPresenceSettings &settings,
+                                             const QString &compiledApplicationId,
+                                             QWidget *parent)
+    : QGroupBox(parent), settings(settings), compiledApplicationId(compiledApplicationId.trimmed())
+{
+    setObjectName(QStringLiteral("presenceSettingsGroup"));
+
     enabledCheckBox.setObjectName(QStringLiteral("presenceEnabledCheckBox"));
     enabledCheckBox.setChecked(settings.getEnabled());
     connect(&enabledCheckBox, &QCheckBox::QT_STATE_CHANGED, &settings, &DiscordPresenceSettings::setEnabled);
@@ -18,9 +37,16 @@ PresenceSettingsGroup::PresenceSettingsGroup(DiscordPresenceSettings &settings, 
     applicationIdEdit = new QLineEdit(settings.getApplicationId(), this);
     applicationIdEdit->setObjectName(QStringLiteral("presenceApplicationIdEdit"));
     applicationIdEdit->setClearButtonEnabled(true);
+    // The field stays editable while the opt-in is gated, otherwise a runtime ID
+    // could never be entered.
+    applicationIdEdit->setValidator(new QRegularExpressionValidator(applicationIdPattern(), this));
     connect(applicationIdEdit, &QLineEdit::editingFinished, this, &PresenceSettingsGroup::storeApplicationId);
+    // QLineEdit suppresses editingFinished and returnPressed on Return while the validator
+    // says the text is not acceptable, so Return needs its own route to the revert.
+    applicationIdEdit->installEventFilter(this);
     applicationIdLabel.setBuddy(applicationIdEdit);
 
+    applicationIdNoteLabel.setObjectName(QStringLiteral("presenceApplicationIdNoteLabel"));
     applicationIdNoteLabel.setWordWrap(true);
 
     auto *grid = new QGridLayout;
@@ -30,14 +56,48 @@ PresenceSettingsGroup::PresenceSettingsGroup(DiscordPresenceSettings &settings, 
     grid->addWidget(&applicationIdNoteLabel, 2, 1);
     setLayout(grid);
 
+    connect(&settings, &DiscordPresenceSettings::enabledChanged, this, &PresenceSettingsGroup::updateAvailability);
+    connect(&settings, &DiscordPresenceSettings::applicationIdChanged, this,
+            &PresenceSettingsGroup::updateAvailability);
+
     retranslateUi();
 }
 
 void PresenceSettingsGroup::storeApplicationId()
 {
-    settings.setApplicationId(applicationIdEdit->text());
-    // Show what the manager actually stored, which is the trimmed value.
+    const QString candidate = applicationIdEdit->text().trimmed();
+    // Only a complete, well-formed ID is stored; an unacceptable entry reverts to
+    // whatever the manager already holds.
+    if (applicationIdPattern().match(candidate).hasMatch()) {
+        settings.setApplicationId(candidate);
+    }
     applicationIdEdit->setText(settings.getApplicationId());
+}
+
+bool PresenceSettingsGroup::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == applicationIdEdit && event->type() == QEvent::KeyPress) {
+        const int key = static_cast<QKeyEvent *>(event)->key();
+        if (key == Qt::Key_Return || key == Qt::Key_Enter) {
+            // QLineEdit only emits editingFinished for acceptable text, so the revert
+            // for a malformed entry has to happen here.
+            storeApplicationId();
+        }
+    }
+    return QGroupBox::eventFilter(watched, event);
+}
+
+void PresenceSettingsGroup::updateAvailability()
+{
+    const QString resolved = resolveDiscordApplicationId(settings.getApplicationId(), compiledApplicationId);
+    const bool usable = !resolved.isEmpty();
+
+    enabledCheckBox.setEnabled(usable);
+    applicationIdNoteLabel.setText(
+        usable ? tr("17 to 20 digits. Leaving it empty falls back to the application ID this build was configured "
+                    "with, if any.")
+               : tr("This build was not configured with a Discord application ID. "
+                    "Paste one below to enable presence."));
 }
 
 void PresenceSettingsGroup::retranslateUi()
@@ -46,6 +106,5 @@ void PresenceSettingsGroup::retranslateUi()
     enabledCheckBox.setText(tr("Publish my &activity to Discord"));
     applicationIdLabel.setText(tr("Application &ID:"));
     applicationIdEdit->setPlaceholderText(tr("Discord application ID"));
-    applicationIdNoteLabel.setText(
-        tr("Optional. Leave this empty to use the application ID that a packaged build ships with."));
+    updateAvailability();
 }

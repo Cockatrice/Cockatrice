@@ -1,6 +1,52 @@
 <events>
-  <!-- Open Settings dialog via Cockatrice menu, then close with Escape -->
+  <!--
+      Open Settings dialog via Cockatrice menu, exercise the Discord Rich Presence
+      opt-in on the General page, then close with Escape.
+
+      Runs against a prepared install (tests_gui/fixtures/settings_dialog_test):
+      its discord_presence.ini carries a runtime application ID, so the opt-in is
+      usable in a build compiled without one, and the run never touches the
+      developer's own settings.
+  -->
+  <event widget="MainWindow" command="process_events" arguments="1000" />
   <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
   <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+  <event widget="MainWindow" command="pause" arguments="500" />
+  <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="General" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+
+  <!-- The opt-in is offered (its application ID resolves) and starts unchecked -->
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="visible,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="enabled,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="checked,false" />
+
+  <!-- It toggles ... -->
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="activate" arguments="" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="checked,true" />
+
+  <!-- ... and survives a close and reopen ... -->
+  <event widget="MainWindow/settingsDialog/settingsOkButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+  <event widget="MainWindow" command="pause" arguments="500" />
+  <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="General" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="checked,true" />
+  <event widget="MainWindow/settingsDialog/settingsOkButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+
+  <!-- The menu action edits the same opt-in: unchecking it there clears the setting -->
+  <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionDiscordPresence" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+  <event widget="MainWindow" command="pause" arguments="500" />
+  <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="General" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="checked,false" />
+
+  <!-- Close with Escape -->
   <event widget="MainWindow/settingsDialog" command="key" arguments="16777216" />
 </events>

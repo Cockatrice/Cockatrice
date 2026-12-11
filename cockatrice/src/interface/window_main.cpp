@@ -23,6 +23,8 @@
 #include "../client/latency_status_widget.h"
 #include "../client/network/update/client/client_update_checker.h"
 #include "../client/presence/discord_presence_client.h"
+#include "../client/presence/discord_presence_coordinator.h"
+#include "../client/presence/discord_presence_identity.h"
 #include "../client/settings/cache_settings.h"
 #include "../client/settings/shortcuts_settings.h"
 #include "../interface/widgets/dialogs/dlg_edit_tokens.h"
@@ -198,11 +200,7 @@ void MainWindow::statusChanged(ClientStatus _status)
             aRegister->setEnabled(true);
             aDisconnect->setEnabled(false);
             aForgotPassword->setEnabled(true);
-            // Clear first, while the client can still talk to Discord, then shut it down.
-            discordPresence->clearActivity();
-            discordPresence->stop();
-            discordPresenceConnectionLive = false;
-            discordPresenceConnectedAt = 0;
+            discordPresenceCoordinator->serverDisconnected();
             break;
         case StatusLoggingIn:
             aSinglePlayer->setEnabled(false);
@@ -212,9 +210,7 @@ void MainWindow::statusChanged(ClientStatus _status)
             aForgotPassword->setEnabled(false);
             break;
         case StatusLoggedIn:
-            discordPresenceConnectionLive = true;
-            discordPresenceConnectedAt = QDateTime::currentSecsSinceEpoch();
-            discordPresence->start();
+            discordPresenceCoordinator->serverConnected();
             break;
         case StatusConnecting:
         case StatusRegistering:
@@ -225,12 +221,18 @@ void MainWindow::statusChanged(ClientStatus _status)
 
 void MainWindow::applyDiscordPresenceSettings()
 {
-    // stop() also covers disabling: start() resolves the enabled flag and the
-    // application ID itself and stays idle when either is missing.
-    discordPresence->stop();
-    if (discordPresenceConnectionLive) {
-        discordPresence->start();
-    }
+    updateDiscordPresenceAvailability();
+    // The coordinator restarts only a live session; start() resolves the enabled
+    // flag and the application ID itself and stays idle when either is missing.
+    discordPresenceCoordinator->settingsChanged();
+}
+
+void MainWindow::updateDiscordPresenceAvailability()
+{
+    const QString resolved = resolveDiscordApplicationId(SettingsCache::instance().discordPresence().getApplicationId(),
+                                                         compiledDiscordApplicationId());
+    // No ID means the opt-in cannot have an effect in this build, so it is not offered.
+    aDiscordPresence->setEnabled(!resolved.isEmpty());
 }
 
 // Actions
@@ -576,7 +578,7 @@ void MainWindow::retranslateUi()
     aForgotPassword->setText(tr("&Restore password..."));
     aSettings->setText(tr("&Settings..."));
     aSettings->setIcon(loadThemedIcon(QStringLiteral("icons/settings")));
-    aDiscordPresence->setText(tr("Publish activity to Discord"));
+    aDiscordPresence->setText(tr("Publish &activity to Discord"));
     settingsButton->setToolTip(tr("Settings"));
     settingsButton->setAccessibleName(tr("Settings"));
     settingsButton->setIcon(loadThemedIcon(QStringLiteral("icons/settings")));
@@ -661,6 +663,7 @@ void MainWindow::createActions()
             &DiscordPresenceSettings::setEnabled);
     connect(&SettingsCache::instance().discordPresence(), &DiscordPresenceSettings::enabledChanged, aDiscordPresence,
             &QAction::setChecked);
+    updateDiscordPresenceAvailability();
     aExit = new QAction(this);
     aExit->setObjectName("actionExit");
     connect(aExit, &QAction::triggered, this, &MainWindow::actExit);
@@ -822,14 +825,10 @@ MainWindow::MainWindow(QWidget *parent)
     connectionController = new ConnectionController(this, this);
 
     // Presence is a composition-root concern: one client owned by the window, fed
-    // by the same settings object the settings page and the menu action edit. The
-    // transport decides for itself whether it may connect.
+    // by the same settings object the settings page and the menu action edit, and
+    // driven by the coordinator, which publishes only while a session is live.
     discordPresence = new DiscordPresenceClient(&SettingsCache::instance().discordPresence(), this);
-    connect(discordPresence, &DiscordPresenceClient::ready, this, [this] {
-        if (discordPresenceConnectionLive) {
-            discordPresence->setActivity(makePresenceActivity(discordPresenceConnectedAt));
-        }
-    });
+    discordPresenceCoordinator = new DiscordPresenceCoordinator(discordPresence, QString(), this);
     connect(&SettingsCache::instance().discordPresence(), &DiscordPresenceSettings::enabledChanged, this,
             &MainWindow::applyDiscordPresenceSettings);
     connect(&SettingsCache::instance().discordPresence(), &DiscordPresenceSettings::applicationIdChanged, this,

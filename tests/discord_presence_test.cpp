@@ -1,10 +1,12 @@
 #include "client/presence/discord_activity.h"
 #include "client/presence/discord_frame.h"
 #include "client/presence/discord_presence_client.h"
+#include "client/presence/discord_presence_coordinator.h"
 #include "client/presence/discord_presence_identity.h"
 
 #include <QByteArray>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QJsonDocument>
@@ -370,6 +372,151 @@ TEST_F(DiscordPresenceClientTest, EmptyRuntimeIdUsesInjectedCompiledId)
     ASSERT_EQ(frames.size(), 1);
     EXPECT_EQ(frames.first().opcode(), DiscordIpcFrame::Opcode::Handshake);
     EXPECT_EQ(frames.first().json().value("client_id").toString(), QStringLiteral("compiled-id"));
+}
+
+/**
+ * Drives the connection policy through a fake Discord pipe: every assertion reads the
+ * frames the client sent, so a flag that disagrees with the wire is a failure.
+ */
+class DiscordPresenceCoordinatorTest : public ::testing::Test
+{
+protected:
+    void SetUp() override
+    {
+        settings = std::make_unique<DiscordPresenceSettings>(tempDir.path() + "/", nullptr);
+        settings->setEnabled(true);
+        settings->setApplicationId(QString::fromLatin1(APPLICATION_ID));
+
+        serverName = uniqueServerName();
+        QLocalServer::removeServer(serverName);
+        ASSERT_TRUE(server.listen(serverName));
+
+        client = std::make_unique<DiscordPresenceClient>(settings.get(), nullptr);
+        coordinator = std::make_unique<DiscordPresenceCoordinator>(client.get(), server.fullServerName());
+    }
+
+    void TearDown() override
+    {
+        coordinator.reset();
+        client->stop();
+        releasePeer();
+        server.close();
+        QLocalServer::removeServer(serverName);
+    }
+
+    /// Accepts the pending connection, answers its handshake with READY and waits for it.
+    bool connectAndHandshake()
+    {
+        releasePeer();
+        if (!spinUntil([this] { return server.hasPendingConnections(); })) {
+            return false;
+        }
+        peer = server.nextPendingConnection();
+        if (peer == nullptr) {
+            return false;
+        }
+        const QList<DiscordIpcFrame> frames = readFrames(peer, 1);
+        if (frames.size() != 1 || frames.first().opcode() != DiscordIpcFrame::Opcode::Handshake) {
+            return false;
+        }
+        sendJson(peer, DiscordIpcFrame::Opcode::Frame, readyFrame());
+        return spinUntil([this] { return client->isReady(); });
+    }
+
+    void releasePeer()
+    {
+        if (peer == nullptr) {
+            return;
+        }
+        peer->disconnectFromServer();
+        peer->deleteLater();
+        peer = nullptr;
+    }
+
+    static QJsonObject publishedActivity(const DiscordIpcFrame &frame)
+    {
+        EXPECT_EQ(frame.json().value("cmd").toString(), QStringLiteral("SET_ACTIVITY"));
+        return frame.json().value("args").toObject().value("activity").toObject();
+    }
+
+    QTemporaryDir tempDir;
+    QLocalServer server;
+    QString serverName;
+    std::unique_ptr<DiscordPresenceSettings> settings;
+    std::unique_ptr<DiscordPresenceClient> client;
+    std::unique_ptr<DiscordPresenceCoordinator> coordinator;
+    QLocalSocket *peer = nullptr;
+};
+
+TEST_F(DiscordPresenceCoordinatorTest, PublishesNothingBeforeTheServerConnects)
+{
+    spinUntil([] { return false; }, IDLE_SETTLE_MS);
+
+    EXPECT_FALSE(server.hasPendingConnections());
+}
+
+TEST_F(DiscordPresenceCoordinatorTest, ReadyPublishesTheBrandAndTheConnectTimestamp)
+{
+    const qint64 before = QDateTime::currentSecsSinceEpoch();
+    coordinator->serverConnected();
+    ASSERT_TRUE(connectAndHandshake());
+    const qint64 after = QDateTime::currentSecsSinceEpoch();
+
+    const QList<DiscordIpcFrame> frames = readFrames(peer, 1);
+    ASSERT_EQ(frames.size(), 1);
+    const QJsonObject activity = publishedActivity(frames.first());
+    EXPECT_EQ(activity.value("details").toString(), QStringLiteral("Cockatrice"));
+    const qint64 start = activity.value("timestamps").toObject().value("start").toInteger();
+    EXPECT_GE(start, before);
+    EXPECT_LE(start, after);
+
+    // One publish per READY.
+    EXPECT_TRUE(readFrames(peer, 1, IDLE_SETTLE_MS).isEmpty());
+}
+
+TEST_F(DiscordPresenceCoordinatorTest, SettingsChangeRestartsOnceWhileLive)
+{
+    coordinator->serverConnected();
+    ASSERT_TRUE(connectAndHandshake());
+    ASSERT_EQ(readFrames(peer, 1).size(), 1);
+
+    coordinator->settingsChanged();
+    ASSERT_TRUE(connectAndHandshake());
+    const QList<DiscordIpcFrame> frames = readFrames(peer, 1);
+    ASSERT_EQ(frames.size(), 1);
+    EXPECT_EQ(publishedActivity(frames.first()).value("details").toString(), QStringLiteral("Cockatrice"));
+
+    // Exactly one restart: no second connection appears behind it.
+    spinUntil([] { return false; }, IDLE_SETTLE_MS);
+    EXPECT_FALSE(server.hasPendingConnections());
+}
+
+TEST_F(DiscordPresenceCoordinatorTest, SettingsChangeWithoutALiveSessionDoesNotConnect)
+{
+    coordinator->settingsChanged();
+    spinUntil([] { return false; }, IDLE_SETTLE_MS);
+
+    EXPECT_FALSE(server.hasPendingConnections());
+}
+
+TEST_F(DiscordPresenceCoordinatorTest, DisconnectClearsThenStopsWithoutReconnecting)
+{
+    coordinator->serverConnected();
+    ASSERT_TRUE(connectAndHandshake());
+    ASSERT_EQ(readFrames(peer, 1).size(), 1);
+
+    coordinator->serverDisconnected();
+
+    const QList<DiscordIpcFrame> frames = readFrames(peer, 1);
+    ASSERT_EQ(frames.size(), 1);
+    const QJsonObject payload = frames.first().json();
+    EXPECT_EQ(payload.value("cmd").toString(), QStringLiteral("SET_ACTIVITY"));
+    EXPECT_TRUE(payload.value("args").toObject().value("activity").isNull());
+
+    spinUntil([] { return false; }, IDLE_SETTLE_MS);
+    EXPECT_FALSE(server.hasPendingConnections());
+    // stop() closes the socket: the peer sees the disconnect and nothing reconnects.
+    EXPECT_TRUE(spinUntil([this] { return peer->state() == QLocalSocket::UnconnectedState; }));
 }
 } // namespace
 

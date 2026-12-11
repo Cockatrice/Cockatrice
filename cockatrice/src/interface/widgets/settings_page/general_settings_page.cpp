@@ -1,5 +1,6 @@
 #include "general_settings_page.h"
 
+#include "../../../client/presence/discord_presence_identity.h"
 #include "../../../client/settings/cache_settings.h"
 #include "../dialogs/path_safety_warning.h"
 #include "../interface/card_picture_loader/card_picture_loader.h"
@@ -165,7 +166,7 @@ GeneralSettingsPage::GeneralSettingsPage()
 
     // Discord Rich Presence: the same "what does this client tell the outside
     // world" territory as crash reporting, so it sits next to it.
-    presenceGroupBox = new PresenceSettingsGroup(settings.discordPresence());
+    presenceGroupBox = new PresenceSettingsGroup(settings.discordPresence(), compiledDiscordApplicationId());
 
     // card database settings
     startupCardUpdateCheckBehaviorSelector.addItem(""); // these will be set in retranslateUI

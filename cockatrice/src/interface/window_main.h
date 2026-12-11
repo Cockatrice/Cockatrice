@@ -61,6 +61,7 @@ inline Q_LOGGING_CATEGORY(CardDatabaseUpdateLog, "card_database.update");
 
 class DlgViewLog;
 class DiscordPresenceClient;
+class DiscordPresenceCoordinator;
 class GameReplay;
 class LocalServer;
 class LatencyStatusWidget;
@@ -203,13 +204,17 @@ private:
     void syncPendingClientUpdateChannel();
 
     /**
-     * @brief Applies a changed presence setting to the running client.
+     * @brief Applies a changed presence setting: re-gates the opt-in, then lets the
+     *        coordinator restart a live session.
      *
      * The client resolves the enabled flag and the application ID inside start(), so a
      * settings change only needs a restart; with no live connection there is nothing to
      * publish and the client stays idle.
      */
     void applyDiscordPresenceSettings();
+
+    /** @brief Offers the menu opt-in only while an application ID resolves. */
+    void updateDiscordPresenceAvailability();
 
     void startLocalGame(const LocalGameOptions &options);
 
@@ -240,10 +245,7 @@ private:
     WndSets *wndSets;
     ConnectionController *connectionController;
     DiscordPresenceClient *discordPresence = nullptr;
-    /// True between a logged-in server connection and its disconnect.
-    bool discordPresenceConnectionLive = false;
-    /// When that connection went live, in seconds since the epoch.
-    qint64 discordPresenceConnectedAt = 0;
+    DiscordPresenceCoordinator *discordPresenceCoordinator = nullptr;
     LocalServer *localServer;
     LagMonitor lagMonitor;                        ///< watches the main thread for event loop stalls
     LatencyStatusWidget *latencyStatus = nullptr; ///< status bar widget with live round-trip stats and history graph
