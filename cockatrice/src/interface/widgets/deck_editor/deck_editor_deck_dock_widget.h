@@ -112,7 +112,7 @@ private:
     void offsetCountAtIndex(const QModelIndex &idx, bool isIncrement);
     void syncFormatSelection();
 
-    void addMoveToZoneMenu(QMenu *menu, const QModelIndex &sourceCardIndex, const QString &currentBoardName);
+    void addMoveToZoneMenu(QMenu *menu, const QModelIndexList &sourceCardIndices, const QString &currentBoardName);
     void addChangeBoardMenu(QMenu *menu, const QString &zoneName);
     QString createNewCustomZone(const QString &initialBoardName = {});
     void addNewZoneAction(QMenu *menu, const QString &initialBoardName = {});
