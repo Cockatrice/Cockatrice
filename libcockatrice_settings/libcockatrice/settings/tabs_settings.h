@@ -39,6 +39,9 @@ public:
     [[nodiscard]] QString getStartupServerPort() const override;
     [[nodiscard]] QString getStartupRoomName() const override;
     [[nodiscard]] bool getTabVisualDeckStorageOpen() const override;
+    [[nodiscard]] bool getTabVisualDatabaseDisplayOpen() const override;
+    [[nodiscard]] bool getTabEdhRecOpen() const override;
+    [[nodiscard]] bool getTabArchidektOpen() const override;
     [[nodiscard]] bool getTabServerOpen() const override;
     [[nodiscard]] bool getTabAccountOpen() const override;
     [[nodiscard]] bool getTabDeckStorageOpen() const override;
@@ -54,6 +57,9 @@ public:
     void setStartupServerPort(const QString &port);
     void setStartupRoomName(const QString &roomName);
     void setTabVisualDeckStorageOpen(bool value);
+    void setTabVisualDatabaseDisplayOpen(bool value);
+    void setTabEdhRecOpen(bool value);
+    void setTabArchidektOpen(bool value);
     void setTabServerOpen(bool value);
     void setTabAccountOpen(bool value);
     void setTabDeckStorageOpen(bool value);
