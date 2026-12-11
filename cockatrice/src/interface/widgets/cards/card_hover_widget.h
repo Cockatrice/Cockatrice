@@ -10,6 +10,8 @@
 #ifndef CARDHOVERWIDGET_H
 #define CARDHOVERWIDGET_H
 
+#include "../../../game_graphics/player/menu/card_action_catalog.h"
+
 #include <QCursor>
 #include <QFrame>
 #include <QPointer>
@@ -189,11 +191,18 @@ private:
     void rebuildActionsForZone();
     /** @brief Whether the local player may edit the current card (own card, judge, writable zone). */
     bool canModifyCurrentCard() const;
-    void buildMainTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify);
-    void buildMoveTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify);
-    void buildCounterTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify);
-    void buildTokenTab(CardItem *card, bool canModify);
-    void addRelatedViewButtons(QVBoxLayout *layout);
+    /** @brief The catalog inputs for the hovered card; the menu builds the same context. */
+    CardActionContext actionContext() const;
+    /** @brief Cards an action applies to: the selection when it holds the hovered card, else just it. */
+    QList<CardState *> actionTargets() const;
+    /** @brief Runs a catalog action for the panel. */
+    void performAction(const CardActionRef &ref);
+    /** @brief Theme icon for a catalog action, or a null icon when the catalog draws it itself. */
+    QIcon iconForAction(CardActionId id) const;
+    void buildMainTab(const CardActionContext &context);
+    void buildMoveTab(const CardActionContext &context);
+    void buildCounterTab(const CardActionContext &context);
+    void buildTokenTab(const CardActionContext &context);
     void updatePTDisplay();
     void positionOverlays();
     /** @brief Shows/hides the P/T control rows; the value pill stays at the bottom. */
