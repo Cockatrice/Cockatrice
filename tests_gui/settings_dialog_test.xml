@@ -11,9 +11,12 @@
       The opt-in must stay enabled and checked while no application ID resolves,
       otherwise a stored enabled=true could never be turned off again. Clearing the
       ID is therefore the paused-state regression: the box stays usable and the
-      setting stays undoable.
+      setting stays undoable. Neither menu tooltips nor the status bar is on by
+      default, so the pause is asserted on the action label itself.
   -->
   <event widget="MainWindow" command="process_events" arguments="1000" />
+  <!-- The fixture's runtime ID resolves, so the opt-in announces itself plainly -->
+  <event widget="MainWindow/actionDiscordPresence" command="expectProperty" arguments="text,Publish &amp;activity to Discord" />
   <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
   <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
   <event widget="MainWindow" command="pause" arguments="500" />
@@ -47,6 +50,8 @@
   <!-- The menu action is the second editor of the flag and stays usable while paused too -->
   <event widget="MainWindow/actionDiscordPresence" command="expectProperty" arguments="enabled,true" />
   <event widget="MainWindow/actionDiscordPresence" command="expectProperty" arguments="checked,true" />
+  <!-- ... and says why it publishes nothing, in the place the user meets it -->
+  <event widget="MainWindow/actionDiscordPresence" command="expectProperty" arguments="text,Publish &amp;activity to Discord (paused: no application ID)" />
 
   <!-- ... so the user can still turn it off ... -->
   <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="activate" arguments="" />

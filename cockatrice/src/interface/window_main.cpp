@@ -231,13 +231,18 @@ void MainWindow::updateDiscordPresenceAvailability()
 {
     const QString resolved = resolveDiscordApplicationId(SettingsCache::instance().discordPresence().getApplicationId(),
                                                          compiledDiscordApplicationId());
-    // The action stays visible and enabled: it is a second editor of the opt-in, and a
-    // missing application ID only pauses publication. Point at the way to fix it instead
-    // of hiding the control the user needs to undo the opt-in.
+    // The action stays visible, enabled and checkable: it is a second editor of the opt-in, and a
+    // missing application ID only pauses publication instead of hiding the control the user needs
+    // to undo the opt-in. Neither QMenu::toolTipsVisible nor the status bar is on by default, so
+    // the paused state has to be legible in the label itself. Two complete tr() strings rather than
+    // a suffix, so a translation can word the paused state its own way.
     const bool usable = !resolved.isEmpty();
-    const QString hint = usable ? QString() : tr("Set a Discord application ID in Settings > General.");
-    aDiscordPresence->setStatusTip(hint);
-    aDiscordPresence->setToolTip(hint);
+    aDiscordPresence->setText(usable ? tr("Publish &activity to Discord")
+                                     : tr("Publish &activity to Discord (paused: no application ID)"));
+    // QAction falls back to its status tip for the tooltip, so one string serves both surfaces for
+    // users who turned the status bar or menu tooltips on. It only adds the place the missing ID is
+    // set, which the label leaves out to stay readable in the menu.
+    aDiscordPresence->setStatusTip(usable ? QString() : tr("Set a Discord application ID in Settings > General."));
 }
 
 // Actions
@@ -583,7 +588,9 @@ void MainWindow::retranslateUi()
     aForgotPassword->setText(tr("&Restore password..."));
     aSettings->setText(tr("&Settings..."));
     aSettings->setIcon(loadThemedIcon(QStringLiteral("icons/settings")));
-    aDiscordPresence->setText(tr("Publish &activity to Discord"));
+    // The label also carries the paused state, and the helper is its only writer, so a language
+    // switch has to go through it rather than resetting the plain text over a paused label.
+    updateDiscordPresenceAvailability();
     settingsButton->setToolTip(tr("Settings"));
     settingsButton->setAccessibleName(tr("Settings"));
     settingsButton->setIcon(loadThemedIcon(QStringLiteral("icons/settings")));
