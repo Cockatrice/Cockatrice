@@ -15,8 +15,9 @@ class QLineEdit;
  * @brief The Discord Rich Presence opt-in and its optional application ID.
  *
  * The settings arrive by reference rather than through the SettingsCache, so the
- * controls can be exercised without a running client. The opt-in is only usable
- * while an application ID resolves, from the field or from @p compiledApplicationId.
+ * controls can be exercised without a running client. Publication needs an
+ * application ID, resolved from the field or from @p compiledApplicationId; while
+ * none resolves the note says so and the opt-in stays offered.
  */
 class PresenceSettingsGroup : public QGroupBox
 {

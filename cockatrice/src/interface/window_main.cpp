@@ -231,8 +231,13 @@ void MainWindow::updateDiscordPresenceAvailability()
 {
     const QString resolved = resolveDiscordApplicationId(SettingsCache::instance().discordPresence().getApplicationId(),
                                                          compiledDiscordApplicationId());
-    // No ID means the opt-in cannot have an effect in this build, so it is not offered.
-    aDiscordPresence->setEnabled(!resolved.isEmpty());
+    // The action stays visible and enabled: it is a second editor of the opt-in, and a
+    // missing application ID only pauses publication. Point at the way to fix it instead
+    // of hiding the control the user needs to undo the opt-in.
+    const bool usable = !resolved.isEmpty();
+    const QString hint = usable ? QString() : tr("Set a Discord application ID in Settings > General.");
+    aDiscordPresence->setStatusTip(hint);
+    aDiscordPresence->setToolTip(hint);
 }
 
 // Actions

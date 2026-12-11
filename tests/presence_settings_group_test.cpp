@@ -88,20 +88,23 @@ TEST_F(PresenceSettingsGroupTest, CommittingTheFieldStoresTheTrimmedId)
     EXPECT_EQ(applicationIdEdit->text(), VALID_APPLICATION_ID);
 }
 
-TEST_F(PresenceSettingsGroupTest, OptInIsDisabledWithoutAnyApplicationId)
+TEST_F(PresenceSettingsGroupTest, OptInStaysOfferedWithoutAnyApplicationId)
 {
     buildGroup(QString());
 
-    // The opt-in cannot have an effect, so it is not offered; the field stays editable
-    // because a runtime ID is the only way out.
-    EXPECT_FALSE(enabledCheckBox->isEnabled());
+    // The opt-in is the user's choice and stays reversible even while nothing lets it
+    // take effect; the note says why instead of greying the box out.
+    EXPECT_TRUE(enabledCheckBox->isEnabled());
+    EXPECT_FALSE(enabledCheckBox->isChecked());
     EXPECT_TRUE(applicationIdEdit->isEnabled());
-    EXPECT_TRUE(noteLabel->text().contains(QStringLiteral("not configured")));
+    EXPECT_TRUE(noteLabel->text().contains(QStringLiteral("paused")));
+    // Nothing is publishing here, so the note must not promise a resume.
+    EXPECT_FALSE(noteLabel->text().contains(QStringLiteral("resumes")));
     // Nothing was rewritten just because the value cannot take effect.
     EXPECT_FALSE(settings->getEnabled());
 }
 
-TEST_F(PresenceSettingsGroupTest, RuntimeIdEnablesTheOptInAndClearingDisablesIt)
+TEST_F(PresenceSettingsGroupTest, RuntimeIdSwapsTheNoteAndClearingPausesIt)
 {
     buildGroup(QString());
 
@@ -110,11 +113,11 @@ TEST_F(PresenceSettingsGroupTest, RuntimeIdEnablesTheOptInAndClearingDisablesIt)
     EXPECT_TRUE(noteLabel->text().contains(QStringLiteral("17 to 20 digits")));
 
     commitApplicationId(QString());
-    EXPECT_FALSE(enabledCheckBox->isEnabled());
-    EXPECT_TRUE(noteLabel->text().contains(QStringLiteral("not configured")));
+    EXPECT_TRUE(enabledCheckBox->isEnabled());
+    EXPECT_TRUE(noteLabel->text().contains(QStringLiteral("paused")));
 }
 
-TEST_F(PresenceSettingsGroupTest, CompiledIdEnablesTheOptIn)
+TEST_F(PresenceSettingsGroupTest, CompiledIdKeepsTheNoteNormal)
 {
     buildGroup(VALID_APPLICATION_ID);
 
@@ -126,6 +129,28 @@ TEST_F(PresenceSettingsGroupTest, CompiledIdEnablesTheOptIn)
     EXPECT_EQ(settings->getApplicationId(), QStringLiteral("98765432109876543"));
     commitApplicationId(QString());
     EXPECT_TRUE(enabledCheckBox->isEnabled());
+    EXPECT_TRUE(noteLabel->text().contains(QStringLiteral("17 to 20 digits")));
+}
+
+TEST_F(PresenceSettingsGroupTest, ClearingTheIdLeavesAnEnabledOptInReversible)
+{
+    buildGroup(QString());
+
+    commitApplicationId(VALID_APPLICATION_ID);
+    enabledCheckBox->setChecked(true);
+    ASSERT_TRUE(settings->getEnabled());
+
+    // Clearing the ID pauses publication but must not strand the opt-in: the box and the
+    // stored flag keep saying "on", and only the user turns them off.
+    commitApplicationId(QString());
+    EXPECT_TRUE(enabledCheckBox->isEnabled());
+    EXPECT_TRUE(enabledCheckBox->isChecked());
+    EXPECT_TRUE(settings->getEnabled());
+    EXPECT_TRUE(noteLabel->text().contains(QStringLiteral("paused")));
+    EXPECT_TRUE(noteLabel->text().contains(QStringLiteral("resumes")));
+
+    enabledCheckBox->setChecked(false);
+    EXPECT_FALSE(settings->getEnabled());
 }
 
 TEST_F(PresenceSettingsGroupTest, MalformedIdsAreNotStoredAndTheFieldReverts)

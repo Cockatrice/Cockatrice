@@ -37,8 +37,8 @@ PresenceSettingsGroup::PresenceSettingsGroup(DiscordPresenceSettings &settings,
     applicationIdEdit = new QLineEdit(settings.getApplicationId(), this);
     applicationIdEdit->setObjectName(QStringLiteral("presenceApplicationIdEdit"));
     applicationIdEdit->setClearButtonEnabled(true);
-    // The field stays editable while the opt-in is gated, otherwise a runtime ID
-    // could never be entered.
+    // The field stays editable while presence is paused, otherwise a runtime ID could
+    // never be entered.
     applicationIdEdit->setValidator(new QRegularExpressionValidator(applicationIdPattern(), this));
     connect(applicationIdEdit, &QLineEdit::editingFinished, this, &PresenceSettingsGroup::storeApplicationId);
     // QLineEdit suppresses editingFinished and returnPressed on Return while the validator
@@ -92,12 +92,20 @@ void PresenceSettingsGroup::updateAvailability()
     const QString resolved = resolveDiscordApplicationId(settings.getApplicationId(), compiledApplicationId);
     const bool usable = !resolved.isEmpty();
 
-    enabledCheckBox.setEnabled(usable);
+    // The opt-in stays offered and editable in every state. It is the user's choice,
+    // it is the single source of truth for publication, and a missing application ID
+    // only pauses the effect - it must never strand the flag on with no way back.
+    if (usable) {
+        applicationIdNoteLabel.setText(
+            tr("17 to 20 digits. Leaving it empty falls back to the application ID this build was configured "
+               "with, if any."));
+        return;
+    }
+
+    const QString paused = tr("Presence is paused: this build has no Discord application ID. "
+                              "Paste a 17-20 digit ID below.");
     applicationIdNoteLabel.setText(
-        usable ? tr("17 to 20 digits. Leaving it empty falls back to the application ID this build was configured "
-                    "with, if any.")
-               : tr("This build was not configured with a Discord application ID. "
-                    "Paste one below to enable presence."));
+        settings.getEnabled() ? paused + QStringLiteral(" ") + tr("Publication resumes once an ID is set.") : paused);
 }
 
 void PresenceSettingsGroup::retranslateUi()

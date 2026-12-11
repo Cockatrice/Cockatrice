@@ -7,6 +7,11 @@
       its discord_presence.ini carries a runtime application ID, so the opt-in is
       usable in a build compiled without one, and the run never touches the
       developer's own settings.
+
+      The opt-in must stay enabled and checked while no application ID resolves,
+      otherwise a stored enabled=true could never be turned off again. Clearing the
+      ID is therefore the paused-state regression: the box stays usable and the
+      setting stays undoable.
   -->
   <event widget="MainWindow" command="process_events" arguments="1000" />
   <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
@@ -15,7 +20,7 @@
   <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="General" />
   <event widget="MainWindow" command="pause" arguments="300" />
 
-  <!-- The opt-in is offered (its application ID resolves) and starts unchecked -->
+  <!-- The opt-in starts unchecked and usable -->
   <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="visible,true" />
   <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="enabled,true" />
   <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="checked,false" />
@@ -24,8 +29,46 @@
   <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="activate" arguments="" />
   <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="checked,true" />
 
-  <!-- ... and survives a close and reopen ... -->
+  <!-- Clearing and committing the application ID pauses publication, not the opt-in.
+       Return in that field commits the empty ID and also hits the dialog's default
+       button, so commit and close are one step; the reopen asserts the paused state. -->
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceApplicationIdEdit" command="set_string" arguments="" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceApplicationIdEdit" command="key" arguments="16777220" />
+  <event widget="MainWindow" command="pause" arguments="500" />
+
+  <!-- The opt-in is still offered and still mirrors the stored flag while paused -->
+  <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+  <event widget="MainWindow" command="pause" arguments="500" />
+  <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="General" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="enabled,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="checked,true" />
+  <!-- The menu action is the second editor of the flag and stays usable while paused too -->
+  <event widget="MainWindow/actionDiscordPresence" command="expectProperty" arguments="enabled,true" />
+  <event widget="MainWindow/actionDiscordPresence" command="expectProperty" arguments="checked,true" />
+
+  <!-- ... so the user can still turn it off ... -->
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="activate" arguments="" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="checked,false" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="enabled,true" />
+
+  <!-- ... and the off state survives a close and reopen ... -->
   <event widget="MainWindow/settingsDialog/settingsOkButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+  <event widget="MainWindow" command="pause" arguments="500" />
+  <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="General" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="enabled,true" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="checked,false" />
+  <event widget="MainWindow/settingsDialog/settingsOkButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="pause" arguments="300" />
+
+  <!-- The menu action edits the same opt-in and stays available while paused: on ... -->
+  <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionDiscordPresence" />
   <event widget="MainWindow" command="pause" arguments="300" />
   <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
   <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
@@ -36,7 +79,7 @@
   <event widget="MainWindow/settingsDialog/settingsOkButton" command="activate" arguments="" />
   <event widget="MainWindow" command="pause" arguments="300" />
 
-  <!-- The menu action edits the same opt-in: unchecking it there clears the setting -->
+  <!-- ... and off again, clearing the setting -->
   <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
   <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionDiscordPresence" />
   <event widget="MainWindow" command="pause" arguments="300" />
@@ -45,6 +88,7 @@
   <event widget="MainWindow" command="pause" arguments="500" />
   <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="General" />
   <event widget="MainWindow" command="pause" arguments="300" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="enabled,true" />
   <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1GeneralSettingsPage0/presenceSettingsGroup/presenceEnabledCheckBox" command="expectProperty" arguments="checked,false" />
 
   <!-- Close with Escape -->
