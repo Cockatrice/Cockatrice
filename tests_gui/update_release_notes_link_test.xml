@@ -13,6 +13,8 @@
     <event widget="MainWindow" command="pause" arguments="500" />
 
     <event widget="MainWindow/updateDialog/updateTitleLabel" command="expectProperty" arguments="text,Update Available" />
+    <event widget="MainWindow/updateDialog/updateChannelBox" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/updateDialog/updateChannelInfoLabel" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/updateDialog/updateNotesLink" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/updateDialog/updateNotesView" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/updateDialog/updateHeaderIcon" command="expectProperty" arguments="visible,true" />

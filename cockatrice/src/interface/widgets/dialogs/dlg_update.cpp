@@ -9,6 +9,7 @@
 #include "update/client/update_downloader.h"
 
 #include <QApplication>
+#include <QComboBox>
 #include <QCoreApplication>
 #include <QDate>
 #include <QDebug>
@@ -33,6 +34,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <libcockatrice/settings/updates_settings.h>
 #include <libcockatrice/utility/qt_utils.h>
 #include <qnamespace.h>
 #include <version_string.h>
@@ -135,6 +137,29 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
     updateNotesLink->setWordWrap(true);
     updateNotesLink->setVisible(false);
 
+    // The channel can be switched without leaving the dialog; picking another one
+    // starts a fresh check immediately.
+    channelBox = new QComboBox(this);
+    channelBox->setObjectName("updateChannelBox");
+    for (ReleaseChannel *channel : SettingsCache::instance().getUpdateReleaseChannels()) {
+        channelBox->addItem(tr(channel->getName().toUtf8()));
+    }
+    channelBox->setCurrentIndex(SettingsCache::instance().getUpdateReleaseChannelIndex());
+    connect(channelBox, qOverload<int>(&QComboBox::currentIndexChanged), this, &DlgUpdate::onChannelSelected);
+
+    auto *channelLabel = new QLabel(tr("Update channel:"), this);
+    channelLabel->setObjectName("updateChannelLabel");
+
+    channelInfoLabel = new QLabel(this);
+    channelInfoLabel->setObjectName("updateChannelInfoLabel");
+    channelInfoLabel->setWordWrap(true);
+
+    auto *channelRow = QtUtils::makeLayout<QHBoxLayout>(nullptr, 8);
+    channelRow->addWidget(channelLabel);
+    channelRow->addWidget(channelBox);
+    channelRow->addStretch();
+    updateChannelInfo();
+
     statusLabel = new QLabel(this);
     statusLabel->setObjectName("updateStatusLabel");
     statusLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
@@ -183,6 +208,8 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
 
     auto *layout = QtUtils::makeLayout<QVBoxLayout>(this, 12, 12);
     layout->addLayout(header);
+    layout->addLayout(channelRow);
+    layout->addWidget(channelInfoLabel);
     layout->addWidget(notesView, 1);
     layout->addWidget(statusLabel);
     layout->addWidget(progress);
@@ -252,9 +279,52 @@ void DlgUpdate::gotoDownloadPage()
     QDesktopServices::openUrl(SettingsCache::instance().getUpdateReleaseChannel()->getManualDownloadUrl());
 }
 
+void DlgUpdate::updateChannelInfo()
+{
+    // The list is built in SettingsCache: [0] is the stable channel, [1] the beta one.
+    if (channelBox->currentIndex() == 1) {
+        channelInfoLabel->setText(
+            tr("The Beta channel previews new features before they reach stable, but it can still contain bugs."));
+    } else {
+        channelInfoLabel->setText(
+            tr("The Default channel follows stable releases: fully tested and recommended for most users."));
+    }
+}
+
+void DlgUpdate::onChannelSelected(int index)
+{
+    if (index < 0 || index == SettingsCache::instance().getUpdateReleaseChannelIndex()) {
+        updateChannelInfo();
+        return;
+    }
+
+    SettingsCache::instance().updates().setUpdateReleaseChannelIndex(index);
+    updateChannelInfo();
+
+    // The release on screen belongs to the channel the user just left.
+    release = nullptr;
+    updateOffered = false;
+    shownNotesRelease.clear();
+    emit checkFinished(false, false, nullptr);
+    beginUpdateCheck();
+}
+
 void DlgUpdate::beginUpdateCheck()
 {
-    titleLabel->setText(tr("Checking for updates"));
+    // A check for the previous channel may still be in flight; it must not race the new one.
+    if (activeChecker != nullptr) {
+        disconnect(activeChecker, nullptr, this, nullptr);
+        activeChecker->deleteLater();
+    }
+
+    // Clear the actions of the release that was on screen before a channel switch.
+    setDownloading(false);
+    setStatus({});
+    compatible = false;
+    actionButton->setVisible(false);
+    closeButton->setDefault(true);
+
+    titleLabel->setText(tr("Checking the %1 channel for updates").arg(localizedChannelName()));
     versionLabel->setText(tr("Current version: %1").arg(VERSION_STRING));
     headerIcon->setVisible(false);
     updateNotesLink->setVisible(false);
@@ -264,10 +334,10 @@ void DlgUpdate::beginUpdateCheck()
     progress->setMaximum(0);
     progress->setVisible(true);
 
-    auto checker = new ClientUpdateChecker(this);
-    connect(checker, &ClientUpdateChecker::finishedCheck, this, &DlgUpdate::finishedUpdateCheck);
-    connect(checker, &ClientUpdateChecker::error, this, &DlgUpdate::updateCheckError);
-    checker->check();
+    activeChecker = new ClientUpdateChecker(this);
+    connect(activeChecker, &ClientUpdateChecker::finishedCheck, this, &DlgUpdate::finishedUpdateCheck);
+    connect(activeChecker, &ClientUpdateChecker::error, this, &DlgUpdate::updateCheckError);
+    activeChecker->check();
 }
 
 void DlgUpdate::finishedUpdateCheck(bool needToUpdate, bool isCompatible, Release *newRelease)
@@ -390,6 +460,9 @@ void DlgUpdate::cancelDownload()
 void DlgUpdate::setDownloading(bool value)
 {
     downloading = value;
+    // Switching channels would leave the running download attached to a release that no
+    // longer belongs to the shown channel.
+    channelBox->setEnabled(!value);
     stopDownload->setVisible(value);
     progress->setVisible(value);
     if (value) {

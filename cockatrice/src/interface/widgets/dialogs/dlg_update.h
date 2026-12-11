@@ -18,6 +18,8 @@
 #include <memory>
 #include <qtmetamacros.h>
 
+class ClientUpdateChecker;
+class QComboBox;
 class QDialogButtonBox;
 class QLabel;
 class QProgressBar;
@@ -70,6 +72,7 @@ private slots:
     void downloadError(const QString &errorString);
     void downloadSuccessful(const QUrl &filepath);
     void gotoDownloadPage();
+    void onChannelSelected(int index);
 
 private:
     void beginUpdateCheck();
@@ -80,6 +83,8 @@ private:
     void markNotesShown();
     /** Shrinks the dialog to its laid-out content; used by the terminal no-notes states. */
     void fitToContent();
+    /** Explains what the selected channel offers, below the channel selector. */
+    void updateChannelInfo();
     [[nodiscard]] static QString localizedChannelName();
 
     Release *release = nullptr;
@@ -91,11 +96,14 @@ private:
     QString shownNotesRelease;
 
     QLabel *titleLabel, *versionLabel, *updateNotesLink, *statusLabel, *headerIcon;
+    QLabel *channelInfoLabel;
+    QComboBox *channelBox;
     QPixmap updateAvailablePixmap, upToDatePixmap;
     QTextBrowser *notesView;
     QProgressBar *progress;
     QPushButton *actionButton, *closeButton, *stopDownload;
     QDialogButtonBox *buttonBox;
+    ClientUpdateChecker *activeChecker = nullptr;
     UpdateDownloader *uDownloader;
 
 #ifdef WITH_GUI_TEST
