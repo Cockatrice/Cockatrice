@@ -751,6 +751,7 @@ if(WITH_CLIENT)
     crash_reporter_test
     SOURCES
     ${CMAKE_SOURCE_DIR}/cockatrice/src/client/crash/crash_reporter.cpp
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/crash/sentry_dsn.cpp
     crash_reporter_test.cpp
     LIBS
     libcockatrice_settings
@@ -766,6 +767,7 @@ add_subdirectory(carddatabase)
 add_subdirectory(deck_list_model)
 add_subdirectory(deck_list_zones)
 add_subdirectory(features)
+add_subdirectory(feedback)
 add_subdirectory(icon_assets)
 add_subdirectory(loading_from_clipboard)
 add_subdirectory(model_contract)

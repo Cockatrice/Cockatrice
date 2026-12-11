@@ -1,0 +1,121 @@
+/**
+ * @file dlg_feedback_report.h
+ * @ingroup Dialogs
+ */
+
+#ifndef DLG_FEEDBACK_REPORT_H
+#define DLG_FEEDBACK_REPORT_H
+
+#include "../../../client/feedback/feedback_identity.h"
+#include "../../../client/feedback/feedback_report.h"
+#include "../../../client/feedback/feedback_submitter.h"
+
+#include <QDateTime>
+#include <QDialog>
+#include <QString>
+#include <libcockatrice/settings/feedback_settings.h>
+#include <qtmetamacros.h>
+
+class QCheckBox;
+class QCloseEvent;
+class QComboBox;
+class QFormLayout;
+class QLabel;
+class QLineEdit;
+class QPlainTextEdit;
+class QPushButton;
+class QStackedLayout;
+class QToolButton;
+class QWidget;
+
+class FeedbackSubmitter;
+struct FeedbackResult;
+
+/**
+ * @brief Help -> Send Feedback…: one anonymous report, or a saved copy.
+ *
+ * The form page holds the structured report (type, area, details, optional log
+ * excerpt) plus the privacy line, the install id and the rate-limit message.
+ * Send stays disabled while a required field is missing, while the rate limit
+ * blocks, or while a submission is in flight. The result page replaces it in
+ * the same dialog: the Sentry event id, or the path of a locally saved report in
+ * mock mode.
+ *
+ * The submitter is injected (created in main(), like CrashReporter). The dialog
+ * never calls sentry-native; a failed send offers Save locally / Discard /
+ * Cancel, mirroring DlgCrashReport.
+ */
+class DlgFeedbackReport : public QDialog
+{
+    Q_OBJECT
+public:
+    explicit DlgFeedbackReport(FeedbackSubmitter *submitter, QWidget *parent = nullptr);
+
+    /// The redacted log excerpt a report would carry, or an empty string.
+    static QString buildLogExcerpt();
+
+protected:
+    void changeEvent(QEvent *event) override;
+    void reject() override;
+    void closeEvent(QCloseEvent *event) override;
+
+private:
+    FeedbackSubmitter *submitter = nullptr;
+    FeedbackSettings &settings;
+    FeedbackIdentity identity;
+
+    QStackedLayout *stack = nullptr;
+    QWidget *formPage = nullptr;
+    QWidget *resultPage = nullptr;
+
+    QComboBox *typeCombo = nullptr;
+    QComboBox *areaCombo = nullptr;
+    QFormLayout *formLayout = nullptr;
+    QLineEdit *areaOtherEdit = nullptr;
+    QLabel *areaOtherLabel = nullptr;
+    int areaOtherRow = -1;
+    QPlainTextEdit *detailsEdit = nullptr;
+    QCheckBox *includeLogCheck = nullptr;
+    QToolButton *previewButton = nullptr;
+    QPlainTextEdit *previewArea = nullptr;
+    QLabel *privacyLabel = nullptr;
+    QLabel *installIdLabel = nullptr;
+    QPushButton *resetIdButton = nullptr;
+    QLabel *resetStatusLabel = nullptr;
+    QLabel *limitLabel = nullptr;
+    QPushButton *sendButton = nullptr;
+    QPushButton *cancelButton = nullptr;
+
+    QLabel *resultLabel = nullptr;
+    QLabel *eventIdHintLabel = nullptr;
+    QLineEdit *eventIdEdit = nullptr;
+    QPushButton *copyIdButton = nullptr;
+    QPushButton *closeButton = nullptr;
+
+    bool sending = false;
+    bool limitBlocked = false;
+    QDateTime nextAllowedAt;
+    FeedbackReport pendingReport;
+
+    void buildUi();
+    void retranslateUi();
+    void refreshAreas();
+    void refreshInstallId();
+    void refreshLimit();
+    void updatePreview();
+    void updateSendButton();
+    [[nodiscard]] QString selectedAreaId() const;
+    [[nodiscard]] FeedbackType selectedType() const;
+    [[nodiscard]] bool formIsValid() const;
+    [[nodiscard]] FeedbackReport makeReport();
+    void showResultPage(const FeedbackResult &result);
+
+private slots:
+    void actSend();
+    void actResetId();
+    void actTogglePreview(bool checked);
+    void actCopyEventId();
+    void handleResult(const FeedbackResult &result);
+};
+
+#endif // DLG_FEEDBACK_REPORT_H

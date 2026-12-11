@@ -1,0 +1,46 @@
+<events>
+    <!--
+        Help -> Send Feedback…: the dialog opens, requires an area and details,
+        and a mock send (no DSN in the test build) swaps to the result page.
+        The client runs with no feedback/crash DSN here, so the injected
+        submitter is MockFeedbackSubmitter and nothing touches the network.
+
+        Fixture: tests_gui/fixtures/feedback_test/ (a prepared install with a
+        card database and empty feedback.ini). run_test.sh copies it to a temp
+        data home, so the send's rate-limit timestamp lands there and the test
+        can be replayed without tripping the 3-per-day limit in a real install.
+    -->
+    <event widget="MainWindow" command="resize" arguments="1280x800" />
+    <event widget="MainWindow" command="process_events" arguments="3000" />
+
+    <event widget="MainWindow/menubar" command="activate" arguments="helpMenu" />
+    <event widget="MainWindow/menubar/helpMenu" command="activate" arguments="aSendFeedback" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/feedbackDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/feedbackDialog/feedbackFormPage" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/feedbackDialog/feedbackFormPage/feedbackSendButton" command="expectProperty" arguments="enabled,false" />
+
+    <!-- An area and details are required before Send is enabled. QtTesting's
+         combo-box player consumes set_string on a QComboBox, so select by
+         sending the "activated" action instead. -->
+    <event widget="MainWindow/feedbackDialog/feedbackFormPage/feedbackAreaCombo" command="activated" arguments="Game" />
+    <event widget="MainWindow/feedbackDialog/feedbackFormPage/feedbackDetailsEdit" command="set_string" arguments="The hand counter overlaps the card count after a mulligan." />
+    <event widget="MainWindow" command="pause" arguments="300" />
+    <event widget="MainWindow/feedbackDialog/feedbackFormPage/feedbackSendButton" command="expectProperty" arguments="enabled,true" />
+
+    <!-- The preview shows the note that will be sent. -->
+    <event widget="MainWindow/feedbackDialog/feedbackFormPage/feedbackPreviewButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="pause" arguments="300" />
+    <event widget="MainWindow/feedbackDialog/feedbackFormPage/feedbackPreviewArea" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/feedbackDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/feedback-dialog.png" />
+
+    <event widget="MainWindow/feedbackDialog/feedbackFormPage/feedbackSendButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/feedbackDialog/feedbackResultPage" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/feedbackDialog/feedbackResultPage/feedbackResultLabel" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/feedbackDialog/feedbackResultPage/feedbackEventIdEdit" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/feedbackDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/feedback-result.png" />
+
+    <event widget="MainWindow/feedbackDialog/feedbackResultPage/feedbackCloseButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="pause" arguments="300" />
+</events>

@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QHash>
 #include <QList>
+#include <QObject>
 #include <QSettings>
 #include <QString>
 #include <QStringList>
@@ -16,6 +17,7 @@
 #include <libcockatrice/settings/deck_sync_settings.h>
 #include <libcockatrice/settings/download_settings.h>
 #include <libcockatrice/settings/feature_intro_settings.h>
+#include <libcockatrice/settings/feedback_settings.h>
 #include <libcockatrice/settings/game_settings.h>
 #include <libcockatrice/settings/interface_settings.h>
 #include <libcockatrice/settings/network_settings.h>
@@ -1032,6 +1034,44 @@ TEST_F(SettingsDefaultsTest, FeatureIntro_ClearState_RemovesEntry)
     s.setState("a", FeatureIntroState{.decision = FeatureIntroDecision::Accepted, .revision = 1});
     s.clearState("a");
     ASSERT_FALSE(s.getState("a").has_value());
+}
+
+// --- FeedbackSettings ---
+
+TEST_F(SettingsDefaultsTest, Feedback_InstallId_DefaultEmpty)
+{
+    FeedbackSettings s(settingsPath, nullptr);
+    ASSERT_TRUE(s.getInstallId().isEmpty());
+}
+
+TEST_F(SettingsDefaultsTest, Feedback_InstallId_SetAndGet)
+{
+    FeedbackSettings s(settingsPath, nullptr);
+    s.setInstallId("0123456789abcdef0123456789abcdef");
+    ASSERT_EQ(s.getInstallId(), QStringLiteral("0123456789abcdef0123456789abcdef"));
+}
+
+TEST_F(SettingsDefaultsTest, Feedback_InstallId_SignalCarriesValue)
+{
+    FeedbackSettings s(settingsPath, nullptr);
+    QString emitted;
+    QObject::connect(&s, &FeedbackSettings::installIdChanged, [&emitted](const QString &id) { emitted = id; });
+    s.setInstallId("abc");
+    ASSERT_EQ(emitted, QStringLiteral("abc"));
+}
+
+TEST_F(SettingsDefaultsTest, Feedback_SendTimestamps_DefaultEmpty)
+{
+    FeedbackSettings s(settingsPath, nullptr);
+    ASSERT_TRUE(s.getSendTimestamps().isEmpty());
+}
+
+TEST_F(SettingsDefaultsTest, Feedback_SendTimestamps_RoundTrip)
+{
+    FeedbackSettings s(settingsPath, nullptr);
+    const QStringList stamps{QStringLiteral("2026-12-11T12:00:00Z"), QStringLiteral("2026-12-11T13:00:00Z")};
+    s.setSendTimestamps(stamps);
+    ASSERT_EQ(s.getSendTimestamps(), stamps);
 }
 
 TEST_F(SettingsDefaultsTest, SettingsManager_ContainsValue_OnlyAfterWrite)
