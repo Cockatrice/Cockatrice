@@ -22,6 +22,7 @@
 #include "../client/features/feature_intro_service.h"
 #include "../client/latency_status_widget.h"
 #include "../client/network/update/client/client_update_checker.h"
+#include "../client/presence/discord_presence_client.h"
 #include "../client/settings/cache_settings.h"
 #include "../client/settings/shortcuts_settings.h"
 #include "../interface/widgets/dialogs/dlg_edit_tokens.h"
@@ -120,6 +121,7 @@
 #include <libcockatrice/protocol/pb/room_commands.pb.h>
 #include <libcockatrice/settings/cache_storage_settings.h>
 #include <libcockatrice/settings/debug_settings.h>
+#include <libcockatrice/settings/discord_presence_settings.h>
 #include <libcockatrice/settings/download_settings.h>
 #include <libcockatrice/settings/interface_settings.h>
 #include <libcockatrice/settings/layouts_settings.h>
@@ -196,6 +198,11 @@ void MainWindow::statusChanged(ClientStatus _status)
             aRegister->setEnabled(true);
             aDisconnect->setEnabled(false);
             aForgotPassword->setEnabled(true);
+            // Clear first, while the client can still talk to Discord, then shut it down.
+            discordPresence->clearActivity();
+            discordPresence->stop();
+            discordPresenceConnectionLive = false;
+            discordPresenceConnectedAt = 0;
             break;
         case StatusLoggingIn:
             aSinglePlayer->setEnabled(false);
@@ -204,11 +211,25 @@ void MainWindow::statusChanged(ClientStatus _status)
             aDisconnect->setEnabled(true);
             aForgotPassword->setEnabled(false);
             break;
+        case StatusLoggedIn:
+            discordPresenceConnectionLive = true;
+            discordPresenceConnectedAt = QDateTime::currentSecsSinceEpoch();
+            discordPresence->start();
+            break;
         case StatusConnecting:
         case StatusRegistering:
-        case StatusLoggedIn:
         default:
             break;
+    }
+}
+
+void MainWindow::applyDiscordPresenceSettings()
+{
+    // stop() also covers disabling: start() resolves the enabled flag and the
+    // application ID itself and stays idle when either is missing.
+    discordPresence->stop();
+    if (discordPresenceConnectionLive) {
+        discordPresence->start();
     }
 }
 
@@ -555,6 +576,7 @@ void MainWindow::retranslateUi()
     aForgotPassword->setText(tr("&Restore password..."));
     aSettings->setText(tr("&Settings..."));
     aSettings->setIcon(loadThemedIcon(QStringLiteral("icons/settings")));
+    aDiscordPresence->setText(tr("Publish activity to Discord"));
     settingsButton->setToolTip(tr("Settings"));
     settingsButton->setAccessibleName(tr("Settings"));
     settingsButton->setIcon(loadThemedIcon(QStringLiteral("icons/settings")));
@@ -629,6 +651,16 @@ void MainWindow::createActions()
     aSettings = new QAction(this);
     aSettings->setObjectName("actionSettings");
     connect(aSettings, &QAction::triggered, this, &MainWindow::actSettings);
+    // Second editor of the same opt-in as the settings page; both stay in sync
+    // through DiscordPresenceSettings::enabledChanged.
+    aDiscordPresence = new QAction(this);
+    aDiscordPresence->setObjectName("actionDiscordPresence");
+    aDiscordPresence->setCheckable(true);
+    aDiscordPresence->setChecked(SettingsCache::instance().discordPresence().getEnabled());
+    connect(aDiscordPresence, &QAction::toggled, &SettingsCache::instance().discordPresence(),
+            &DiscordPresenceSettings::setEnabled);
+    connect(&SettingsCache::instance().discordPresence(), &DiscordPresenceSettings::enabledChanged, aDiscordPresence,
+            &QAction::setChecked);
     aExit = new QAction(this);
     aExit->setObjectName("actionExit");
     connect(aExit, &QAction::triggered, this, &MainWindow::actExit);
@@ -734,6 +766,7 @@ void MainWindow::createMenus()
     cockatriceMenu->addAction(aFullScreen);
     cockatriceMenu->addSeparator();
 
+    cockatriceMenu->addAction(aDiscordPresence);
     cockatriceMenu->addAction(aSettings);
     cockatriceMenu->addAction(aExit);
 
@@ -787,6 +820,20 @@ MainWindow::MainWindow(QWidget *parent)
     pixmapCacheSizeChanged(SettingsCache::instance().cacheStorage().getPixmapCacheSize());
 
     connectionController = new ConnectionController(this, this);
+
+    // Presence is a composition-root concern: one client owned by the window, fed
+    // by the same settings object the settings page and the menu action edit. The
+    // transport decides for itself whether it may connect.
+    discordPresence = new DiscordPresenceClient(&SettingsCache::instance().discordPresence(), this);
+    connect(discordPresence, &DiscordPresenceClient::ready, this, [this] {
+        if (discordPresenceConnectionLive) {
+            discordPresence->setActivity(makePresenceActivity(discordPresenceConnectedAt));
+        }
+    });
+    connect(&SettingsCache::instance().discordPresence(), &DiscordPresenceSettings::enabledChanged, this,
+            &MainWindow::applyDiscordPresenceSettings);
+    connect(&SettingsCache::instance().discordPresence(), &DiscordPresenceSettings::applicationIdChanged, this,
+            &MainWindow::applyDiscordPresenceSettings);
     urlParser = new IntentUrlParser(this, this);
     connect(urlParser, &IntentUrlParser::urlChainFinished, this, &MainWindow::onUrlChainFinished);
 

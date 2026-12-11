@@ -170,6 +170,26 @@ TEST(DiscordPresenceIdentityTest, TwoEmptyIdsStayEmpty)
     EXPECT_TRUE(resolveDiscordApplicationId(QString(), QStringLiteral("  ")).isEmpty());
 }
 
+TEST(DiscordPresenceActivityTest, LiveConnectionPublishesOnlyTheBrandAndStartTime)
+{
+    constexpr qint64 CONNECTED_AT = 1700000000;
+
+    const DiscordActivity activity = makePresenceActivity(CONNECTED_AT);
+
+    EXPECT_EQ(activity.getDetails(), QStringLiteral("Cockatrice"));
+    EXPECT_EQ(activity.getStartTimestamp(), CONNECTED_AT);
+    EXPECT_TRUE(activity.getState().isEmpty());
+    EXPECT_TRUE(activity.getLargeImageKey().isEmpty());
+    EXPECT_TRUE(activity.getSmallImageKey().isEmpty());
+
+    const QJsonObject json = activity.toJson();
+    EXPECT_EQ(json.value(QStringLiteral("details")).toString(), QStringLiteral("Cockatrice"));
+    EXPECT_EQ(json.value(QStringLiteral("timestamps")).toObject().value(QStringLiteral("start")).toInteger(),
+              CONNECTED_AT);
+    EXPECT_FALSE(json.contains(QStringLiteral("state")));
+    EXPECT_FALSE(json.contains(QStringLiteral("assets")));
+}
+
 class DiscordPresenceClientTest : public ::testing::Test
 {
 protected:

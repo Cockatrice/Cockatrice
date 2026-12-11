@@ -60,6 +60,7 @@ inline Q_LOGGING_CATEGORY(WindowMainStartupAutoconnectLog, "window_main.startup.
 inline Q_LOGGING_CATEGORY(CardDatabaseUpdateLog, "card_database.update");
 
 class DlgViewLog;
+class DiscordPresenceClient;
 class GameReplay;
 class LocalServer;
 class LatencyStatusWidget;
@@ -201,11 +202,21 @@ private:
     /** @brief Drops the pending release once it no longer belongs to the selected update channel. */
     void syncPendingClientUpdateChannel();
 
+    /**
+     * @brief Applies a changed presence setting to the running client.
+     *
+     * The client resolves the enabled flag and the application ID inside start(), so a
+     * settings change only needs a restart; with no live connection there is nothing to
+     * publish and the client stays idle.
+     */
+    void applyDiscordPresenceSettings();
+
     void startLocalGame(const LocalGameOptions &options);
 
     QList<QMenu *> tabMenus;
     QMenu *cockatriceMenu, *dbMenu, *tabsMenu, *helpMenu, *trayIconMenu;
     QAction *aAbout, *aSettings, *aShow, *aExit;
+    QAction *aDiscordPresence = nullptr;
     QToolButton *settingsButton = nullptr;
     QToolButton *clientUpdateButton = nullptr;
     /// Appears only while the surface in front has an unanswered feature
@@ -228,6 +239,11 @@ private:
     IntentUrlParser *urlParser;
     WndSets *wndSets;
     ConnectionController *connectionController;
+    DiscordPresenceClient *discordPresence = nullptr;
+    /// True between a logged-in server connection and its disconnect.
+    bool discordPresenceConnectionLive = false;
+    /// When that connection went live, in seconds since the epoch.
+    qint64 discordPresenceConnectedAt = 0;
     LocalServer *localServer;
     LagMonitor lagMonitor;                        ///< watches the main thread for event loop stalls
     LatencyStatusWidget *latencyStatus = nullptr; ///< status bar widget with live round-trip stats and history graph

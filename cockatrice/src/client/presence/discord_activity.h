@@ -84,4 +84,14 @@ private:
     qint64 m_startTimestamp = 0;
 };
 
+/**
+ * @brief The activity published while a server connection is live.
+ *
+ * Deliberately minimal: the untranslated brand name and how long the session has
+ * been running. Deck, server and game details are a later decision.
+ *
+ * @param connectedAtSeconds When the connection went live, in seconds since the epoch
+ */
+[[nodiscard]] DiscordActivity makePresenceActivity(qint64 connectedAtSeconds);
+
 #endif // DISCORD_ACTIVITY_H

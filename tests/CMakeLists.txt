@@ -745,6 +745,19 @@ if(WITH_CLIENT)
     INCLUDE_DIRS
     ${CMAKE_SOURCE_DIR}/cockatrice/src
   )
+  # The presence controls take their settings by reference, so the widget runs
+  # offscreen against a temporary settings file instead of the SettingsCache.
+  cockatrice_add_test(
+    NAME
+    presence_settings_group_test
+    SOURCES
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/interface/widgets/settings_page/presence_settings_group.cpp
+    presence_settings_group_test.cpp
+    LIBS
+    libcockatrice_settings
+    INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/cockatrice/src
+  )
 endif()
 
 add_subdirectory(card_zone_algorithms)
