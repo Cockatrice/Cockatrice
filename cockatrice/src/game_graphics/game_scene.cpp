@@ -253,7 +253,7 @@ void GameScene::onCardSelectionChanged(AbstractCardItem *abstractCard, bool sele
     }
 }
 
-void GameScene::onCardRightClicked(AbstractCardItem *abstractCard, QPoint screenPos)
+void GameScene::onCardRightClicked(AbstractCardItem *abstractCard, QPoint screenPos, Qt::KeyboardModifiers modifiers)
 {
     auto *card = qobject_cast<CardItem *>(abstractCard);
     if (!card) {
@@ -262,23 +262,39 @@ void GameScene::onCardRightClicked(AbstractCardItem *abstractCard, QPoint screen
     if (!card->getOwner()) {
         return;
     }
-    auto *view = playerViews.value(card->getOwner()->getPlayerInfo().id);
-    if (!view) {
+    if (!playerViews.value(card->getOwner()->getPlayerInfo().id)) {
         return;
     }
 
     // The zoom and panel triggers are independently bindable: a right-click fires
     // whichever phases listen to it. When the panel is the trigger it carries every
     // action itself, so the context menu stays suppressed; when right-click only zooms,
-    // the menu still opens, since nothing else would summon it.
+    // the menu still opens, since nothing else would summon it. Shift asks for the menu
+    // explicitly, which is the way back to it when the panel owns right-click.
+    const bool menuRequested = modifiers.testFlag(Qt::ShiftModifier);
     auto &display = SettingsCache::instance().cardsDisplay();
-    const bool zoomFired = display.getHoverZoomTrigger() == CardsDisplaySettings::HoverPanelTriggerRightClick;
-    const bool panelFired = display.getHoverPanelTrigger() == CardsDisplaySettings::HoverPanelTriggerRightClick;
+    const bool zoomFired =
+        !menuRequested && display.getHoverZoomTrigger() == CardsDisplaySettings::HoverPanelTriggerRightClick;
+    const bool panelFired =
+        !menuRequested && display.getHoverPanelTrigger() == CardsDisplaySettings::HoverPanelTriggerRightClick;
     if (zoomFired || panelFired) {
         fireTriggers(card, zoomFired, panelFired);
         if (panelFired) {
             return;
         }
+    }
+
+    showCardContextMenu(card, screenPos);
+}
+
+void GameScene::showCardContextMenu(CardItem *card, const QPoint &screenPos)
+{
+    if (!card || !card->getOwner()) {
+        return;
+    }
+    auto *view = playerViews.value(card->getOwner()->getPlayerInfo().id);
+    if (!view) {
+        return;
     }
 
     // Hide the hover popup when the context menu opens
