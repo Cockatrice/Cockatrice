@@ -82,9 +82,8 @@ void sendJson(QLocalSocket *socket, DiscordIpcFrame::Opcode opcode, const QJsonO
 
 QJsonObject readyFrame()
 {
-    return QJsonObject{{"cmd", QStringLiteral("DISPATCH")},
-                       {"evt", QStringLiteral("READY")},
-                       {"data", QJsonObject{{"v", 1}}}};
+    return QJsonObject{
+        {"cmd", QStringLiteral("DISPATCH")}, {"evt", QStringLiteral("READY")}, {"data", QJsonObject{{"v", 1}}}};
 }
 
 class DiscordIpcFrameTest : public ::testing::Test
@@ -274,14 +273,10 @@ TEST_F(DiscordPresenceClientTest, SetActivityPublishesFieldsAndClearPublishesNul
     QJsonObject presence = args.value("activity").toObject();
     EXPECT_EQ(presence.value("details").toString(), QStringLiteral("Deck editor"));
     EXPECT_EQ(presence.value("state").toString(), QStringLiteral("Brewing"));
-    EXPECT_EQ(presence.value("assets").toObject().value("large_image").toString(),
-              QStringLiteral("cockatrice"));
-    EXPECT_EQ(presence.value("assets").toObject().value("large_text").toString(),
-              QStringLiteral("Cockatrice"));
-    EXPECT_EQ(presence.value("assets").toObject().value("small_image").toString(),
-              QStringLiteral("online"));
-    EXPECT_EQ(presence.value("assets").toObject().value("small_text").toString(),
-              QStringLiteral("Online"));
+    EXPECT_EQ(presence.value("assets").toObject().value("large_image").toString(), QStringLiteral("cockatrice"));
+    EXPECT_EQ(presence.value("assets").toObject().value("large_text").toString(), QStringLiteral("Cockatrice"));
+    EXPECT_EQ(presence.value("assets").toObject().value("small_image").toString(), QStringLiteral("online"));
+    EXPECT_EQ(presence.value("assets").toObject().value("small_text").toString(), QStringLiteral("Online"));
     EXPECT_EQ(presence.value("timestamps").toObject().value("start").toInteger(), 1700000000);
 
     client->clearActivity();
@@ -330,7 +325,8 @@ TEST_F(DiscordPresenceClientTest, MissingEndpointStopsWithoutReady)
 
 TEST_F(DiscordPresenceClientTest, EmptyResolvedIdMakesNoConnectionAttempt)
 {
-    ASSERT_TRUE(compiledDiscordApplicationId().isEmpty());
+    client->stop();
+    client = std::make_unique<DiscordPresenceClient>(settings.get(), QString(), nullptr);
     settings->setApplicationId(QString());
     serverName = uniqueServerName();
     QLocalServer::removeServer(serverName);
@@ -341,6 +337,19 @@ TEST_F(DiscordPresenceClientTest, EmptyResolvedIdMakesNoConnectionAttempt)
 
     EXPECT_FALSE(client->isActive());
     EXPECT_FALSE(server.hasPendingConnections());
+}
+
+TEST_F(DiscordPresenceClientTest, EmptyRuntimeIdUsesInjectedCompiledId)
+{
+    client->stop();
+    client = std::make_unique<DiscordPresenceClient>(settings.get(), QStringLiteral("compiled-id"), nullptr);
+    settings->setApplicationId(QString());
+
+    ASSERT_TRUE(startPipe());
+    const QList<DiscordIpcFrame> frames = readFrames(peer, 1);
+    ASSERT_EQ(frames.size(), 1);
+    EXPECT_EQ(frames.first().opcode(), DiscordIpcFrame::Opcode::Handshake);
+    EXPECT_EQ(frames.first().json().value("client_id").toString(), QStringLiteral("compiled-id"));
 }
 } // namespace
 

@@ -16,7 +16,8 @@ class QJsonObject;
 class DiscordIpcFrame
 {
 public:
-    enum class Opcode : quint32 {
+    enum class Opcode : quint32
+    {
         Handshake = 0,
         Frame = 1,
         Close = 2,

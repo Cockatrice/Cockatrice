@@ -50,7 +50,14 @@ QStringList discoveryEndpoints()
 } // namespace
 
 DiscordPresenceClient::DiscordPresenceClient(DiscordPresenceSettings *settings, QObject *parent)
-    : QObject(parent), m_settings(settings)
+    : DiscordPresenceClient(settings, compiledDiscordApplicationId(), parent)
+{
+}
+
+DiscordPresenceClient::DiscordPresenceClient(DiscordPresenceSettings *settings,
+                                             const QString &compiledApplicationId,
+                                             QObject *parent)
+    : QObject(parent), m_settings(settings), m_compiledApplicationId(compiledApplicationId.trimmed())
 {
     m_socket = new QLocalSocket(this);
     m_attemptTimer = new QTimer(this);
@@ -81,7 +88,7 @@ void DiscordPresenceClient::start(const QString &endpoint)
     stop();
 
     m_applicationId = resolveDiscordApplicationId(m_settings != nullptr ? m_settings->getApplicationId() : QString(),
-                                                  compiledDiscordApplicationId());
+                                                  m_compiledApplicationId);
 
     if (m_settings == nullptr || !m_settings->getEnabled() || m_applicationId.isEmpty()) {
         return;
@@ -171,8 +178,7 @@ void DiscordPresenceClient::onConnected()
     m_state = State::Handshaking;
     m_decoder.reset();
 
-    sendJson(DiscordIpcFrame::Opcode::Handshake,
-             QJsonObject{{"v", 1}, {"client_id", m_applicationId}});
+    sendJson(DiscordIpcFrame::Opcode::Handshake, QJsonObject{{"v", 1}, {"client_id", m_applicationId}});
     m_handshakeTimer->start(HANDSHAKE_TIMEOUT_MS);
 }
 

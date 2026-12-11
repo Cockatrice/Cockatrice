@@ -31,7 +31,8 @@ class DiscordPresenceClient : public QObject
 {
     Q_OBJECT
 public:
-    enum class State {
+    enum class State
+    {
         Idle,
         Connecting,
         Handshaking,
@@ -39,6 +40,9 @@ public:
     };
 
     explicit DiscordPresenceClient(DiscordPresenceSettings *settings, QObject *parent = nullptr);
+    DiscordPresenceClient(DiscordPresenceSettings *settings,
+                          const QString &compiledApplicationId,
+                          QObject *parent = nullptr);
     ~DiscordPresenceClient() override;
 
     void start();
@@ -82,6 +86,7 @@ private:
     void sendPayload(DiscordIpcFrame::Opcode opcode, const QByteArray &payload);
 
     DiscordPresenceSettings *m_settings = nullptr;
+    QString m_compiledApplicationId;
     QLocalSocket *m_socket = nullptr;
     QTimer *m_attemptTimer = nullptr;
     QTimer *m_handshakeTimer = nullptr;

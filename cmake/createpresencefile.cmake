@@ -16,6 +16,4 @@ set(PRESENCE_CONFIG_H_CONTENTS
 
 file(WRITE "${PRESENCE_CONFIG_H}.txt" "${PRESENCE_CONFIG_H_CONTENTS}")
 
-execute_process(
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different "${PRESENCE_CONFIG_H}.txt" "${PRESENCE_CONFIG_H}"
-)
+execute_process(COMMAND ${CMAKE_COMMAND} -E copy_if_different "${PRESENCE_CONFIG_H}.txt" "${PRESENCE_CONFIG_H}")
