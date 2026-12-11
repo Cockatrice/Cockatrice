@@ -7,6 +7,9 @@
 #ifndef COCKATRICE_CARD_MENU_H
 #define COCKATRICE_CARD_MENU_H
 
+#include "card_action_catalog.h"
+
+#include <QHash>
 #include <QList>
 #include <QMenu>
 #include <QPair>
@@ -29,41 +32,24 @@ signals:
 public:
     explicit CardMenu(PlayerGraphicsItem *player, CardItem *card, bool shortcutsActive);
     void removePlayer(PlayerLogic *playerToRemove);
-    void createTableMenu(bool canModifyCard);
-    void createStackMenu(bool canModifyCard);
-    void createGraveyardOrExileMenu(bool canModifyCard);
-    void createHandOrCustomZoneMenu(bool canModifyCard);
-    void createZonelessMenu(bool canModifyCard);
-
-    QMenu *mCardCounters;
-
-    QAction *aPlay, *aPlayFacedown;
-    QAction *aRevealToAll;
-    QAction *aHide;
-    QAction *aClone;
-    QAction *aSelectAll, *aSelectRow, *aSelectColumn;
-    QAction *aDrawArrow;
-    QAction *aTap, *aDoesntUntap;
-    QAction *aFlip, *aPeek;
-    QAction *aAttach, *aUnattach;
-    QAction *aSetAnnotation;
-    QAction *aReduceLifeByPower;
-
-    QList<QAction *> aAddCounter, aSetCounter, aRemoveCounter;
 
 private:
+    void buildMenu();
+    void addMoveMenu(const QList<CardActionRef> &refs);
+    void addPowerMenu(const QList<CardActionRef> &refs);
+    void addCounterMenu(const QList<CardActionRef> &refs);
+    void addRevealMenu(const QList<CardActionRef> &refs);
+    void addRelatedViewMenu(const QList<CardActionRef> &refs);
+    QAction *actionFor(const CardActionRef &ref);
+    void performAction(const CardActionRef &ref);
+    void revealTo(int playerId);
+
     PlayerGraphicsItem *player;
     CardItem *card;
     QList<QPair<QString, int>> playersInfo;
     bool shortcutsActive;
-
-    void addRelatedCardActions();
-    void attachCard();
-    void drawArrow();
-    void retranslateUi();
-    void initContextualPlayersMenu(QMenu *menu, QAction *allPlayersAction);
-    void setShortcutsActive();
-    void addRelatedCardView();
+    CardActionContext context;
+    QHash<quint64, QAction *> actions;
 };
 
 #endif // COCKATRICE_CARD_MENU_H

@@ -6,29 +6,26 @@
 
 #ifndef COCKATRICE_MOVE_MENU_H
 #define COCKATRICE_MOVE_MENU_H
+#include "card_action_catalog.h"
+
+#include <QList>
 #include <QMenu>
 #include <qtmetamacros.h>
 
 class PlayerGraphicsItem;
-class QAction;
 
+/// The "Move to" submenu, rendered from the shared card action catalog.
 class MoveMenu : public QMenu
 {
     Q_OBJECT
 
 public:
-    explicit MoveMenu(PlayerGraphicsItem *player, QWidget *parent);
-    void setShortcutsActive();
-    void retranslateUi();
+    MoveMenu(PlayerGraphicsItem *player, QWidget *parent, const QList<CardActionRef> &refs);
 
-    QAction *aMoveToTopLibrary = nullptr;
-    QAction *aMoveToXfromTopOfLibrary = nullptr;
-    QAction *aMoveToBottomLibrary = nullptr;
+private:
+    void perform(const CardActionRef &ref);
 
-    QAction *aMoveToHand = nullptr;
-    QAction *aMoveToTable = nullptr;
-    QAction *aMoveToGraveyard = nullptr;
-    QAction *aMoveToExile = nullptr;
+    PlayerGraphicsItem *player;
 };
 
 #endif // COCKATRICE_MOVE_MENU_H

@@ -761,6 +761,7 @@ if(WITH_CLIENT)
   )
 endif()
 
+add_subdirectory(card_actions)
 add_subdirectory(card_zone_algorithms)
 add_subdirectory(carddatabase)
 add_subdirectory(deck_list_model)
