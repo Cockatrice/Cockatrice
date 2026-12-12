@@ -340,15 +340,15 @@ QGroupBox *HomeWidget::createButtons()
     visualDatabaseDisplayButton = new HomeStyledButton(QString(), gradientColors);
     visualDatabaseDisplayButton->setObjectName("homeBrowseCardDatabaseButton");
     connect(visualDatabaseDisplayButton, &QPushButton::clicked, tabSupervisor,
-            &TabSupervisor::addVisualDatabaseDisplayTab);
+            [this] { tabSupervisor->actTabVisualDatabaseDisplay(true); });
     boxLayout->addWidget(visualDatabaseDisplayButton);
     edhrecButton = new HomeStyledButton(QString(), gradientColors);
     edhrecButton->setObjectName("homeBrowseEdhrecButton");
-    connect(edhrecButton, &QPushButton::clicked, tabSupervisor, &TabSupervisor::addEdhrecMainTab);
+    connect(edhrecButton, &QPushButton::clicked, tabSupervisor, [this] { tabSupervisor->actTabEdhRec(true); });
     boxLayout->addWidget(edhrecButton);
     archidektButton = new HomeStyledButton(QString(), gradientColors);
     archidektButton->setObjectName("homeBrowseArchidektButton");
-    connect(archidektButton, &QPushButton::clicked, tabSupervisor, &TabSupervisor::addArchidektTab);
+    connect(archidektButton, &QPushButton::clicked, tabSupervisor, [this] { tabSupervisor->actTabArchidekt(true); });
     boxLayout->addWidget(archidektButton);
     replayButton = new HomeStyledButton(QString(), gradientColors);
     replayButton->setObjectName("homeViewReplaysButton");

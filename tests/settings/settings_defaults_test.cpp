@@ -255,12 +255,26 @@ TEST_F(SettingsDefaultsTest, Tabs_AllTabsOpen_Default)
 {
     TabsSettings s(settingsPath, nullptr);
     ASSERT_EQ(s.getTabVisualDeckStorageOpen(), true);
+    ASSERT_EQ(s.getTabVisualDatabaseDisplayOpen(), true);
+    ASSERT_EQ(s.getTabEdhRecOpen(), false);
+    ASSERT_EQ(s.getTabArchidektOpen(), false);
     ASSERT_EQ(s.getTabServerOpen(), true);
     ASSERT_EQ(s.getTabAccountOpen(), true);
     ASSERT_EQ(s.getTabDeckStorageOpen(), true);
     ASSERT_EQ(s.getTabReplaysOpen(), true);
     ASSERT_EQ(s.getTabAdminOpen(), true);
     ASSERT_EQ(s.getTabLogOpen(), true);
+}
+
+TEST_F(SettingsDefaultsTest, Tabs_BrowseTabs_SetAndGet)
+{
+    TabsSettings s(settingsPath, nullptr);
+    s.setTabVisualDatabaseDisplayOpen(false);
+    s.setTabEdhRecOpen(true);
+    s.setTabArchidektOpen(true);
+    ASSERT_EQ(s.getTabVisualDatabaseDisplayOpen(), false);
+    ASSERT_EQ(s.getTabEdhRecOpen(), true);
+    ASSERT_EQ(s.getTabArchidektOpen(), true);
 }
 
 TEST_F(SettingsDefaultsTest, Tabs_ModerationOpen_Default)
