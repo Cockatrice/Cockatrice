@@ -111,12 +111,15 @@ private slots:
     void onSocketError(const QString &errorStr, QAbstractSocket::SocketError errorCode);
     void onServerTimeout();
 
-    // Fires either at the next retry attempt or at the run's wall-clock deadline.
+    /** @brief Fires either at the next retry attempt or at the run's wall-clock deadline. */
     void onRetryTimer();
 
-    // A connect or disconnect the run did not initiate (URL chain, intent): the
-    // user's request wins over the retry, so the run must yield instead of
-    // reconnecting over it.
+    /**
+     * @brief Yields the retry run to a connect or disconnect it did not initiate.
+     *
+     * The user's request wins, so the run must stop instead of reconnecting over
+     * it.
+     */
     void onTransportConnectRequested();
     void onTransportDisconnectRequested();
 

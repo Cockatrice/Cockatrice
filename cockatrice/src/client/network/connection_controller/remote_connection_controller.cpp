@@ -309,8 +309,8 @@ void ConnectionController::exhaustReconnect()
     emit reconnectStateChanged(ReconnectState::Exhausted, reconnectAttempts, 0);
     finishDisconnect();
 
-    // Today's fallback: the login dialog, now without a critical box for a drop
-    // that was expected.
+    // The retry budget is spent: fall back to the login dialog, with no critical
+    // box for a drop that was retryable in the first place.
     connectToServer();
 }
 
