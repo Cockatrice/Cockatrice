@@ -90,8 +90,8 @@ private:
     /** Release whose notes this dialog already reported; empty until the first report. */
     QString shownNotesRelease;
 
-    QLabel *titleLabel, *versionLabel, *updateNotesLink, *statusLabel, *headerIcon;
-    QPixmap updateAvailablePixmap, upToDatePixmap;
+    QLabel *titleLabel, *versionLabel, *updateNotesLink, *statusLabel, *headerIcon, *installHintLabel;
+    QPixmap checkForUpdatesPixmap, updateAvailablePixmap, updateErrorPixmap, upToDatePixmap;
     QTextBrowser *notesView;
     QProgressBar *progress;
     QPushButton *actionButton, *closeButton, *stopDownload;
