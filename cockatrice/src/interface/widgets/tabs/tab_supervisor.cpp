@@ -208,14 +208,6 @@ TabSupervisor::TabSupervisor(AbstractClient *_client, QMenu *tabsMenu, QWidget *
     aTabVisualDeckEditor = new QAction(this);
     connect(aTabVisualDeckEditor, &QAction::triggered, this, [this] { addVisualDeckEditorTab(LoadedDeck()); });
 
-    aTabEdhRec = new QAction(this);
-    aTabEdhRec->setCheckable(true);
-    connect(aTabEdhRec, &QAction::triggered, this, &TabSupervisor::actTabEdhRec);
-
-    aTabArchidekt = new QAction(this);
-    aTabArchidekt->setCheckable(true);
-    connect(aTabArchidekt, &QAction::triggered, this, &TabSupervisor::actTabArchidekt);
-
     aTabHome = new QAction(this);
     aTabHome->setCheckable(true);
     connect(aTabHome, &QAction::triggered, this, &TabSupervisor::actTabHome);
@@ -227,6 +219,14 @@ TabSupervisor::TabSupervisor(AbstractClient *_client, QMenu *tabsMenu, QWidget *
     aTabVisualDatabaseDisplay = new QAction(this);
     aTabVisualDatabaseDisplay->setCheckable(true);
     connect(aTabVisualDatabaseDisplay, &QAction::triggered, this, &TabSupervisor::actTabVisualDatabaseDisplay);
+
+    aTabEdhRec = new QAction(this);
+    aTabEdhRec->setCheckable(true);
+    connect(aTabEdhRec, &QAction::triggered, this, &TabSupervisor::actTabEdhRec);
+
+    aTabArchidekt = new QAction(this);
+    aTabArchidekt->setCheckable(true);
+    connect(aTabArchidekt, &QAction::triggered, this, &TabSupervisor::actTabArchidekt);
 
     aTabServer = new QAction(this);
     aTabServer->setCheckable(true);
@@ -296,11 +296,11 @@ void TabSupervisor::retranslateUi()
     // tab menu actions
     aTabDeckEditor->setText(tr("Deck Editor"));
     aTabVisualDeckEditor->setText(tr("Visual Deck Editor"));
-    aTabEdhRec->setText(tr("EDHRec"));
-    aTabArchidekt->setText(tr("Archidekt"));
     aTabHome->setText(tr("Home"));
     aTabVisualDeckStorage->setText(tr("&Visual Deck Storage"));
     aTabVisualDatabaseDisplay->setText(tr("Visual Database Display"));
+    aTabEdhRec->setText(tr("EDHRec"));
+    aTabArchidekt->setText(tr("Archidekt"));
     aTabServer->setText(tr("Server"));
     aTabAccount->setText(tr("Account"));
     aTabDeckStorage->setText(tr("Deck Storage"));
@@ -408,17 +408,17 @@ void TabSupervisor::initStartupTabs()
     if (SettingsCache::instance().tabs().getTabVisualDatabaseDisplayOpen()) {
         addVisualDatabaseDisplayTab();
     }
-    if (SettingsCache::instance().tabs().getTabDeckStorageOpen()) {
-        openTabDeckStorage();
-    }
-    if (SettingsCache::instance().tabs().getTabReplaysOpen()) {
-        openTabReplays();
-    }
     if (SettingsCache::instance().tabs().getTabEdhRecOpen()) {
         addEdhrecMainTab();
     }
     if (SettingsCache::instance().tabs().getTabArchidektOpen()) {
         addArchidektTab();
+    }
+    if (SettingsCache::instance().tabs().getTabDeckStorageOpen()) {
+        openTabDeckStorage();
+    }
+    if (SettingsCache::instance().tabs().getTabReplaysOpen()) {
+        openTabReplays();
     }
 
     switch (SettingsCache::instance().tabs().getStartupTabIndex()) {
@@ -514,12 +514,12 @@ void TabSupervisor::resetTabsMenu()
     tabsMenu->clear();
     tabsMenu->addAction(aTabDeckEditor);
     tabsMenu->addAction(aTabVisualDeckEditor);
-    tabsMenu->addAction(aTabEdhRec);
-    tabsMenu->addAction(aTabArchidekt);
     tabsMenu->addSeparator();
     tabsMenu->addAction(aTabHome);
     tabsMenu->addAction(aTabVisualDeckStorage);
     tabsMenu->addAction(aTabVisualDatabaseDisplay);
+    tabsMenu->addAction(aTabEdhRec);
+    tabsMenu->addAction(aTabArchidekt);
     tabsMenu->addAction(aTabDeckStorage);
     tabsMenu->addAction(aTabReplays);
 }
@@ -1387,6 +1387,26 @@ TabDeckEditorVisual *TabSupervisor::addVisualDeckEditorTab(const LoadedDeck &dec
     return tab;
 }
 
+TabVisualDatabaseDisplay *TabSupervisor::addVisualDatabaseDisplayTab()
+{
+    if (tabVisualDatabaseDisplay) {
+        setCurrentWidget(tabVisualDatabaseDisplay);
+        return tabVisualDatabaseDisplay;
+    }
+
+    auto *tab = new TabVisualDatabaseDisplay(this);
+    tabVisualDatabaseDisplay = tab;
+
+    myAddTab(tab, aTabVisualDatabaseDisplay);
+    connect(tab, &QObject::destroyed, this, [this] {
+        tabVisualDatabaseDisplay = nullptr;
+        aTabVisualDatabaseDisplay->setChecked(false);
+    });
+    aTabVisualDatabaseDisplay->setChecked(true);
+    setCurrentWidget(tab);
+    return tab;
+}
+
 TabEdhRecMain *TabSupervisor::addEdhrecMainTab()
 {
     if (tabEdhRecMain) {
@@ -1423,26 +1443,6 @@ TabArchidekt *TabSupervisor::addArchidektTab()
         aTabArchidekt->setChecked(false);
     });
     aTabArchidekt->setChecked(true);
-    setCurrentWidget(tab);
-    return tab;
-}
-
-TabVisualDatabaseDisplay *TabSupervisor::addVisualDatabaseDisplayTab()
-{
-    if (tabVisualDatabaseDisplay) {
-        setCurrentWidget(tabVisualDatabaseDisplay);
-        return tabVisualDatabaseDisplay;
-    }
-
-    auto *tab = new TabVisualDatabaseDisplay(this);
-    tabVisualDatabaseDisplay = tab;
-
-    myAddTab(tab, aTabVisualDatabaseDisplay);
-    connect(tab, &QObject::destroyed, this, [this] {
-        tabVisualDatabaseDisplay = nullptr;
-        aTabVisualDatabaseDisplay->setChecked(false);
-    });
-    aTabVisualDatabaseDisplay->setChecked(true);
     setCurrentWidget(tab);
     return tab;
 }
