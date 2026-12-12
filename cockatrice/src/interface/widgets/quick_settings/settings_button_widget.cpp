@@ -21,6 +21,7 @@
 SettingsButtonWidget::SettingsButtonWidget(QWidget *parent)
     : QWidget(parent), button(new QToolButton(this)), popup(new SettingsPopupWidget(nullptr))
 {
+    button->setObjectName(QStringLiteral("quickSettingsButton"));
     button->setIcon(loadThemedIcon(QStringLiteral("icons/settings")));
     button->setCheckable(true);
     button->setFixedSize(32, 32);
@@ -52,6 +53,12 @@ void SettingsButtonWidget::removeSettingsWidget(QWidget *toRemove) const
 void SettingsButtonWidget::setButtonIcon(const QIcon &icon)
 {
     button->setIcon(icon);
+}
+
+void SettingsButtonWidget::setButtonDescription(const QString &description)
+{
+    button->setToolTip(description);
+    button->setAccessibleName(description);
 }
 
 void SettingsButtonWidget::setButtonText(const QString &text)

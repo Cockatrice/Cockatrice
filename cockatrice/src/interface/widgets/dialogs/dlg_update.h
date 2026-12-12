@@ -52,6 +52,12 @@ public:
      * up-to-date layout could not be captured deterministically without this.
      */
     void showReleaseForTest(bool needToUpdate, bool isCompatible);
+    /**
+     * @brief Leaves the dialog on the wait card a channel check shows, without a live request.
+     *
+     * A live check answers too fast to capture that layout reliably.
+     */
+    void showCheckingForTest();
 #endif
 
 signals:
@@ -76,6 +82,10 @@ private slots:
 
 private:
     void beginUpdateCheck();
+    /** Drops the checker that a channel switch or closing the dialog left in flight. */
+    void stopActiveCheck();
+    /** The wait card: clears the previous release and lays the dialog out for a running check. */
+    void resetForCheck();
     void showRelease(Release *release, bool needToUpdate, bool isCompatible);
     void setStatus(const QString &text);
     void setDownloading(bool downloading);

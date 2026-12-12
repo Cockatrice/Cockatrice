@@ -46,6 +46,7 @@
 #include <libcockatrice/network/client/abstract/abstract_client.h>
 #include <qtmetamacros.h>
 
+class ClientUpdateQuickSettingsWidget;
 class QAction;
 class QToolButton;
 class QWidget;
@@ -112,6 +113,8 @@ private slots:
     void revealFeatureIntroButton(const QString &id, const QString &description);
     void actUpdate();
     void actOpenPendingClientUpdate();
+    /** Switches the release channel and starts a check for it; the pending release is dropped. */
+    void actSelectUpdateChannel(int index);
     void actViewLog();
     void actOpenSettingsFolder();
 #ifdef WITH_GUI_TEST
@@ -119,6 +122,10 @@ private slots:
     void actPlayRecording();
     void actTestUpdateAvailable();
     void actTestUpdateUpToDate();
+    /** Opens the dialog on the wait card a channel check shows, for its layout capture. */
+    void actTestUpdateChecking();
+    /** Puts a canned release on the corner glyph so the popup can be driven by a test. */
+    void actTestUpdateGlyph();
 #endif
 
     void actShow();
@@ -207,7 +214,8 @@ private:
     QMenu *cockatriceMenu, *dbMenu, *tabsMenu, *helpMenu, *trayIconMenu;
     QAction *aAbout, *aSettings, *aShow, *aExit;
     QToolButton *settingsButton = nullptr;
-    QToolButton *clientUpdateButton = nullptr;
+    /// The pending-update glyph with its quick settings popup.
+    ClientUpdateQuickSettingsWidget *clientUpdateButton = nullptr;
     /// Appears only while the surface in front has an unanswered feature
     /// introduction.
     QToolButton *featureIntroButton = nullptr;
@@ -221,7 +229,8 @@ private:
     QAction *aTips, *aUpdate, *aCheckCardUpdates, *aCheckCardUpdatesBackground, *aFirstRunWizard, *aStatusBar,
         *aViewLog, *aOpenSettingsFolder, *aWhatsNew;
 #ifdef WITH_GUI_TEST
-    QAction *aRecord, *aPlayRecording, *aTestUpdateAvailable, *aTestUpdateUpToDate;
+    QAction *aRecord, *aPlayRecording, *aTestUpdateAvailable, *aTestUpdateUpToDate, *aTestUpdateChecking,
+        *aTestUpdateGlyph;
 #endif
 
     TabSupervisor *tabSupervisor;

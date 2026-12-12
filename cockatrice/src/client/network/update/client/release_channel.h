@@ -124,6 +124,8 @@ public:
     }
     [[nodiscard]] virtual QString getManualDownloadUrl() const = 0;
     [[nodiscard]] virtual QString getName() const = 0;
+    /** @brief One sentence on what the channel offers, shown next to its selector. */
+    [[nodiscard]] virtual QString getDescription() const = 0;
     void checkForUpdates();
 signals:
     void finishedCheck(bool needToUpdate, bool isCompatible, Release *release);
@@ -145,6 +147,8 @@ public:
 
     [[nodiscard]] QString getName() const override;
 
+    [[nodiscard]] QString getDescription() const override;
+
 protected:
     [[nodiscard]] QString getReleaseChannelUrl() const override;
 protected slots:
@@ -161,6 +165,8 @@ public:
     [[nodiscard]] QString getManualDownloadUrl() const override;
 
     [[nodiscard]] QString getName() const override;
+
+    [[nodiscard]] QString getDescription() const override;
 
 protected:
     [[nodiscard]] QString getReleaseChannelUrl() const override;

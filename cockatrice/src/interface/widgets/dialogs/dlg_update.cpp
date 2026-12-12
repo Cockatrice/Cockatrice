@@ -45,6 +45,14 @@
 // host an installer for that build. It is a drop-in and is run with the same arguments.
 static const QString UPDATE_INSTALLER_OVERRIDE = "Cockatrice-Update-Override.exe";
 
+namespace
+{
+/// The notes-sized frame the dialog opens at. A running check drops it so the wait is a compact
+/// card; showRelease() puts it back before the notes are shown.
+constexpr QSize UPDATE_DIALOG_MINIMUM_SIZE{460, 340};
+constexpr QSize UPDATE_DIALOG_PREFERRED_SIZE{560, 520};
+} // namespace
+
 QString DlgUpdate::localizedChannelName()
 {
     return tr(SettingsCache::instance().getUpdateReleaseChannel()->getName().toUtf8());
@@ -99,8 +107,8 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
 {
     setObjectName("updateDialog");
     setWindowTitle(tr("Cockatrice Update"));
-    setMinimumSize(460, 340);
-    resize(560, 520);
+    setMinimumSize(UPDATE_DIALOG_MINIMUM_SIZE);
+    resize(UPDATE_DIALOG_PREFERRED_SIZE);
 
     headerIcon = new QLabel(this);
     headerIcon->setObjectName("updateHeaderIcon");
@@ -281,14 +289,7 @@ void DlgUpdate::gotoDownloadPage()
 
 void DlgUpdate::updateChannelInfo()
 {
-    // The list is built in SettingsCache: [0] is the stable channel, [1] the beta one.
-    if (channelBox->currentIndex() == 1) {
-        channelInfoLabel->setText(
-            tr("The Beta channel previews new features before they reach stable, but it can still contain bugs."));
-    } else {
-        channelInfoLabel->setText(
-            tr("The Default channel follows stable releases: fully tested and recommended for most users."));
-    }
+    channelInfoLabel->setText(SettingsCache::instance().getUpdateReleaseChannel()->getDescription());
 }
 
 void DlgUpdate::onChannelSelected(int index)
@@ -311,12 +312,29 @@ void DlgUpdate::onChannelSelected(int index)
 
 void DlgUpdate::beginUpdateCheck()
 {
+    stopActiveCheck();
+    resetForCheck();
+
+    activeChecker = new ClientUpdateChecker(this);
+    connect(activeChecker, &ClientUpdateChecker::finishedCheck, this, &DlgUpdate::finishedUpdateCheck);
+    connect(activeChecker, &ClientUpdateChecker::error, this, &DlgUpdate::updateCheckError);
+    activeChecker->check();
+}
+
+void DlgUpdate::stopActiveCheck()
+{
     // A check for the previous channel may still be in flight; it must not race the new one.
-    if (activeChecker != nullptr) {
-        disconnect(activeChecker, nullptr, this, nullptr);
-        activeChecker->deleteLater();
+    if (activeChecker == nullptr) {
+        return;
     }
 
+    disconnect(activeChecker, nullptr, this, nullptr);
+    activeChecker->deleteLater();
+    activeChecker = nullptr;
+}
+
+void DlgUpdate::resetForCheck()
+{
     // Clear the actions of the release that was on screen before a channel switch.
     setDownloading(false);
     setStatus({});
@@ -334,11 +352,23 @@ void DlgUpdate::beginUpdateCheck()
     progress->setMaximum(0);
     progress->setVisible(true);
 
-    activeChecker = new ClientUpdateChecker(this);
-    connect(activeChecker, &ClientUpdateChecker::finishedCheck, this, &DlgUpdate::finishedUpdateCheck);
-    connect(activeChecker, &ClientUpdateChecker::error, this, &DlgUpdate::updateCheckError);
-    activeChecker->check();
+    // With the notes view hidden, the layout has no item left to take the spare height and
+    // spreads it into even gaps between the remaining rows. Drop the notes-sized frame for
+    // the wait so the check is a compact card; showRelease() restores it.
+    setMinimumHeight(0);
+    layout()->activate();
+    resize(width(), sizeHint().height());
 }
+
+#ifdef WITH_GUI_TEST
+void DlgUpdate::showCheckingForTest()
+{
+    testDriven = true;
+    stopActiveCheck();
+    // Re-applies the wait card even if the constructor's live check already answered.
+    resetForCheck();
+}
+#endif
 
 void DlgUpdate::finishedUpdateCheck(bool needToUpdate, bool isCompatible, Release *newRelease)
 {
@@ -362,6 +392,10 @@ void DlgUpdate::finishedUpdateCheck(bool needToUpdate, bool isCompatible, Releas
 
 void DlgUpdate::showRelease(Release *newRelease, bool needToUpdate, bool isCompatible)
 {
+    // The check left a compact card behind; the notes need the taller frame back.
+    setMinimumSize(UPDATE_DIALOG_MINIMUM_SIZE);
+    resize(UPDATE_DIALOG_PREFERRED_SIZE);
+
     release = newRelease;
     updateOffered = needToUpdate;
     // Without SSL a download would fail after the user agreed to it; offer the download page

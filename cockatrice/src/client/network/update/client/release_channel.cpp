@@ -179,6 +179,11 @@ QString StableReleaseChannel::getName() const
     return tr("Default");
 }
 
+QString StableReleaseChannel::getDescription() const
+{
+    return tr("The Default channel follows stable releases: fully tested and recommended for most users.");
+}
+
 QString StableReleaseChannel::getReleaseChannelUrl() const
 {
     return QString(STABLERELEASE_URL);
@@ -278,6 +283,11 @@ QString BetaReleaseChannel::getManualDownloadUrl() const
 QString BetaReleaseChannel::getName() const
 {
     return tr("Beta");
+}
+
+QString BetaReleaseChannel::getDescription() const
+{
+    return tr("The Beta channel previews new features before they reach stable, but it can still contain bugs.");
 }
 
 QString BetaReleaseChannel::getReleaseChannelUrl() const
