@@ -50,6 +50,16 @@ bool ReconnectPolicy::budgetExhausted() const
     return clock.elapsedMs() - startedAtMs >= BudgetMs;
 }
 
+bool ReconnectPolicy::runExhausted(int attempts) const
+{
+    return attempts >= MaxAttempts || budgetExhausted();
+}
+
+qint64 ReconnectPolicy::remainingBudgetMs() const
+{
+    return std::max<qint64>(0, deadlineMs() - clock.elapsedMs());
+}
+
 qint64 ReconnectPolicy::deadlineMs() const
 {
     return startedAtMs + BudgetMs;

@@ -17,11 +17,14 @@
 #include <QDebug>
 #include <QLineEdit>
 #include <QList>
+#include <QLoggingCategory>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QStringList>
 #include <QStringLiteral>
 #include <QThread>
+#include <QTimer>
+#include <algorithm>
 #include <libcockatrice/network/client/remote/remote_client.h>
 #include <libcockatrice/protocol/pb/response.pb.h>
 #include <libcockatrice/settings/servers_settings.h>
@@ -30,10 +33,16 @@
 
 class QWidget;
 
+Q_LOGGING_CATEGORY(ConnectionControllerLog, "connection_controller")
+
 ConnectionController::ConnectionController(QWidget *dialogParent, QObject *parent)
     : QObject(parent), dialogParent(dialogParent)
 {
     remoteClient = new RemoteClient(nullptr, &SettingsCache::instance());
+
+    retryTimer = new QTimer(this);
+    retryTimer->setSingleShot(true);
+    connect(retryTimer, &QTimer::timeout, this, &ConnectionController::onRetryTimer);
 
     clientThread = new QThread(this);
     remoteClient->moveToThread(clientThread);
@@ -74,6 +83,9 @@ void ConnectionController::wireClientSignals()
     connect(remoteClient, &RemoteClient::activateError, this, &ConnectionController::onActivateError);
     connect(remoteClient, &RemoteClient::socketError, this, &ConnectionController::onSocketError);
     connect(remoteClient, &RemoteClient::serverTimeout, this, &ConnectionController::onServerTimeout);
+    connect(remoteClient, &RemoteClient::connectRequested, this, &ConnectionController::onTransportConnectRequested);
+    connect(remoteClient, &RemoteClient::disconnectRequested, this,
+            &ConnectionController::onTransportDisconnectRequested);
 
     connect(remoteClient, &RemoteClient::protocolVersionMismatch, this,
             &ConnectionController::onProtocolVersionMismatch);
@@ -112,8 +124,13 @@ void ConnectionController::connectToServer()
     connect(dlgConnect, &DlgConnect::sigStartForgotPasswordRequest, this, &ConnectionController::forgotPasswordRequest);
 
     if (dlgConnect->exec()) {
+        resetReconnectRun();
         pendingSaveName = dlgConnect->getSaveName();
         pendingSavePassword = dlgConnect->getSavePassword();
+        reconnectTarget.host = dlgConnect->getHost();
+        reconnectTarget.port = static_cast<quint16>(dlgConnect->getPort());
+        reconnectTarget.userName = dlgConnect->getPlayerName();
+        reconnectTarget.storedVerifier = dlgConnect->getStoredVerifier();
         remoteClient->setStoredVerifier(dlgConnect->getStoredVerifier());
         remoteClient->connectToServer(dlgConnect->getHost(), static_cast<unsigned int>(dlgConnect->getPort()),
                                       dlgConnect->getPlayerName(), dlgConnect->getPassword());
@@ -125,6 +142,12 @@ void ConnectionController::onPasswordVerifierReady(const QString &verifier)
     if (pendingSavePassword) {
         SettingsCache::instance().servers().setServerPassword(pendingSaveName, verifier);
     }
+
+    // The derived verifier is the only credential safe to replay; remember it so a
+    // later drop can retry without the plaintext password.
+    if (!verifier.isEmpty()) {
+        reconnectTarget.storedVerifier = verifier;
+    }
 }
 
 void ConnectionController::connectToServerDirect(const QString &host,
@@ -135,15 +158,268 @@ void ConnectionController::connectToServerDirect(const QString &host,
                                                  const QString &saveName,
                                                  bool savePassword)
 {
+    resetReconnectRun();
     pendingSaveName = saveName;
     pendingSavePassword = savePassword;
+    reconnectTarget.host = host;
+    reconnectTarget.port = static_cast<quint16>(port);
+    reconnectTarget.userName = playerName;
+    reconnectTarget.storedVerifier = storedVerifier;
     remoteClient->setStoredVerifier(storedVerifier);
     remoteClient->connectToServer(host, port, playerName, password);
 }
 
 void ConnectionController::disconnectFromServer()
 {
+    // A manual disconnect wins over an active retry run; finishDisconnect() tears
+    // the session down exactly once.
+    cancelReconnect();
+    disconnectTransport();
+}
+
+bool ConnectionController::canReconnect() const
+{
+    return !reconnectTarget.host.isEmpty() && !reconnectTarget.userName.isEmpty() &&
+           !reconnectTarget.storedVerifier.isEmpty();
+}
+
+void ConnectionController::resetReconnectRun()
+{
+    retryTimer->stop();
+    attemptInFlight = false;
+    reconnectState = ReconnectState::Idle;
+    reconnectAttempts = 0;
+    disconnectHandled = false;
+    finalizePending = false;
+}
+
+void ConnectionController::startReconnect()
+{
+    if (reconnectState == ReconnectState::Reconnecting) {
+        return;
+    }
+    if (!canReconnect()) {
+        finishDisconnect();
+        return;
+    }
+
+    reconnectPolicy.begin();
+    reconnectAttempts = 0;
+    attemptInFlight = false;
+    reconnectState = ReconnectState::Reconnecting;
+    disconnectHandled = false;
+
+    qCInfo(ConnectionControllerLog).noquote()
+        << "Starting reconnect run to" << reconnectTarget.host << ":" << reconnectTarget.port;
+    emit statusChanged(StatusConnecting);
+    emit reconnectStateChanged(ReconnectState::Reconnecting, 0, 0);
+    attemptReconnect();
+}
+
+void ConnectionController::attemptReconnect()
+{
+    if (reconnectPolicy.runExhausted(reconnectAttempts)) {
+        exhaustReconnect();
+        return;
+    }
+
+    ++reconnectAttempts;
+    attemptInFlight = true;
+    retryTimer->stop();
+
+    qCInfo(ConnectionControllerLog).noquote()
+        << "Reconnect attempt" << reconnectAttempts << "of" << ReconnectPolicy::MaxAttempts << "to"
+        << reconnectTarget.host << ":" << reconnectTarget.port << "as" << reconnectTarget.userName;
+    remoteClient->setStoredVerifier(reconnectTarget.storedVerifier);
+    internalTransportRequest = true;
+    remoteClient->connectToServer(reconnectTarget.host, reconnectTarget.port, reconnectTarget.userName, QString());
+    internalTransportRequest = false;
+
+    // The only timer armed during an attempt is the hard wall-clock deadline: an
+    // attempt that hangs must not stretch the visible window past the budget.
+    retryTimer->start(static_cast<int>(reconnectPolicy.remainingBudgetMs()));
+
+    emit reconnectStateChanged(ReconnectState::Reconnecting, reconnectAttempts, 0);
+}
+
+void ConnectionController::scheduleRetry()
+{
+    attemptInFlight = false;
+
+    if (reconnectPolicy.runExhausted(reconnectAttempts)) {
+        exhaustReconnect();
+        return;
+    }
+
+    const qint64 remaining = reconnectPolicy.remainingBudgetMs();
+    if (remaining <= 0) {
+        exhaustReconnect();
+        return;
+    }
+
+    const int nextAttempt = reconnectAttempts + 1;
+    const int delay = static_cast<int>(std::min<qint64>(reconnectPolicy.delayBeforeAttemptMs(nextAttempt), remaining));
+    retryTimer->start(delay);
+    emit reconnectStateChanged(ReconnectState::Reconnecting, reconnectAttempts, delay);
+}
+
+void ConnectionController::onRetryTimer()
+{
+    if (reconnectState != ReconnectState::Reconnecting) {
+        return;
+    }
+
+    // A timer that fires while an attempt is in flight is the deadline timer.
+    if (attemptInFlight) {
+        exhaustReconnect();
+        return;
+    }
+
+    if (reconnectPolicy.runExhausted(reconnectAttempts)) {
+        exhaustReconnect();
+        return;
+    }
+
+    attemptReconnect();
+}
+
+void ConnectionController::onReconnectSucceeded()
+{
+    retryTimer->stop();
+    attemptInFlight = false;
+    reconnectState = ReconnectState::Recovered;
+    disconnectHandled = false;
+
+    qCInfo(ConnectionControllerLog).noquote() << "Reconnected after" << reconnectAttempts << "attempt(s)";
+    emit statusChanged(StatusLoggedIn);
+    emit reconnectStateChanged(ReconnectState::Recovered, reconnectAttempts, 0);
+    emit reconnected();
+}
+
+void ConnectionController::exhaustReconnect()
+{
+    retryTimer->stop();
+    if (attemptInFlight) {
+        attemptInFlight = false;
+        disconnectTransport();
+    }
+
+    qCWarning(ConnectionControllerLog).noquote() << "Reconnect gave up after" << reconnectAttempts << "attempt(s)";
+    reconnectState = ReconnectState::Exhausted;
+    emit reconnectStateChanged(ReconnectState::Exhausted, reconnectAttempts, 0);
+    finishDisconnect();
+
+    // The retry budget is spent: fall back to the login dialog, with no critical
+    // box for a drop that was retryable in the first place.
+    connectToServer();
+}
+
+void ConnectionController::abortReconnect()
+{
+    if (reconnectState != ReconnectState::Reconnecting) {
+        return;
+    }
+
+    retryTimer->stop();
+    if (attemptInFlight) {
+        attemptInFlight = false;
+        disconnectTransport();
+    }
+
+    qCInfo(ConnectionControllerLog).noquote()
+        << "Reconnect stopped by a non-retryable cause after" << reconnectAttempts << "attempt(s)";
+    reconnectState = ReconnectState::Exhausted;
+    emit reconnectStateChanged(ReconnectState::Exhausted, reconnectAttempts, 0);
+    finishDisconnect();
+}
+
+void ConnectionController::cancelReconnect()
+{
+    if (reconnectState != ReconnectState::Reconnecting) {
+        return;
+    }
+
+    retryTimer->stop();
+    if (attemptInFlight) {
+        attemptInFlight = false;
+        disconnectTransport();
+    }
+
+    qCInfo(ConnectionControllerLog).noquote() << "Reconnect cancelled after" << reconnectAttempts << "attempt(s)";
+    reconnectState = ReconnectState::Cancelled;
+    emit reconnectStateChanged(ReconnectState::Cancelled, reconnectAttempts, 0);
+    finishDisconnect();
+}
+
+void ConnectionController::finalizeDisconnect()
+{
+    finalizePending = false;
+
+    if (reconnectState == ReconnectState::Reconnecting) {
+        return;
+    }
+
+    // A new connect can start while this call is queued; the drop it belonged to
+    // is already superseded.
+    if (remoteClient->getStatus() != StatusDisconnected) {
+        return;
+    }
+
+    finishDisconnect();
+}
+
+void ConnectionController::finishDisconnect()
+{
+    if (reconnectState == ReconnectState::Reconnecting) {
+        return;
+    }
+    if (disconnectHandled) {
+        return;
+    }
+
+    disconnectHandled = true;
+    tabsStarted = false;
+    reconnectState = ReconnectState::Idle;
+
+    emit statusChanged(StatusDisconnected);
+    emit tabSupervisorStopRequested();
+}
+
+void ConnectionController::disconnectTransport()
+{
+    internalTransportRequest = true;
     remoteClient->disconnectFromServer();
+    internalTransportRequest = false;
+}
+
+void ConnectionController::onTransportConnectRequested()
+{
+    // A connect the run did not start supersedes it. It also supersedes an idle
+    // but established session: without tearing that session down here,
+    // finalizeDisconnect() can find the new connect already in StatusConnecting,
+    // skip its own teardown, and leave tabsStarted set so the new login never
+    // starts its tabs.
+    if (internalTransportRequest || (reconnectState != ReconnectState::Reconnecting && !tabsStarted)) {
+        return;
+    }
+
+    // The stale session's tabs go now so the new login starts them fresh; the
+    // caller's connect proceeds.
+    retryTimer->stop();
+    attemptInFlight = false;
+    reconnectAttempts = 0;
+    reconnectState = ReconnectState::Idle;
+    emit reconnectStateChanged(ReconnectState::Idle, 0, 0);
+    finishDisconnect();
+}
+
+void ConnectionController::onTransportDisconnectRequested()
+{
+    if (internalTransportRequest || reconnectState != ReconnectState::Reconnecting) {
+        return;
+    }
+
+    cancelReconnect();
 }
 
 void ConnectionController::registerToServer()
@@ -166,6 +442,9 @@ void ConnectionController::forgotPasswordRequest()
 
 void ConnectionController::onConnectionClosedEvent(const Event_ConnectionClosed &event)
 {
+    // A kick, ban or shutdown is not retryable: stop any retry run first so the
+    // dialog below is the only thing the user sees.
+    abortReconnect();
     remoteClient->disconnectFromServer();
 
     QString reasonStr;
@@ -225,20 +504,50 @@ void ConnectionController::onServerShutdownEvent(const Event_ServerShutdown &eve
 
 void ConnectionController::onStatusChanged(ClientStatus status)
 {
-    // Update the window title first, then let MainWindow handle its own UI
-    // state via the forwarded signal
+    if (reconnectState == ReconnectState::Reconnecting) {
+        if (status == StatusLoggedIn) {
+            onReconnectSucceeded();
+            return;
+        }
+
+        // Coalesce the intermediate Connecting/Disconnected of every attempt: the
+        // banner owns the visible state and MainWindow must not see a drop per try.
+        updateWindowTitle();
+        return;
+    }
+
+    if (status == StatusDisconnected) {
+        // A cause signal from the same drop (socket error, liveness timeout, close
+        // event) is queued behind this one. Decide after it has been delivered, so
+        // a retryable drop starts a run instead of tearing the tabs down.
+        if (!finalizePending) {
+            finalizePending = true;
+            QMetaObject::invokeMethod(this, &ConnectionController::finalizeDisconnect, Qt::QueuedConnection);
+        }
+        updateWindowTitle();
+        return;
+    }
+
+    if (status == StatusLoggedIn) {
+        // A fresh login starts a new disconnect cycle.
+        reconnectState = ReconnectState::Idle;
+        reconnectAttempts = 0;
+        disconnectHandled = false;
+    }
+
     updateWindowTitle();
     emit statusChanged(status);
-
-    // TabSupervisor::stop() needs calling on disconnect; start() is driven by
-    // onUserInfoReceived → tabSupervisorStartRequested.
-    if (status == StatusDisconnected) {
-        emit tabSupervisorStopRequested();
-    }
 }
 
 void ConnectionController::onUserInfoReceived(const ServerInfo_User &info)
 {
+    // TabSupervisor::start() resets the tab menus and would run again on every
+    // reconnect; a recovery refreshes the existing tabs instead.
+    if (tabsStarted) {
+        return;
+    }
+
+    tabsStarted = true;
     emit tabSupervisorStartRequested(info);
 }
 
@@ -247,6 +556,9 @@ void ConnectionController::onLoginError(int r,
                                         quint32 endTime,
                                         const QList<QString> &missingFeatures)
 {
+    // Retrying a rejected login is pointless: end the run before any dialog.
+    abortReconnect();
+
     switch (static_cast<Response::ResponseCode>(r)) {
         case Response::RespClientUpdateRequired: {
             QMessageBox msgBox(dialogParent);
@@ -475,18 +787,61 @@ void ConnectionController::onActivateError()
 
 void ConnectionController::onSocketError(const QString &errorStr, QAbstractSocket::SocketError)
 {
+    // A drop during a retry run is just another failed attempt. An error that
+    // arrives while the next attempt is still being delayed is stale.
+    if (reconnectState == ReconnectState::Reconnecting) {
+        if (attemptInFlight) {
+            scheduleRetry();
+        }
+        return;
+    }
+
+    // A normal close (RemoteHostClosedError) or any other transport error on an
+    // established session is expected: try again silently, no critical box.
+    if (tabsStarted && canReconnect()) {
+        startReconnect();
+        return;
+    }
+
+    if (tabsStarted) {
+        // No stored verifier means there is no safe credential to replay.
+        finishDisconnect();
+        connectToServer();
+        return;
+    }
+
     QMessageBox::critical(dialogParent, tr("Error"), tr("Socket error: %1").arg(errorStr));
     connectToServer();
 }
 
 void ConnectionController::onServerTimeout()
 {
+    if (reconnectState == ReconnectState::Reconnecting) {
+        if (attemptInFlight) {
+            scheduleRetry();
+        }
+        return;
+    }
+
+    if (tabsStarted && canReconnect()) {
+        startReconnect();
+        return;
+    }
+
+    if (tabsStarted) {
+        finishDisconnect();
+        connectToServer();
+        return;
+    }
+
     QMessageBox::critical(dialogParent, tr("Error"), tr("Server timeout"));
     connectToServer();
 }
 
 void ConnectionController::onProtocolVersionMismatch(int localVersion, int remoteVersion)
 {
+    abortReconnect();
+
     if (localVersion > remoteVersion) {
         QMessageBox::critical(dialogParent, tr("Error"),
                               tr("You are trying to connect to an obsolete server. Please downgrade your Cockatrice "

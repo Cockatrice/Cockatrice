@@ -135,3 +135,38 @@ TEST(ReconnectPolicyTest, AttemptCapIsEight)
     EXPECT_EQ(ReconnectPolicy::MaxAttempts, 8);
     EXPECT_EQ(ReconnectPolicy::BudgetMs, 45000);
 }
+
+TEST(ReconnectPolicyTest, RunExhaustedOnAttemptCap)
+{
+    FakeClock clock;
+    ReconnectPolicy policy(clock, jitterOf(0));
+
+    EXPECT_FALSE(policy.runExhausted(ReconnectPolicy::MaxAttempts - 1));
+    EXPECT_TRUE(policy.runExhausted(ReconnectPolicy::MaxAttempts));
+}
+
+TEST(ReconnectPolicyTest, RunExhaustedOnBudget)
+{
+    FakeClock clock;
+    ReconnectPolicy policy(clock, jitterOf(0));
+
+    clock.advanceMs(ReconnectPolicy::BudgetMs - 1);
+    EXPECT_FALSE(policy.runExhausted(0));
+
+    clock.advanceMs(1);
+    EXPECT_TRUE(policy.runExhausted(0));
+}
+
+TEST(ReconnectPolicyTest, RemainingBudgetClampsAtZero)
+{
+    FakeClock clock;
+    ReconnectPolicy policy(clock, jitterOf(0));
+
+    EXPECT_EQ(policy.remainingBudgetMs(), ReconnectPolicy::BudgetMs);
+
+    clock.advanceMs(10000);
+    EXPECT_EQ(policy.remainingBudgetMs(), ReconnectPolicy::BudgetMs - 10000);
+
+    clock.advanceMs(ReconnectPolicy::BudgetMs);
+    EXPECT_EQ(policy.remainingBudgetMs(), 0);
+}
