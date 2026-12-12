@@ -19,6 +19,7 @@ set(cockatrice_SOURCES
     src/client/network/update/card_spoiler/spoiler_update_state.h
     src/client/network/update/card_spoiler/spoiler_file.cpp
     src/client/crash/crash_reporter.cpp
+    src/client/crash/sentry_dsn.cpp
     src/client/features/feature_intro.h
     src/client/features/feature_intro.cpp
     src/client/features/feature_intro_actions.cpp
@@ -27,6 +28,13 @@ set(cockatrice_SOURCES
     src/client/features/feature_intro_planner.h
     src/client/features/feature_intro_service.cpp
     src/client/features/feature_intro_service.h
+    src/client/feedback/feedback_area.cpp
+    src/client/feedback/feedback_identity.cpp
+    src/client/feedback/feedback_limit.cpp
+    src/client/feedback/feedback_report.cpp
+    src/client/feedback/feedback_submitter.cpp
+    src/client/feedback/mock_feedback_submitter.cpp
+    src/client/feedback/sentry_feedback_submitter.cpp
     src/client/latency_graph_widget.cpp
     src/client/latency_status_widget.cpp
     src/client/lag_monitor.cpp
@@ -50,6 +58,7 @@ set(cockatrice_SOURCES
     src/interface/widgets/dialogs/dlg_edit_password.cpp
     src/interface/widgets/dialogs/dlg_edit_tokens.cpp
     src/interface/widgets/dialogs/dlg_edit_user.cpp
+    src/interface/widgets/dialogs/dlg_feedback_report.cpp
     src/interface/widgets/dialogs/dlg_filter_games.cpp
     src/interface/widgets/dialogs/dlg_forgot_password_challenge.cpp
     src/interface/widgets/dialogs/dlg_forgot_password_request.cpp

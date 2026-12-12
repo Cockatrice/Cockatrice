@@ -15,6 +15,13 @@ set(COCKATRICE_SENTRY_DSN
     ""
     CACHE STRING "Sentry DSN baked into the client; empty disables crash-report upload at runtime"
 )
+# Feedback has its own project so reports never mix with crash events. Empty reuses
+# COCKATRICE_SENTRY_DSN (the event then says feedback.transport=shared); when both are empty
+# the client writes the report to the temp dir instead of sending it.
+set(COCKATRICE_SENTRY_FEEDBACK_DSN
+    ""
+    CACHE STRING "Sentry DSN for the separate feedback project; empty reuses COCKATRICE_SENTRY_DSN"
+)
 # Pinned stable release; tag verified at https://github.com/getsentry/sentry-native/tags.
 set(COCKATRICE_SENTRY_TAG
     "0.17.6"
@@ -32,6 +39,8 @@ function(cockatrice_target_enable_crash_reporting _target)
   endif()
   # Always baked in (possibly empty): main() prefers the COCKATRICE_SENTRY_DSN env var at runtime.
   target_compile_definitions(${_target} PRIVATE "COCKATRICE_SENTRY_DSN=\"${COCKATRICE_SENTRY_DSN}\"")
+  # Separate feedback project; main() also prefers COCKATRICE_SENTRY_FEEDBACK_DSN from the environment.
+  target_compile_definitions(${_target} PRIVATE "COCKATRICE_SENTRY_FEEDBACK_DSN=\"${COCKATRICE_SENTRY_FEEDBACK_DSN}\"")
   # Sentry release for events from this target: PROJECT_VERSION (getversion.cmake ran before this
   # file was included). Deliberately not PROJECT_VERSION_FRIENDLY / VERSION_STRING — that carries
   # a build date, so every build of the same version would land in a different Sentry release.

@@ -21,6 +21,9 @@
 #include "main.h"
 
 #include "client/crash/crash_reporter.h"
+#include "client/crash/sentry_dsn.h"
+#include "client/feedback/mock_feedback_submitter.h"
+#include "client/feedback/sentry_feedback_submitter.h"
 #include "client/network/update/card_spoiler/spoiler_background_updater.h"
 #include "client/settings/cache_settings.h"
 #include "client/sound_engine.h"
@@ -33,6 +36,7 @@
 #include "interface/pixel_map_generator.h"
 #include "interface/theme_manager.h"
 #include "interface/widgets/dialogs/dlg_crash_report.h"
+#include "interface/widgets/dialogs/dlg_feedback_report.h"
 #include "interface/window_main.h"
 #include "libcockatrice/card/database/card_database.h"
 #include "single_instance_manager.h"
@@ -66,6 +70,7 @@
 #include <QStringList>
 #include <QStringLiteral>
 #include <QThread>
+#include <QTimer>
 #include <QTranslator>
 #include <QUrl>
 #include <QtGlobal>
@@ -77,6 +82,7 @@
 #include <libcockatrice/settings/network_settings.h>
 #include <libcockatrice/settings/personal_settings.h>
 #include <libcockatrice/utility/translation_loader.h>
+#include <memory>
 #include <qlogging.h>
 #include <qnamespace.h>
 #include <qsystemdetection.h>
@@ -270,8 +276,11 @@ int main(int argc, char *argv[])
     // Envelopes that received the redacted log at startup (AlwaysSend path); 0 means the log was
     // NOT folded into a pending crash event and a standalone log event is still needed below.
     int crashLogAttachedEnvelopes = 0;
+    // Hoisted: the feedback transport falls back to the same crash DSN, but only when it survived
+    // the validation below (a malformed one is cleared, so feedback must not read the raw value).
+    QString crashDsn;
     {
-        QString crashDsn = QString::fromUtf8(qgetenv("COCKATRICE_SENTRY_DSN"));
+        crashDsn = QString::fromUtf8(qgetenv("COCKATRICE_SENTRY_DSN"));
         const bool dsnFromEnvironment = !crashDsn.isEmpty();
         if (!dsnFromEnvironment) {
             crashDsn = QString::fromUtf8(COCKATRICE_SENTRY_DSN);
@@ -327,6 +336,42 @@ int main(int argc, char *argv[])
                          });
     }
 
+    // Feedback transport: a separate project when configured, otherwise the crash project with
+    // feedback.transport=shared, otherwise a local JSON file (and --simulate-feedback always
+    // stays local). Chosen once here and injected into MainWindow, like the CrashReporter; the
+    // dialog never calls sentry-native (one DSN per process), it posts its own envelope.
+    FeedbackSubmitter::registerResultType();
+    std::unique_ptr<FeedbackSubmitter> feedbackSubmitter;
+    {
+        QString feedbackDsn = QString::fromUtf8(qgetenv("COCKATRICE_SENTRY_FEEDBACK_DSN"));
+        bool dedicated = !feedbackDsn.isEmpty();
+        if (!dedicated) {
+            feedbackDsn = QString::fromUtf8(COCKATRICE_SENTRY_FEEDBACK_DSN);
+            dedicated = !feedbackDsn.isEmpty();
+        }
+        if (dedicated) {
+            const SentryDsn parsed = SentryDsn::parse(feedbackDsn);
+            if (parsed.valid) {
+                feedbackSubmitter = std::make_unique<SentryFeedbackSubmitter>(
+                    parsed, QStringLiteral("separate"), QString::fromUtf8(COCKATRICE_SENTRY_RELEASE));
+                qCInfo(MainLog) << "feedback sends to" << parsed.describe() << "(separate project)";
+            } else {
+                // Same rule as the crash DSN: an explicit but malformed destination disables the
+                // transport rather than silently uploading to the project baked into the build.
+                qCWarning(MainLog) << "feedback disabled: COCKATRICE_SENTRY_FEEDBACK_DSN is set but malformed "
+                                      "(expected <scheme>://<key>@<host>/<project-id>)";
+            }
+        } else if (CrashReporter::isDsnWellFormed(crashDsn)) {
+            feedbackSubmitter = std::make_unique<SentryFeedbackSubmitter>(
+                SentryDsn::parse(crashDsn), QStringLiteral("shared"), QString::fromUtf8(COCKATRICE_SENTRY_RELEASE));
+            qCInfo(MainLog) << "feedback reuses the crash project (feedback.transport=shared)";
+        }
+        if (!feedbackSubmitter) {
+            feedbackSubmitter = std::make_unique<MockFeedbackSubmitter>();
+            qCInfo(MainLog) << "feedback saves reports locally: no DSN configured";
+        }
+    }
+
     // Translations
 #ifdef Q_OS_MACOS
     translationPath = qApp->applicationDirPath() + "/../Resources/translations";
@@ -347,6 +392,8 @@ int main(int argc, char *argv[])
          {{"d", "debug-output"}, QCoreApplication::translate("main", "Debug to file")},
          {"simulate-crash", QCoreApplication::translate(
                                 "main", "Show the crash-report dialog (saves a mock file when no DSN is configured)")},
+         {"simulate-feedback",
+          QCoreApplication::translate("main", "Show the feedback dialog (always writes a mock report; never sends)")},
          {"no-connect", QCoreApplication::translate("main", "Do not connect to any server on startup")}
 #ifdef WITH_GUI_TEST
          ,
@@ -455,7 +502,7 @@ int main(int argc, char *argv[])
     // provide. Callers that load after startup own the check.
     CardDatabaseManager::getInstance()->loadCardDatabases();
 
-    MainWindow ui;
+    MainWindow ui(nullptr, feedbackSubmitter.get());
 
     // The installer asks a running instance to close over this socket, which reaches a
     // hidden window and one sitting on its own confirmation. Failure is not fatal: the
@@ -534,6 +581,16 @@ int main(int argc, char *argv[])
     // the exception filter). See runCrashReportFlow() for the per-mode handling.
     if (parser.isSet("simulate-crash") || uncleanExit) {
         runCrashReportFlow(crashReporter, &ui, crashLogAttachedEnvelopes);
+    }
+
+    // --simulate-feedback: manual QA of the whole dialog without a DSN. The mock submitter is
+    // local to this branch on purpose, so a build with a real DSN still never sends during QA.
+    if (parser.isSet("simulate-feedback")) {
+        QTimer::singleShot(0, &ui, [] {
+            MockFeedbackSubmitter mock;
+            DlgFeedbackReport dialog(&mock, nullptr);
+            dialog.exec();
+        });
     }
 
     // force shortcuts to be shown/hidden in right-click menus, regardless of system defaults

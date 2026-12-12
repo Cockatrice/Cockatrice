@@ -20,11 +20,13 @@
 #include "window_main.h"
 
 #include "../client/features/feature_intro_service.h"
+#include "../client/feedback/mock_feedback_submitter.h"
 #include "../client/latency_status_widget.h"
 #include "../client/network/update/client/client_update_checker.h"
 #include "../client/settings/cache_settings.h"
 #include "../client/settings/shortcuts_settings.h"
 #include "../interface/widgets/dialogs/dlg_edit_tokens.h"
+#include "../interface/widgets/dialogs/dlg_feedback_report.h"
 #include "../interface/widgets/dialogs/dlg_local_game_options.h"
 #include "../interface/widgets/dialogs/dlg_manage_sets.h"
 #include "../interface/widgets/dialogs/dlg_settings.h"
@@ -469,6 +471,16 @@ void MainWindow::actTips()
     }
 }
 
+void MainWindow::actSendFeedback()
+{
+    // main() injects the submitter chosen from the feedback/crash DSNs; the
+    // fallback keeps the action usable in a window built without one.
+    MockFeedbackSubmitter fallback;
+    FeedbackSubmitter *submitter = feedbackSubmitter != nullptr ? feedbackSubmitter : &fallback;
+    DlgFeedbackReport dialog(submitter, this);
+    dialog.exec();
+}
+
 void MainWindow::actUpdate()
 {
     DlgUpdate dlg(this);
@@ -580,6 +592,7 @@ void MainWindow::retranslateUi()
     helpMenu->setTitle(tr("&Help"));
     aAbout->setText(tr("&About Cockatrice"));
     aTips->setText(tr("&Tip of the Day"));
+    aSendFeedback->setText(tr("Send Feedback…"));
     aCheckCardUpdates->setText(tr("Check for Card Updates..."));
     aCheckCardUpdatesBackground->setText(tr("Run Card Updates in Background"));
     aStatusBar->setText(tr("Show Status Bar"));
@@ -653,6 +666,9 @@ void MainWindow::createActions()
     connect(aWhatsNew, &QAction::triggered, this, &MainWindow::actWhatsNew);
     aTips = new QAction(this);
     connect(aTips, &QAction::triggered, this, &MainWindow::actTips);
+    aSendFeedback = new QAction(this);
+    aSendFeedback->setObjectName("aSendFeedback");
+    connect(aSendFeedback, &QAction::triggered, this, &MainWindow::actSendFeedback);
     aUpdate = new QAction(this);
     connect(aUpdate, &QAction::triggered, this, &MainWindow::actUpdate);
     aCheckCardUpdates = new QAction(this);
@@ -755,6 +771,7 @@ void MainWindow::createMenus()
     helpMenu->setObjectName("helpMenu");
     helpMenu->addAction(aAbout);
     helpMenu->addAction(aWhatsNew);
+    helpMenu->addAction(aSendFeedback);
     helpMenu->addAction(aTips);
     helpMenu->addSeparator();
     helpMenu->addAction(aUpdate);
@@ -776,9 +793,9 @@ void MainWindow::createMenus()
 #endif
 }
 
-MainWindow::MainWindow(QWidget *parent)
+MainWindow::MainWindow(QWidget *parent, FeedbackSubmitter *_feedbackSubmitter)
     : QMainWindow(parent), localServer(nullptr), bHasActivated(false), askedForDbUpdater(false), noConnect(false),
-      cardUpdateProcess(nullptr), logviewDialog(nullptr)
+      cardUpdateProcess(nullptr), logviewDialog(nullptr), feedbackSubmitter(_feedbackSubmitter)
 {
     setObjectName("MainWindow");
 
