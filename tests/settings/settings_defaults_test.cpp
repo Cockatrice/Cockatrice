@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QHash>
 #include <QList>
+#include <QObject>
 #include <QSettings>
 #include <QString>
 #include <QStringList>
@@ -14,6 +15,7 @@
 #include <libcockatrice/settings/chat_settings.h>
 #include <libcockatrice/settings/deck_editor_settings.h>
 #include <libcockatrice/settings/deck_sync_settings.h>
+#include <libcockatrice/settings/discord_presence_settings.h>
 #include <libcockatrice/settings/download_settings.h>
 #include <libcockatrice/settings/feature_intro_settings.h>
 #include <libcockatrice/settings/game_settings.h>
@@ -1054,6 +1056,60 @@ TEST_F(SettingsDefaultsTest, SettingsManager_ContainsValue_OnlyAfterWrite)
     ASSERT_FALSE(s.containsValue("hoverZoomTrigger"));
     s.setHoverZoomTrigger(CardsDisplaySettings::HoverPanelTriggerOff);
     ASSERT_TRUE(s.containsValue("hoverZoomTrigger"));
+}
+
+// --- DiscordPresenceSettings ---
+
+TEST_F(SettingsDefaultsTest, DiscordPresence_Enabled_Default)
+{
+    DiscordPresenceSettings s(settingsPath, nullptr);
+    ASSERT_FALSE(s.getEnabled());
+}
+
+TEST_F(SettingsDefaultsTest, DiscordPresence_ApplicationId_Default)
+{
+    DiscordPresenceSettings s(settingsPath, nullptr);
+    ASSERT_TRUE(s.getApplicationId().isEmpty());
+}
+
+TEST_F(SettingsDefaultsTest, DiscordPresence_Enabled_SetAndGet)
+{
+    DiscordPresenceSettings s(settingsPath, nullptr);
+    s.setEnabled(true);
+    ASSERT_TRUE(s.getEnabled());
+}
+
+TEST_F(SettingsDefaultsTest, DiscordPresence_ApplicationId_SetAndGet)
+{
+    DiscordPresenceSettings s(settingsPath, nullptr);
+    s.setApplicationId("123456789012345678");
+    ASSERT_EQ(s.getApplicationId(), QStringLiteral("123456789012345678"));
+}
+
+TEST_F(SettingsDefaultsTest, DiscordPresence_ChangeSignals)
+{
+    DiscordPresenceSettings s(settingsPath, nullptr);
+    int enabledChanges = 0;
+    int applicationIdChanges = 0;
+    bool lastEnabled = false;
+    QString lastApplicationId;
+
+    QObject::connect(&s, &DiscordPresenceSettings::enabledChanged, &s, [&](bool enabled) {
+        ++enabledChanges;
+        lastEnabled = enabled;
+    });
+    QObject::connect(&s, &DiscordPresenceSettings::applicationIdChanged, &s, [&](const QString &applicationId) {
+        ++applicationIdChanges;
+        lastApplicationId = applicationId;
+    });
+
+    s.setEnabled(true);
+    s.setApplicationId("123456789012345678");
+
+    ASSERT_EQ(enabledChanges, 1);
+    ASSERT_TRUE(lastEnabled);
+    ASSERT_EQ(applicationIdChanges, 1);
+    ASSERT_EQ(lastApplicationId, QStringLiteral("123456789012345678"));
 }
 
 } // namespace

@@ -759,6 +759,22 @@ if(WITH_CLIENT)
     DEFINITIONS
     COCKATRICE_WITH_CRASH_REPORTING=0
   )
+  # The presence client keeps its transport and protocol in client sources; the test
+  # talks to a QLocalServer fake pipe so it never needs a running Discord client.
+  cockatrice_add_test(
+    NAME
+    discord_presence_test
+    SOURCES
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/presence/discord_activity.cpp
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/presence/discord_frame.cpp
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/presence/discord_presence_client.cpp
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/presence/discord_presence_identity.cpp
+    discord_presence_test.cpp
+    LIBS
+    libcockatrice_settings
+    INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/cockatrice/src
+  )
 endif()
 
 add_subdirectory(card_zone_algorithms)
