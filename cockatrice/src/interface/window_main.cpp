@@ -22,6 +22,9 @@
 #include "../client/features/feature_intro_service.h"
 #include "../client/latency_status_widget.h"
 #include "../client/network/update/client/client_update_checker.h"
+#include "../client/presence/discord_presence_client.h"
+#include "../client/presence/discord_presence_coordinator.h"
+#include "../client/presence/discord_presence_identity.h"
 #include "../client/settings/cache_settings.h"
 #include "../client/settings/shortcuts_settings.h"
 #include "../interface/widgets/dialogs/dlg_edit_tokens.h"
@@ -120,6 +123,7 @@
 #include <libcockatrice/protocol/pb/room_commands.pb.h>
 #include <libcockatrice/settings/cache_storage_settings.h>
 #include <libcockatrice/settings/debug_settings.h>
+#include <libcockatrice/settings/discord_presence_settings.h>
 #include <libcockatrice/settings/download_settings.h>
 #include <libcockatrice/settings/interface_settings.h>
 #include <libcockatrice/settings/layouts_settings.h>
@@ -196,6 +200,7 @@ void MainWindow::statusChanged(ClientStatus _status)
             aRegister->setEnabled(true);
             aDisconnect->setEnabled(false);
             aForgotPassword->setEnabled(true);
+            discordPresenceCoordinator->serverDisconnected();
             break;
         case StatusLoggingIn:
             aSinglePlayer->setEnabled(false);
@@ -204,12 +209,40 @@ void MainWindow::statusChanged(ClientStatus _status)
             aDisconnect->setEnabled(true);
             aForgotPassword->setEnabled(false);
             break;
+        case StatusLoggedIn:
+            discordPresenceCoordinator->serverConnected();
+            break;
         case StatusConnecting:
         case StatusRegistering:
-        case StatusLoggedIn:
         default:
             break;
     }
+}
+
+void MainWindow::applyDiscordPresenceSettings()
+{
+    updateDiscordPresenceAvailability();
+    // The coordinator restarts only a live session; start() resolves the enabled
+    // flag and the application ID itself and stays idle when either is missing.
+    discordPresenceCoordinator->settingsChanged();
+}
+
+void MainWindow::updateDiscordPresenceAvailability()
+{
+    const QString resolved = resolveDiscordApplicationId(SettingsCache::instance().discordPresence().getApplicationId(),
+                                                         compiledDiscordApplicationId());
+    // The action stays visible, enabled and checkable: it is a second editor of the opt-in, and a
+    // missing application ID only pauses publication instead of hiding the control the user needs
+    // to undo the opt-in. Neither QMenu::toolTipsVisible nor the status bar is on by default, so
+    // the paused state has to be legible in the label itself. Two complete tr() strings rather than
+    // a suffix, so a translation can word the paused state its own way.
+    const bool usable = !resolved.isEmpty();
+    aDiscordPresence->setText(usable ? tr("Publish &activity to Discord")
+                                     : tr("Publish &activity to Discord (paused: no application ID)"));
+    // QAction falls back to its status tip for the tooltip, so one string serves both surfaces for
+    // users who turned the status bar or menu tooltips on. It only adds the place the missing ID is
+    // set, which the label leaves out to stay readable in the menu.
+    aDiscordPresence->setStatusTip(usable ? QString() : tr("Set a Discord application ID in Settings > General."));
 }
 
 // Actions
@@ -555,6 +588,9 @@ void MainWindow::retranslateUi()
     aForgotPassword->setText(tr("&Restore password..."));
     aSettings->setText(tr("&Settings..."));
     aSettings->setIcon(loadThemedIcon(QStringLiteral("icons/settings")));
+    // The label also carries the paused state, and the helper is its only writer, so a language
+    // switch has to go through it rather than resetting the plain text over a paused label.
+    updateDiscordPresenceAvailability();
     settingsButton->setToolTip(tr("Settings"));
     settingsButton->setAccessibleName(tr("Settings"));
     settingsButton->setIcon(loadThemedIcon(QStringLiteral("icons/settings")));
@@ -629,6 +665,17 @@ void MainWindow::createActions()
     aSettings = new QAction(this);
     aSettings->setObjectName("actionSettings");
     connect(aSettings, &QAction::triggered, this, &MainWindow::actSettings);
+    // Second editor of the same opt-in as the settings page; both stay in sync
+    // through DiscordPresenceSettings::enabledChanged.
+    aDiscordPresence = new QAction(this);
+    aDiscordPresence->setObjectName("actionDiscordPresence");
+    aDiscordPresence->setCheckable(true);
+    aDiscordPresence->setChecked(SettingsCache::instance().discordPresence().getEnabled());
+    connect(aDiscordPresence, &QAction::toggled, &SettingsCache::instance().discordPresence(),
+            &DiscordPresenceSettings::setEnabled);
+    connect(&SettingsCache::instance().discordPresence(), &DiscordPresenceSettings::enabledChanged, aDiscordPresence,
+            &QAction::setChecked);
+    updateDiscordPresenceAvailability();
     aExit = new QAction(this);
     aExit->setObjectName("actionExit");
     connect(aExit, &QAction::triggered, this, &MainWindow::actExit);
@@ -734,6 +781,7 @@ void MainWindow::createMenus()
     cockatriceMenu->addAction(aFullScreen);
     cockatriceMenu->addSeparator();
 
+    cockatriceMenu->addAction(aDiscordPresence);
     cockatriceMenu->addAction(aSettings);
     cockatriceMenu->addAction(aExit);
 
@@ -787,6 +835,16 @@ MainWindow::MainWindow(QWidget *parent)
     pixmapCacheSizeChanged(SettingsCache::instance().cacheStorage().getPixmapCacheSize());
 
     connectionController = new ConnectionController(this, this);
+
+    // Presence is a composition-root concern: one client owned by the window, fed
+    // by the same settings object the settings page and the menu action edit, and
+    // driven by the coordinator, which publishes only while a session is live.
+    discordPresence = new DiscordPresenceClient(&SettingsCache::instance().discordPresence(), this);
+    discordPresenceCoordinator = new DiscordPresenceCoordinator(discordPresence, QString(), this);
+    connect(&SettingsCache::instance().discordPresence(), &DiscordPresenceSettings::enabledChanged, this,
+            &MainWindow::applyDiscordPresenceSettings);
+    connect(&SettingsCache::instance().discordPresence(), &DiscordPresenceSettings::applicationIdChanged, this,
+            &MainWindow::applyDiscordPresenceSettings);
     urlParser = new IntentUrlParser(this, this);
     connect(urlParser, &IntentUrlParser::urlChainFinished, this, &MainWindow::onUrlChainFinished);
 

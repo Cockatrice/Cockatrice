@@ -36,6 +36,8 @@ set(cockatrice_SOURCES
     src/client/presence/discord_frame.h
     src/client/presence/discord_presence_client.cpp
     src/client/presence/discord_presence_client.h
+    src/client/presence/discord_presence_coordinator.cpp
+    src/client/presence/discord_presence_coordinator.h
     src/client/presence/discord_presence_identity.cpp
     src/client/presence/discord_presence_identity.h
     src/client/sound_engine.cpp
@@ -322,6 +324,8 @@ set(cockatrice_SOURCES
     src/interface/widgets/settings_page/deck_editor_settings_page.cpp
     src/interface/widgets/settings_page/general_settings_page.cpp
     src/interface/widgets/settings_page/messages_settings_page.cpp
+    src/interface/widgets/settings_page/presence_settings_group.cpp
+    src/interface/widgets/settings_page/presence_settings_group.h
     src/interface/widgets/settings_page/settings_search_delegate.cpp
     src/interface/widgets/settings_page/settings_search_model.cpp
     src/interface/widgets/settings_page/shortcut_settings_page.cpp

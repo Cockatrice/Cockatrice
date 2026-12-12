@@ -768,8 +768,23 @@ if(WITH_CLIENT)
     ${CMAKE_SOURCE_DIR}/cockatrice/src/client/presence/discord_activity.cpp
     ${CMAKE_SOURCE_DIR}/cockatrice/src/client/presence/discord_frame.cpp
     ${CMAKE_SOURCE_DIR}/cockatrice/src/client/presence/discord_presence_client.cpp
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/presence/discord_presence_coordinator.cpp
     ${CMAKE_SOURCE_DIR}/cockatrice/src/client/presence/discord_presence_identity.cpp
     discord_presence_test.cpp
+    LIBS
+    libcockatrice_settings
+    INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/cockatrice/src
+  )
+  # The presence controls take their settings by reference, so the widget runs
+  # offscreen against a temporary settings file instead of the SettingsCache.
+  cockatrice_add_test(
+    NAME
+    presence_settings_group_test
+    SOURCES
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/interface/widgets/settings_page/presence_settings_group.cpp
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/presence/discord_presence_identity.cpp
+    presence_settings_group_test.cpp
     LIBS
     libcockatrice_settings
     INCLUDE_DIRS
