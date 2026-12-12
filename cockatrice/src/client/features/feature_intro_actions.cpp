@@ -12,9 +12,9 @@ bool cardsConfigured(const CardsDisplaySettings &cards)
     // Compare the values, not whether the keys exist: a key can be written with the
     // shipped default (an older build, or a settings write that changed nothing), so
     // its presence does not prove the user picked anything. Only a value that
-    // differs from the default means the user already chose.
-    return cards.getHoverZoomTrigger() != CardsDisplaySettings::HoverPanelTriggerHover ||
-           cards.getHoverPanelTrigger() != CardsDisplaySettings::HoverPanelTriggerHover;
+    // differs from the shipped default means the user already chose.
+    return cards.getHoverZoomTrigger() != static_cast<int>(CardsDisplaySettings::DEFAULT_HOVER_ZOOM_TRIGGER) ||
+           cards.getHoverPanelTrigger() != static_cast<int>(CardsDisplaySettings::DEFAULT_HOVER_PANEL_TRIGGER);
 }
 
 bool classicHoverActive(const CardsDisplaySettings &cards)
@@ -30,18 +30,19 @@ FeatureIntroHandlers hoverCardPanelHandlers(CardsDisplaySettings &cards)
     handlers.isAlternativeActive = [&cards] { return classicHoverActive(cards); };
     // The rework is already the shipped default, so keeping it normally needs no
     // write. After a decline it does: the triggers are Off, and the index's undo is
-    // exactly this call, so it has to put both back. A no-op write would record
-    // "you are using it" over settings that say otherwise.
+    // exactly this call, so it has to put the shipped defaults back. A no-op write
+    // would record "you are using it" over settings that say otherwise.
     handlers.applyAccept = [&cards]() -> FeatureIntroAction {
         const int zoom = cards.getHoverZoomTrigger();
         const int panel = cards.getHoverPanelTrigger();
-        if (zoom == CardsDisplaySettings::HoverPanelTriggerHover &&
-            panel == CardsDisplaySettings::HoverPanelTriggerHover) {
+        const int defaultZoom = static_cast<int>(CardsDisplaySettings::DEFAULT_HOVER_ZOOM_TRIGGER);
+        const int defaultPanel = static_cast<int>(CardsDisplaySettings::DEFAULT_HOVER_PANEL_TRIGGER);
+        if (zoom == defaultZoom && panel == defaultPanel) {
             return FeatureIntroAction();
         }
 
-        cards.setHoverZoomTrigger(CardsDisplaySettings::HoverPanelTriggerHover);
-        cards.setHoverPanelTrigger(CardsDisplaySettings::HoverPanelTriggerHover);
+        cards.setHoverZoomTrigger(defaultZoom);
+        cards.setHoverPanelTrigger(defaultPanel);
         return [&cards, zoom, panel] {
             cards.setHoverZoomTrigger(zoom);
             cards.setHoverPanelTrigger(panel);
