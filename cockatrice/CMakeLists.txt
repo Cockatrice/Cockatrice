@@ -280,6 +280,7 @@ set(cockatrice_SOURCES
     src/interface/widgets/playmat/playmat_collection_dialog.h
     src/interface/widgets/playmat/playmat_preview_widget.cpp
     src/interface/widgets/playmat/playmat_settings_dialog.cpp
+    src/interface/widgets/quick_settings/client_update_quick_settings_widget.cpp
     src/interface/widgets/quick_settings/settings_button_widget.cpp
     src/interface/widgets/quick_settings/settings_popup_widget.cpp
     src/interface/widgets/replay/replay_event_index.cpp
@@ -320,6 +321,7 @@ set(cockatrice_SOURCES
     src/interface/widgets/settings_page/sound_settings_page.cpp
     src/interface/widgets/settings_page/storage_settings_page.cpp
     src/interface/widgets/settings_page/user_interface_settings_page.cpp
+    src/interface/widgets/update/client_update_widget.cpp
     src/interface/widgets/utility/custom_line_edit.cpp
     src/interface/widgets/utility/epoch_format.h
     src/interface/widgets/utility/get_text_with_max.cpp

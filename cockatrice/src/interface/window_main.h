@@ -46,6 +46,7 @@
 #include <libcockatrice/network/client/abstract/abstract_client.h>
 #include <qtmetamacros.h>
 
+class ClientUpdateQuickSettingsWidget;
 class QAction;
 class QToolButton;
 class QWidget;
@@ -119,6 +120,10 @@ private slots:
     void actPlayRecording();
     void actTestUpdateAvailable();
     void actTestUpdateUpToDate();
+    /** Opens the dialog on the wait card a channel check shows, for its layout capture. */
+    void actTestUpdateChecking();
+    /** Puts a canned release on the corner glyph so the popup can be driven by a test. */
+    void actTestUpdateGlyph();
 #endif
 
     void actShow();
@@ -136,6 +141,8 @@ private slots:
 
     void checkClientUpdatesFinished(bool needToUpdate, bool isCompatible, Release *release);
     void onClientUpdateNotesShown(Release *release);
+    /** @brief A finished download, so the glyph can turn positive even after its surface closed. */
+    void onClientUpdateDownloaded();
     void actCheckCommanderBracketDefinitionUpdates();
 
     void actOpenCustomFolder();
@@ -207,7 +214,8 @@ private:
     QMenu *cockatriceMenu, *dbMenu, *tabsMenu, *helpMenu, *trayIconMenu;
     QAction *aAbout, *aSettings, *aShow, *aExit;
     QToolButton *settingsButton = nullptr;
-    QToolButton *clientUpdateButton = nullptr;
+    /// The pending-update glyph with its quick settings popup.
+    ClientUpdateQuickSettingsWidget *clientUpdateButton = nullptr;
     /// Appears only while the surface in front has an unanswered feature
     /// introduction.
     QToolButton *featureIntroButton = nullptr;
@@ -215,13 +223,18 @@ private:
     QSet<QString> revealedFeatureIntros;
     Release *pendingClientUpdate = nullptr;
     bool pendingClientUpdateCompatible = false;
+    /** Whether the pending release was downloaded and the installer handed off. */
+    bool clientUpdateDownloaded = false;
+    /** Whether the popup's card is checking a channel, so the glyph stays visible for it. */
+    bool clientUpdateChecking = false;
     QAction *aConnect, *aDisconnect, *aRegister, *aForgotPassword, *aSinglePlayer, *aWatchReplay, *aFullScreen;
     QAction *aManageSets, *aEditTokens, *aOpenCustomFolder, *aOpenCustomsetsFolder, *aAddCustomSet,
         *aReloadCardDatabase;
     QAction *aTips, *aUpdate, *aCheckCardUpdates, *aCheckCardUpdatesBackground, *aFirstRunWizard, *aStatusBar,
         *aViewLog, *aOpenSettingsFolder, *aWhatsNew;
 #ifdef WITH_GUI_TEST
-    QAction *aRecord, *aPlayRecording, *aTestUpdateAvailable, *aTestUpdateUpToDate;
+    QAction *aRecord, *aPlayRecording, *aTestUpdateAvailable, *aTestUpdateUpToDate, *aTestUpdateChecking,
+        *aTestUpdateGlyph;
 #endif
 
     TabSupervisor *tabSupervisor;

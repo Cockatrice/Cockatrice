@@ -23,6 +23,7 @@ class QNetworkAccessManager;
 
 class Release
 {
+    friend class ReleaseChannel;
     friend class StableReleaseChannel;
     friend class BetaReleaseChannel;
 
@@ -113,6 +114,8 @@ protected:
     static std::optional<int> getTargetVersionForCurrentOS(const QString &fileName);
     static QString findBestDownloadUrl(const QVariantList &assets);
     [[nodiscard]] virtual QString getReleaseChannelUrl() const = 0;
+    /** Asks the commits API to resolve @p tagName and reports the result through tagListFinished(). */
+    void requestCommitForTag(const QString &tagName);
 
 public:
     Release *getLastRelease()
@@ -121,13 +124,16 @@ public:
     }
     [[nodiscard]] virtual QString getManualDownloadUrl() const = 0;
     [[nodiscard]] virtual QString getName() const = 0;
+    /** @brief One sentence on what the channel offers, shown next to its selector. */
+    [[nodiscard]] virtual QString getDescription() const = 0;
     void checkForUpdates();
 signals:
     void finishedCheck(bool needToUpdate, bool isCompatible, Release *release);
     void error(QString errorString);
 protected slots:
     virtual void releaseListFinished() = 0;
-    virtual void fileListFinished() = 0;
+    /** Resolves the tag to a commit and reports the finished check. */
+    void tagListFinished();
 };
 
 class StableReleaseChannel : public ReleaseChannel
@@ -141,14 +147,12 @@ public:
 
     [[nodiscard]] QString getName() const override;
 
+    [[nodiscard]] QString getDescription() const override;
+
 protected:
     [[nodiscard]] QString getReleaseChannelUrl() const override;
 protected slots:
-
     void releaseListFinished() override;
-    void tagListFinished();
-
-    void fileListFinished() override;
 };
 
 class BetaReleaseChannel : public ReleaseChannel
@@ -162,13 +166,12 @@ public:
 
     [[nodiscard]] QString getName() const override;
 
+    [[nodiscard]] QString getDescription() const override;
+
 protected:
     [[nodiscard]] QString getReleaseChannelUrl() const override;
 protected slots:
-
     void releaseListFinished() override;
-
-    void fileListFinished() override;
 };
 
 #endif

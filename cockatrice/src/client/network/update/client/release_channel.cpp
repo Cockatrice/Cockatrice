@@ -32,11 +32,11 @@
 
 #define STABLERELEASE_URL "https://api.github.com/repos/Cockatrice/Cockatrice/releases/latest"
 #define STABLEMANUALDOWNLOAD_URL "https://github.com/Cockatrice/Cockatrice/releases/latest"
-#define STABLETAG_URL "https://api.github.com/repos/Cockatrice/Cockatrice/git/refs/tags/"
 
 #define BETARELEASE_URL "https://api.github.com/repos/Cockatrice/Cockatrice/releases"
 #define BETAMANUALDOWNLOAD_URL "https://github.com/Cockatrice/Cockatrice/releases/"
-#define BETARELEASE_CHANGESURL "https://github.com/Cockatrice/Cockatrice/compare/%1...%2"
+
+#define TAG_COMMIT_URL "https://api.github.com/repos/Cockatrice/Cockatrice/commits/"
 
 #define GIT_SHORT_HASH_LEN 7
 
@@ -179,6 +179,11 @@ QString StableReleaseChannel::getName() const
     return tr("Default");
 }
 
+QString StableReleaseChannel::getDescription() const
+{
+    return tr("The Default channel follows stable releases: fully tested and recommended for most users.");
+}
+
 QString StableReleaseChannel::getReleaseChannelUrl() const
 {
     return QString(STABLERELEASE_URL);
@@ -197,8 +202,8 @@ void StableReleaseChannel::releaseListFinished()
     }
 
     QVariantMap resultMap = jsonResponse.toVariant().toMap();
-    if (!(resultMap.contains("name") && resultMap.contains("html_url") && resultMap.contains("tag_name") &&
-          resultMap.contains("published_at"))) {
+    if (!(resultMap.contains("assets") && resultMap.contains("name") && resultMap.contains("tag_name") &&
+          resultMap.contains("published_at") && resultMap.contains("html_url"))) {
         qCWarning(ReleaseChannelLog) << "Invalid received from the release update server:" << resultMap;
         emit error(tr("Invalid reply received from the release update server."));
         return;
@@ -208,66 +213,66 @@ void StableReleaseChannel::releaseListFinished()
         lastRelease = new Release;
     }
 
-    lastRelease->setName(resultMap["name"].toString());
+    const QString tagName = resultMap["tag_name"].toString();
+    const QString releaseName = resultMap["name"].toString();
+    lastRelease->setName(releaseName.isEmpty() ? tagName : releaseName);
     lastRelease->setDescriptionUrl(resultMap["html_url"].toString());
     lastRelease->setPublishDate(resultMap["published_at"].toDate());
     lastRelease->setChangelog(resultMap["body"].toString());
 
-    if (resultMap.contains("assets")) {
-        auto url = findBestDownloadUrl(resultMap["assets"].toList());
-        if (!url.isEmpty()) {
-            lastRelease->setDownloadUrl(url);
-        }
+    const QString downloadUrl = findBestDownloadUrl(resultMap["assets"].toList());
+    if (!downloadUrl.isEmpty()) {
+        lastRelease->setDownloadUrl(downloadUrl);
     }
-
-    QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
-    QString myHash = QString(VERSION_COMMIT);
-    qCInfo(ReleaseChannelLog) << "Current hash=" << myHash << "update hash=" << shortHash;
 
     qCInfo(ReleaseChannelLog) << "Got reply from release server, name=" << lastRelease->getName()
                               << "desc=" << lastRelease->getDescriptionUrl() << "date=" << lastRelease->getPublishDate()
                               << "url=" << lastRelease->getDownloadUrl();
 
-    const QString &tagName = resultMap["tag_name"].toString();
-    QString url = QString(STABLETAG_URL) + tagName;
     qCInfo(ReleaseChannelLog) << "Searching for commit hash corresponding to stable channel tag: " << tagName;
-    response = netMan->get(QNetworkRequest(url));
-    connect(response, &QNetworkReply::finished, this, &StableReleaseChannel::tagListFinished);
+    requestCommitForTag(tagName);
 }
 
-void StableReleaseChannel::tagListFinished()
+void ReleaseChannel::requestCommitForTag(const QString &tagName)
+{
+    response = netMan->get(QNetworkRequest(QString(TAG_COMMIT_URL) + tagName));
+    connect(response, &QNetworkReply::finished, this, &ReleaseChannel::tagListFinished);
+}
+
+void ReleaseChannel::tagListFinished()
 {
     auto *reply = static_cast<QNetworkReply *>(sender());
     QJsonParseError parseError{};
     QJsonDocument jsonResponse = QJsonDocument::fromJson(reply->readAll(), &parseError);
     reply->deleteLater();
     if (parseError.error != QJsonParseError::NoError) {
-        qCWarning(ReleaseChannelLog) << "No reply received from the tag update server.";
-        emit error(tr("No reply received from the tag update server."));
+        qCWarning(ReleaseChannelLog) << "No reply received from the commit update server.";
+        emit error(tr("No reply received from the commit update server."));
         return;
     }
 
     QVariantMap resultMap = jsonResponse.toVariant().toMap();
-    if (!(resultMap.contains("object") && resultMap["object"].toMap().contains("sha"))) {
-        qCWarning(ReleaseChannelLog) << "Invalid received from the tag update server.";
-        emit error(tr("Invalid reply received from the tag update server."));
+    if (!resultMap.contains("sha")) {
+        qCWarning(ReleaseChannelLog) << "Invalid reply received from the commit update server.";
+        emit error(tr("Invalid reply received from the commit update server."));
         return;
     }
 
-    lastRelease->setCommitHash(resultMap["object"].toMap()["sha"].toString());
-    qCInfo(ReleaseChannelLog) << "Got reply from tag server, commit=" << lastRelease->getCommitHash();
+    if (lastRelease == nullptr) {
+        qCWarning(ReleaseChannelLog) << "Commit reply arrived without a release to attach it to.";
+        emit error(tr("Invalid reply received from the commit update server."));
+        return;
+    }
 
-    QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
-    QString myHash = QString(VERSION_COMMIT);
+    lastRelease->setCommitHash(resultMap["sha"].toString());
+    qCInfo(ReleaseChannelLog) << "Got reply from commit server, commit=" << lastRelease->getCommitHash();
+
+    const QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
+    const QString myHash = QString(VERSION_COMMIT);
     qCInfo(ReleaseChannelLog) << "Current hash=" << myHash << "update hash=" << shortHash;
     const bool needToUpdate = (QString::compare(shortHash, myHash, Qt::CaseInsensitive) != 0);
 
     emit finishedCheck(needToUpdate, lastRelease->isCompatibleVersionFound(), lastRelease);
-}
-
-void StableReleaseChannel::fileListFinished()
-{
-    // Only implemented to satisfy interface
 }
 
 QString BetaReleaseChannel::getManualDownloadUrl() const
@@ -278,6 +283,11 @@ QString BetaReleaseChannel::getManualDownloadUrl() const
 QString BetaReleaseChannel::getName() const
 {
     return tr("Beta");
+}
+
+QString BetaReleaseChannel::getDescription() const
+{
+    return tr("The Beta channel previews new features before they reach stable, but it can still contain bugs.");
 }
 
 QString BetaReleaseChannel::getReleaseChannelUrl() const
@@ -291,26 +301,32 @@ void BetaReleaseChannel::releaseListFinished()
     QByteArray jsonData = reply->readAll();
     reply->deleteLater();
 
-    QJsonDocument doc = QJsonDocument::fromJson(jsonData);
+    QJsonParseError parseError{};
+    QJsonDocument doc = QJsonDocument::fromJson(jsonData, &parseError);
+    if (parseError.error != QJsonParseError::NoError) {
+        qCWarning(ReleaseChannelLog) << "No reply received from the release update server.";
+        emit error(tr("No reply received from the release update server."));
+        return;
+    }
+
     QJsonArray array = doc.array();
 
     /*
-     * Get the latest release on GitHub
-     * This can be either a pre-release or a published release
-     * depending on timing. Both are acceptable.
+     * Get the latest release on GitHub.
+     * This can be either a pre-release or a published release depending on timing - both are
+     * acceptable. Unauthenticated requests only include published, non-draft releases.
      */
-    QVariantMap resultMap = array.at(0).toObject().toVariantMap();
-
-    if (array.empty() || resultMap.empty()) {
+    if (array.isEmpty()) {
         qCWarning(ReleaseChannelLog) << "No reply received from the release update server:" << QString(jsonData);
         emit error(tr("No reply received from the release update server."));
         return;
     }
 
+    QVariantMap resultMap = array.at(0).toObject().toVariantMap();
+
     // Make sure resultMap has all elements we'll need
-    if (!resultMap.contains("assets") || !resultMap.contains("author") || !resultMap.contains("tag_name") ||
-        !resultMap.contains("target_commitish") || !resultMap.contains("assets_url") ||
-        !resultMap.contains("published_at")) {
+    if (!(resultMap.contains("assets") && resultMap.contains("name") && resultMap.contains("tag_name") &&
+          resultMap.contains("published_at") && resultMap.contains("html_url"))) {
         qCWarning(ReleaseChannelLog) << "Invalid received from the release update server:" << resultMap;
         emit error(tr("Invalid reply received from the release update server."));
         return;
@@ -320,50 +336,24 @@ void BetaReleaseChannel::releaseListFinished()
         lastRelease = new Release;
     }
 
-    lastRelease->setCommitHash(resultMap["target_commitish"].toString());
+    const QString tagName = resultMap["tag_name"].toString();
+    const QString releaseName = resultMap["name"].toString();
+    lastRelease->setName(releaseName.isEmpty() ? tagName : releaseName);
     lastRelease->setPublishDate(resultMap["published_at"].toDate());
     lastRelease->setChangelog(resultMap["body"].toString());
+    // Beta releases are curated in GitHub as well, so the notes link goes to the release page
+    // instead of a generated list of commits.
+    lastRelease->setDescriptionUrl(resultMap["html_url"].toString());
 
-    QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
-    lastRelease->setName(QString("%1 (%2)").arg(resultMap["tag_name"].toString()).arg(shortHash));
-    lastRelease->setDescriptionUrl(QString(BETARELEASE_CHANGESURL).arg(VERSION_COMMIT, shortHash));
-
-    qCInfo(ReleaseChannelLog) << "Got reply from release server, size=" << resultMap.size()
-                              << "name=" << lastRelease->getName() << "desc=" << lastRelease->getDescriptionUrl()
-                              << "commit=" << lastRelease->getCommitHash() << "date=" << lastRelease->getPublishDate();
-
-    QString betaBuildDownloadUrl = resultMap["assets_url"].toString();
-
-    qCInfo(ReleaseChannelLog) << "Searching for a corresponding file on the beta channel: " << betaBuildDownloadUrl;
-    response = netMan->get(QNetworkRequest(betaBuildDownloadUrl));
-    connect(response, &QNetworkReply::finished, this, &BetaReleaseChannel::fileListFinished);
-}
-
-void BetaReleaseChannel::fileListFinished()
-{
-    auto *reply = static_cast<QNetworkReply *>(sender());
-    QJsonParseError parseError{};
-    QJsonDocument jsonResponse = QJsonDocument::fromJson(reply->readAll(), &parseError);
-    reply->deleteLater();
-    if (parseError.error != QJsonParseError::NoError) {
-        qCWarning(ReleaseChannelLog) << "No reply received from the file update server.";
-        emit error(tr("No reply received from the file update server."));
-        return;
-    }
-
-    QVariantList resultList = jsonResponse.toVariant().toList();
-    QString shortHash = lastRelease->getCommitHash().left(GIT_SHORT_HASH_LEN);
-    QString myHash = QString(VERSION_COMMIT);
-    qCInfo(ReleaseChannelLog) << "Current hash=" << myHash << "update hash=" << shortHash;
-
-    bool needToUpdate = (QString::compare(shortHash, myHash, Qt::CaseInsensitive) != 0);
-    bool compatibleVersion = false;
-
-    QString downloadUrl = findBestDownloadUrl(resultList);
+    const QString downloadUrl = findBestDownloadUrl(resultMap["assets"].toList());
     if (!downloadUrl.isEmpty()) {
-        compatibleVersion = true;
         lastRelease->setDownloadUrl(downloadUrl);
     }
 
-    emit finishedCheck(needToUpdate, compatibleVersion, lastRelease);
+    qCInfo(ReleaseChannelLog) << "Got reply from release server, name=" << lastRelease->getName()
+                              << "desc=" << lastRelease->getDescriptionUrl() << "date=" << lastRelease->getPublishDate()
+                              << "url=" << lastRelease->getDownloadUrl();
+
+    qCInfo(ReleaseChannelLog) << "Searching for commit hash corresponding to beta channel tag: " << tagName;
+    requestCommitForTag(tagName);
 }
