@@ -11,10 +11,8 @@
 #include <libcockatrice/protocol/pb/response_get_games_of_user.pb.h>
 #include <libcockatrice/protocol/pb/server_message.pb.h>
 #include <libcockatrice/protocol/pending_command.h>
-#include <libcockatrice/rng/rng_abstract.h>
 #include <memory>
-
-RNG_Abstract *rng = nullptr; // required by the transitive server library; this suite sends no game commands
+#include <utility>
 
 namespace
 {
@@ -25,6 +23,9 @@ public:
 
     GamesClient()
     {
+        // Walk the real connect path: setStatus() asserts the transition table.
+        setStatus(StatusConnecting);
+        setStatus(StatusLoggingIn);
         setStatus(StatusLoggedIn);
     }
 
@@ -37,6 +38,13 @@ public:
     void changeStatus(ClientStatus status)
     {
         setStatus(status);
+    }
+
+    void reconnect()
+    {
+        setStatus(StatusConnecting);
+        setStatus(StatusLoggingIn);
+        setStatus(StatusLoggedIn);
     }
 
     void answer(int request, Response response)
@@ -165,15 +173,66 @@ TEST(UserGamesModel, DisconnectRejectsLateRepliesAndReconnectFetchesAgain)
     GamesClient client;
     UserGamesModel model(&client);
     model.setUser("Alice", true);
-    client.changeStatus(StatusDisconnecting);
+    client.changeStatus(StatusDisconnected);
     client.answer(0, gamesResponse({1}));
     EXPECT_EQ(State::Disconnected, model.getState());
     EXPECT_FALSE(model.canRefresh());
     model.refresh();
     EXPECT_EQ(1, client.sent.size());
-    client.changeStatus(StatusLoggedIn);
+    client.reconnect();
     client.answer(1, gamesResponse({2}));
     EXPECT_EQ(State::Ready, model.getState());
+}
+
+TEST(UserGamesModel, ClientStatusTransitionTable)
+{
+    constexpr ClientStatus ALL_STATUSES[] = {
+        StatusDisconnected,
+        StatusDisconnecting,
+        StatusConnecting,
+        StatusRegistering,
+        StatusActivating,
+        StatusLoggingIn,
+        StatusLoggedIn,
+        StatusRequestingForgotPassword,
+        StatusSubmitForgotPasswordReset,
+        StatusSubmitForgotPasswordChallenge,
+        StatusGettingPasswordSalt,
+        StatusPasswordChangeRequired,
+    };
+    const QList<std::pair<ClientStatus, ClientStatus>> allowed = {
+        {StatusDisconnected, StatusConnecting},
+        {StatusDisconnected, StatusRegistering},
+        {StatusDisconnected, StatusActivating},
+        {StatusDisconnected, StatusRequestingForgotPassword},
+        {StatusDisconnected, StatusSubmitForgotPasswordReset},
+        {StatusDisconnected, StatusSubmitForgotPasswordChallenge},
+        {StatusConnecting, StatusGettingPasswordSalt},
+        {StatusConnecting, StatusLoggingIn},
+        {StatusConnecting, StatusDisconnecting},
+        {StatusRegistering, StatusGettingPasswordSalt},
+        {StatusRegistering, StatusLoggingIn},
+        {StatusRegistering, StatusDisconnecting},
+        {StatusActivating, StatusGettingPasswordSalt},
+        {StatusActivating, StatusLoggingIn},
+        {StatusActivating, StatusDisconnecting},
+        {StatusRequestingForgotPassword, StatusDisconnecting},
+        {StatusSubmitForgotPasswordReset, StatusDisconnecting},
+        {StatusSubmitForgotPasswordChallenge, StatusDisconnecting},
+        {StatusGettingPasswordSalt, StatusLoggingIn},
+        {StatusLoggingIn, StatusLoggedIn},
+        {StatusLoggingIn, StatusPasswordChangeRequired},
+        {StatusLoggingIn, StatusDisconnecting},
+    };
+
+    for (const ClientStatus from : ALL_STATUSES) {
+        for (const ClientStatus to : ALL_STATUSES) {
+            const bool allowedStep =
+                allowed.contains(std::pair{from, to}) || (to == StatusDisconnected && from != StatusDisconnected);
+            EXPECT_EQ(allowedStep, AbstractClient::canTransition(from, to))
+                << "from " << static_cast<int>(from) << " to " << static_cast<int>(to);
+        }
+    }
 }
 
 TEST(UserGamesModel, ClientDestructionClearsGamesAndDisablesRefresh)

@@ -65,7 +65,7 @@ Server_ProtocolHandler::Server_ProtocolHandler(Server *_server,
                                                QObject *parent,
                                                MonotonicClock *_clock)
     : QObject(parent), Server_AbstractUserInterface(_server), deleted(false), databaseInterface(_databaseInterface),
-      authState(NotLoggedIn), usingRealPassword(false), passwordChangePending(false), acceptsUserListChanges(false),
+      authState(SessionAuthState::NotLoggedIn), usingRealPassword(false), acceptsUserListChanges(false),
       acceptsRoomListChanges(false), idleClientWarningSent(false), clock(_clock != nullptr ? _clock : &ownedClock),
       lastDataMs(0), lastActionMs(0)
 {
@@ -73,6 +73,13 @@ Server_ProtocolHandler::Server_ProtocolHandler(Server *_server,
     lastActionMs = lastDataMs;
 
     connect(server, &Server::pingClockTimeout, this, &Server_ProtocolHandler::pingClockTimeout);
+}
+
+void Server_ProtocolHandler::setAuthState(SessionAuthState next)
+{
+    // A session logs in once. Every state but NotLoggedIn is terminal.
+    Q_ASSERT(SessionAuth::canTransition(authState, next));
+    authState = next;
 }
 
 Server_ProtocolHandler::~Server_ProtocolHandler()
@@ -221,10 +228,10 @@ Response::ResponseCode Server_ProtocolHandler::processSessionCommandContainer(co
             logDebugMessage(getSafeDebugString(sc));
         }
         const auto commandType = static_cast<SessionCommand::SessionCommandType>(num);
-        if (passwordChangePending && commandType != SessionCommand::PING &&
+        if (isPasswordChangePending() && commandType != SessionCommand::PING &&
             commandType != SessionCommand::ACCOUNT_PASSWORD) {
             resp = Response::RespFunctionNotAllowed;
-        } else if (authState == NotLoggedIn && !isPreAuthSessionCommand(commandType)) {
+        } else if (!isAuthenticated() && !isPreAuthSessionCommand(commandType)) {
             resp = Response::RespLoginNeeded;
         } else {
             switch (commandType) {
@@ -266,7 +273,7 @@ Response::ResponseCode Server_ProtocolHandler::processSessionCommandContainer(co
 Response::ResponseCode Server_ProtocolHandler::processRoomCommandContainer(const CommandContainer &cont,
                                                                            ResponseContainer &rc)
 {
-    if (authState == NotLoggedIn) {
+    if (!isAuthenticated()) {
         return Response::RespLoginNeeded;
     }
 
@@ -330,7 +337,7 @@ Response::ResponseCode Server_ProtocolHandler::processGameCommandContainer(const
         // allows a user to sideboard without receiving flooding message
         << GameCommand::MOVE_CARD;
 
-    if (authState == NotLoggedIn) {
+    if (!isAuthenticated()) {
         return Response::RespLoginNeeded;
     }
 
@@ -506,7 +513,7 @@ void Server_ProtocolHandler::processCommandContainer(const CommandContainer &con
     // Every other family is rejected here, including a container that also carries a session
     // command: the dispatch below prefers game/room over session, so testing only for the
     // absence of a session command would let such a container through.
-    if (passwordChangePending &&
+    if (isPasswordChangePending() &&
         (cont.game_command_size() || cont.room_command_size() || cont.moderator_command_size() ||
          cont.admin_command_size() || cont.developer_command_size())) {
         sendResponseContainer(ResponseContainer(cont.has_cmd_id() ? cont.cmd_id() : -1),
@@ -739,14 +746,22 @@ Response::ResponseCode Server_ProtocolHandler::cmdLogin(const Command_Login &cmd
             // The credentials were right, but the account must choose a new password first.
             // Keep the session authenticated just far enough for the client to do that:
             // processCommandContainer refuses everything except the change itself.
-            authState = PasswordRight;
-            passwordChangePending = true;
+            setAuthState(SessionAuthState::PasswordChangePending);
             return Response::RespPasswordChangeRequired;
+        case PasswordRight:
+            setAuthState(SessionAuthState::LoggedIn);
+            break;
+        case UnknownUser:
+            // Guest login: a user identity without an account row.
+            setAuthState(SessionAuthState::LoggedInGuest);
+            break;
         default:
-            server->clearFailedLogins(getAddress(), userName);
-            authState = res;
-            usingRealPassword = needsHash;
+            // Every other AuthenticationResult has already returned.
+            return Response::RespInternalError;
     }
+
+    server->clearFailedLogins(getAddress(), userName);
+    usingRealPassword = needsHash;
 
     // limit the number of non-privileged users that can connect to the server based on configuration settings
     if (!userInfo || QString::fromStdString(userInfo->privlevel()).toLower() == "none") {
@@ -771,7 +786,7 @@ Response::ResponseCode Server_ProtocolHandler::cmdLogin(const Command_Login &cmd
     auto *re = new Response_Login;
     re->mutable_user_info()->CopyFrom(copyUserInfo(true));
 
-    if (authState == PasswordRight) {
+    if (isLoggedIn()) {
         QMapIterator<QString, ServerInfo_User> buddyIterator(databaseInterface->getBuddyList(userName));
         while (buddyIterator.hasNext()) {
             re->add_buddy_list()->CopyFrom(buddyIterator.next().value());
@@ -800,7 +815,7 @@ Response::ResponseCode Server_ProtocolHandler::cmdLogin(const Command_Login &cmd
 
 Response::ResponseCode Server_ProtocolHandler::cmdMessage(const Command_Message &cmd, ResponseContainer &rc)
 {
-    if (authState == NotLoggedIn) {
+    if (!isAuthenticated()) {
         return Response::RespLoginNeeded;
     }
 
@@ -841,7 +856,7 @@ Response::ResponseCode Server_ProtocolHandler::cmdMessage(const Command_Message 
 Response::ResponseCode Server_ProtocolHandler::cmdGetGamesOfUser(const Command_GetGamesOfUser &cmd,
                                                                  ResponseContainer &rc)
 {
-    if (authState == NotLoggedIn) {
+    if (!isAuthenticated()) {
         return Response::RespLoginNeeded;
     }
 
@@ -880,7 +895,7 @@ Response::ResponseCode Server_ProtocolHandler::cmdGetGamesOfUser(const Command_G
 
 Response::ResponseCode Server_ProtocolHandler::cmdGetUserInfo(const Command_GetUserInfo &cmd, ResponseContainer &rc)
 {
-    if (authState == NotLoggedIn) {
+    if (!isAuthenticated()) {
         return Response::RespLoginNeeded;
     }
 
@@ -916,7 +931,7 @@ Response::ResponseCode Server_ProtocolHandler::cmdGetUserInfo(const Command_GetU
 
 Response::ResponseCode Server_ProtocolHandler::cmdListRooms(const Command_ListRooms & /*cmd*/, ResponseContainer &rc)
 {
-    if (authState == NotLoggedIn) {
+    if (!isAuthenticated()) {
         return Response::RespLoginNeeded;
     }
 
@@ -933,7 +948,7 @@ Response::ResponseCode Server_ProtocolHandler::cmdListRooms(const Command_ListRo
 
 Response::ResponseCode Server_ProtocolHandler::cmdJoinRoom(const Command_JoinRoom &cmd, ResponseContainer &rc)
 {
-    if (authState == NotLoggedIn) {
+    if (!isAuthenticated()) {
         return Response::RespLoginNeeded;
     }
 
@@ -999,7 +1014,7 @@ Response::ResponseCode Server_ProtocolHandler::cmdJoinRoom(const Command_JoinRoo
 
 Response::ResponseCode Server_ProtocolHandler::cmdListUsers(const Command_ListUsers & /*cmd*/, ResponseContainer &rc)
 {
-    if (authState == NotLoggedIn) {
+    if (!isAuthenticated()) {
         return Response::RespLoginNeeded;
     }
 
@@ -1109,7 +1124,7 @@ Response::ResponseCode Server_ProtocolHandler::cmdRoomChannelSay(const Command_R
 Response::ResponseCode
 Server_ProtocolHandler::cmdCreateGame(const Command_CreateGame &cmd, Server_Room *room, ResponseContainer &rc)
 {
-    if (authState == NotLoggedIn) {
+    if (!isAuthenticated()) {
         return Response::RespLoginNeeded;
     }
     if (cmd.password().length() > MAX_NAME_LENGTH) {
@@ -1179,7 +1194,7 @@ Server_ProtocolHandler::cmdCreateGame(const Command_CreateGame &cmd, Server_Room
 Response::ResponseCode
 Server_ProtocolHandler::cmdJoinGame(const Command_JoinGame &cmd, Server_Room *room, ResponseContainer &rc)
 {
-    if (authState == NotLoggedIn) {
+    if (!isAuthenticated()) {
         return Response::RespLoginNeeded;
     }
 

@@ -16,6 +16,7 @@ set(cockatrice_SOURCES
     src/client/network/update/client/release_channel.cpp
     src/client/network/update/client/release_notes.cpp
     src/client/network/update/card_spoiler/spoiler_background_updater.cpp
+    src/client/network/update/card_spoiler/spoiler_update_state.h
     src/client/network/update/card_spoiler/spoiler_file.cpp
     src/client/crash/crash_reporter.cpp
     src/client/features/feature_intro.h
@@ -285,6 +286,7 @@ set(cockatrice_SOURCES
     src/interface/widgets/replay/replay_event_index.cpp
     src/interface/widgets/replay/replay_event_sidebar.cpp
     src/interface/widgets/replay/replay_manager.cpp
+    src/interface/widgets/replay/replay_playback_state.h
     src/interface/widgets/replay/replay_quick_settings_widget.cpp
     src/interface/widgets/replay/replay_timeline_widget.cpp
     src/interface/widgets/replay/replay_widget.cpp
@@ -327,6 +329,8 @@ set(cockatrice_SOURCES
     src/interface/widgets/utility/pill_painter.h
     src/interface/widgets/utility/report_utils.cpp
     src/interface/widgets/utility/report_utils.h
+    src/interface/widgets/utility/segmented_choice_widget.cpp
+    src/interface/widgets/utility/segmented_choice_widget.h
     src/interface/widgets/utility/table_activation.cpp
     src/interface/widgets/utility/table_activation.h
     src/interface/widgets/utility/sequence_edit.cpp
@@ -494,6 +498,7 @@ set(cockatrice_SOURCES
     src/interface/intents/intent_open_shared_deck.cpp
     src/interface/intents/intent_open_shared_deck.h
     src/interface/intents/url_parser.cpp
+    src/interface/intents/intent_url_parser_state.h
     src/interface/intents/url_parser.h
     src/interface/widgets/server/user/user_games_model.cpp
     src/interface/widgets/server/user/user_games_model.h

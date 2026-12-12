@@ -31,7 +31,6 @@
 #include <QGroupBox>
 #include <QImage>
 #include <QLabel>
-#include <QLayout>
 #include <QLinearGradient>
 #include <QList>
 #include <QMap>
@@ -75,17 +74,23 @@ HomeWidget::HomeWidget(QWidget *parent, TabSupervisor *_tabSupervisor)
 
     gradientColors = determineButtonColor();
 
-    // The launcher keeps its natural size on a large display and stays centred in the
-    // viewport. On a small window it scrolls, instead of its combined minimum height
-    // becoming the minimum height of the entire application.
+    // The launcher keeps its natural width and is centred. It gives the actions their
+    // natural height when the home page has room and compresses them when the window is
+    // short; only when even the compressed launcher cannot fit does the page scroll.
     auto *scrollArea = QtUtils::makeScrollArea(this, Qt::ScrollBarAsNeeded, Qt::ScrollBarAsNeeded);
     scrollArea->setObjectName("homeActionsScrollArea");
     scrollArea->setFrameShape(QFrame::NoFrame);
-    scrollArea->setWidgetResizable(false);
-    scrollArea->setAlignment(Qt::AlignCenter);
     // The home background is painted by this widget, so let it show through the viewport.
     scrollArea->viewport()->setAutoFillBackground(false);
-    scrollArea->setWidget(createButtons());
+
+    auto *launcher = new QWidget;
+    launcher->setObjectName("homeActionsContainer");
+    auto *launcherLayout = QtUtils::makeLayout<QVBoxLayout>(launcher);
+    launcherLayout->addWidget(createButtons(), 0, Qt::AlignHCenter);
+    scrollArea->setWidget(launcher);
+    // QScrollArea::setWidget() turns autoFillBackground on for the widget it sizes; the
+    // home art is painted by HomeWidget underneath, so the container must stay transparent.
+    launcher->setAutoFillBackground(false);
 
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(scrollArea);
@@ -296,8 +301,7 @@ QGroupBox *HomeWidget::createButtons()
     QGroupBox *box = new QGroupBox(this);
     box->setObjectName("homeButtonsBox");
     // The box only stacks the logo and the actions: no frame, and no background of its
-    // own, so the home background art stays visible. It never shows a title. The rule is
-    // load-bearing: QScrollArea::setWidget() turns autoFillBackground on for its widget.
+    // own, so the home background art stays visible. It never shows a title.
     box->setStyleSheet("QGroupBox { background: transparent; border: none; }");
     // Family comes from the InterfaceDefault theme role; the 20px size stays caller-side.
     auto applyBoxFont = [box]() {
@@ -308,11 +312,10 @@ QGroupBox *HomeWidget::createButtons()
     applyBoxFont();
     connect(themeManager, &ThemeManager::fontsChanged, this, applyBoxFont);
     QVBoxLayout *boxLayout = new QVBoxLayout;
-    boxLayout->setAlignment(Qt::AlignHCenter);
-    // The scroll area is not resizable, so the box has to size itself: SetFixedSize keeps
-    // it at its content size and re-fixes it whenever the labels or fonts change, which is
-    // what makes the scroll area's scroll bars follow the content.
-    boxLayout->setSizeConstraint(QLayout::SetFixedSize);
+    // The stretches absorb the spare height on a tall window, so the actions keep their
+    // natural size instead of growing; on a short window the actions are squeezed down to
+    // their readable floor. Only below that floor does the scroll area scroll.
+    boxLayout->addStretch(1);
 
     logoLabel = new QLabel;
     logoLabel->setAlignment(Qt::AlignCenter);
@@ -357,6 +360,7 @@ QGroupBox *HomeWidget::createButtons()
                 &MainWindow::actExit);
         boxLayout->addWidget(exitButton);
     }
+    boxLayout->addStretch(1);
 
     box->setLayout(boxLayout);
     return box;

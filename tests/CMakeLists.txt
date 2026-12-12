@@ -180,6 +180,7 @@ cockatrice_add_test(NAME user_data_backup_test SOURCES user_data_backup_test.cpp
 cockatrice_add_test(NAME password_hash_test SOURCES password_hash_test.cpp LIBS libcockatrice_utility)
 cockatrice_add_test(NAME report_categories_test SOURCES report_categories_test.cpp LIBS libcockatrice_utility)
 cockatrice_add_test(NAME svg_recolor_test SOURCES svg_recolor_test.cpp LIBS libcockatrice_utility)
+cockatrice_add_test(NAME socket_frame_decoder_test SOURCES socket_frame_decoder_test.cpp LIBS libcockatrice_utility)
 cockatrice_add_test(NAME warning_categories_test SOURCES warning_categories_test.cpp LIBS libcockatrice_utility)
 cockatrice_add_test(
   NAME
@@ -211,6 +212,23 @@ cockatrice_add_test(
   spoiler_file_test.cpp
   INCLUDE_DIRS
   ${CMAKE_SOURCE_DIR}/cockatrice/src
+)
+cockatrice_add_test(
+  NAME spoiler_background_updater_state_test SOURCES spoiler_background_updater_state_test.cpp INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
+)
+cockatrice_add_test(
+  NAME intent_url_parser_state_test SOURCES intent_url_parser_state_test.cpp INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
+)
+cockatrice_add_test(
+  NAME
+  replay_manager_state_test
+  SOURCES
+  replay_manager_state_test.cpp
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
+  ${CMAKE_SOURCE_DIR}/libcockatrice_game
 )
 # The installer's holder probe is Windows-only, but the wording it produces and the
 # question which programs are the payload's own are plain C++ and are what a stuck user
@@ -479,6 +497,18 @@ cockatrice_add_test(
   libcockatrice_server_dev
   LABELS
   server
+)
+# The login lifecycle header is header-only, so the transition table is tested
+# without constructing a session or opening a socket.
+cockatrice_add_test(
+  NAME
+  session_auth_state_test
+  SOURCES
+  session_auth_state_test.cpp
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/libcockatrice_network/libcockatrice/network/server/remote
+  LABELS
+  ci
 )
 cockatrice_add_test(
   NAME

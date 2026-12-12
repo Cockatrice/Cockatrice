@@ -23,6 +23,7 @@
 #include <QLoggingCategory>
 #include <QMap>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QTimer>
 #include <libcockatrice/deck_list/loaded_deck.h>
@@ -283,7 +284,9 @@ private:
     QMap<int, CounterState *> counters;
 
     bool dialogSemaphore;
-    QList<CardState *> cardsToDelete;
+    // Cards whose view deletion is deferred while a dialog is open. Guarded pointers: the graphics side owns each
+    // CardState, and the dialog's nested event loop can destroy it (zone/player teardown) before the dialog closes.
+    QList<QPointer<CardState>> cardsToDelete;
 
     // Playmat from player properties (for opponent display)
     CardRef remotePlaymatCard;

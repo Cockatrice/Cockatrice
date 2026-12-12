@@ -3,10 +3,12 @@
 #include <QTemporaryDir>
 #include <gtest/gtest.h>
 #include <libcockatrice/settings/cards_display_settings.h>
+#include <libcockatrice/settings/visual_deck_storage_settings.h>
 
 namespace
 {
 using Trigger = CardsDisplaySettings::HoverPanelTrigger;
+using PreviewStyle = VisualDeckStorageSettings::DeckPreviewStyle;
 
 class FeatureIntroActionsTest : public ::testing::Test
 {
@@ -19,16 +21,23 @@ protected:
     }
 };
 
-FeatureIntroHandlers hoverHandlers(CardsDisplaySettings &cards)
+FeatureIntroHandlers hoverHandlers(CardsDisplaySettings &cards, VisualDeckStorageSettings &visualDeckStorage)
 {
-    return FeatureIntroHandlers::forId(QStringLiteral("cards-hover-panel"), cards);
+    return FeatureIntroHandlers::forId(QStringLiteral("cards-hover-panel"), cards, visualDeckStorage);
+}
+
+FeatureIntroHandlers deckBoxHandlers(CardsDisplaySettings &cards, VisualDeckStorageSettings &visualDeckStorage)
+{
+    return FeatureIntroHandlers::forId(QStringLiteral("visual-deck-storage-deck-box"), cards, visualDeckStorage);
 }
 
 TEST_F(FeatureIntroActionsTest, UnknownIdHasNoHandlers)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
 
-    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(QStringLiteral("no-such-feature"), cards);
+    const FeatureIntroHandlers handlers =
+        FeatureIntroHandlers::forId(QStringLiteral("no-such-feature"), cards, visualDeckStorage);
     EXPECT_FALSE(handlers.isConfigured);
     EXPECT_FALSE(handlers.isAlternativeActive);
     EXPECT_FALSE(handlers.applyAccept);
@@ -38,10 +47,11 @@ TEST_F(FeatureIntroActionsTest, UnknownIdHasNoHandlers)
 TEST_F(FeatureIntroActionsTest, ShippedDefaultsAreNotConfigured)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
     cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
     cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerHover);
 
-    const FeatureIntroHandlers handlers = hoverHandlers(cards);
+    const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.isConfigured);
     ASSERT_TRUE(handlers.isAlternativeActive);
     EXPECT_FALSE(handlers.isConfigured());
@@ -51,10 +61,11 @@ TEST_F(FeatureIntroActionsTest, ShippedDefaultsAreNotConfigured)
 TEST_F(FeatureIntroActionsTest, OneNonDefaultTriggerCountsAsConfigured)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
     cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
     cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerHover);
 
-    const FeatureIntroHandlers handlers = hoverHandlers(cards);
+    const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.isConfigured);
     ASSERT_TRUE(handlers.isAlternativeActive);
     EXPECT_TRUE(handlers.isConfigured());
@@ -64,10 +75,11 @@ TEST_F(FeatureIntroActionsTest, OneNonDefaultTriggerCountsAsConfigured)
 TEST_F(FeatureIntroActionsTest, BothTriggersOffIsTheClassicBehavior)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
     cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerOff);
     cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerOff);
 
-    const FeatureIntroHandlers handlers = hoverHandlers(cards);
+    const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.isConfigured);
     ASSERT_TRUE(handlers.isAlternativeActive);
     EXPECT_TRUE(handlers.isConfigured());
@@ -77,10 +89,11 @@ TEST_F(FeatureIntroActionsTest, BothTriggersOffIsTheClassicBehavior)
 TEST_F(FeatureIntroActionsTest, AcceptOnShippedDefaultsWritesNothing)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
     cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
     cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerHover);
 
-    const FeatureIntroHandlers handlers = hoverHandlers(cards);
+    const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.applyAccept);
     const FeatureIntroAction undo = handlers.applyAccept();
     EXPECT_FALSE(undo);
@@ -89,10 +102,11 @@ TEST_F(FeatureIntroActionsTest, AcceptOnShippedDefaultsWritesNothing)
 TEST_F(FeatureIntroActionsTest, DeclineWritesOffAndUndoRestoresBothTriggers)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
     cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
     cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerWheel);
 
-    const FeatureIntroHandlers handlers = hoverHandlers(cards);
+    const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.applyDecline);
     const FeatureIntroAction undo = handlers.applyDecline();
 
@@ -108,10 +122,11 @@ TEST_F(FeatureIntroActionsTest, DeclineWritesOffAndUndoRestoresBothTriggers)
 TEST_F(FeatureIntroActionsTest, AcceptAfterDeclineRestoresHoverAndUndoRestoresOff)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
     cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerOff);
     cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerOff);
 
-    const FeatureIntroHandlers handlers = hoverHandlers(cards);
+    const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.applyAccept);
     const FeatureIntroAction undo = handlers.applyAccept();
 
@@ -122,5 +137,75 @@ TEST_F(FeatureIntroActionsTest, AcceptAfterDeclineRestoresHoverAndUndoRestoresOf
     undo();
     EXPECT_EQ(cards.getHoverZoomTrigger(), Trigger::HoverPanelTriggerOff);
     EXPECT_EQ(cards.getHoverPanelTrigger(), Trigger::HoverPanelTriggerOff);
+}
+
+TEST_F(FeatureIntroActionsTest, DeckBoxIsTheShippedStyleAndNotConfigured)
+{
+    CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
+
+    const FeatureIntroHandlers handlers = deckBoxHandlers(cards, visualDeckStorage);
+    ASSERT_TRUE(handlers.isConfigured);
+    ASSERT_TRUE(handlers.isAlternativeActive);
+    EXPECT_FALSE(handlers.isConfigured());
+    EXPECT_FALSE(handlers.isAlternativeActive());
+}
+
+TEST_F(FeatureIntroActionsTest, BannerCountsAsConfiguredAndAlternative)
+{
+    CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
+    visualDeckStorage.setVisualDeckStorageDeckPreviewStyle(PreviewStyle::DeckPreviewStyleBanner);
+
+    const FeatureIntroHandlers handlers = deckBoxHandlers(cards, visualDeckStorage);
+    ASSERT_TRUE(handlers.isConfigured);
+    ASSERT_TRUE(handlers.isAlternativeActive);
+    EXPECT_TRUE(handlers.isConfigured());
+    EXPECT_TRUE(handlers.isAlternativeActive());
+}
+
+TEST_F(FeatureIntroActionsTest, DeckBoxAcceptOnShippedStyleWritesNothing)
+{
+    CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
+
+    const FeatureIntroHandlers handlers = deckBoxHandlers(cards, visualDeckStorage);
+    ASSERT_TRUE(handlers.applyAccept);
+    const FeatureIntroAction undo = handlers.applyAccept();
+    EXPECT_FALSE(undo);
+    EXPECT_EQ(visualDeckStorage.getVisualDeckStorageDeckPreviewStyle(), PreviewStyle::DeckPreviewStyleBox);
+}
+
+TEST_F(FeatureIntroActionsTest, DeckBoxDeclineWritesBannerAndUndoRestoresBox)
+{
+    CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
+
+    const FeatureIntroHandlers handlers = deckBoxHandlers(cards, visualDeckStorage);
+    ASSERT_TRUE(handlers.applyDecline);
+    const FeatureIntroAction undo = handlers.applyDecline();
+
+    EXPECT_EQ(visualDeckStorage.getVisualDeckStorageDeckPreviewStyle(), PreviewStyle::DeckPreviewStyleBanner);
+
+    ASSERT_TRUE(undo);
+    undo();
+    EXPECT_EQ(visualDeckStorage.getVisualDeckStorageDeckPreviewStyle(), PreviewStyle::DeckPreviewStyleBox);
+}
+
+TEST_F(FeatureIntroActionsTest, DeckBoxAcceptAfterDeclineWritesBoxAndUndoRestoresBanner)
+{
+    CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
+    visualDeckStorage.setVisualDeckStorageDeckPreviewStyle(PreviewStyle::DeckPreviewStyleBanner);
+
+    const FeatureIntroHandlers handlers = deckBoxHandlers(cards, visualDeckStorage);
+    ASSERT_TRUE(handlers.applyAccept);
+    const FeatureIntroAction undo = handlers.applyAccept();
+
+    EXPECT_EQ(visualDeckStorage.getVisualDeckStorageDeckPreviewStyle(), PreviewStyle::DeckPreviewStyleBox);
+
+    ASSERT_TRUE(undo);
+    undo();
+    EXPECT_EQ(visualDeckStorage.getVisualDeckStorageDeckPreviewStyle(), PreviewStyle::DeckPreviewStyleBanner);
 }
 } // namespace

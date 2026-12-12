@@ -1,6 +1,8 @@
 #ifndef COCKATRICE_REPLAY_MANAGER_H
 #define COCKATRICE_REPLAY_MANAGER_H
 
+#include "replay_playback_state.h"
+
 #include <QList>
 #include <QObject>
 #include <QtGlobal>
@@ -18,6 +20,10 @@ class ReplayManager : public QObject
 {
     Q_OBJECT
 
+public:
+    using State = ReplayPlaybackState;
+
+private:
     enum PlaybackMode
     {
         NORMAL_PLAYBACK,
@@ -39,6 +45,12 @@ class ReplayManager : public QObject
     int currentProcessedTime = 0; ///< time that events are currently processed up to. Could differ from visual time due
                                   ///< to rewind buffering
     int currentEvent = 0;         ///< current event's index
+    State state = State::Paused;
+
+    void setState(State next);
+
+    /** @brief Moves Finished back to Paused when a seek leaves events to replay. */
+    void reconcileStateWithTimeline();
 
     void skipToTime(int newTime, bool doRewindBuffering, bool includeEventsAtTime = false);
     void handleBackwardsSkip(bool doRewindBuffering, bool includeEventsAtTime = false);
@@ -60,6 +72,11 @@ public:
     explicit ReplayManager(QObject *parent, GameReplay *replay);
 
     ~ReplayManager() override;
+
+    [[nodiscard]] State getState() const
+    {
+        return state;
+    }
 
     const QList<int> &getReplayTimeline() const
     {

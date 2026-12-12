@@ -69,6 +69,11 @@ TabDeckStorageVisual::TabDeckStorageVisual(TabSupervisor *_tabSupervisor, Abstra
     retranslateUi();
 }
 
+QString TabDeckStorageVisual::introSurface() const
+{
+    return QStringLiteral("deck-storage");
+}
+
 void TabDeckStorageVisual::retranslateUi()
 {
     visualDeckStorageWidget->retranslateUi();

@@ -4,6 +4,7 @@
 
 #include <QDateTime>
 #include <libcockatrice/settings/cards_display_settings.h>
+#include <libcockatrice/settings/visual_deck_storage_settings.h>
 
 namespace
 {
@@ -13,8 +14,11 @@ qint64 nowEpoch()
 }
 } // namespace
 
-FeatureIntroService::FeatureIntroService(FeatureIntroSettings &settings, CardsDisplaySettings &cards, QObject *parent)
-    : QObject(parent), featureIntroSettings(settings), cards(cards)
+FeatureIntroService::FeatureIntroService(FeatureIntroSettings &settings,
+                                         CardsDisplaySettings &cards,
+                                         VisualDeckStorageSettings &visualDeckStorage,
+                                         QObject *parent)
+    : QObject(parent), featureIntroSettings(settings), cards(cards), visualDeckStorage(visualDeckStorage)
 {
 }
 
@@ -123,13 +127,13 @@ bool FeatureIntroService::isNew(const FeatureIntroSettings &settings, const QStr
 
 bool FeatureIntroService::isConfigured(const QString &id) const
 {
-    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards);
+    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards, visualDeckStorage);
     return handlers.isConfigured && handlers.isConfigured();
 }
 
 bool FeatureIntroService::isAlternativeActive(const QString &id) const
 {
-    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards);
+    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards, visualDeckStorage);
     return handlers.isAlternativeActive && handlers.isAlternativeActive();
 }
 
@@ -140,7 +144,7 @@ FeatureIntroAction FeatureIntroService::decide(const QString &id, FeatureIntroDe
         return {};
     }
 
-    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards);
+    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards, visualDeckStorage);
     FeatureIntroAction undo;
 
     if (decision == FeatureIntroDecision::Accepted) {

@@ -1,6 +1,6 @@
-@page search_syntax_help Search Syntax Help
+@page card_search_syntax_help Card Search Syntax Help
 
-## Search Syntax Help
+## Card Search Syntax Help
 
 The search bar recognizes a set of special commands similar to some other card databases.<br>
 In this list of examples below, each entry has an explanation and can be clicked to test the query. Note that all searches are case insensitive.

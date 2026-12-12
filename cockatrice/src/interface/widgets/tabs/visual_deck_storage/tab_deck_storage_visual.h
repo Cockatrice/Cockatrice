@@ -35,6 +35,8 @@ public:
         return tr("Visual Deck Storage");
     }
 
+    [[nodiscard]] QString introSurface() const override;
+
     /**
      * @brief Enters share-selection mode, optionally preselecting the given deck files.
      */

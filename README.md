@@ -1,4 +1,4 @@
-<p align='center'><img src=https://cloud.githubusercontent.com/assets/9874850/7516775/b00b8e36-f4d1-11e4-8da4-3df294d01f86.png></p>
+<p align='center'><img src=https://raw.githubusercontent.com/Cockatrice/cockatrice.github.io/master/images/cockatrice_logo.png></p>
 
 ---
 
@@ -137,7 +137,7 @@ make
 ```
 
 You can then
- - Create a Cockatrice installation inside the `release` folder:
+ - Create a Cockatrice installation (into `release` on macOS, `rundir/<build type>` on Windows, or `/usr/local` on Linux):
     ```bash
     make install
     ```

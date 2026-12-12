@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QFlags>
 #include <QIODevice>
+#include <QIcon>
 #include <QLineEdit>
 #include <QMessageLogger>
 #include <QObject>
@@ -20,9 +21,15 @@
 /**
  * Creates the card search syntax help window
  *
+ * The window stays unparented, i.e. a top-level window, and only copies the
+ * icon, so its window behaviour does not change.
+ *
+ * @param helpFile the markdown file to display
+ * @param icon the window icon, usually the main window's icon
+ *
  * @return the QTextBrowser
  */
-static QTextBrowser *createBrowser(const QString &helpFile)
+static QTextBrowser *createBrowser(const QString &helpFile, const QIcon &icon)
 {
     QFile file(helpFile);
 
@@ -50,6 +57,7 @@ static QTextBrowser *createBrowser(const QString &helpFile)
     browser->setParent(nullptr, Qt::Window | Qt::WindowTitleHint | Qt::WindowSystemMenuHint |
                                     Qt::WindowMinMaxButtonsHint | Qt::WindowCloseButtonHint |
                                     Qt::WindowFullscreenButtonHint);
+    browser->setWindowIcon(icon);
     browser->setWindowTitle("Search Help");
     browser->setReadOnly(true);
     browser->setMinimumSize({500, 600});
@@ -71,7 +79,7 @@ static QTextBrowser *createBrowser(const QString &helpFile)
  */
 QTextBrowser *createSearchSyntaxHelpWindow(QLineEdit *lineEdit)
 {
-    auto browser = createBrowser("theme:help/search.md");
+    auto browser = createBrowser("theme:help/card_search.md", lineEdit->window()->windowIcon());
     QObject::connect(browser, &QTextBrowser::anchorClicked,
                      [lineEdit](const QUrl &link) { lineEdit->setText(link.fragment()); });
     QObject::connect(lineEdit, &QObject::destroyed, browser, &QTextBrowser::close);
@@ -86,7 +94,7 @@ QTextBrowser *createSearchSyntaxHelpWindow(QLineEdit *lineEdit)
  */
 QTextBrowser *createDeckSearchSyntaxHelpWindow(QLineEdit *lineEdit)
 {
-    auto browser = createBrowser("theme:help/deck_search.md");
+    auto browser = createBrowser("theme:help/deck_search.md", lineEdit->window()->windowIcon());
     QObject::connect(browser, &QTextBrowser::anchorClicked, [lineEdit](const QUrl &link) {
         if (link.fragment() == "cardSearchSyntaxHelp") {
             createSearchSyntaxHelpWindow(lineEdit);

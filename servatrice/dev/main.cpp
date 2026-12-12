@@ -4,7 +4,6 @@
 
 #include "main.h"
 
-#include "libcockatrice/rng/rng_abstract.h"
 #include "libcockatrice/rng/rng_sfmt.h"
 #include "libcockatrice/server/dev/servatrice_in_memory_database_interface.h"
 #include "libcockatrice/utility/cryptoutil.h"
@@ -176,10 +175,10 @@ int main(int argc, char *argv[])
     qInstallMessageHandler(logThroughServerLogger);
 
     std::cout << "servatrice-dev: rng seed=" << seed << std::endl;
-    rng = new RNG_SFMT(seed);
     smtpClient = new SmtpClient();
 
     auto *server = new DevServatrice();
+    server->setRng(new RNG_SFMT(seed));
     QObject::connect(server, &QObject::destroyed, &app, &QCoreApplication::quit, Qt::QueuedConnection);
 
     int retval = EXIT_SUCCESS;
@@ -210,7 +209,6 @@ int main(int argc, char *argv[])
     qInstallMessageHandler(nullptr);
 
     delete smtpClient;
-    delete rng;
     delete settingsCache;
     QFile::remove(configPath);
 

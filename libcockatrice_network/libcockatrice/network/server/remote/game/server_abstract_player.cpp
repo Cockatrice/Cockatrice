@@ -788,7 +788,7 @@ Server_AbstractPlayer::cmdRollDie(const Command_RollDie &cmd, ResponseContainer 
     Event_RollDie event;
     event.set_sides(validatedSides);
     for (auto i = 0; i < validatedDiceToRoll; ++i) {
-        const auto roll = rng->rand(1, validatedSides);
+        const auto roll = game->getRng().rand(1, validatedSides);
         if (i == 0) {
             // Backwards compatibility
             event.set_value(roll);
@@ -1554,7 +1554,7 @@ Response::ResponseCode Server_AbstractPlayer::cmdRevealRandomCards(const Command
     // and the hand's order and contents stay unchanged.
     QList<Server_Card *> cardsToReveal;
     for (int i = 0; i < cmd.number_of_cards(); ++i) {
-        const int selected = rng->rand(i, candidates.size() - 1);
+        const int selected = game->getRng().rand(i, candidates.size() - 1);
         candidates.swapItemsAt(i, selected);
         cardsToReveal.append(candidates.at(i));
     }
@@ -1594,7 +1594,7 @@ Server_AbstractPlayer::cmdRevealCards(const Command_RevealCards &cmd, ResponseCo
             return Response::RespContextError;
         }
 
-        cardsToReveal.append(zone->getCards().at(rng->rand(0, zone->getCards().size() - 1)));
+        cardsToReveal.append(zone->getCards().at(game->getRng().rand(0, zone->getCards().size() - 1)));
     } else {
         for (auto cardId : cmd.card_id()) {
             Server_Card *card = zone->getCard(cardId);

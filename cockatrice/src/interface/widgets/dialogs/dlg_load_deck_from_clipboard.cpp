@@ -13,10 +13,13 @@
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QMessageBox>
+#include <QMimeData>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTextStream>
+#include <QTimer>
 #include <QVBoxLayout>
+#include <QtDebug>
 #include <functional>
 #include <libcockatrice/card/import/card_name_normalizer.h>
 #include <qnamespace.h>
@@ -124,12 +127,30 @@ DlgLoadDeckFromClipboard::DlgLoadDeckFromClipboard(QWidget *parent) : AbstractDl
 {
     setWindowTitle(tr("Load deck from clipboard"));
 
-    DlgLoadDeckFromClipboard::actRefresh();
+    // Defer the initial clipboard read until the event loop is running and the dialog is shown.
+    // On Wayland the clipboard offer is only delivered to a focused surface, and reading it
+    // synchronously during construction can crash inside Qt.
+    QTimer::singleShot(0, this, &DlgLoadDeckFromClipboard::actRefresh);
 }
 
 void DlgLoadDeckFromClipboard::actRefresh()
 {
-    setText(QApplication::clipboard()->text());
+    QClipboard *clipboard = QApplication::clipboard();
+    if (clipboard == nullptr) {
+        qWarning() << "DlgLoadDeckFromClipboard: no clipboard available";
+        setText({});
+        return;
+    }
+
+    const QMimeData *mimeData = clipboard->mimeData();
+    if (mimeData == nullptr || !mimeData->hasText()) {
+        qWarning() << "DlgLoadDeckFromClipboard: clipboard has no text data"
+                   << (mimeData ? mimeData->formats() : QStringList());
+        setText({});
+        return;
+    }
+
+    setText(mimeData->text());
 }
 
 void DlgLoadDeckFromClipboard::actOK()

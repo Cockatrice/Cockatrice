@@ -30,6 +30,7 @@
         <file>resources/icons/increment.svg</file>
         <file>resources/icons/info.svg</file>
         <file>resources/icons/lock.svg</file>
+        <file>resources/icons/moon.svg</file>
         <file>resources/icons/not_ready_start.svg</file>
         <file>resources/icons/pen_to_square.svg</file>
         <file>resources/icons/pencil.svg</file>
@@ -46,6 +47,7 @@
         <file>resources/icons/share.svg</file>
         <file>resources/icons/sort_arrow_down.svg</file>
         <file>resources/icons/spectator.svg</file>
+        <file>resources/icons/sun.svg</file>
         <file>resources/icons/swap.svg</file>
         <file>resources/icons/sync.svg</file>
         <file>resources/icons/tab_changed.svg</file>
@@ -400,7 +402,7 @@
         <file>resources/tips/images/visual_deck_tags.png</file>
         <file>resources/tips/tips_of_the_day.xml</file>
 
-        <file>resources/help/search.md</file>
+        <file>resources/help/card_search.md</file>
         <file>resources/help/deck_search.md</file>
     </qresource>
 </RCC>

@@ -114,6 +114,31 @@ bool CardDatabaseDisplayModel::lessThan(const QModelIndex &left, const QModelInd
     return collator.compare(leftString, rightString) < 0;
 }
 
+namespace
+{
+struct LeadingDigits
+{
+    float value = 0.0F;
+    bool parsed = false;
+    QStringView suffix;
+};
+
+/// Scans the leading run of digits, or reports that the text does not start with one.
+LeadingDigits scanLeadingDigits(QStringView text)
+{
+    LeadingDigits digits;
+    qsizetype digitCount = 0;
+    while (digitCount < text.size() && text.at(digitCount).isDigit()) {
+        ++digitCount;
+    }
+    if (digitCount != 0) {
+        digits.value = text.left(digitCount).toFloat(&digits.parsed);
+        digits.suffix = text.right(digitCount);
+    }
+    return digits;
+}
+} // namespace
+
 int CardDatabaseDisplayModel::lessThanNumerically(QStringView left, QStringView right) const
 {
     if (left == right) {
@@ -139,28 +164,16 @@ int CardDatabaseDisplayModel::lessThanNumerically(QStringView left, QStringView 
     QStringView leftAfterNum;
     QStringView rightAfterNum;
     if (!okLeft) {
-        int leftNumIndex = 0;
-        for (; leftNumIndex < left.size(); leftNumIndex++) {
-            if (!left.at(leftNumIndex).isDigit()) {
-                break;
-            }
-        }
-        if (leftNumIndex != 0) {
-            leftNum = left.left(leftNumIndex).toFloat(&okLeft);
-            leftAfterNum = left.right(leftNumIndex);
-        }
+        const LeadingDigits digits = scanLeadingDigits(left);
+        leftNum = digits.value;
+        okLeft = digits.parsed;
+        leftAfterNum = digits.suffix;
     }
     if (!okRight) {
-        int rightNumIndex = 0;
-        for (; rightNumIndex < right.size(); rightNumIndex++) {
-            if (!right.at(rightNumIndex).isDigit()) {
-                break;
-            }
-        }
-        if (rightNumIndex != 0) {
-            rightNum = right.left(rightNumIndex).toFloat(&okRight);
-            rightAfterNum = right.right(rightNumIndex);
-        }
+        const LeadingDigits digits = scanLeadingDigits(right);
+        rightNum = digits.value;
+        okRight = digits.parsed;
+        rightAfterNum = digits.suffix;
     }
     if (okLeft && okRight) {
 

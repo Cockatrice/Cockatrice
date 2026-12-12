@@ -64,6 +64,7 @@
 #include <QStyleOption>
 #include <QSystemTrayIcon>
 #include <QTabBar>
+#include <QTimer>
 #include <libcockatrice/deck_list/loaded_deck.h>
 #include <libcockatrice/game/abstract_game.h>
 #include <libcockatrice/game/game_event_handler.h>
@@ -183,8 +184,9 @@ TabSupervisor::TabSupervisor(AbstractClient *_client, QMenu *tabsMenu, QWidget *
 #endif
 
     userListManager = new UserListManager(client, this);
-    featureIntroService = new FeatureIntroService(SettingsCache::instance().featureIntros(),
-                                                  SettingsCache::instance().cardsDisplay(), this);
+    featureIntroService =
+        new FeatureIntroService(SettingsCache::instance().featureIntros(), SettingsCache::instance().cardsDisplay(),
+                                SettingsCache::instance().visualDeckStorage(), this);
 
     // connect tab changes
     connect(this, &TabSupervisor::currentChanged, this, &TabSupervisor::updateCurrent);
@@ -1036,14 +1038,20 @@ void TabSupervisor::localGameJoined(const Event_GameJoined &event)
     connect(tab, &TabGame::gameClosing, this, &TabSupervisor::gameLeft);
     connect(tab, &TabGame::openDeckEditor, this, &TabSupervisor::openDeckInNewTab);
     myAddTab(tab);
-    gameTabs.insert(event.game_info().game_id(), tab);
+    const int gameId = event.game_info().game_id();
+    gameTabs.insert(gameId, tab);
     setCurrentWidget(tab);
 
-    for (int i = 1; i < localClients.size(); ++i) {
-        Command_JoinGame cmd;
-        cmd.set_game_id(event.game_info().game_id());
-        localClients[i]->sendCommand(localClients[i]->prepareRoomCommand(cmd, 0));
-    }
+    QTimer::singleShot(0, this, [this, gameId] {
+        if (!gameTabs.contains(gameId)) {
+            return;
+        }
+        for (int i = 1; i < localClients.size(); ++i) {
+            Command_JoinGame cmd;
+            cmd.set_game_id(gameId);
+            localClients[i]->sendCommand(localClients[i]->prepareRoomCommand(cmd, 0));
+        }
+    });
 }
 
 void TabSupervisor::gameLeft(TabGame *tab)

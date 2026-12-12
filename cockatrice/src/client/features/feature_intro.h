@@ -30,6 +30,7 @@ namespace FeatureIntroIds
 {
 /** @brief Settings keys. These must never change. */
 inline constexpr auto HoverCardPanel = "cards-hover-panel";
+inline constexpr auto DeckBoxStyle = "visual-deck-storage-deck-box";
 } // namespace FeatureIntroIds
 
 struct FeatureIntro
