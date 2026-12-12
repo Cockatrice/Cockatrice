@@ -491,6 +491,16 @@ void CardHoverWidget::createNavBar()
     navCounterBtn = createNavButton(tr("Counters"), categoryTabIcon(QStringLiteral("icons/increment")), PAGE_COUNTER);
     navTokenBtn = createNavButton(tr("Tokens"), categoryTabIcon(QStringLiteral("icons/dragon")), PAGE_TOKEN);
 
+    // Not part of the exclusive page group: this one opens the full card menu instead of a page,
+    // so the menu stays reachable when right-click is bound to the panel.
+    navMenuBtn = new QToolButton(sideBar);
+    navMenuBtn->setObjectName("cardHoverNavBtn");
+    navMenuBtn->setText(tr("Menu"));
+    navMenuBtn->setToolTip(tr("Open the card menu (Shift+right-click)"));
+    navMenuBtn->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    navMenuBtn->setMinimumWidth(NAV_BUTTON_WIDTH);
+    connect(navMenuBtn, &QToolButton::clicked, this, &CardHoverWidget::openCardMenu);
+
     connect(navGroup, &QButtonGroup::idClicked, this, [this](int id) { contentStack->setCurrentIndex(id); });
 
     auto *barLayout = new QVBoxLayout(sideBar);
@@ -503,6 +513,7 @@ void CardHoverWidget::createNavBar()
     barLayout->addWidget(navMoveBtn);
     barLayout->addWidget(navCounterBtn);
     barLayout->addWidget(navTokenBtn);
+    barLayout->addWidget(navMenuBtn);
     barLayout->addStretch(1);
     sideBar->setLayout(barLayout);
 }
@@ -521,6 +532,24 @@ QToolButton *CardHoverWidget::createNavButton(const QString &title, const QIcon 
     btn->setMinimumWidth(NAV_BUTTON_WIDTH);
     navGroup->addButton(btn, pageIndex);
     return btn;
+}
+
+void CardHoverWidget::openCardMenu()
+{
+    if (!currentCard || !currentPlayer || !navMenuBtn) {
+        return;
+    }
+
+    CardItem *card = currentCard.data();
+    GameScene *scene = currentPlayer->getGameScene();
+    // A right-click selects the card under the cursor before the menu opens; the Menu entry
+    // does the same, so the menu's selection-based actions target the hovered card.
+    if (card->getState() && !card->isSelected()) {
+        scene->clearSelection();
+        card->setSelected(true);
+    }
+
+    scene->showCardContextMenu(card, navMenuBtn->mapToGlobal(QPoint(0, navMenuBtn->height())));
 }
 
 void CardHoverWidget::showPage(int index)

@@ -142,6 +142,7 @@ private:
     QToolButton *navMoveBtn;
     QToolButton *navCounterBtn;
     QToolButton *navTokenBtn;
+    QToolButton *navMenuBtn;
     QButtonGroup *navGroup;
 
     QStackedWidget *contentStack;
@@ -167,6 +168,8 @@ private:
     void createPTOverlay();
     void createNavBar();
     QToolButton *createNavButton(const QString &title, const QIcon &icon, int pageIndex);
+    /** @brief Opens the card context menu for the hovered card, anchored at the Menu entry. */
+    void openCardMenu();
     void createContentStack();
     QWidget *makeStackPage(QVBoxLayout *&layout);
     void showPage(int index);

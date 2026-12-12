@@ -176,6 +176,14 @@ public:
     void setActiveCard(CardItem *card);
 
     /**
+     * @brief Opens @p card's context menu at @p screenPos.
+     *
+     * The card becomes the active card and the hover popup is hidden first, so the menu is
+     * not covered by it. The panel's Menu entry and Shift+right-click both end up here.
+     */
+    void showCardContextMenu(CardItem *card, const QPoint &screenPos);
+
+    /**
      * @brief Adds a player to the scene and stores their graphics item.
      * @param player Player to add.
      */
@@ -307,7 +315,7 @@ private slots:
 
 public slots:
     void onCardSelectionChanged(AbstractCardItem *card, bool selected);
-    void onCardRightClicked(AbstractCardItem *card, QPoint screenPos);
+    void onCardRightClicked(AbstractCardItem *card, QPoint screenPos, Qt::KeyboardModifiers modifiers);
     void playSelected(AbstractCardItem *card);
     void playSelectedFaceDown(AbstractCardItem *card);
     void hideSelected(AbstractCardItem *card);

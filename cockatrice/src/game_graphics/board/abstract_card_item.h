@@ -65,7 +65,7 @@ signals:
     void deleteCardInfoPopup(QString cardName);
     void sigPixmapUpdated();
     void cardShiftClicked(QString cardName);
-    void rightClicked(AbstractCardItem *card, QPoint screenPos);
+    void rightClicked(AbstractCardItem *card, QPoint screenPos, Qt::KeyboardModifiers modifiers);
     void playSelected(AbstractCardItem *card);
     void playSelectedFaceDown(AbstractCardItem *card);
     void hideSelected(AbstractCardItem *card);
