@@ -113,8 +113,6 @@ private slots:
     void revealFeatureIntroButton(const QString &id, const QString &description);
     void actUpdate();
     void actOpenPendingClientUpdate();
-    /** Switches the release channel and starts a check for it; the pending release is dropped. */
-    void actSelectUpdateChannel(int index);
     void actViewLog();
     void actOpenSettingsFolder();
 #ifdef WITH_GUI_TEST
@@ -143,6 +141,8 @@ private slots:
 
     void checkClientUpdatesFinished(bool needToUpdate, bool isCompatible, Release *release);
     void onClientUpdateNotesShown(Release *release);
+    /** @brief A finished download, so the glyph can turn positive even after its surface closed. */
+    void onClientUpdateDownloaded();
     void actCheckCommanderBracketDefinitionUpdates();
 
     void actOpenCustomFolder();
@@ -223,6 +223,10 @@ private:
     QSet<QString> revealedFeatureIntros;
     Release *pendingClientUpdate = nullptr;
     bool pendingClientUpdateCompatible = false;
+    /** Whether the pending release was downloaded and the installer handed off. */
+    bool clientUpdateDownloaded = false;
+    /** Whether the popup's card is checking a channel, so the glyph stays visible for it. */
+    bool clientUpdateChecking = false;
     QAction *aConnect, *aDisconnect, *aRegister, *aForgotPassword, *aSinglePlayer, *aWatchReplay, *aFullScreen;
     QAction *aManageSets, *aEditTokens, *aOpenCustomFolder, *aOpenCustomsetsFolder, *aAddCustomSet,
         *aReloadCardDatabase;

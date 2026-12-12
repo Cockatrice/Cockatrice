@@ -2,7 +2,7 @@
  * @file client_update_quick_settings_widget.h
  * @ingroup Widgets
  * @ingroup ClientUpdate
- * @brief The pending-update glyph's quick settings menu: release channel and the dialog entry.
+ * @brief The pending-update glyph: the update card in the shared quick settings popup.
  */
 
 #ifndef CLIENT_UPDATE_QUICK_SETTINGS_WIDGET_H
@@ -10,12 +10,10 @@
 
 #include "settings_button_widget.h"
 
-#include <QString>
 #include <qtmetamacros.h>
 
-class QComboBox;
-class QLabel;
-class QPushButton;
+class ClientUpdateWidget;
+class Release;
 
 class ClientUpdateQuickSettingsWidget : public SettingsButtonWidget
 {
@@ -24,13 +22,27 @@ class ClientUpdateQuickSettingsWidget : public SettingsButtonWidget
 public:
     explicit ClientUpdateQuickSettingsWidget(QWidget *parent = nullptr);
 
+    /**
+     * @brief Sets the release the popup presents.
+     *
+     * The window's startup check already fetched it, so opening the popup does not
+     * repeat the request.
+     */
+    void setPendingRelease(Release *release, bool compatible);
+
     void retranslateUi();
 
 signals:
-    /** The user picked another channel; the setting is already written, so the caller checks it. */
-    void channelSelected(int index);
-    /** The user asked for the release notes and the download entry. */
-    void openDialogRequested();
+    /** A check started, so the glyph stays on screen while its popup shows the wait card. */
+    void checkStarted();
+    /** Outcome of a live check, for the window's update glyph. */
+    void checkFinished(bool needToUpdate, bool isCompatible, Release *release);
+    /** A live check ended, so the glyph can hide again when nothing is pending. */
+    void checkEnded();
+    /** @p release's notes are on screen, so the window can clear its unread mark. */
+    void notesShown(Release *release);
+    /** The installer was handed off after a finished download. */
+    void downloadCompleted();
 
 protected:
     /** Hides the popup with the glyph: it is a separate window and would outlive it. */
@@ -38,20 +50,15 @@ protected:
 
     bool eventFilter(QObject *object, QEvent *event) override;
 
-private slots:
-    void onChannelSelected(int index);
-
 private:
-    /** Rebuilds the channel entries from the settings the dialog and the settings page also write. */
-    void syncChannelBox();
+    /** Puts the stored release on the card unless that release is already on screen. */
+    void syncCard();
+    /** The card changed height, so the popup has to size itself again. */
+    void fitPopup();
 
-    /** Writes the selected channel's explanation and pins the height the wrapped text needs. */
-    void updateChannelInfo();
-
-    QLabel *channelLabel;
-    QComboBox *channelBox;
-    QLabel *channelInfoLabel;
-    QPushButton *openDialogButton;
+    ClientUpdateWidget *card;
+    Release *pendingRelease = nullptr;
+    bool pendingCompatible = false;
 };
 
 #endif // CLIENT_UPDATE_QUICK_SETTINGS_WIDGET_H

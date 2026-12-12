@@ -475,6 +475,7 @@ void MainWindow::actUpdate()
     DlgUpdate dlg(this);
     connect(&dlg, &DlgUpdate::checkFinished, this, &MainWindow::checkClientUpdatesFinished);
     connect(&dlg, &DlgUpdate::notesShown, this, &MainWindow::onClientUpdateNotesShown);
+    connect(&dlg, &DlgUpdate::downloadCompleted, this, &MainWindow::onClientUpdateDownloaded);
     dlg.exec();
 }
 
@@ -491,6 +492,7 @@ void MainWindow::actOpenPendingClientUpdate()
     DlgUpdate dlg(this, pendingClientUpdate, pendingClientUpdateCompatible);
     connect(&dlg, &DlgUpdate::checkFinished, this, &MainWindow::checkClientUpdatesFinished);
     connect(&dlg, &DlgUpdate::notesShown, this, &MainWindow::onClientUpdateNotesShown);
+    connect(&dlg, &DlgUpdate::downloadCompleted, this, &MainWindow::onClientUpdateDownloaded);
     dlg.exec();
 }
 
@@ -564,6 +566,10 @@ public:
         setName(QStringLiteral("v9.9.9-test"));
         setPublishDate(QDate(2030, 1, 1));
         setDescriptionUrl(QStringLiteral("https://github.com/Cockatrice/Cockatrice/releases/tag/v9.9.9-test"));
+        setChangelog(QStringLiteral("<!-- app-notes:start -->\n"
+                                    "### Test release notes\n\n"
+                                    "- Canned note for the pending-update popup capture.\n"
+                                    "<!-- app-notes:end -->\n"));
     }
 };
 } // namespace
@@ -691,7 +697,9 @@ void MainWindow::createActions()
     aTips = new QAction(this);
     connect(aTips, &QAction::triggered, this, &MainWindow::actTips);
     aUpdate = new QAction(this);
-    connect(aUpdate, &QAction::triggered, this, &MainWindow::actUpdate);
+    // Opens the release the startup check already fetched instead of fetching it again; falls
+    // back to a live check when nothing is pending.
+    connect(aUpdate, &QAction::triggered, this, &MainWindow::actOpenPendingClientUpdate);
     aCheckCardUpdates = new QAction(this);
     connect(aCheckCardUpdates, &QAction::triggered, this, &MainWindow::actCheckCardUpdates);
     aCheckCardUpdatesBackground = new QAction(this);
@@ -861,10 +869,22 @@ MainWindow::MainWindow(QWidget *parent)
     clientUpdateButton = new ClientUpdateQuickSettingsWidget(tabSupervisor);
     clientUpdateButton->setObjectName("clientUpdateButton");
     clientUpdateButton->setVisible(false);
-    connect(clientUpdateButton, &ClientUpdateQuickSettingsWidget::channelSelected, this,
-            &MainWindow::actSelectUpdateChannel);
-    connect(clientUpdateButton, &ClientUpdateQuickSettingsWidget::openDialogRequested, this,
-            &MainWindow::actOpenPendingClientUpdate);
+    // A channel switch in the popup keeps the glyph on screen until its check answers, so the
+    // wait card is not closed the moment the old release stops being pending.
+    connect(clientUpdateButton, &ClientUpdateQuickSettingsWidget::checkStarted, this, [this] {
+        clientUpdateChecking = true;
+        updateClientUpdateButton();
+    });
+    connect(clientUpdateButton, &ClientUpdateQuickSettingsWidget::checkEnded, this, [this] {
+        clientUpdateChecking = false;
+        updateClientUpdateButton();
+    });
+    connect(clientUpdateButton, &ClientUpdateQuickSettingsWidget::checkFinished, this,
+            &MainWindow::checkClientUpdatesFinished);
+    connect(clientUpdateButton, &ClientUpdateQuickSettingsWidget::notesShown, this,
+            &MainWindow::onClientUpdateNotesShown);
+    connect(clientUpdateButton, &ClientUpdateQuickSettingsWidget::downloadCompleted, this,
+            &MainWindow::onClientUpdateDownloaded);
 
     // Shown only while the tab in front has an unanswered introduction, so it
     // appears and disappears with the surface it describes.
@@ -1845,6 +1865,10 @@ void MainWindow::checkClientUpdatesFinished(bool needToUpdate, bool isCompatible
 
 void MainWindow::setPendingClientUpdate(Release *release, bool isCompatible)
 {
+    // A release that replaces another one has not been downloaded yet.
+    if (pendingClientUpdate != release) {
+        clientUpdateDownloaded = false;
+    }
     pendingClientUpdate = release;
     pendingClientUpdateCompatible = isCompatible;
     updateClientUpdateButton();
@@ -1858,6 +1882,17 @@ void MainWindow::onClientUpdateNotesShown(Release *release)
 
     SettingsCache::instance().updates().setLastSeenReleaseNotes(release->getName());
     // Still pending; only the unread mark is gone.
+    updateClientUpdateButton();
+}
+
+/** @brief The popup and the dialog answer here, so the glyph can report a finished download. */
+void MainWindow::onClientUpdateDownloaded()
+{
+    if (pendingClientUpdate == nullptr) {
+        return;
+    }
+
+    clientUpdateDownloaded = true;
     updateClientUpdateButton();
 }
 
@@ -1877,7 +1912,10 @@ void MainWindow::syncPendingClientUpdateChannel()
 void MainWindow::updateClientUpdateButton()
 {
     const bool pending = pendingClientUpdate != nullptr;
-    clientUpdateButton->setVisible(pending);
+    // The popup hosts the same card as the dialog, with the release the startup check fetched.
+    clientUpdateButton->setPendingRelease(pendingClientUpdate, pendingClientUpdateCompatible);
+    // A running check needs the glyph too: the wait card lives in its popup.
+    clientUpdateButton->setVisible(pending || clientUpdateChecking);
     // The glyph is pointer-only, so mirror the state onto the Help menu action.
     aUpdate->setText(pending ? tr("Check for Client Updates (Update Available!)") : tr("Check for Client Updates"));
 
@@ -1885,28 +1923,22 @@ void MainWindow::updateClientUpdateButton()
     IconTint tint = IconTint::primary();
     if (pending) {
         const QString name = pendingClientUpdate->getName();
-        description =
-            tr("Client update '%1' is available. Open for the release notes or another update channel.").arg(name);
-        // Amber while the notes are unread; neutral once the dialog has shown them.
-        if (SettingsCache::instance().updates().getLastSeenReleaseNotes() != name) {
-            tint = IconTint(AppColor::Marked, IconEmphasis::Primary);
+        if (clientUpdateDownloaded) {
+            description = tr("Client update '%1' is downloaded and the installer is starting.").arg(name);
+            // Green for the finished transfer; the unread mark no longer matters.
+            tint = IconTint(AppColor::Positive, IconEmphasis::Primary);
+        } else {
+            description =
+                tr("Client update '%1' is available. Open for the release notes or another update channel.").arg(name);
+            // Amber while the notes are unread; neutral once the popup or the dialog has shown them.
+            if (SettingsCache::instance().updates().getLastSeenReleaseNotes() != name) {
+                tint = IconTint(AppColor::Marked, IconEmphasis::Primary);
+            }
         }
     }
 
     clientUpdateButton->setButtonDescription(description);
     clientUpdateButton->setButtonIcon(loadThemedIcon(QStringLiteral("icons/arrow_to_bottom"), tint));
-}
-
-void MainWindow::actSelectUpdateChannel(int index)
-{
-    if (index < 0) {
-        return;
-    }
-
-    // The release on offer belongs to the channel just left, so the glyph has nothing to
-    // stand for until the check for the new channel answers. The popup wrote the setting.
-    setPendingClientUpdate(nullptr, false);
-    actCheckClientUpdates();
 }
 
 void MainWindow::actCheckCommanderBracketDefinitionUpdates()

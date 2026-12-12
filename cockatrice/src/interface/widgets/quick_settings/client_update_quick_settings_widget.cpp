@@ -1,33 +1,26 @@
 #include "client_update_quick_settings_widget.h"
 
-#include "../../../client/network/update/client/release_channel.h"
 #include "../../../client/settings/cache_settings.h"
 #include "../../theme_icon.h"
+#include "../update/client_update_widget.h"
 #include "settings_popup_widget.h"
 
-#include <QComboBox>
 #include <QEvent>
-#include <QGridLayout>
 #include <QHideEvent>
-#include <QLabel>
-#include <QObject>
-#include <QPushButton>
-#include <QSignalBlocker>
+#include <QSize>
 #include <QStringLiteral>
+#include <QToolButton>
 #include <QWidget>
 #include <libcockatrice/settings/personal_settings.h>
-#include <libcockatrice/settings/updates_settings.h>
-#include <libcockatrice/utility/qt_utils.h>
 
 namespace
 {
-/// Width the per-channel explanation wraps at inside the popup.
-constexpr int CHANNEL_INFO_WIDTH = 300;
+/// The dialog's preferred width, so both surfaces present the card at the same size.
+constexpr int POPUP_MAX_WIDTH = 560;
 } // namespace
 
 ClientUpdateQuickSettingsWidget::ClientUpdateQuickSettingsWidget(QWidget *parent)
-    : SettingsButtonWidget(parent), channelLabel(new QLabel), channelBox(new QComboBox), channelInfoLabel(new QLabel),
-      openDialogButton(new QPushButton)
+    : SettingsButtonWidget(parent), card(new ClientUpdateWidget)
 {
     // Match the tab corner's flat, icon-only buttons rather than the toolbar-sized default.
     QToolButton *toolButton = getButton();
@@ -37,69 +30,71 @@ ClientUpdateQuickSettingsWidget::ClientUpdateQuickSettingsWidget(QWidget *parent
 
     setButtonIcon(loadThemedIcon(QStringLiteral("icons/arrow_to_bottom")));
     popup->setObjectName(QStringLiteral("clientUpdatePopup"));
+    // The card is as wide as the dialog's, so the popup keeps its preferred width instead of
+    // hugging the wrapped channel description.
+    card->setMinimumWidth(POPUP_MAX_WIDTH - 10);
+    popup->setMaximumWidth(POPUP_MAX_WIDTH);
+    // The card scrolls its own notes, so wrapping it in the popup's scroll area would cut the
+    // card into a viewport and add a second scrollbar.
+    popup->setContentScrollable(false);
 
-    // The popup is rebuilt from the settings on every show, so a selection cannot go stale.
+    // The popup is parentless, so the card cannot find the window that takes the installer
+    // hand-off by walking its ancestors.
+    card->setInstallerHost(window());
+    addSettingsWidget(card);
+
+    connect(card, &ClientUpdateWidget::checkStarted, this, &ClientUpdateQuickSettingsWidget::checkStarted);
+    connect(card, &ClientUpdateWidget::checkFinished, this, &ClientUpdateQuickSettingsWidget::checkFinished);
+    connect(card, &ClientUpdateWidget::checkEnded, this, &ClientUpdateQuickSettingsWidget::checkEnded);
+    connect(card, &ClientUpdateWidget::notesShown, this, &ClientUpdateQuickSettingsWidget::notesShown);
+    connect(card, &ClientUpdateWidget::downloadCompleted, this, &ClientUpdateQuickSettingsWidget::downloadCompleted);
+    connect(card, &ClientUpdateWidget::checkStarted, this, &ClientUpdateQuickSettingsWidget::fitPopup);
+    connect(card, &ClientUpdateWidget::releaseShown, this, &ClientUpdateQuickSettingsWidget::fitPopup);
+    connect(card, &ClientUpdateWidget::contentShrunk, this, &ClientUpdateQuickSettingsWidget::fitPopup);
+
+    // The popup is rebuilt from the stored release on every show, so a selection cannot go stale.
     popup->installEventFilter(this);
-
-    connect(channelBox, &QComboBox::currentIndexChanged, this, &ClientUpdateQuickSettingsWidget::onChannelSelected);
-    connect(openDialogButton, &QPushButton::clicked, this, &ClientUpdateQuickSettingsWidget::openDialogRequested);
-
-    channelInfoLabel->setWordWrap(true);
-
-    auto *content = new QWidget;
-    content->setObjectName(QStringLiteral("clientUpdatePopupContent"));
-    auto *grid = QtUtils::makeLayout<QGridLayout>(content);
-    grid->addWidget(channelLabel, 0, 0);
-    grid->addWidget(channelBox, 0, 1);
-    grid->addWidget(channelInfoLabel, 1, 0, 1, 2);
-    grid->addWidget(openDialogButton, 2, 0, 1, 2);
-    addSettingsWidget(content);
 
     connect(&SettingsCache::instance().personal(), &PersonalSettings::langChanged, this,
             &ClientUpdateQuickSettingsWidget::retranslateUi);
-
-    retranslateUi();
 }
 
 void ClientUpdateQuickSettingsWidget::retranslateUi()
 {
-    channelLabel->setText(tr("Update channel:"));
-    openDialogButton->setText(tr("Release Notes and Download…"));
-    syncChannelBox();
+    card->retranslateUi();
 }
 
-void ClientUpdateQuickSettingsWidget::syncChannelBox()
+void ClientUpdateQuickSettingsWidget::setPendingRelease(Release *release, bool compatible)
 {
-    const QList<ReleaseChannel *> channels = SettingsCache::instance().getUpdateReleaseChannels();
-    const QSignalBlocker blocker(channelBox);
-
-    channelBox->clear();
-    for (const ReleaseChannel *channel : channels) {
-        channelBox->addItem(channel->getName());
-    }
-    channelBox->setObjectName(QStringLiteral("updateChannelCombo"));
-    channelBox->setCurrentIndex(SettingsCache::instance().getUpdateReleaseChannelIndex());
-    updateChannelInfo();
-}
-
-void ClientUpdateQuickSettingsWidget::updateChannelInfo()
-{
-    channelInfoLabel->setText(SettingsCache::instance().getUpdateReleaseChannel()->getDescription());
-    // A wrapped label offers no usable height to the popup's size hint, so pin the width and
-    // the height the wrap needs; otherwise the popup clips the last line.
-    channelInfoLabel->setFixedWidth(CHANNEL_INFO_WIDTH);
-    channelInfoLabel->setFixedHeight(channelInfoLabel->heightForWidth(CHANNEL_INFO_WIDTH));
-}
-
-void ClientUpdateQuickSettingsWidget::onChannelSelected(int index)
-{
-    if (index < 0 || index == SettingsCache::instance().getUpdateReleaseChannelIndex()) {
+    if (pendingRelease == release && pendingCompatible == compatible) {
         return;
     }
 
-    SettingsCache::instance().updates().setUpdateReleaseChannelIndex(index);
-    updateChannelInfo();
-    emit channelSelected(index);
+    pendingRelease = release;
+    pendingCompatible = compatible;
+    if (popup->isVisible()) {
+        syncCard();
+    }
+}
+
+void ClientUpdateQuickSettingsWidget::syncCard()
+{
+    if (pendingRelease == nullptr) {
+        return;
+    }
+
+    // A download or a check started from the open popup keeps its progress when the popup is
+    // reopened; only another channel's release resets the card.
+    if (card->isShowingRelease(pendingRelease)) {
+        return;
+    }
+
+    card->showRelease(pendingRelease, true, pendingCompatible);
+}
+
+void ClientUpdateQuickSettingsWidget::fitPopup()
+{
+    popup->adjustSizeToFitScreen();
 }
 
 void ClientUpdateQuickSettingsWidget::hideEvent(QHideEvent *event)
@@ -111,9 +106,7 @@ void ClientUpdateQuickSettingsWidget::hideEvent(QHideEvent *event)
 bool ClientUpdateQuickSettingsWidget::eventFilter(QObject *object, QEvent *event)
 {
     if (object == popup && event->type() == QEvent::Show) {
-        // Another surface may have changed the channel since the last show; the explanation
-        // can wrap into a different height, so let the popup size itself again.
-        syncChannelBox();
+        syncCard();
         popup->adjustSizeToFitScreen();
     }
     return SettingsButtonWidget::eventFilter(object, event);

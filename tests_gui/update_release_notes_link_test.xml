@@ -12,12 +12,12 @@
     <event widget="MainWindow/menubar/helpMenu" command="activate" arguments="Test: Update Available" />
     <event widget="MainWindow" command="pause" arguments="500" />
 
-    <event widget="MainWindow/updateDialog/updateTitleLabel" command="expectProperty" arguments="text,Update Available" />
-    <event widget="MainWindow/updateDialog/updateChannelBox" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/updateDialog/updateChannelInfoLabel" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/updateDialog/updateNotesLink" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/updateDialog/updateNotesView" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/updateDialog/updateHeaderIcon" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateTitleLabel" command="expectProperty" arguments="text,Update Available" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateChannelBox" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateChannelInfoLabel" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateNotesLink" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateNotesView" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateHeaderIcon" command="expectProperty" arguments="visible,true" />
 
     <event widget="MainWindow/updateDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/update-available-link.png" />
     <event widget="MainWindow/updateDialog" command="key" arguments="16777216" />
@@ -27,10 +27,10 @@
     <event widget="MainWindow/menubar/helpMenu" command="activate" arguments="Test: Up To Date" />
     <event widget="MainWindow" command="pause" arguments="500" />
 
-    <event widget="MainWindow/updateDialog/updateTitleLabel" command="expectProperty" arguments="text,Cockatrice is up to date" />
-    <event widget="MainWindow/updateDialog/updateNotesLink" command="expectProperty" arguments="visible,false" />
-    <event widget="MainWindow/updateDialog/updateNotesView" command="expectProperty" arguments="visible,false" />
-    <event widget="MainWindow/updateDialog/updateHeaderIcon" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateTitleLabel" command="expectProperty" arguments="text,Cockatrice is up to date" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateNotesLink" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateNotesView" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateHeaderIcon" command="expectProperty" arguments="visible,true" />
 
     <event widget="MainWindow/updateDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/update-uptodate.png" />
     <event widget="MainWindow/updateDialog" command="key" arguments="16777216" />
@@ -45,18 +45,18 @@
     <event widget="MainWindow/menubar" command="activate" arguments="helpMenu" />
     <event widget="MainWindow/menubar/helpMenu" command="activate" arguments="Test: Update Checking" />
     <event widget="MainWindow" command="pause" arguments="300" />
-    <event widget="MainWindow/updateDialog/updateNotesView" command="expectProperty" arguments="visible,false" />
-    <event widget="MainWindow/updateDialog/updateNotesLink" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateNotesView" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateNotesLink" command="expectProperty" arguments="visible,false" />
     <event widget="MainWindow/updateDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/update-checking.png" />
     <event widget="MainWindow/updateDialog" command="key" arguments="16777216" />
     <event widget="MainWindow" command="pause" arguments="300" />
 
     <!--
-        The corner glyph is the quick settings entry to the update channel: clicking it
-        opens the shared quick settings popup with the channel selector and the way into
-        the dialog. "Test: Update Glyph" puts a canned release on the glyph, so this does
-        not need a live check. Clicking the glyph's inner tool button toggles the popup,
-        and a second click closes it.
+        The corner glyph is the quick settings entry to the update card: clicking it opens
+        the shared quick settings popup with the same card the dialog hosts, so the channel,
+        the notes and the download live one click from the tab corner. "Test: Update Glyph"
+        puts a canned release on the glyph, so this does not need a live check. Clicking the
+        glyph's inner tool button toggles the popup, and a second click closes it.
     -->
     <event widget="MainWindow/menubar" command="activate" arguments="helpMenu" />
     <event widget="MainWindow/menubar/helpMenu" command="activate" arguments="Test: Update Glyph" />
@@ -67,7 +67,10 @@
     <event widget="MainWindow/tabSupervisor/tabCornerWidget/clientUpdateButton/quickSettingsButton" command="activate" arguments="" />
     <event widget="MainWindow" command="pause" arguments="300" />
     <event widget="clientUpdatePopup" command="expectProperty" arguments="visible,true" />
-    <event widget="clientUpdatePopup/1QWidget0/clientUpdatePopupContent/updateChannelCombo" command="expectProperty" arguments="count,2" />
+    <event widget="clientUpdatePopup/1QWidget0/clientUpdateCard/updateTitleLabel" command="expectProperty" arguments="text,Update Available" />
+    <event widget="clientUpdatePopup/1QWidget0/clientUpdateCard/updateChannelBox" command="expectProperty" arguments="count,2" />
+    <event widget="clientUpdatePopup/1QWidget0/clientUpdateCard/updateNotesView" command="expectProperty" arguments="visible,true" />
+    <event widget="clientUpdatePopup/1QWidget0/clientUpdateCard/1QDialogButtonBox0/updateDownloadButton" command="expectProperty" arguments="visible,true" />
     <event widget="clientUpdatePopup" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/update-glyph-popup.png" />
     <event widget="MainWindow/tabSupervisor/tabCornerWidget/clientUpdateButton/quickSettingsButton" command="activate" arguments="" />
 </events>
