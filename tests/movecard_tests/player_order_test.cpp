@@ -1,10 +1,10 @@
+#include "../support/fake_server.h"
 #include "game/game_config.h"
 #include "game/server_abstract_participant.h"
 #include "game/server_game.h"
 #include "server_abstractuserinterface.h"
 #include "server_response_containers.h"
 #include "server_room.h"
-#include "server_test_helpers.h"
 
 #include <gtest/gtest.h>
 #include <libcockatrice/protocol/pb/game_event_container.pb.h>
