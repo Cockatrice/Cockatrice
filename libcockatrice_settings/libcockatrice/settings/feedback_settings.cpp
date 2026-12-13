@@ -22,13 +22,3 @@ void FeedbackSettings::setInstallId(const QString &installId)
     setValue(installId, QStringLiteral("installId"), ROOT_GROUP);
     emit installIdChanged(installId);
 }
-
-QStringList FeedbackSettings::getSendTimestamps() const
-{
-    return getValue(QStringLiteral("sendTimestamps"), ROOT_GROUP, QString(), QStringList()).toStringList();
-}
-
-void FeedbackSettings::setSendTimestamps(const QStringList &timestamps)
-{
-    setValue(timestamps, QStringLiteral("sendTimestamps"), ROOT_GROUP);
-}

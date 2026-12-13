@@ -6,9 +6,9 @@
         submitter is MockFeedbackSubmitter and nothing touches the network.
 
         Fixture: tests_gui/fixtures/feedback_test/ (a prepared install with a
-        card database and empty feedback.ini). run_test.sh copies it to a temp
-        data home, so the send's rate-limit timestamp lands there and the test
-        can be replayed without tripping the 3-per-day limit in a real install.
+        card database and an empty feedback.ini). run_test.sh copies it to a
+        temp data home, so the install ID and any local save stay out of a real
+        install.
     -->
     <event widget="MainWindow" command="resize" arguments="1280x800" />
     <event widget="MainWindow" command="process_events" arguments="3000" />

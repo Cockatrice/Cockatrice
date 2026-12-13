@@ -14,9 +14,8 @@
 /**
  * @brief Writes the report as JSON to a directory instead of sending it.
  *
- * Used when neither a feedback nor a crash DSN is configured, and by
- * `--simulate-feedback`, so the whole dialog can be exercised offline. Nothing
- * ever leaves the machine.
+ * Used when neither a feedback nor a crash DSN is configured, so the whole
+ * dialog can be exercised offline. Nothing ever leaves the machine.
  */
 class MockFeedbackSubmitter : public FeedbackSubmitter
 {

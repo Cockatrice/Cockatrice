@@ -4,7 +4,6 @@
 #include "settings_manager.h"
 
 #include <QString>
-#include <QStringList>
 #include <qtmetamacros.h>
 
 class QObject;
@@ -13,9 +12,8 @@ class QObject;
  * @brief Local state of the anonymous feedback feature (file `feedback.ini`).
  *
  * Holds the per-install identifier that lets us recognise repeated reporters
- * without an account, and the timestamps of the reports already sent, which the
- * client-side rate limiter reads. Nothing here is ever sent on its own: the
- * identifier is included only in a report the user explicitly sends.
+ * without an account. Nothing here is ever sent on its own: the identifier is
+ * included only in a report the user explicitly sends.
  */
 class FeedbackSettings : public SettingsManager
 {
@@ -29,12 +27,6 @@ public:
      */
     [[nodiscard]] QString getInstallId() const;
     void setInstallId(const QString &installId);
-
-    /**
-     * @brief ISO-8601 UTC strings of the reports already sent, oldest first.
-     */
-    [[nodiscard]] QStringList getSendTimestamps() const;
-    void setSendTimestamps(const QStringList &timestamps);
 
 signals:
     void installIdChanged(const QString &installId);

@@ -36,7 +36,6 @@
 #include "interface/pixel_map_generator.h"
 #include "interface/theme_manager.h"
 #include "interface/widgets/dialogs/dlg_crash_report.h"
-#include "interface/widgets/dialogs/dlg_feedback_report.h"
 #include "interface/window_main.h"
 #include "libcockatrice/card/database/card_database.h"
 #include "single_instance_manager.h"
@@ -276,8 +275,7 @@ int main(int argc, char *argv[])
     // Envelopes that received the redacted log at startup (AlwaysSend path); 0 means the log was
     // NOT folded into a pending crash event and a standalone log event is still needed below.
     int crashLogAttachedEnvelopes = 0;
-    // Hoisted: the feedback transport falls back to the same crash DSN, but only when it survived
-    // the validation below (a malformed one is cleared, so feedback must not read the raw value).
+    // The feedback transport reuses crashDsn, so keep it after the validation below clears a bad one.
     QString crashDsn;
     {
         crashDsn = QString::fromUtf8(qgetenv("COCKATRICE_SENTRY_DSN"));
@@ -336,10 +334,10 @@ int main(int argc, char *argv[])
                          });
     }
 
-    // Feedback transport: a separate project when configured, otherwise the crash project with
-    // feedback.transport=shared, otherwise a local JSON file (and --simulate-feedback always
-    // stays local). Chosen once here and injected into MainWindow, like the CrashReporter; the
-    // dialog never calls sentry-native (one DSN per process), it posts its own envelope.
+    // Choose the feedback transport once: a dedicated project if configured, else the crash project
+    // tagged feedback.transport=shared, else a local JSON file. It is injected into MainWindow like
+    // the CrashReporter; the dialog never calls sentry-native (one DSN per process) and posts its own
+    // envelope.
     FeedbackSubmitter::registerResultType();
     std::unique_ptr<FeedbackSubmitter> feedbackSubmitter;
     {
@@ -392,8 +390,6 @@ int main(int argc, char *argv[])
          {{"d", "debug-output"}, QCoreApplication::translate("main", "Debug to file")},
          {"simulate-crash", QCoreApplication::translate(
                                 "main", "Show the crash-report dialog (saves a mock file when no DSN is configured)")},
-         {"simulate-feedback",
-          QCoreApplication::translate("main", "Show the feedback dialog (always writes a mock report; never sends)")},
          {"no-connect", QCoreApplication::translate("main", "Do not connect to any server on startup")}
 #ifdef WITH_GUI_TEST
          ,
@@ -581,16 +577,6 @@ int main(int argc, char *argv[])
     // the exception filter). See runCrashReportFlow() for the per-mode handling.
     if (parser.isSet("simulate-crash") || uncleanExit) {
         runCrashReportFlow(crashReporter, &ui, crashLogAttachedEnvelopes);
-    }
-
-    // --simulate-feedback: manual QA of the whole dialog without a DSN. The mock submitter is
-    // local to this branch on purpose, so a build with a real DSN still never sends during QA.
-    if (parser.isSet("simulate-feedback")) {
-        QTimer::singleShot(0, &ui, [] {
-            MockFeedbackSubmitter mock;
-            DlgFeedbackReport dialog(&mock, nullptr);
-            dialog.exec();
-        });
     }
 
     // force shortcuts to be shown/hidden in right-click menus, regardless of system defaults

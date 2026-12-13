@@ -10,7 +10,6 @@
 #include "../../../client/feedback/feedback_report.h"
 #include "../../../client/feedback/feedback_submitter.h"
 
-#include <QDateTime>
 #include <QDialog>
 #include <QString>
 #include <libcockatrice/settings/feedback_settings.h>
@@ -19,7 +18,6 @@
 class QCheckBox;
 class QCloseEvent;
 class QComboBox;
-class QFormLayout;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
@@ -35,9 +33,9 @@ struct FeedbackResult;
  * @brief Help -> Send Feedback…: one anonymous report, or a saved copy.
  *
  * The form page holds the structured report (type, area, details, optional log
- * excerpt) plus the privacy line, the install id and the rate-limit message.
- * Send stays disabled while a required field is missing, while the rate limit
- * blocks, or while a submission is in flight. The result page replaces it in
+ * excerpt) plus the privacy line and the install id. Send stays disabled while
+ * a required field is missing or a submission is in flight. The result page
+ * replaces it in
  * the same dialog: the Sentry event id, or the path of a locally saved report —
  * either the mock mode fallback or the save offered after a failed send, which
  * carries its own wording.
@@ -71,10 +69,12 @@ private:
 
     QComboBox *typeCombo = nullptr;
     QComboBox *areaCombo = nullptr;
-    QFormLayout *formLayout = nullptr;
+    QWidget *areaOtherRow = nullptr;
     QLineEdit *areaOtherEdit = nullptr;
     QLabel *areaOtherLabel = nullptr;
-    int areaOtherRow = -1;
+    QLabel *typeLabel = nullptr;
+    QLabel *areaLabel = nullptr;
+    QLabel *detailsLabel = nullptr;
     QPlainTextEdit *detailsEdit = nullptr;
     QCheckBox *includeLogCheck = nullptr;
     QToolButton *previewButton = nullptr;
@@ -83,7 +83,6 @@ private:
     QLabel *installIdLabel = nullptr;
     QPushButton *resetIdButton = nullptr;
     QLabel *resetStatusLabel = nullptr;
-    QLabel *limitLabel = nullptr;
     QPushButton *sendButton = nullptr;
     QPushButton *cancelButton = nullptr;
 
@@ -94,15 +93,15 @@ private:
     QPushButton *closeButton = nullptr;
 
     bool sending = false;
-    bool limitBlocked = false;
-    QDateTime nextAllowedAt;
     FeedbackReport pendingReport;
 
     void buildUi();
     void retranslateUi();
     void refreshAreas();
     void refreshInstallId();
-    void refreshLimit();
+    void refreshForm();
+    void actAreaChanged();
+    void actDetailsChanged();
     void updatePreview();
     void updateSendButton();
     [[nodiscard]] QString selectedAreaId() const;

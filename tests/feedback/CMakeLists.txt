@@ -15,16 +15,6 @@ cockatrice_add_test(
 
 cockatrice_add_test(
   NAME
-  feedback_limit_test
-  SOURCES
-  ${CMAKE_SOURCE_DIR}/cockatrice/src/client/feedback/feedback_limit.cpp
-  feedback_limit_test.cpp
-  INCLUDE_DIRS
-  ${CMAKE_SOURCE_DIR}/cockatrice/src
-)
-
-cockatrice_add_test(
-  NAME
   feedback_report_test
   SOURCES
   ${CMAKE_SOURCE_DIR}/cockatrice/src/client/feedback/feedback_report.cpp

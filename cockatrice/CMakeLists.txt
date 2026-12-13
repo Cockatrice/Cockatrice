@@ -30,7 +30,6 @@ set(cockatrice_SOURCES
     src/client/features/feature_intro_service.h
     src/client/feedback/feedback_area.cpp
     src/client/feedback/feedback_identity.cpp
-    src/client/feedback/feedback_limit.cpp
     src/client/feedback/feedback_report.cpp
     src/client/feedback/feedback_submitter.cpp
     src/client/feedback/mock_feedback_submitter.cpp

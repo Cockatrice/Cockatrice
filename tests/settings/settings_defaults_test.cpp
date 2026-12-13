@@ -1060,20 +1060,6 @@ TEST_F(SettingsDefaultsTest, Feedback_InstallId_SignalCarriesValue)
     ASSERT_EQ(emitted, QStringLiteral("abc"));
 }
 
-TEST_F(SettingsDefaultsTest, Feedback_SendTimestamps_DefaultEmpty)
-{
-    FeedbackSettings s(settingsPath, nullptr);
-    ASSERT_TRUE(s.getSendTimestamps().isEmpty());
-}
-
-TEST_F(SettingsDefaultsTest, Feedback_SendTimestamps_RoundTrip)
-{
-    FeedbackSettings s(settingsPath, nullptr);
-    const QStringList stamps{QStringLiteral("2026-12-11T12:00:00Z"), QStringLiteral("2026-12-11T13:00:00Z")};
-    s.setSendTimestamps(stamps);
-    ASSERT_EQ(s.getSendTimestamps(), stamps);
-}
-
 TEST_F(SettingsDefaultsTest, SettingsManager_ContainsValue_OnlyAfterWrite)
 {
     CardsDisplaySettings s(settingsPath, nullptr);

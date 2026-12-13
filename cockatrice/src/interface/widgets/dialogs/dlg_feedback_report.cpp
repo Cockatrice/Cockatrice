@@ -2,7 +2,6 @@
 
 #include "../../../client/crash/crash_reporter.h"
 #include "../../../client/feedback/feedback_area.h"
-#include "../../../client/feedback/feedback_limit.h"
 #include "../../../client/feedback/mock_feedback_submitter.h"
 #include "../../../client/settings/cache_settings.h"
 #include "../../logger.h"
@@ -13,9 +12,8 @@
 #include <QCloseEvent>
 #include <QComboBox>
 #include <QCoreApplication>
-#include <QDateTime>
 #include <QEvent>
-#include <QFormLayout>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -75,7 +73,6 @@ DlgFeedbackReport::DlgFeedbackReport(FeedbackSubmitter *_submitter, QWidget *par
     // carry; an empty label would look like a missing field.
     identity.id();
     refreshInstallId();
-    refreshLimit();
     updateSendButton();
 }
 
@@ -113,7 +110,8 @@ void DlgFeedbackReport::buildUi()
     previewButton->setObjectName(QStringLiteral("feedbackPreviewButton"));
     previewButton->setCheckable(true);
     previewButton->setAutoRaise(true);
-    previewButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    previewButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    previewButton->setArrowType(Qt::RightArrow);
 
     previewArea = new QPlainTextEdit(formPage);
     previewArea->setObjectName(QStringLiteral("feedbackPreviewArea"));
@@ -140,11 +138,6 @@ void DlgFeedbackReport::buildUi()
     installIdLayout->addWidget(resetStatusLabel);
     installIdLayout->addStretch();
 
-    limitLabel = new QLabel(formPage);
-    limitLabel->setObjectName(QStringLiteral("feedbackLimitLabel"));
-    limitLabel->setWordWrap(true);
-    limitLabel->setVisible(false);
-
     sendButton = new QPushButton(formPage);
     sendButton->setObjectName(QStringLiteral("feedbackSendButton"));
     sendButton->setDefault(true);
@@ -153,25 +146,44 @@ void DlgFeedbackReport::buildUi()
     cancelButton->setAutoDefault(false);
 
     auto *buttonLayout = new QHBoxLayout;
-    buttonLayout->addWidget(limitLabel);
     buttonLayout->addStretch();
     buttonLayout->addWidget(cancelButton);
     buttonLayout->addWidget(sendButton);
 
-    formLayout = new QFormLayout;
-    formLayout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
-    formLayout->addRow(new QLabel(formPage), typeCombo);
-    formLayout->addRow(new QLabel(formPage), areaCombo);
-    areaOtherRow = formLayout->rowCount();
-    formLayout->addRow(areaOtherLabel, areaOtherEdit);
-    formLayout->addRow(new QLabel(formPage), detailsEdit);
-    formLayout->addRow(QString(), includeLogCheck);
-    formLayout->addRow(QString(), previewButton);
-    formLayout->setRowVisible(areaOtherRow, false);
+    typeLabel = new QLabel(formPage);
+    areaLabel = new QLabel(formPage);
+    detailsLabel = new QLabel(formPage);
+
+    areaOtherRow = new QWidget(formPage);
+    areaOtherRow->setObjectName(QStringLiteral("feedbackAreaOtherRow"));
+    auto *areaOtherLayout = new QHBoxLayout(areaOtherRow);
+    areaOtherLayout->setContentsMargins(0, 0, 0, 0);
+    areaOtherLayout->setSpacing(8);
+    areaOtherLayout->addWidget(areaOtherLabel);
+    areaOtherLayout->addWidget(areaOtherEdit, 1);
+    areaOtherRow->setVisible(false);
+
+    auto *formGrid = new QGridLayout;
+    formGrid->setContentsMargins(0, 0, 0, 0);
+    formGrid->setHorizontalSpacing(12);
+    formGrid->setVerticalSpacing(8);
+    formGrid->setColumnStretch(1, 1);
+    formGrid->addWidget(typeLabel, 0, 0);
+    formGrid->addWidget(typeCombo, 0, 1);
+    formGrid->addWidget(areaLabel, 1, 0);
+    formGrid->addWidget(areaCombo, 1, 1);
+    formGrid->addWidget(areaOtherRow, 2, 0, 1, 2);
+    formGrid->addWidget(detailsLabel, 3, 0, Qt::AlignTop);
+    formGrid->addWidget(detailsEdit, 3, 1);
+    formGrid->addWidget(includeLogCheck, 4, 1);
+    formGrid->addWidget(previewButton, 5, 1);
 
     auto *formLayoutOuter = new QVBoxLayout(formPage);
-    formLayoutOuter->addLayout(formLayout);
+    formLayoutOuter->setContentsMargins(0, 0, 0, 0);
+    formLayoutOuter->setSpacing(10);
+    formLayoutOuter->addLayout(formGrid);
     formLayoutOuter->addWidget(previewArea);
+    formLayoutOuter->addStretch(1);
     formLayoutOuter->addWidget(privacyLabel);
     formLayoutOuter->addLayout(installIdLayout);
     formLayoutOuter->addLayout(buttonLayout);
@@ -217,43 +229,13 @@ void DlgFeedbackReport::buildUi()
     connect(copyIdButton, &QPushButton::clicked, this, &DlgFeedbackReport::actCopyEventId);
     connect(closeButton, &QPushButton::clicked, this, &DlgFeedbackReport::accept);
 
-    connect(typeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) {
-        updatePreview();
-        updateSendButton();
-    });
-    connect(areaCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) {
-        const bool other = selectedAreaId() == QLatin1String("other");
-        if (formLayout != nullptr && areaOtherRow >= 0) {
-            formLayout->setRowVisible(areaOtherRow, other);
-        }
-        if (!other) {
-            areaOtherEdit->clear();
-        }
-        updatePreview();
-        updateSendButton();
-    });
-    connect(areaOtherEdit, &QLineEdit::textChanged, this, [this](const QString &) {
-        updatePreview();
-        updateSendButton();
-    });
-    connect(detailsEdit, &QPlainTextEdit::textChanged, this, [this] {
-        // QPlainTextEdit has no maxLength: trim pasted text to the documented cap.
-        if (detailsEdit->toPlainText().size() > DetailsMaxLength) {
-            QTextCursor cursor = detailsEdit->textCursor();
-            const int position = cursor.position();
-            detailsEdit->setPlainText(detailsEdit->toPlainText().left(DetailsMaxLength));
-            cursor.setPosition(std::min(position, DetailsMaxLength));
-            detailsEdit->setTextCursor(cursor);
-        }
-        updatePreview();
-        updateSendButton();
-    });
-    connect(includeLogCheck, &QCheckBox::toggled, this, [this](bool) {
-        updatePreview();
-        updateSendButton();
-    });
+    connect(typeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &DlgFeedbackReport::refreshForm);
+    connect(areaCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &DlgFeedbackReport::actAreaChanged);
+    connect(areaOtherEdit, &QLineEdit::textChanged, this, &DlgFeedbackReport::refreshForm);
+    connect(detailsEdit, &QPlainTextEdit::textChanged, this, &DlgFeedbackReport::actDetailsChanged);
+    connect(includeLogCheck, &QCheckBox::toggled, this, &DlgFeedbackReport::refreshForm);
 
-    resize(680, 560);
+    resize(680, 620);
     refreshAreas();
 }
 
@@ -294,28 +276,20 @@ void DlgFeedbackReport::retranslateUi()
     areaOtherEdit->setPlaceholderText(tr("Name it in a few words"));
     detailsEdit->setPlaceholderText(tr("What happened? What did you expect?"));
 
-    auto *detailsLabel = qobject_cast<QLabel *>(formLayout->labelForField(detailsEdit));
-    if (detailsLabel != nullptr) {
-        detailsLabel->setText(tr("Details"));
-    }
-    auto *typeLabel = qobject_cast<QLabel *>(formLayout->labelForField(typeCombo));
-    if (typeLabel != nullptr) {
-        typeLabel->setText(tr("Type"));
-    }
-    auto *areaLabel = qobject_cast<QLabel *>(formLayout->labelForField(areaCombo));
-    if (areaLabel != nullptr) {
-        areaLabel->setText(tr("Area"));
-    }
+    detailsLabel->setText(tr("Details"));
+    typeLabel->setText(tr("Type"));
+    areaLabel->setText(tr("Area"));
 
-    includeLogCheck->setText(tr("Include a short diagnostic log excerpt"));
-    previewButton->setText(previewButton->isChecked() ? tr("Hide what will be sent") : tr("Show what will be sent"));
-    privacyLabel->setText(tr("Anonymous: no account and no email. A random per-install ID is included so we can "
-                             "recognise repeated reports; reset it below. This is separate from crash reporting."));
+    includeLogCheck->setText(tr("Include recent log lines"));
+    previewButton->setText(tr("Preview what will be sent"));
+    privacyLabel->setText(
+        tr("Anonymous: no account or email is sent. A random ID for this install lets us spot repeated reports; "
+           "reset it below. Nothing leaves your machine until you press Send, and this is separate from crash "
+           "reporting."));
     resetIdButton->setText(tr("Reset ID"));
     sendButton->setText(tr("Send"));
     cancelButton->setText(tr("Cancel"));
     refreshInstallId();
-    refreshLimit();
 
     resultLabel->setText(tr("Thanks — report sent."));
     eventIdHintLabel->setText(tr("Quote this ID if you also post on GitHub or Discord."));
@@ -326,30 +300,6 @@ void DlgFeedbackReport::retranslateUi()
 void DlgFeedbackReport::refreshInstallId()
 {
     installIdLabel->setText(tr("Install ID %1").arg(identity.display()));
-}
-
-void DlgFeedbackReport::refreshLimit()
-{
-    const FeedbackLimitDecision decision =
-        FeedbackRateLimiter::check(settings.getSendTimestamps(), QDateTime::currentDateTimeUtc());
-    limitBlocked = decision.isBlocked();
-    nextAllowedAt = decision.nextAllowedAt;
-    if (!limitBlocked) {
-        limitLabel->setVisible(false);
-        limitLabel->clear();
-        return;
-    }
-    const QString when = QLocale().toString(nextAllowedAt.toLocalTime(), QLocale::ShortFormat);
-    if (decision.reason == FeedbackLimitDecision::Reason::DailyLimit) {
-        limitLabel->setText(tr("You've sent %1 reports in the last 24 hours. Try again after %2.")
-                                .arg(FeedbackRateLimiter::DailyLimit)
-                                .arg(when));
-    } else {
-        limitLabel->setText(tr("You've sent %1 reports in the last 7 days. Try again after %2.")
-                                .arg(FeedbackRateLimiter::WeeklyLimit)
-                                .arg(when));
-    }
-    limitLabel->setVisible(true);
 }
 
 QString DlgFeedbackReport::selectedAreaId() const
@@ -364,7 +314,7 @@ FeedbackType DlgFeedbackReport::selectedType() const
 
 bool DlgFeedbackReport::formIsValid() const
 {
-    if (sending || limitBlocked) {
+    if (sending) {
         return false;
     }
     if (detailsEdit->toPlainText().trimmed().isEmpty()) {
@@ -383,6 +333,35 @@ bool DlgFeedbackReport::formIsValid() const
 void DlgFeedbackReport::updateSendButton()
 {
     sendButton->setEnabled(formIsValid());
+}
+
+void DlgFeedbackReport::refreshForm()
+{
+    updatePreview();
+    updateSendButton();
+}
+
+void DlgFeedbackReport::actAreaChanged()
+{
+    const bool other = selectedAreaId() == QLatin1String("other");
+    areaOtherRow->setVisible(other);
+    if (!other) {
+        areaOtherEdit->clear();
+    }
+    refreshForm();
+}
+
+void DlgFeedbackReport::actDetailsChanged()
+{
+    // QPlainTextEdit has no maxLength: trim pasted text to the documented cap.
+    if (detailsEdit->toPlainText().size() > DetailsMaxLength) {
+        QTextCursor cursor = detailsEdit->textCursor();
+        const int position = cursor.position();
+        detailsEdit->setPlainText(detailsEdit->toPlainText().left(DetailsMaxLength));
+        cursor.setPosition(std::min(position, DetailsMaxLength));
+        detailsEdit->setTextCursor(cursor);
+    }
+    refreshForm();
 }
 
 FeedbackReport DlgFeedbackReport::makeReport()
@@ -423,12 +402,11 @@ void DlgFeedbackReport::updatePreview()
 
 void DlgFeedbackReport::actTogglePreview(bool checked)
 {
+    previewButton->setArrowType(checked ? Qt::DownArrow : Qt::RightArrow);
     previewArea->setVisible(checked);
-    previewButton->setText(checked ? tr("Hide what will be sent") : tr("Show what will be sent"));
     if (checked) {
         updatePreview();
     }
-    resize(width(), qMax(height(), sizeHint().height()));
 }
 
 void DlgFeedbackReport::actResetId()
@@ -436,7 +414,6 @@ void DlgFeedbackReport::actResetId()
     identity.reset();
     refreshInstallId();
     updatePreview();
-    // Deliberately keeps the send history: a reset is not a way around the limit.
     resetStatusLabel->setText(tr("Install ID reset."));
 }
 
@@ -492,11 +469,6 @@ void DlgFeedbackReport::handleResult(const FeedbackResult &result)
 
 void DlgFeedbackReport::showResultPage(const FeedbackResult &result, bool savedAfterFailure)
 {
-    // Only a report that actually left the app (or was written down) counts
-    // against the limit, so a failed transport does not cost the user a slot.
-    settings.setSendTimestamps(
-        FeedbackRateLimiter::record(settings.getSendTimestamps(), QDateTime::currentDateTimeUtc()));
-
     if (result.status == FeedbackResult::Status::SavedLocally) {
         resultLabel->setText(
             savedAfterFailure
@@ -514,7 +486,6 @@ void DlgFeedbackReport::showResultPage(const FeedbackResult &result, bool savedA
         copyIdButton->setVisible(true);
     }
     stack->setCurrentWidget(resultPage);
-    refreshLimit();
 }
 
 void DlgFeedbackReport::actCopyEventId()
