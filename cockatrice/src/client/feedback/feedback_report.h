@@ -31,28 +31,28 @@ enum class FeedbackType
 struct FeedbackReport
 {
     FeedbackType type = FeedbackType::Bug;
-    /// Stable area key from FeedbackArea::catalog() ("game", "other", ...).
+    //! \brief Stable area key from FeedbackArea::catalog() ("game", "other", ...).
     QString areaId;
-    /// Resolved at send time, so a catalog relabel does not need a settings change.
+    //! \brief Resolved at send time, so a catalog relabel does not need a settings change.
     QString areaLabel;
-    /// Only for the "other" area.
+    //! \brief Only for the "other" area.
     QString areaFreeText;
     QString details;
     bool includeLog = true;
-    /// Redacted excerpt; empty when includeLog is false.
+    //! \brief Redacted excerpt; empty when includeLog is false.
     QString logExcerpt;
-    /// Random per-install token, sent when userName is empty.
+    //! \brief Random per-install token, sent when userName is empty.
     QString installId;
-    /// Confirmed account name; when set it replaces installId in the payload.
+    //! \brief Confirmed account name; when set it replaces installId in the payload.
     QString userName;
     QString clientVersion;
     QString locale;
     QString os;
     QString arch;
 
-    /// Stable Sentry tag value for @a type ("bug", "confusion", "idea").
+    //! \brief Stable Sentry tag value for \a type ("bug", "confusion", "idea").
     static QString typeTag(FeedbackType type);
-    /// Untranslated English label used in the event message, so grouping is stable.
+    //! \brief Untranslated English label used in the event message, so grouping is stable.
     static QString typeName(FeedbackType type);
 
     /**

@@ -22,14 +22,15 @@ class FeedbackIdentity
 public:
     explicit FeedbackIdentity(FeedbackSettings &settings);
 
-    /// The install id, generating and persisting one on first use.
+    //! \brief The install id, generating and persisting one on first use.
     QString id();
 
-    /// Regenerates the id. The rate-limit history is deliberately kept, so a
-    /// reset is not a way around the limits.
+    //! \brief Regenerates the id. The rate-limit history is deliberately kept,
+    //! so a reset is not a way around the limits.
     void reset();
 
-    /// First eight characters of the id for the dialog label; empty before one exists.
+    //! \brief First eight characters of the id for the dialog label; empty
+    //! before one exists.
     [[nodiscard]] QString display() const;
 
 private:

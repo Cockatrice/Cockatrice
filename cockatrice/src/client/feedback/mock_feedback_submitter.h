@@ -21,7 +21,8 @@ class MockFeedbackSubmitter : public FeedbackSubmitter
 {
     Q_OBJECT
 public:
-    /// @param outputDir empty means the system temp dir.
+    //! \brief Writes reports under \a outputDir instead of posting them.
+    //! \param outputDir empty means the system temp dir.
     explicit MockFeedbackSubmitter(const QString &outputDir = QString(), QObject *parent = nullptr);
 
     void submit(const FeedbackReport &report) override;
@@ -32,7 +33,8 @@ public:
      */
     static QString writeReport(const FeedbackReport &report, const QString &outputDir = QString());
 
-    /// The JSON body written by writeReport(), also used by the Save-locally fallback.
+    //! \brief The JSON body written by writeReport(), also used by the
+    //! Save-locally fallback.
     static QJsonObject reportJson(const FeedbackReport &report);
 
 private:

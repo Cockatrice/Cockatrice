@@ -44,7 +44,7 @@ public:
 
     void submit(const FeedbackReport &report) override;
 
-    /// The envelope endpoint of @a dsn, or an empty QUrl when it does not parse.
+    //! \brief The envelope endpoint of \a dsn, or an empty QUrl when it does not parse.
     static QUrl envelopeUrl(const QString &dsn);
 
     /**
@@ -57,7 +57,7 @@ public:
     static QByteArray
     buildEnvelope(const SentryDsn &dsn, const QString &eventId, const QJsonObject &event, const QString &logText);
 
-    /// `X-Sentry-Auth` value for @a dsn and @a release.
+    //! \brief `X-Sentry-Auth` value for \a dsn and \a release.
     static QByteArray authHeader(const SentryDsn &dsn, const QString &release);
 
 private:

@@ -19,17 +19,17 @@ struct FeedbackResult
 {
     enum class Status
     {
-        Sent,         ///< The envelope was accepted by the feedback project.
-        SavedLocally, ///< Written to a local file instead (mock mode / save fallback).
-        Failed,       ///< Nothing left the app and nothing was written.
+        Sent,         //!< The envelope was accepted by the feedback project.
+        SavedLocally, //!< Written to a local file instead (mock mode / save fallback).
+        Failed,       //!< Nothing left the app and nothing was written.
     };
 
     Status status = Status::Failed;
-    /// Sent: the Sentry event id, so the user can quote it.
+    //! \brief Sent: the Sentry event id, so the user can quote it.
     QString eventId;
-    /// SavedLocally: the file's absolute path.
+    //! \brief SavedLocally: the file's absolute path.
     QString path;
-    /// Failed: a short, log-safe description.
+    //! \brief Failed: a short, log-safe description.
     QString error;
 };
 
@@ -50,10 +50,10 @@ public:
     }
     ~FeedbackSubmitter() override = default;
 
-    /// Hands @a report to the transport. Exactly one finished() follows.
+    //! \brief Hands \a report to the transport. Exactly one finished() follows.
     virtual void submit(const FeedbackReport &report) = 0;
 
-    /// Registers FeedbackResult for signal/slot use; idempotent.
+    //! \brief Registers FeedbackResult for signal/slot use; idempotent.
     static void registerResultType();
 
 signals:
