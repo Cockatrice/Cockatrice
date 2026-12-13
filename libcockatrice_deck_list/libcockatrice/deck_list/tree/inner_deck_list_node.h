@@ -174,7 +174,7 @@ public:
      * @param _name Name to match.
      * @return Pointer to child node, or nullptr if not found.
      */
-    AbstractDecklistNode *findChild(const QString &_name);
+    AbstractDecklistNode *findChild(const QString &_name) const;
 
     /**
      * @brief Find a child card node by name and printing
@@ -185,7 +185,7 @@ public:
      * @param _printing Optional printing info to match. Ignores all fields that are empty.
      * @return Pointer to child node if found, nullptr otherwise.
      */
-    AbstractDecklistNode *findChild(const QString &_name, const PrintingRef &_printing);
+    AbstractDecklistNode *findChild(const QString &_name, const PrintingRef &_printing) const;
 
     /**
      * @brief Compute the height of this node.

@@ -76,7 +76,7 @@ void InnerDecklistNode::clearTree()
     clear();
 }
 
-AbstractDecklistNode *InnerDecklistNode::findChild(const QString &_name)
+AbstractDecklistNode *InnerDecklistNode::findChild(const QString &_name) const
 {
     for (int i = 0; i < size(); i++) {
         if (at(i)->getName() == _name) {
@@ -86,7 +86,7 @@ AbstractDecklistNode *InnerDecklistNode::findChild(const QString &_name)
     return nullptr;
 }
 
-AbstractDecklistNode *InnerDecklistNode::findChild(const QString &_name, const PrintingRef &_printing)
+AbstractDecklistNode *InnerDecklistNode::findChild(const QString &_name, const PrintingRef &_printing) const
 {
     for (const auto &i : *this) {
         if (!i || i->getName() != _name) {
