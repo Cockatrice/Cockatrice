@@ -16,13 +16,6 @@
 
 namespace HandLayoutPolicy
 {
-/** @brief How the cards in a horizontal hand are placed. */
-enum class Mode
-{
-    Horizontal, ///< Overlapping row; the historical hand layout.
-    Fan,        ///< Cards spread along an arc, rotating about their centres.
-};
-
 /** @brief Inputs of the horizontal row, already resolved from settings. */
 struct HorizontalParams
 {
@@ -40,15 +33,14 @@ QList<QPointF> horizontalPositions(const HorizontalParams &params);
 /** @brief Inputs of the fanned hand, already resolved from settings. */
 struct FanParams
 {
-    qreal areaWidth = 0;       ///< Width of the hand zone.
-    qreal areaHeight = 0;      ///< Height of the hand zone.
-    qreal cardWidth = 0;       ///< Width of one card.
-    qreal cardHeight = 0;      ///< Height of one card.
-    int cardCount = 0;         ///< Number of cards in the hand.
-    qreal overlap = 0.25;      ///< Fraction of a card width shared with its neighbour.
-    qreal maxAngle = 30;       ///< Total arc of the fan in degrees.
-    qreal maxAnglePerCard = 8; ///< Cap on the rotation between two neighbours.
-    qreal bottomPadding = 5;   ///< Gap between the card bottoms and the zone bottom.
+    qreal areaWidth = 0;     ///< Width of the hand zone.
+    qreal areaHeight = 0;    ///< Height of the hand zone.
+    qreal cardWidth = 0;     ///< Width of one card.
+    qreal cardHeight = 0;    ///< Height of one card.
+    int cardCount = 0;       ///< Number of cards in the hand.
+    qreal overlap = 0.25;    ///< Fraction of a card width shared with its neighbour.
+    qreal maxAngle = 30;     ///< Total arc of the fan in degrees.
+    qreal bottomPadding = 5; ///< Gap between the card bottoms and the zone bottom.
 };
 
 /** @brief Position and rotation of one card in the fan. */

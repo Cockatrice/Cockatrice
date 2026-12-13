@@ -38,6 +38,16 @@ public:
     [[nodiscard]] bool getShowTotalSelectionCount() const override;
     [[nodiscard]] int getTallyType() const override;
     [[nodiscard]] bool getHorizontalHand() const override;
+    [[nodiscard]] bool getFanHand() const;
+    [[nodiscard]] int getFanHandAngle() const;
+    [[nodiscard]] int getFanHandOverlap() const;
+
+    /// Bounds of the fanned-hand total arc in degrees; shared by the getter and the settings page.
+    static constexpr int FanHandAngleMin = 0;
+    static constexpr int FanHandAngleMax = 60;
+    /// Bounds of the fanned-hand overlap in percent of a card width.
+    static constexpr int FanHandOverlapMin = 0;
+    static constexpr int FanHandOverlapMax = 75;
     [[nodiscard]] bool getInvertVerticalCoordinate() const override;
     [[nodiscard]] int getMinPlayersForMultiColumnLayout() const override;
     [[nodiscard]] int getRewindBufferingMs() const override;
@@ -77,6 +87,9 @@ public:
     void setShowTotalSelectionCount(bool _showTotalSelectionCount);
     void setTallyType(int value);
     void setHorizontalHand(bool _horizontalHand);
+    void setFanHand(bool _fanHand);
+    void setFanHandAngle(int _fanHandAngle);
+    void setFanHandOverlap(int _fanHandOverlap);
     void setInvertVerticalCoordinate(bool _invertVerticalCoordinate);
     void setMinPlayersForMultiColumnLayout(int _minPlayersForMultiColumnLayout);
     void setRewindBufferingMs(int _rewindBufferingMs);
@@ -101,6 +114,9 @@ signals:
     void useTearOffMenusChanged(bool state);
     void keepGameChatFocusChanged(bool value);
     void horizontalHandChanged();
+    void fanHandChanged();
+    void fanHandAngleChanged(int angle);
+    void fanHandOverlapChanged(int percent);
     void invertVerticalCoordinateChanged();
     void minPlayersForMultiColumnLayoutChanged();
     void handJustificationChanged();

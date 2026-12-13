@@ -10,7 +10,6 @@
 #include "board/card_item.h"
 #include "card_dimensions.h"
 #include "hand_layer.h"
-#include "hand_layout_policy.h"
 #include "phases_toolbar.h"
 #include "player/menu/player_menu.h"
 #include "player/player_graphics_item.h"
@@ -18,7 +17,6 @@
 #include "scene_layout.h"
 #include "z_values.h"
 #include "zones/card_zone.h"
-#include "zones/hand_zone.h"
 #include "zones/select_zone.h"
 #include "zones/table_zone.h"
 #include "zones/view_zone.h"
@@ -356,10 +354,6 @@ void GameScene::addPlayer(PlayerLogic *player)
 
     playerViews.insert(player->getPlayerInfo().id, view);
     addItem(view);
-    // The local hand is the one that floats: fan it in the scene-level layer.
-    if (player->getPlayerInfo().isLocal) {
-        view->getHandZoneGraphicsItem()->setLayoutMode(HandLayoutPolicy::Mode::Fan);
-    }
     handLayers.insert(view, new HandLayer(view->getHandZoneGraphicsItem()));
     addItem(handLayers.value(view));
     connect(view, &PlayerGraphicsItem::sizeChanged, this, &GameScene::rearrange);

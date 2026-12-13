@@ -5,6 +5,7 @@
 #include "../board/card_drag_item.h"
 #include "../board/card_item.h"
 #include "../card_dimensions.h"
+#include "../hand_layout_policy.h"
 
 #include <QBrush>
 #include <QList>
@@ -27,6 +28,10 @@ HandZone::HandZone(HandZoneLogic *_logic, int _zoneHeight, QGraphicsItem *parent
     : SelectZone(_logic, parent), zoneHeight(_zoneHeight)
 {
     connect(themeManager, &ThemeManager::themeChanged, this, &HandZone::updateBg);
+    auto &interface = SettingsCache::instance().userInterface();
+    connect(&interface, &InterfaceSettings::fanHandChanged, this, &HandZone::updateOrientation);
+    connect(&interface, &InterfaceSettings::fanHandAngleChanged, this, &HandZone::updateOrientation);
+    connect(&interface, &InterfaceSettings::fanHandOverlapChanged, this, &HandZone::updateOrientation);
     updateBg();
     setCacheMode(DeviceCoordinateCache);
 }
@@ -86,13 +91,19 @@ void HandZone::reorganizeCards()
     if (!cardItems().isEmpty()) {
         const int cardCount = cardItems().size();
         if (SettingsCache::instance().userInterface().getHorizontalHand()) {
-            if (layoutMode == HandLayoutPolicy::Mode::Fan) {
+            // Only the local hand floats and fans; revealed opponent hands keep the row.
+            const bool fanLocalHand = SettingsCache::instance().userInterface().getFanHand() &&
+                                      getLogic()->getPlayer()->getPlayerInfo().isLocal;
+            if (fanLocalHand) {
                 const QRectF cardRect = cardItems().at(0)->boundingRect();
-                const auto placements = HandLayoutPolicy::fanPlacements({.areaWidth = boundingRect().width(),
-                                                                         .areaHeight = boundingRect().height(),
-                                                                         .cardWidth = cardRect.width(),
-                                                                         .cardHeight = cardRect.height(),
-                                                                         .cardCount = cardCount});
+                const auto placements = HandLayoutPolicy::fanPlacements(
+                    {.areaWidth = boundingRect().width(),
+                     .areaHeight = boundingRect().height(),
+                     .cardWidth = cardRect.width(),
+                     .cardHeight = cardRect.height(),
+                     .cardCount = cardCount,
+                     .overlap = SettingsCache::instance().userInterface().getFanHandOverlap() / 100.0,
+                     .maxAngle = static_cast<qreal>(SettingsCache::instance().userInterface().getFanHandAngle())});
                 for (int i = 0; i < cardCount; i++) {
                     CardItem *c = cardItems().at(i);
                     c->setTransformOriginPoint(cardRect.width() / 2.0, cardRect.height() / 2.0);
@@ -148,14 +159,5 @@ void HandZone::setWidth(qreal _width)
 void HandZone::updateOrientation()
 {
     prepareGeometryChange();
-    reorganizeCards();
-}
-
-void HandZone::setLayoutMode(HandLayoutPolicy::Mode mode)
-{
-    if (layoutMode == mode) {
-        return;
-    }
-    layoutMode = mode;
     reorganizeCards();
 }

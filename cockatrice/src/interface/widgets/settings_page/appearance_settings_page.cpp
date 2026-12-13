@@ -381,11 +381,49 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     connect(&leftJustifiedHandCheckBox, &QCheckBox::QT_STATE_CHANGED, &settings.userInterface(),
             &InterfaceSettings::setLeftJustified);
 
+    fanHandCheckBox.setObjectName(QStringLiteral("fanHandCheckBox"));
+    fanHandCheckBox.setChecked(settings.userInterface().getFanHand());
+    connect(&fanHandCheckBox, &QCheckBox::QT_STATE_CHANGED, &settings.userInterface(), &InterfaceSettings::setFanHand);
+
+    fanHandAngleBox.setObjectName(QStringLiteral("fanHandAngleBox"));
+    fanHandAngleBox.setRange(InterfaceSettings::FanHandAngleMin, InterfaceSettings::FanHandAngleMax);
+    fanHandAngleBox.setValue(settings.userInterface().getFanHandAngle());
+    connect(&fanHandAngleBox, qOverload<int>(&QSpinBox::valueChanged), &settings.userInterface(),
+            &InterfaceSettings::setFanHandAngle);
+    fanHandAngleLabel.setBuddy(&fanHandAngleBox);
+
+    fanHandOverlapBox.setObjectName(QStringLiteral("fanHandOverlapBox"));
+    fanHandOverlapBox.setRange(InterfaceSettings::FanHandOverlapMin, InterfaceSettings::FanHandOverlapMax);
+    fanHandOverlapBox.setValue(settings.userInterface().getFanHandOverlap());
+    connect(&fanHandOverlapBox, qOverload<int>(&QSpinBox::valueChanged), &settings.userInterface(),
+            &InterfaceSettings::setFanHandOverlap);
+    fanHandOverlapLabel.setBuddy(&fanHandOverlapBox);
+
     auto *handGrid = new QGridLayout;
     handGrid->addWidget(&horizontalHandCheckBox, 0, 0, 1, 2);
     handGrid->addWidget(&leftJustifiedHandCheckBox, 1, 0, 1, 2);
+    handGrid->addWidget(&fanHandCheckBox, 2, 0, 1, 2);
+    handGrid->addWidget(&fanHandAngleLabel, 3, 0);
+    handGrid->addWidget(&fanHandAngleBox, 3, 1);
+    handGrid->addWidget(&fanHandOverlapLabel, 4, 0);
+    handGrid->addWidget(&fanHandOverlapBox, 4, 1);
+
+    // The fan only exists for a horizontal hand; the angle and overlap only for a fanned one.
+    const auto updateHandFanEnabled = [this]() {
+        const bool horizontal = horizontalHandCheckBox.isChecked();
+        fanHandCheckBox.setEnabled(horizontal);
+        const bool fanned = horizontal && fanHandCheckBox.isChecked();
+        fanHandAngleLabel.setEnabled(fanned);
+        fanHandAngleBox.setEnabled(fanned);
+        fanHandOverlapLabel.setEnabled(fanned);
+        fanHandOverlapBox.setEnabled(fanned);
+    };
+    connect(&horizontalHandCheckBox, &QCheckBox::QT_STATE_CHANGED, this, updateHandFanEnabled);
+    connect(&fanHandCheckBox, &QCheckBox::QT_STATE_CHANGED, this, updateHandFanEnabled);
+    updateHandFanEnabled();
 
     handGroupBox = new QGroupBox;
+    handGroupBox->setObjectName(QStringLiteral("handGroupBox"));
     handGroupBox->setLayout(handGrid);
 
     // table grid layout
@@ -680,6 +718,11 @@ void AppearanceSettingsPage::retranslateUi()
     handGroupBox->setTitle(tr("Hand layout"));
     horizontalHandCheckBox.setText(tr("Display hand horizontally (requires more space)"));
     leftJustifiedHandCheckBox.setText(tr("Enable left justification"));
+    fanHandCheckBox.setText(tr("Fan the cards in the horizontal hand"));
+    fanHandAngleLabel.setText(tr("Total fan angle:"));
+    fanHandAngleBox.setSuffix(tr(" °"));
+    fanHandOverlapLabel.setText(tr("Fan overlap percentage:"));
+    fanHandOverlapBox.setSuffix(tr("%"));
 
     tableGroupBox->setTitle(tr("Table grid layout"));
     invertVerticalCoordinateCheckBox.setText(tr("Invert vertical coordinate"));
