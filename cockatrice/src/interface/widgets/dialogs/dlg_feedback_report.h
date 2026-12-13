@@ -33,13 +33,12 @@ struct FeedbackResult;
  * @brief Help -> Send Feedback…: one anonymous report, or a saved copy.
  *
  * The form page holds the structured report (type, area, details, optional log
- * excerpt) plus the privacy line and the install id. A logged-in user can send
- * their confirmed username instead of the random install id. Send stays
- * disabled while a required field is missing or a submission is in flight. The
- * result page replaces it in
- * the same dialog: the Sentry event id, or the path of a locally saved report —
- * either the mock mode fallback or the save offered after a failed send, which
- * carries its own wording.
+ * excerpt), the privacy line and the install id. A logged-in user can send the
+ * confirmed username instead of the random install id. Send stays disabled
+ * until the required fields are filled and no submission is in flight. The
+ * result page takes the form's place: it shows the Sentry event id, or where
+ * the report was saved — either the local fallback without a DSN, or the copy
+ * the user chose to save after a failed send.
  *
  * The submitter is injected (created in main(), like CrashReporter). The dialog
  * never calls sentry-native; a failed send offers Save locally / Discard /
