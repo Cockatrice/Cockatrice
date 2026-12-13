@@ -28,6 +28,7 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <libcockatrice/utility/qt_utils.h>
 
 namespace
 {
@@ -138,8 +139,7 @@ void DlgFeedbackReport::buildUi()
     resetStatusLabel = new QLabel(installIdRow);
     resetStatusLabel->setObjectName(QStringLiteral("feedbackResetStatusLabel"));
 
-    auto *installIdLayout = new QHBoxLayout(installIdRow);
-    installIdLayout->setContentsMargins(0, 0, 0, 0);
+    auto *installIdLayout = QtUtils::makeLayout<QHBoxLayout>(installIdRow);
     installIdLayout->addWidget(installIdLabel);
     installIdLayout->addWidget(resetIdButton);
     installIdLayout->addWidget(resetStatusLabel);
@@ -163,15 +163,12 @@ void DlgFeedbackReport::buildUi()
 
     areaOtherRow = new QWidget(formPage);
     areaOtherRow->setObjectName(QStringLiteral("feedbackAreaOtherRow"));
-    auto *areaOtherLayout = new QHBoxLayout(areaOtherRow);
-    areaOtherLayout->setContentsMargins(0, 0, 0, 0);
-    areaOtherLayout->setSpacing(8);
+    auto *areaOtherLayout = QtUtils::makeLayout<QHBoxLayout>(areaOtherRow, 8);
     areaOtherLayout->addWidget(areaOtherLabel);
     areaOtherLayout->addWidget(areaOtherEdit, 1);
     areaOtherRow->setVisible(false);
 
-    auto *formGrid = new QGridLayout;
-    formGrid->setContentsMargins(0, 0, 0, 0);
+    auto *formGrid = QtUtils::makeLayout<QGridLayout>();
     formGrid->setHorizontalSpacing(12);
     formGrid->setVerticalSpacing(8);
     formGrid->setColumnStretch(1, 1);
@@ -185,9 +182,7 @@ void DlgFeedbackReport::buildUi()
     formGrid->addWidget(includeLogCheck, 4, 1);
     formGrid->addWidget(previewButton, 5, 1);
 
-    auto *formLayoutOuter = new QVBoxLayout(formPage);
-    formLayoutOuter->setContentsMargins(12, 12, 12, 12);
-    formLayoutOuter->setSpacing(10);
+    auto *formLayoutOuter = QtUtils::makeLayout<QVBoxLayout>(formPage, 10, 12);
     formLayoutOuter->addLayout(formGrid);
     formLayoutOuter->addWidget(previewArea);
     formLayoutOuter->addStretch(1);

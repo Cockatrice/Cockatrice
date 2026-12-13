@@ -335,7 +335,7 @@ int main(int argc, char *argv[])
     }
 
     // Choose the feedback transport once: a dedicated project if configured, else the crash project
-    // tagged feedback.transport=shared, else a local JSON file. It is injected into MainWindow like
+    // tagged `feedback.transport=shared`, else a local JSON file. It is injected into MainWindow like
     // the CrashReporter; the dialog never calls sentry-native (one DSN per process) and posts its own
     // envelope.
     FeedbackSubmitter::registerResultType();
