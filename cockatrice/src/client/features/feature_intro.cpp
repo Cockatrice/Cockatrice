@@ -54,13 +54,11 @@ FeatureIntro deckBoxStyleIntro()
     intro.introducedIn = QStringLiteral("3.2.0");
     intro.surface = QStringLiteral("deck-storage");
 
-    intro.title = QCoreApplication::translate("FeatureIntro", "Deck boxes in the Visual Deck Storage");
+    intro.title = QCoreApplication::translate("FeatureIntro", "Deck boxes in Visual Deck Storage");
     intro.body = QCoreApplication::translate(
-        "FeatureIntro",
-        "Each deck now sits in a painted box: the deck name and card count on the lid, the banner card in a "
-        "window, and the colour identity as one band under the name. The grid keeps the same size, and the "
-        "box takes keyboard focus like any card. Prefer the old look? Switch Deck preview style to Banner "
-        "under Settings, User Interface.");
+        "FeatureIntro", "Each deck entry is drawn as a deck box. The banner card is nested inside the box, "
+                        "while the deck name, card count, and colour identity strip is on the lid of the box. "
+                        "You can switch Deck preview style back to Banner in the Visual Deck Storage quick settings.");
     intro.acceptLabel = QCoreApplication::translate("FeatureIntro", "Got it");
     intro.declineLabel = QCoreApplication::translate("FeatureIntro", "Use banner");
     intro.declinedOutcome =
