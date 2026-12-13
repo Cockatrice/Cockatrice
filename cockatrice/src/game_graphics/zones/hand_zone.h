@@ -7,6 +7,7 @@
 #ifndef HANDZONE_H
 #define HANDZONE_H
 
+#include "../hand_layout_policy.h"
 #include "select_zone.h"
 
 #include <QtGlobal>
@@ -23,10 +24,14 @@ class HandZone : public SelectZone
 private:
     qreal width = 0.0;
     qreal zoneHeight;
+    HandLayoutPolicy::Mode layoutMode = HandLayoutPolicy::Mode::Horizontal;
 private slots:
     void updateBg();
 public slots:
     void updateOrientation();
+
+public:
+    void setLayoutMode(HandLayoutPolicy::Mode mode);
 
 public:
     HandZone(HandZoneLogic *_logic, int _zoneHeight, QGraphicsItem *parent = nullptr);

@@ -44,6 +44,7 @@ inline Q_LOGGING_CATEGORY(GameScenePlayerAdditionRemovalLog, "game_scene.player_
 
 class PlayerLogic;
 class PlayerGraphicsItem;
+class HandLayer;
 class ZoneViewWidget;
 class CardZone;
 class AbstractCardItem;
@@ -74,15 +75,16 @@ class GameScene : public QGraphicsScene
 private:
     static const int playerAreaSpacing = 5; ///< Space between player areas
 
-    PhasesToolbar *phasesToolbar;                       ///< Toolbar showing game phases
-    QMap<int, PlayerGraphicsItem *> playerViews;        ///< ID lookup for player graphics items
-    QList<QList<PlayerGraphicsItem *>> playersByColumn; ///< Players organized by column
-    ArrowRegistry arrowRegistry;                        ///< ID registry for arrow graphics items
-    QList<ZoneViewWidget *> zoneViews;                  ///< Active zone view widgets
-    QSize viewSize;                                     ///< Current view size
-    QPointer<CardItem> hoveredCard;                     ///< Card the cursor is resting on
-    QPointer<CardItem> hoverZoomedCard;                 ///< Card that is currently being hover zoomed
-    QPointer<CardItem> activeCard;                      ///< Card the currently open context menu targets
+    PhasesToolbar *phasesToolbar;                        ///< Toolbar showing game phases
+    QMap<int, PlayerGraphicsItem *> playerViews;         ///< ID lookup for player graphics items
+    QHash<PlayerGraphicsItem *, HandLayer *> handLayers; ///< Scene-level hand container per player
+    QList<QList<PlayerGraphicsItem *>> playersByColumn;  ///< Players organized by column
+    ArrowRegistry arrowRegistry;                         ///< ID registry for arrow graphics items
+    QList<ZoneViewWidget *> zoneViews;                   ///< Active zone view widgets
+    QSize viewSize;                                      ///< Current view size
+    QPointer<CardItem> hoveredCard;                      ///< Card the cursor is resting on
+    QPointer<CardItem> hoverZoomedCard;                  ///< Card that is currently being hover zoomed
+    QPointer<CardItem> activeCard;                       ///< Card the currently open context menu targets
     /// Card armed for double-confirm panel summon (first trigger zooms, repeat shows).
     QPointer<CardItem> confirmArmedCard;
     /// Ancestor chain of the hovered card with pre-hover Z-values. Lifted while hovering
