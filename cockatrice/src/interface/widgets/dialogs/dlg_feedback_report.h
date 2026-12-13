@@ -23,7 +23,6 @@ class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
 class QStackedLayout;
-class QToolButton;
 class QWidget;
 
 class FeedbackSubmitter;
@@ -52,7 +51,7 @@ public:
                                QWidget *parent = nullptr,
                                const QString &userName = QString());
 
-    /// The redacted log excerpt a report would carry, or an empty string.
+    //! \brief The redacted log excerpt a report would carry, or an empty string.
     static QString buildLogExcerpt();
 
 protected:
@@ -64,7 +63,7 @@ private:
     FeedbackSubmitter *submitter = nullptr;
     FeedbackSettings &settings;
     FeedbackIdentity identity;
-    /// Empty when not logged in; the dialog then has no username choice.
+    //! \brief Empty when not logged in; the dialog then has no username choice.
     QString confirmedUserName;
 
     QStackedLayout *stack = nullptr;
@@ -73,7 +72,6 @@ private:
 
     QComboBox *typeCombo = nullptr;
     QComboBox *areaCombo = nullptr;
-    QWidget *areaOtherRow = nullptr;
     QLineEdit *areaOtherEdit = nullptr;
     QLabel *areaOtherLabel = nullptr;
     QLabel *typeLabel = nullptr;
@@ -81,11 +79,10 @@ private:
     QLabel *detailsLabel = nullptr;
     QPlainTextEdit *detailsEdit = nullptr;
     QCheckBox *includeLogCheck = nullptr;
-    QToolButton *previewButton = nullptr;
+    QLabel *previewLabel = nullptr;
     QPlainTextEdit *previewArea = nullptr;
     QLabel *privacyLabel = nullptr;
     QCheckBox *includeUserNameCheck = nullptr;
-    QWidget *installIdRow = nullptr;
     QLabel *installIdLabel = nullptr;
     QPushButton *resetIdButton = nullptr;
     QLabel *resetStatusLabel = nullptr;
@@ -120,7 +117,6 @@ private:
 private slots:
     void actSend();
     void actResetId();
-    void actTogglePreview(bool checked);
     void actCopyEventId();
     void handleResult(const FeedbackResult &result);
 };

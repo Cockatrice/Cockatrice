@@ -22,11 +22,12 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSignalBlocker>
+#include <QSizePolicy>
 #include <QStackedLayout>
 #include <QSysInfo>
 #include <QTextCursor>
-#include <QToolButton>
 #include <QVBoxLayout>
+#include <QVariant>
 #include <algorithm>
 #include <libcockatrice/utility/qt_utils.h>
 
@@ -35,17 +36,6 @@ namespace
 constexpr int DetailsMaxLength = 4000;
 constexpr int AreaFreeTextMaxLength = 60;
 constexpr int LogExcerptLines = 40;
-
-FeedbackType typeFromTag(const QString &tag)
-{
-    if (tag == QLatin1String("confusion")) {
-        return FeedbackType::Confusion;
-    }
-    if (tag == QLatin1String("idea")) {
-        return FeedbackType::Idea;
-    }
-    return FeedbackType::Bug;
-}
 
 QString translatedTypeLabel(FeedbackType type)
 {
@@ -85,9 +75,9 @@ void DlgFeedbackReport::buildUi()
 
     typeCombo = new QComboBox(formPage);
     typeCombo->setObjectName(QStringLiteral("feedbackTypeCombo"));
-    typeCombo->addItem(QString(), QStringLiteral("bug"));
-    typeCombo->addItem(QString(), QStringLiteral("confusion"));
-    typeCombo->addItem(QString(), QStringLiteral("idea"));
+    typeCombo->addItem(QString(), QVariant::fromValue(FeedbackType::Bug));
+    typeCombo->addItem(QString(), QVariant::fromValue(FeedbackType::Confusion));
+    typeCombo->addItem(QString(), QVariant::fromValue(FeedbackType::Idea));
 
     areaCombo = new QComboBox(formPage);
     areaCombo->setObjectName(QStringLiteral("feedbackAreaCombo"));
@@ -108,18 +98,10 @@ void DlgFeedbackReport::buildUi()
     includeLogCheck->setObjectName(QStringLiteral("feedbackIncludeLogCheck"));
     includeLogCheck->setChecked(true);
 
-    previewButton = new QToolButton(formPage);
-    previewButton->setObjectName(QStringLiteral("feedbackPreviewButton"));
-    previewButton->setCheckable(true);
-    previewButton->setAutoRaise(true);
-    previewButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    previewButton->setArrowType(Qt::RightArrow);
-
     previewArea = new QPlainTextEdit(formPage);
     previewArea->setObjectName(QStringLiteral("feedbackPreviewArea"));
     previewArea->setReadOnly(true);
     previewArea->setTabChangesFocus(true);
-    previewArea->setVisible(false);
     previewArea->setMinimumHeight(140);
 
     privacyLabel = new QLabel(formPage);
@@ -129,21 +111,13 @@ void DlgFeedbackReport::buildUi()
     includeUserNameCheck = new QCheckBox(formPage);
     includeUserNameCheck->setObjectName(QStringLiteral("feedbackIncludeUserNameCheck"));
 
-    installIdRow = new QWidget(formPage);
-    installIdRow->setObjectName(QStringLiteral("feedbackInstallIdRow"));
-    installIdLabel = new QLabel(installIdRow);
+    installIdLabel = new QLabel(formPage);
     installIdLabel->setObjectName(QStringLiteral("feedbackInstallIdLabel"));
-    resetIdButton = new QPushButton(installIdRow);
-    resetIdButton->setObjectName(QStringLiteral("feedbackResetIdButton"));
-    resetIdButton->setAutoDefault(false);
-    resetStatusLabel = new QLabel(installIdRow);
-    resetStatusLabel->setObjectName(QStringLiteral("feedbackResetStatusLabel"));
-
-    auto *installIdLayout = QtUtils::makeLayout<QHBoxLayout>(installIdRow);
-    installIdLayout->addWidget(installIdLabel);
-    installIdLayout->addWidget(resetIdButton);
-    installIdLayout->addWidget(resetStatusLabel);
-    installIdLayout->addStretch();
+    // Keep the label's height when the username option hides it, so the privacy
+    // line above stays put as the choice toggles.
+    QSizePolicy installIdPolicy = installIdLabel->sizePolicy();
+    installIdPolicy.setRetainSizeWhenHidden(true);
+    installIdLabel->setSizePolicy(installIdPolicy);
 
     sendButton = new QPushButton(formPage);
     sendButton->setObjectName(QStringLiteral("feedbackSendButton"));
@@ -152,7 +126,18 @@ void DlgFeedbackReport::buildUi()
     cancelButton->setObjectName(QStringLiteral("feedbackCancelButton"));
     cancelButton->setAutoDefault(false);
 
+    // Reset lives in the footer, away from the report fields: it is rare, and a
+    // prominent button beside the id only invites clicking it for fun.
+    resetIdButton = new QPushButton(formPage);
+    resetIdButton->setObjectName(QStringLiteral("feedbackResetIdButton"));
+    resetIdButton->setAutoDefault(false);
+    resetIdButton->setFlat(true);
+    resetStatusLabel = new QLabel(formPage);
+    resetStatusLabel->setObjectName(QStringLiteral("feedbackResetStatusLabel"));
+
     auto *buttonLayout = new QHBoxLayout;
+    buttonLayout->addWidget(resetIdButton);
+    buttonLayout->addWidget(resetStatusLabel);
     buttonLayout->addStretch();
     buttonLayout->addWidget(cancelButton);
     buttonLayout->addWidget(sendButton);
@@ -160,13 +145,10 @@ void DlgFeedbackReport::buildUi()
     typeLabel = new QLabel(formPage);
     areaLabel = new QLabel(formPage);
     detailsLabel = new QLabel(formPage);
+    previewLabel = new QLabel(formPage);
 
-    areaOtherRow = new QWidget(formPage);
-    areaOtherRow->setObjectName(QStringLiteral("feedbackAreaOtherRow"));
-    auto *areaOtherLayout = QtUtils::makeLayout<QHBoxLayout>(areaOtherRow, 8);
-    areaOtherLayout->addWidget(areaOtherLabel);
-    areaOtherLayout->addWidget(areaOtherEdit, 1);
-    areaOtherRow->setVisible(false);
+    areaOtherLabel->setVisible(false);
+    areaOtherEdit->setVisible(false);
 
     auto *formGrid = QtUtils::makeLayout<QGridLayout>();
     formGrid->setHorizontalSpacing(12);
@@ -176,19 +158,20 @@ void DlgFeedbackReport::buildUi()
     formGrid->addWidget(typeCombo, 0, 1);
     formGrid->addWidget(areaLabel, 1, 0);
     formGrid->addWidget(areaCombo, 1, 1);
-    formGrid->addWidget(areaOtherRow, 2, 0, 1, 2);
+    formGrid->addWidget(areaOtherLabel, 2, 0);
+    formGrid->addWidget(areaOtherEdit, 2, 1);
     formGrid->addWidget(detailsLabel, 3, 0, Qt::AlignTop);
     formGrid->addWidget(detailsEdit, 3, 1);
     formGrid->addWidget(includeLogCheck, 4, 1);
-    formGrid->addWidget(previewButton, 5, 1);
+    formGrid->addWidget(previewLabel, 5, 0, Qt::AlignTop);
+    formGrid->addWidget(previewArea, 5, 1);
+    formGrid->setRowStretch(5, 1);
 
     auto *formLayoutOuter = QtUtils::makeLayout<QVBoxLayout>(formPage, 10, 12);
-    formLayoutOuter->addLayout(formGrid);
-    formLayoutOuter->addWidget(previewArea);
-    formLayoutOuter->addStretch(1);
+    formLayoutOuter->addLayout(formGrid, 1);
     formLayoutOuter->addWidget(privacyLabel);
     formLayoutOuter->addWidget(includeUserNameCheck);
-    formLayoutOuter->addWidget(installIdRow);
+    formLayoutOuter->addWidget(installIdLabel);
     formLayoutOuter->addLayout(buttonLayout);
 
     resultPage = new QWidget(this);
@@ -229,7 +212,6 @@ void DlgFeedbackReport::buildUi()
     connect(cancelButton, &QPushButton::clicked, this, &DlgFeedbackReport::reject);
     connect(resetIdButton, &QPushButton::clicked, this, &DlgFeedbackReport::actResetId);
     connect(includeUserNameCheck, &QCheckBox::toggled, this, &DlgFeedbackReport::actIdentityChanged);
-    connect(previewButton, &QToolButton::toggled, this, &DlgFeedbackReport::actTogglePreview);
     connect(copyIdButton, &QPushButton::clicked, this, &DlgFeedbackReport::actCopyEventId);
     connect(closeButton, &QPushButton::clicked, this, &DlgFeedbackReport::accept);
 
@@ -239,8 +221,9 @@ void DlgFeedbackReport::buildUi()
     connect(detailsEdit, &QPlainTextEdit::textChanged, this, &DlgFeedbackReport::actDetailsChanged);
     connect(includeLogCheck, &QCheckBox::toggled, this, &DlgFeedbackReport::refreshForm);
 
-    resize(680, 620);
+    resize(680, 740);
     refreshAreas();
+    updatePreview();
 }
 
 void DlgFeedbackReport::refreshAreas()
@@ -285,10 +268,10 @@ void DlgFeedbackReport::retranslateUi()
     areaLabel->setText(tr("Area"));
 
     includeLogCheck->setText(tr("Include recent log lines"));
-    previewButton->setText(tr("Preview what will be sent"));
     privacyLabel->setText(
         tr("Anonymous: no account or email is sent. A random ID for this install lets us spot repeated reports."));
-    resetIdButton->setText(tr("Reset ID"));
+    previewLabel->setText(tr("Preview"));
+    resetIdButton->setText(tr("Reset install ID"));
     sendButton->setText(tr("Send"));
     cancelButton->setText(tr("Cancel"));
     refreshIdentity();
@@ -305,7 +288,7 @@ void DlgFeedbackReport::refreshIdentity()
     const bool loggedIn = !confirmedUserName.isEmpty();
     includeUserNameCheck->setVisible(loggedIn);
     includeUserNameCheck->setText(tr("Send my username (%1) instead of the random ID").arg(confirmedUserName));
-    installIdRow->setVisible(!loggedIn || !includeUserNameCheck->isChecked());
+    installIdLabel->setVisible(!loggedIn || !includeUserNameCheck->isChecked());
 }
 
 QString DlgFeedbackReport::selectedAreaId() const
@@ -315,7 +298,7 @@ QString DlgFeedbackReport::selectedAreaId() const
 
 FeedbackType DlgFeedbackReport::selectedType() const
 {
-    return typeFromTag(typeCombo->currentData().toString());
+    return typeCombo->currentData().value<FeedbackType>();
 }
 
 bool DlgFeedbackReport::formIsValid() const
@@ -350,7 +333,8 @@ void DlgFeedbackReport::refreshForm()
 void DlgFeedbackReport::actAreaChanged()
 {
     const bool other = selectedAreaId() == QLatin1String("other");
-    areaOtherRow->setVisible(other);
+    areaOtherLabel->setVisible(other);
+    areaOtherEdit->setVisible(other);
     if (!other) {
         areaOtherEdit->clear();
     }
@@ -410,23 +394,19 @@ FeedbackReport DlgFeedbackReport::makeReport()
 
 void DlgFeedbackReport::updatePreview()
 {
-    if (!previewArea->isVisible()) {
-        return;
-    }
     previewArea->setPlainText(makeReport().toPreviewText());
-}
-
-void DlgFeedbackReport::actTogglePreview(bool checked)
-{
-    previewButton->setArrowType(checked ? Qt::DownArrow : Qt::RightArrow);
-    previewArea->setVisible(checked);
-    if (checked) {
-        updatePreview();
-    }
 }
 
 void DlgFeedbackReport::actResetId()
 {
+    const QMessageBox::StandardButton choice =
+        QMessageBox::question(this, tr("Reset install ID"),
+                              tr("Generate a new random ID for this install?\n\nReports already sent under the old ID "
+                                 "can no longer be linked to this install."),
+                              QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (choice != QMessageBox::Yes) {
+        return;
+    }
     identity.reset();
     refreshIdentity();
     updatePreview();

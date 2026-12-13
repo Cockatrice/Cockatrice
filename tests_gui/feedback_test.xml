@@ -28,9 +28,7 @@
     <event widget="MainWindow" command="pause" arguments="300" />
     <event widget="MainWindow/feedbackDialog/feedbackFormPage/feedbackSendButton" command="expectProperty" arguments="enabled,true" />
 
-    <!-- The preview shows the note that will be sent. -->
-    <event widget="MainWindow/feedbackDialog/feedbackFormPage/feedbackPreviewButton" command="activate" arguments="" />
-    <event widget="MainWindow" command="pause" arguments="300" />
+    <!-- The preview is always shown and mirrors the fields above. -->
     <event widget="MainWindow/feedbackDialog/feedbackFormPage/feedbackPreviewArea" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/feedbackDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/feedback-dialog.png" />
 
