@@ -179,7 +179,7 @@ void DlgFeedbackReport::buildUi()
     formGrid->addWidget(previewButton, 5, 1);
 
     auto *formLayoutOuter = new QVBoxLayout(formPage);
-    formLayoutOuter->setContentsMargins(0, 0, 0, 0);
+    formLayoutOuter->setContentsMargins(12, 12, 12, 12);
     formLayoutOuter->setSpacing(10);
     formLayoutOuter->addLayout(formGrid);
     formLayoutOuter->addWidget(previewArea);
