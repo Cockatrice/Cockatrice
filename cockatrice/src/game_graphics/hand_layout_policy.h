@@ -58,6 +58,33 @@ struct Placement
  * @p params.cardCount placements (empty for a non-positive count).
  */
 QList<Placement> fanPlacements(const FanParams &params);
+
+/** @brief Inputs of the screen-bottom floating-hand anchor. */
+struct FloatAnchorParams
+{
+    qreal contentLeft = 0;  ///< Scene x where the playable content starts (right of the phases toolbar).
+    qreal contentRight = 0; ///< Scene x where the playable content ends (scene width).
+    qreal sceneBottom = 0;  ///< Scene y of the screen bottom (scene height).
+    qreal zoneHeight = 0;   ///< Height of the hand strip.
+    QPointF zonePos;        ///< Zone position inside the layer (board-relative).
+    qreal margin = 10;      ///< Gap between the strip and the content edges.
+};
+
+/** @brief Where the layer sits and how wide the zone becomes. */
+struct FloatAnchor
+{
+    QPointF layerPos;    ///< Group position that puts the zone on the screen bottom.
+    qreal zoneWidth = 0; ///< Width the hand zone should take.
+};
+
+/**
+ * @brief Anchors the floating hand to the bottom of the content area.
+ *
+ * The strip spans the content width minus @p margin on both sides and sits flush
+ * with the scene bottom. @p zonePos is the zone's board-relative offset, so the
+ * returned layer position cancels it and leaves the strip independent of the board.
+ */
+FloatAnchor floatAnchor(const FloatAnchorParams &params);
 } // namespace HandLayoutPolicy
 
 #endif // COCKATRICE_HAND_LAYOUT_POLICY_H
