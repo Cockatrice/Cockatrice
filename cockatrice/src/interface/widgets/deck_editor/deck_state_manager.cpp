@@ -14,12 +14,15 @@
 #include "libcockatrice/utility/playmat_params.h"
 
 #include <QList>
+#include <QPersistentModelIndex>
 #include <QVariant>
+#include <algorithm>
 #include <libcockatrice/card/database/card_database_manager.h>
 #include <libcockatrice/deck_list/deck_list_history_manager.h>
 #include <libcockatrice/deck_list/loaded_deck.h>
 #include <libcockatrice/deck_list/tree/inner_deck_list_node.h>
 #include <libcockatrice/settings/cards_display_settings.h>
+#include <optional>
 #include <qnamespace.h>
 
 class QModelIndex;
@@ -346,37 +349,58 @@ bool DeckStateManager::decrementCountAtIndex(const QModelIndex &idx)
     return offsetCountAtIndex(idx, -1);
 }
 
-bool DeckStateManager::moveCardToZone(const QModelIndex &idx, const QString &targetZoneName)
+namespace
+{
+/**
+ * @brief A card row validated for a zone move, with the values needed after the
+ * model starts changing.
+ */
+struct PlannedCardMove
+{
+    // Persistent so a row reorder or a sibling's removal cannot leave a stale row.
+    QPersistentModelIndex index;
+    QString cardName;
+    QString providerId;
+    int copies = 0;
+};
+
+/**
+ * @brief Validates a card row for a zone move and snapshots its identity.
+ * @return The planned move, or nullopt when the row is not a movable card or is
+ *         already in the target zone.
+ */
+std::optional<PlannedCardMove> planCardMove(const QModelIndex &idx, const QString &targetZoneName)
 {
     if (!idx.isValid()) {
-        return false;
+        return std::nullopt;
     }
 
     // Only actual card rows can be moved. Group or zone rows report an
     // aggregate amount and must never be deleted by this operation.
     if (!idx.data(DeckRoles::IsCardRole).toBool()) {
-        return false;
+        return std::nullopt;
     }
 
-    QString cardName = idx.siblingAtColumn(DeckListModelColumns::CARD_NAME).data(Qt::EditRole).toString();
-    QString providerId = idx.siblingAtColumn(DeckListModelColumns::CARD_PROVIDER_ID).data(Qt::DisplayRole).toString();
-    int copies = idx.siblingAtColumn(DeckListModelColumns::CARD_AMOUNT).data(Qt::EditRole).toInt();
+    const QString cardName = idx.siblingAtColumn(DeckListModelColumns::CARD_NAME).data(Qt::EditRole).toString();
+    const QString providerId =
+        idx.siblingAtColumn(DeckListModelColumns::CARD_PROVIDER_ID).data(Qt::DisplayRole).toString();
+    const int copies = idx.siblingAtColumn(DeckListModelColumns::CARD_AMOUNT).data(Qt::EditRole).toInt();
 
     if (copies <= 0) {
-        return false;
+        return std::nullopt;
     }
 
     // Tokens only live in the tokens zone and cannot be moved into decks.
-    CardInfoPtr info = CardDatabaseManager::query()->getCardInfo(cardName);
+    const CardInfoPtr info = CardDatabaseManager::query()->getCardInfo(cardName);
     if (info && info->getIsToken()) {
-        return false;
+        return std::nullopt;
     }
 
     // Determine the zone the card currently lives in: the enclosing custom
     // zone, or the nearest top-level zone (board zone or legacy zone).
     QString currentZoneName;
     for (QModelIndex ancestor = idx.parent(); ancestor.isValid(); ancestor = ancestor.parent()) {
-        bool isCustomZone = ancestor.data(DeckRoles::IsCustomZoneRole).toBool();
+        const bool isCustomZone = ancestor.data(DeckRoles::IsCustomZoneRole).toBool();
         if (isCustomZone || !ancestor.parent().isValid()) {
             currentZoneName = ancestor.siblingAtColumn(DeckListModelColumns::CARD_NAME).data(Qt::EditRole).toString();
             break;
@@ -384,32 +408,94 @@ bool DeckStateManager::moveCardToZone(const QModelIndex &idx, const QString &tar
     }
 
     if (currentZoneName == targetZoneName) {
+        return std::nullopt;
+    }
+
+    return PlannedCardMove{QPersistentModelIndex(idx), cardName, providerId, copies};
+}
+} // namespace
+
+bool DeckStateManager::moveCardToZone(const QModelIndex &idx, const QString &targetZoneName)
+{
+    return moveCardsToZone({idx}, targetZoneName);
+}
+
+bool DeckStateManager::canMoveCardsToZone(const QModelIndexList &indices, const QString &targetZoneName) const
+{
+    return std::any_of(indices.cbegin(), indices.cend(), [&targetZoneName](const QModelIndex &idx) {
+        return planCardMove(idx, targetZoneName).has_value();
+    });
+}
+
+bool DeckStateManager::moveCardsToZone(const QModelIndexList &indices, const QString &targetZoneName)
+{
+    QList<PlannedCardMove> plannedMoves;
+    plannedMoves.reserve(indices.size());
+
+    for (const QModelIndex &idx : indices) {
+        if (auto planned = planCardMove(idx, targetZoneName)) {
+            plannedMoves.append(*planned);
+        }
+    }
+
+    if (plannedMoves.isEmpty()) {
         return false;
     }
 
-    QString reason = tr("Moved %1 × \"%2\" (%3) to %4")
-                         .arg(copies)
-                         .arg(cardName)
-                         .arg(providerId)
-                         .arg(InnerDecklistNode::visibleNameFromName(targetZoneName));
+    // Remove higher rows first: a removal only shifts later rows in the same
+    // parent, so the earlier planned indexes stay valid. Cards are added after
+    // every removal, so an insertion never shifts a pending source row either.
+    std::sort(plannedMoves.begin(), plannedMoves.end(), [](const PlannedCardMove &left, const PlannedCardMove &right) {
+        return left.index.row() > right.index.row();
+    });
 
-    return modifyDeck(reason, [&idx, &cardName, &providerId, &targetZoneName, copies](auto model) {
-        if (!model->removeRow(idx.row(), idx.parent())) {
+    int totalCopies = 0;
+    for (const PlannedCardMove &move : plannedMoves) {
+        totalCopies += move.copies;
+    }
+
+    QString reason;
+    if (plannedMoves.size() == 1) {
+        const PlannedCardMove &move = plannedMoves.first();
+        reason = tr("Moved %1 × \"%2\" (%3) to %4")
+                     .arg(move.copies)
+                     .arg(move.cardName)
+                     .arg(move.providerId)
+                     .arg(InnerDecklistNode::visibleNameFromName(targetZoneName));
+    } else {
+        reason =
+            tr("Moved %n card(s) to %1", "", totalCopies).arg(InnerDecklistNode::visibleNameFromName(targetZoneName));
+    }
+
+    const DeckListMemento memento = deckList->createMemento(reason);
+
+    for (const PlannedCardMove &move : plannedMoves) {
+        if (!deckListModel->removeRow(move.index.row(), move.index.parent())) {
+            // Restore the pre-move state so a failed batch never leaves a
+            // partial edit that was not recorded in history.
+            deckList->restoreMemento(memento);
+            deckListModel->rebuildTree();
+            emit deckListModel->layoutChanged();
+            emit deckReplaced();
             return false;
         }
+    }
 
-        if (ExactCard card = CardDatabaseManager::query()->getCard({cardName, providerId})) {
-            for (int i = 0; i < copies; ++i) {
-                model->addCard(card, targetZoneName);
+    for (const PlannedCardMove &move : plannedMoves) {
+        if (ExactCard card = CardDatabaseManager::query()->getCard({move.cardName, move.providerId})) {
+            for (int i = 0; i < move.copies; ++i) {
+                deckListModel->addCard(card, targetZoneName);
             }
         } else {
-            for (int i = 0; i < copies; ++i) {
-                model->addPreferredPrintingCard(cardName, targetZoneName, true);
+            for (int i = 0; i < move.copies; ++i) {
+                deckListModel->addPreferredPrintingCard(move.cardName, targetZoneName, true);
             }
         }
+    }
 
-        return true;
-    });
+    historyManager->save(memento);
+    doCardModified();
+    return true;
 }
 
 bool DeckStateManager::createCustomZone(const QString &boardZoneName, const QString &zoneName)
