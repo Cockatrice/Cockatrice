@@ -67,12 +67,21 @@ private:
     static const int spaceCount = 6;
     static const double marginSize;
     void rearrangeButtons();
+    /** @brief Gap between two phase buttons at @p _height; the toolbar width follows from it. */
+    static qreal ySpacingForHeight(qreal _height);
 
 public:
     explicit PhasesToolbar(QGraphicsItem *parent = nullptr);
     [[nodiscard]] QRectF boundingRect() const override;
     void retranslateUi();
     void setHeight(double _height);
+    /**
+     * @brief Width `setHeight` gives the toolbar at @p _height.
+     *
+     * The scene layout needs the toolbar width for a height it has not applied yet, so the
+     * width formula lives here and `setHeight` uses it instead of repeating it.
+     */
+    static qreal widthForHeight(qreal _height);
     [[nodiscard]] double getWidth() const
     {
         return width;

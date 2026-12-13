@@ -4,6 +4,7 @@
 #include "animated_item.h"
 #include "board/arrow_item.h"
 #include "board/arrow_registry.h"
+#include "scene_layout.h"
 
 #include <QGraphicsScene>
 #include <QHash>
@@ -33,6 +34,7 @@ class CardZoneLogic;
 class IAnimatedItem;
 class QGraphicsItem;
 class QGraphicsObject;
+class QPainter;
 class QPoint;
 struct ArrowData;
 template <class T> class QSharedPointer;
@@ -142,6 +144,33 @@ private:
     void hideCardHoverPopup();
     void positionCardHoverPopup();
 
+    /**
+     * @brief Rebuilds playersByColumn for @p playersPlaying and returns each column's metrics.
+     * @param playersPlaying Active players in layout order.
+     * @param columns Number of columns.
+     * @return Per-column player metrics, rows top→bottom.
+     */
+    QList<QList<SceneLayout::PlayerMetrics>> buildColumns(const QList<PlayerLogic *> &playersPlaying, int columns);
+
+    /**
+     * @brief Layout metrics of the current playersByColumn, without rebuilding it.
+     * @return Per-column player metrics, rows top→bottom.
+     */
+    QList<QList<SceneLayout::PlayerMetrics>> currentColumnMetrics() const;
+
+    /**
+     * @brief Builds the pure layout input around @p columns.
+     * @param columns Per-column player metrics for the current columns.
+     * @return Input for SceneLayout::compute.
+     */
+    SceneLayout::Input buildLayoutInput(const QList<QList<SceneLayout::PlayerMetrics>> &columns) const;
+
+    /**
+     * @brief Applies a computed layout to the toolbar, the scene rect and every player item.
+     * @param layout Result of SceneLayout::compute for the current columns.
+     */
+    void applyLayout(const SceneLayout::Output &layout);
+
 public:
     /**
      * @brief Constructs the GameScene.
@@ -233,35 +262,6 @@ public:
      * @return Number of columns (1 or 2).
      */
     static int determineColumnCount(int playerCount);
-
-    /**
-     * @brief Computes layout positions and scene size based on players and columns.
-     * @param playersPlaying List of active players.
-     * @param columns Number of columns to split into.
-     * @return Calculated scene size.
-     */
-    QSizeF computeSceneSizeAndPlayerLayout(const QList<PlayerLogic *> &playersPlaying, int columns);
-
-    /**
-     * @brief Computes the minimum width for each column based on player minimum widths.
-     * @return List of minimum widths per column.
-     */
-    QList<qreal> calculateMinWidthByColumn() const;
-
-    /**
-     * @brief Calculates new scene width considering window aspect ratio.
-     * @param newSize View size.
-     * @param minWidth Minimum width needed to fit all players.
-     * @return Scene width respecting window and content.
-     */
-    qreal calculateNewSceneWidth(const QSize &newSize, qreal minWidth) const;
-
-    /**
-     * @brief Resizes columns and distributes extra width to players.
-     * @param minWidthByColumn Minimum widths per column.
-     * @param newWidth Total scene width.
-     */
-    void resizeColumnsAndPlayers(const QList<qreal> &minWidthByColumn, qreal newWidth);
 
     /** @brief Finds the topmost card zone under the cursor. */
     static CardZone *findTopmostZone(const QList<QGraphicsItem *> &items);
@@ -363,6 +363,14 @@ public slots:
     void summonHoverPanel();
 
 protected:
+    /**
+     * @brief Paints the scene surface with the theme's table brush.
+     *
+     * The scene is now as large as the viewport, so the band above the top row and the
+     * widened row gaps are scene pixels: they must read as table, not as letterbox.
+     */
+    void drawBackground(QPainter *painter, const QRectF &rect) override;
+
     /** @brief Handles hover updates. */
     bool event(QEvent *event) override;
 

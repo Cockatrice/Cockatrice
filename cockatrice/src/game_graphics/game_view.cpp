@@ -6,8 +6,6 @@
 #include "game_scene.h"
 
 #include <QAction>
-#include <QBrush>
-#include <QColor>
 #include <QEvent>
 #include <QFont>
 #include <QGraphicsScene>
@@ -66,7 +64,10 @@ protected:
 GameView::GameView(GameScene *scene, QWidget *parent) : QGraphicsView(scene, parent), rubberBand(nullptr)
 {
     setObjectName("gameView");
-    setBackgroundBrush(QBrush(QColor(0, 0, 0)));
+    // An aspect-matched scene is a fraction off the viewport, and a scrollbar would shrink the
+    // viewport, fire resizeEvent and oscillate. Nothing scrolls the game view anyway.
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setRenderHints(QPainter::TextAntialiasing | QPainter::Antialiasing);
     setViewportUpdateMode(BoundingRectViewportUpdate);
 
@@ -149,7 +150,7 @@ void GameView::resizeEvent(QResizeEvent *event)
     QGraphicsView::resizeEvent(event);
 
     GameScene *s = static_cast<GameScene *>(scene());
-    s->processViewSizeChange(event->size());
+    s->processViewSizeChange(viewport()->size());
 
     updateSceneRect(scene()->sceneRect());
     updateTotalSelectionCount(event->size());
