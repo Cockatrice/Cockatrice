@@ -21,6 +21,7 @@
 #include <QList>
 #include <QPair>
 #include <QString>
+#include <libcockatrice/deck_list/printing_ref.h>
 #include <qnamespace.h>
 #include <utility>
 
@@ -173,21 +174,18 @@ public:
      * @param _name Name to match.
      * @return Pointer to child node, or nullptr if not found.
      */
-    AbstractDecklistNode *findChild(const QString &_name);
+    AbstractDecklistNode *findChild(const QString &_name) const;
 
     /**
-     * @brief Find a child card node by name, provider ID, and collector number.
+     * @brief Find a child card node by name and printing
      *
      * Searches immediate children only.
      *
      * @param _name Card name to match.
-     * @param _providerId Optional provider ID to match.
-     * @param _cardNumber Optional collector number to match.
+     * @param _printing Optional printing info to match. Ignores all fields that are empty.
      * @return Pointer to child node if found, nullptr otherwise.
      */
-    AbstractDecklistNode *findCardChildByNameProviderIdAndNumber(const QString &_name,
-                                                                 const QString &_providerId = "",
-                                                                 const QString &_cardNumber = "");
+    AbstractDecklistNode *findChild(const QString &_name, const PrintingRef &_printing) const;
 
     /**
      * @brief Compute the height of this node.

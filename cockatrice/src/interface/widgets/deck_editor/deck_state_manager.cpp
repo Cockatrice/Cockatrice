@@ -236,10 +236,9 @@ QModelIndex DeckStateManager::decrementCard(const ExactCard &card, const QString
 
     QString targetZone = zoneName;
 
-    QString providerId = card.getPrinting().getUuid();
-    QString collectorNumber = card.getPrinting().getProperty("num");
+    PrintingRef printingRef = DeckListModel::printingRefOf(card.getPrinting());
 
-    QModelIndex idx = deckListModel->findCard(card.getName(), targetZone, providerId, collectorNumber);
+    QModelIndex idx = deckListModel->findCard(card.getName(), targetZone, printingRef);
 
     // Tokens are usually added to the token zone, but it is possible for imported/hand-edited
     // decks to contain them in the main or sideboards. This is why we only try to remove the
@@ -247,7 +246,7 @@ QModelIndex DeckStateManager::decrementCard(const ExactCard &card, const QString
     // remove it from there.
     if (!idx.isValid() && card.getInfo().getIsToken() && targetZone != DECK_ZONE_TOKENS) {
         targetZone = DECK_ZONE_TOKENS;
-        idx = deckListModel->findCard(card.getName(), targetZone, providerId, collectorNumber);
+        idx = deckListModel->findCard(card.getName(), targetZone, printingRef);
     }
 
     if (!idx.isValid()) {
@@ -261,7 +260,7 @@ QModelIndex DeckStateManager::decrementCard(const ExactCard &card, const QString
     }
 
     // old index is no longer safe since rows could have been removed
-    QModelIndex newIdx = deckListModel->findCard(card.getName(), targetZone, providerId, collectorNumber);
+    QModelIndex newIdx = deckListModel->findCard(card.getName(), targetZone, printingRef);
     if (newIdx.isValid()) {
         emit focusIndexChanged(newIdx, true);
     }
