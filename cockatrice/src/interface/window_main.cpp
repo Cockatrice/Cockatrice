@@ -477,7 +477,13 @@ void MainWindow::actSendFeedback()
     // fallback keeps the action usable in a window built without one.
     MockFeedbackSubmitter fallback;
     FeedbackSubmitter *submitter = feedbackSubmitter != nullptr ? feedbackSubmitter : &fallback;
-    DlgFeedbackReport dialog(submitter, this);
+    // The name the server confirmed at login is the only one offered; when there
+    // is no server connection the dialog stays anonymous.
+    QString userName;
+    if (tabSupervisor != nullptr && tabSupervisor->getServerClient() != nullptr) {
+        userName = tabSupervisor->getServerClient()->getUserName();
+    }
+    DlgFeedbackReport dialog(submitter, this, userName);
     dialog.exec();
 }
 

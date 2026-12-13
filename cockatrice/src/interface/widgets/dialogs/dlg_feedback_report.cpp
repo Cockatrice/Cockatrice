@@ -60,8 +60,9 @@ QString translatedTypeLabel(FeedbackType type)
 }
 } // namespace
 
-DlgFeedbackReport::DlgFeedbackReport(FeedbackSubmitter *_submitter, QWidget *parent)
-    : QDialog(parent), submitter(_submitter), settings(SettingsCache::instance().feedback()), identity(settings)
+DlgFeedbackReport::DlgFeedbackReport(FeedbackSubmitter *_submitter, QWidget *parent, const QString &userName)
+    : QDialog(parent), submitter(_submitter), settings(SettingsCache::instance().feedback()), identity(settings),
+      confirmedUserName(userName)
 {
     setObjectName(QStringLiteral("feedbackDialog"));
     buildUi();
@@ -72,7 +73,7 @@ DlgFeedbackReport::DlgFeedbackReport(FeedbackSubmitter *_submitter, QWidget *par
     // Generating the id here means the label already shows what a report would
     // carry; an empty label would look like a missing field.
     identity.id();
-    refreshInstallId();
+    refreshIdentity();
     updateSendButton();
 }
 
@@ -124,15 +125,21 @@ void DlgFeedbackReport::buildUi()
     privacyLabel->setObjectName(QStringLiteral("feedbackPrivacyLabel"));
     privacyLabel->setWordWrap(true);
 
-    installIdLabel = new QLabel(formPage);
+    includeUserNameCheck = new QCheckBox(formPage);
+    includeUserNameCheck->setObjectName(QStringLiteral("feedbackIncludeUserNameCheck"));
+
+    installIdRow = new QWidget(formPage);
+    installIdRow->setObjectName(QStringLiteral("feedbackInstallIdRow"));
+    installIdLabel = new QLabel(installIdRow);
     installIdLabel->setObjectName(QStringLiteral("feedbackInstallIdLabel"));
-    resetIdButton = new QPushButton(formPage);
+    resetIdButton = new QPushButton(installIdRow);
     resetIdButton->setObjectName(QStringLiteral("feedbackResetIdButton"));
     resetIdButton->setAutoDefault(false);
-    resetStatusLabel = new QLabel(formPage);
+    resetStatusLabel = new QLabel(installIdRow);
     resetStatusLabel->setObjectName(QStringLiteral("feedbackResetStatusLabel"));
 
-    auto *installIdLayout = new QHBoxLayout;
+    auto *installIdLayout = new QHBoxLayout(installIdRow);
+    installIdLayout->setContentsMargins(0, 0, 0, 0);
     installIdLayout->addWidget(installIdLabel);
     installIdLayout->addWidget(resetIdButton);
     installIdLayout->addWidget(resetStatusLabel);
@@ -185,7 +192,8 @@ void DlgFeedbackReport::buildUi()
     formLayoutOuter->addWidget(previewArea);
     formLayoutOuter->addStretch(1);
     formLayoutOuter->addWidget(privacyLabel);
-    formLayoutOuter->addLayout(installIdLayout);
+    formLayoutOuter->addWidget(includeUserNameCheck);
+    formLayoutOuter->addWidget(installIdRow);
     formLayoutOuter->addLayout(buttonLayout);
 
     resultPage = new QWidget(this);
@@ -225,6 +233,7 @@ void DlgFeedbackReport::buildUi()
     connect(sendButton, &QPushButton::clicked, this, &DlgFeedbackReport::actSend);
     connect(cancelButton, &QPushButton::clicked, this, &DlgFeedbackReport::reject);
     connect(resetIdButton, &QPushButton::clicked, this, &DlgFeedbackReport::actResetId);
+    connect(includeUserNameCheck, &QCheckBox::toggled, this, &DlgFeedbackReport::actIdentityChanged);
     connect(previewButton, &QToolButton::toggled, this, &DlgFeedbackReport::actTogglePreview);
     connect(copyIdButton, &QPushButton::clicked, this, &DlgFeedbackReport::actCopyEventId);
     connect(closeButton, &QPushButton::clicked, this, &DlgFeedbackReport::accept);
@@ -283,13 +292,11 @@ void DlgFeedbackReport::retranslateUi()
     includeLogCheck->setText(tr("Include recent log lines"));
     previewButton->setText(tr("Preview what will be sent"));
     privacyLabel->setText(
-        tr("Anonymous: no account or email is sent. A random ID for this install lets us spot repeated reports; "
-           "reset it below. Nothing leaves your machine until you press Send, and this is separate from crash "
-           "reporting."));
+        tr("Anonymous: no account or email is sent. A random ID for this install lets us spot repeated reports."));
     resetIdButton->setText(tr("Reset ID"));
     sendButton->setText(tr("Send"));
     cancelButton->setText(tr("Cancel"));
-    refreshInstallId();
+    refreshIdentity();
 
     resultLabel->setText(tr("Thanks — report sent."));
     eventIdHintLabel->setText(tr("Quote this ID if you also post on GitHub or Discord."));
@@ -297,9 +304,13 @@ void DlgFeedbackReport::retranslateUi()
     closeButton->setText(tr("Close"));
 }
 
-void DlgFeedbackReport::refreshInstallId()
+void DlgFeedbackReport::refreshIdentity()
 {
     installIdLabel->setText(tr("Install ID %1").arg(identity.display()));
+    const bool loggedIn = !confirmedUserName.isEmpty();
+    includeUserNameCheck->setVisible(loggedIn);
+    includeUserNameCheck->setText(tr("Send my username (%1) instead of the random ID").arg(confirmedUserName));
+    installIdRow->setVisible(!loggedIn || !includeUserNameCheck->isChecked());
 }
 
 QString DlgFeedbackReport::selectedAreaId() const
@@ -351,6 +362,12 @@ void DlgFeedbackReport::actAreaChanged()
     refreshForm();
 }
 
+void DlgFeedbackReport::actIdentityChanged()
+{
+    refreshIdentity();
+    refreshForm();
+}
+
 void DlgFeedbackReport::actDetailsChanged()
 {
     // QPlainTextEdit has no maxLength: trim pasted text to the documented cap.
@@ -381,7 +398,11 @@ FeedbackReport DlgFeedbackReport::makeReport()
     report.details = detailsEdit->toPlainText().trimmed();
     report.includeLog = includeLogCheck->isChecked();
     report.logExcerpt = report.includeLog ? buildLogExcerpt() : QString();
-    report.installId = identity.id();
+    if (!confirmedUserName.isEmpty() && includeUserNameCheck->isChecked()) {
+        report.userName = confirmedUserName;
+    } else {
+        report.installId = identity.id();
+    }
     Logger &logger = Logger::getInstance();
     // Logger returns display strings ("Client Version: 3.2.0"); the tags want the value only.
     report.clientVersion = logger.getClientVersion();
@@ -412,7 +433,7 @@ void DlgFeedbackReport::actTogglePreview(bool checked)
 void DlgFeedbackReport::actResetId()
 {
     identity.reset();
-    refreshInstallId();
+    refreshIdentity();
     updatePreview();
     resetStatusLabel->setText(tr("Install ID reset."));
 }

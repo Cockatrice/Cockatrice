@@ -39,7 +39,11 @@ QJsonObject FeedbackReport::toSentryEventJson(const QString &eventId,
     QJsonObject tags;
     tags[QStringLiteral("feedback.type")] = typeTag(type);
     tags[QStringLiteral("feedback.area")] = areaId;
-    tags[QStringLiteral("feedback.install_id")] = installId;
+    if (userName.isEmpty()) {
+        tags[QStringLiteral("feedback.install_id")] = installId;
+    } else {
+        tags[QStringLiteral("feedback.user_name")] = userName;
+    }
     tags[QStringLiteral("feedback.transport")] = transport;
     tags[QStringLiteral("client.version")] = clientVersion;
     tags[QStringLiteral("client.locale")] = locale;
@@ -72,7 +76,8 @@ QString FeedbackReport::toPreviewText() const
     QStringList lines;
     lines.append(QCoreApplication::translate("FeedbackReport", "Client: %1 (%2, %3)").arg(clientVersion, arch, os));
     lines.append(QCoreApplication::translate("FeedbackReport", "Locale: %1").arg(locale));
-    lines.append(QCoreApplication::translate("FeedbackReport", "Install ID: %1").arg(installId));
+    lines.append(userName.isEmpty() ? QCoreApplication::translate("FeedbackReport", "Install ID: %1").arg(installId)
+                                    : QCoreApplication::translate("FeedbackReport", "Username: %1").arg(userName));
     lines.append(QCoreApplication::translate("FeedbackReport", "Type: %1").arg(typeName(type)));
     const QString area = areaId == QLatin1String("other") && !areaFreeText.isEmpty()
                              ? QStringLiteral("%1 (%2)").arg(areaLabel, areaFreeText)

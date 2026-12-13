@@ -23,7 +23,11 @@ QJsonObject MockFeedbackSubmitter::reportJson(const FeedbackReport &report)
     json[QStringLiteral("details")] = report.details;
     json[QStringLiteral("includeLog")] = report.includeLog;
     json[QStringLiteral("logExcerpt")] = report.includeLog ? report.logExcerpt : QString();
-    json[QStringLiteral("installId")] = report.installId;
+    if (report.userName.isEmpty()) {
+        json[QStringLiteral("installId")] = report.installId;
+    } else {
+        json[QStringLiteral("userName")] = report.userName;
+    }
     json[QStringLiteral("clientVersion")] = report.clientVersion;
     json[QStringLiteral("systemLocale")] = report.locale;
     json[QStringLiteral("systemOperatingSystem")] = report.os;

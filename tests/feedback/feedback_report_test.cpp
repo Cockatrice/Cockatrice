@@ -58,6 +58,22 @@ TEST(FeedbackReport, EventCarriesStructuredFields)
     EXPECT_EQ(tags.value(QStringLiteral("client.arch")).toString(), QStringLiteral("x86_64"));
 }
 
+TEST(FeedbackReport, UserNameReplacesTheInstallId)
+{
+    FeedbackReport report = sampleReport();
+    report.installId.clear();
+    report.userName = QStringLiteral("BruebachL");
+    const QJsonObject event =
+        report.toSentryEventJson(QStringLiteral("abcdef"), QStringLiteral("shared"), QString(), Stamp);
+    const QJsonObject tags = event.value(QStringLiteral("tags")).toObject();
+    EXPECT_FALSE(tags.contains(QStringLiteral("feedback.install_id")));
+    EXPECT_EQ(tags.value(QStringLiteral("feedback.user_name")).toString(), QStringLiteral("BruebachL"));
+
+    const QString preview = report.toPreviewText();
+    EXPECT_TRUE(preview.contains(QStringLiteral("Username: BruebachL")));
+    EXPECT_FALSE(preview.contains(QStringLiteral("Install ID")));
+}
+
 TEST(FeedbackReport, DetailsNeverAppearInMessage)
 {
     const FeedbackReport report = sampleReport();

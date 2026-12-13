@@ -23,8 +23,10 @@ enum class FeedbackType
 /**
  * @brief One feedback report, ready to be turned into a Sentry event.
  *
- * The payload is anonymous: no account, no email, no Sentry user context. The
- * install id is a random per-install token the user can reset in the dialog.
+ * The payload is anonymous by default: no account, no email, no Sentry user
+ * context. The install id is a random per-install token the user can reset in
+ * the dialog. A logged-in user may instead choose to send their confirmed
+ * username; it replaces the install id.
  */
 struct FeedbackReport
 {
@@ -39,7 +41,10 @@ struct FeedbackReport
     bool includeLog = true;
     /// Redacted excerpt; empty when includeLog is false.
     QString logExcerpt;
+    /// Random per-install token, sent when userName is empty.
     QString installId;
+    /// Confirmed account name; when set it replaces installId in the payload.
+    QString userName;
     QString clientVersion;
     QString locale;
     QString os;
@@ -69,8 +74,8 @@ struct FeedbackReport
 
     /**
      * @brief Everything the preview page shows, in the same wording the user
-     * would recognise from the form. The full install id is shown; only the
-     * form label truncates it.
+     * would recognise from the form. The full install id or username is shown;
+     * only the form label truncates it.
      */
     [[nodiscard]] QString toPreviewText() const;
 
