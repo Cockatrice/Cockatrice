@@ -120,6 +120,7 @@
 #include <libcockatrice/network/server/local/local_server.h>
 #include <libcockatrice/protocol/pb/game_replay.pb.h>
 #include <libcockatrice/protocol/pb/room_commands.pb.h>
+#include <libcockatrice/protocol/pb/serverinfo_user.pb.h>
 #include <libcockatrice/settings/cache_storage_settings.h>
 #include <libcockatrice/settings/debug_settings.h>
 #include <libcockatrice/settings/download_settings.h>
@@ -477,11 +478,11 @@ void MainWindow::actSendFeedback()
     // fallback keeps the action usable in a window built without one.
     MockFeedbackSubmitter fallback;
     FeedbackSubmitter *submitter = feedbackSubmitter != nullptr ? feedbackSubmitter : &fallback;
-    // The name the server confirmed at login is the only one offered; when there
-    // is no server connection the dialog stays anonymous.
+    // The name the server returned at login is the only one offered; without a
+    // logged-in server session the dialog stays anonymous.
     QString userName;
-    if (tabSupervisor != nullptr && tabSupervisor->getServerClient() != nullptr) {
-        userName = tabSupervisor->getServerClient()->getUserName();
+    if (tabSupervisor != nullptr && tabSupervisor->getUserInfo() != nullptr) {
+        userName = QString::fromStdString(tabSupervisor->getUserInfo()->name());
     }
     DlgFeedbackReport dialog(submitter, this, userName);
     dialog.exec();
