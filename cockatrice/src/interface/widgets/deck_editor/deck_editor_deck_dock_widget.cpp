@@ -740,10 +740,9 @@ void DeckEditorDeckDockWidget::actIncrementSelection()
 
 void DeckEditorDeckDockWidget::actSwapCard(const ExactCard &card, const QString &zoneName)
 {
-    QString providerId = card.getPrinting().getUuid();
-    QString collectorNumber = card.getPrinting().getProperty("num");
 
-    QModelIndex foundCard = getModel()->findCard(card.getName(), zoneName, providerId, collectorNumber);
+    QModelIndex foundCard =
+        getModel()->findCard(card.getName(), zoneName, DeckListModel::printingRefOf(card.getPrinting()));
     if (!foundCard.isValid()) {
         foundCard = getModel()->findCard(card.getName(), zoneName);
     }
@@ -966,17 +965,21 @@ void DeckEditorDeckDockWidget::addMoveToZoneMenu(QMenu *menu,
         // internal pointer is freed by the time it would be used.
         const QString cardName =
             sourceCardIndex.siblingAtColumn(DeckListModelColumns::CARD_NAME).data(Qt::EditRole).toString();
+        const QString setCode =
+            sourceCardIndex.siblingAtColumn(DeckListModelColumns::CARD_SET).data(Qt::DisplayRole).toString();
         const QString providerId =
             sourceCardIndex.siblingAtColumn(DeckListModelColumns::CARD_PROVIDER_ID).data(Qt::DisplayRole).toString();
         const QString collectorNumber = sourceCardIndex.siblingAtColumn(DeckListModelColumns::CARD_COLLECTOR_NUMBER)
                                             .data(Qt::DisplayRole)
                                             .toString();
 
+        PrintingRef printing{.setCode = setCode, .collectorNumber = collectorNumber, .providerId = providerId};
+
         const QString zoneName = createNewCustomZone(currentBoardName);
         if (!zoneName.isEmpty()) {
             // Re-find the card: the old index is no longer safe since rows were
             // rebuilt. Mirror DeckStateManager::decrementCard's re-find pattern.
-            const QModelIndex refreshed = getModel()->findCard(cardName, currentZoneName, providerId, collectorNumber);
+            const QModelIndex refreshed = getModel()->findCard(cardName, currentZoneName, printing);
             if (refreshed.isValid()) {
                 deckStateManager->moveCardToZone(refreshed, zoneName);
             }

@@ -214,8 +214,8 @@ QList<PrintingInfo> PrintingSelectorCardSortingWidget::prependPrintingsInDeck(co
     // Collect sets with their counts
     for (const auto &printingList : setMap) {
         for (const auto &printing : printingList) {
-            QModelIndex find_card =
-                deckModel->findCard(selectedCard->getName(), DECK_ZONE_MAIN, printing.getProperty("uuid"));
+            PrintingRef printingRef{.providerId = printing.getProperty("uuid")};
+            QModelIndex find_card = deckModel->findCard(selectedCard->getName(), DECK_ZONE_MAIN, printingRef);
             if (find_card.isValid()) {
                 int count =
                     deckModel->data(find_card, Qt::DisplayRole).toInt(); // Ensure the count is treated as an integer

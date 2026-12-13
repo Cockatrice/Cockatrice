@@ -332,14 +332,11 @@ public:
      * @brief Finds a card by name, zone, and optional identifiers.
      * @param cardName The card's name.
      * @param zoneName The zone to search in (main/side/etc.).
-     * @param providerId Optional provider-specific ID.
-     * @param cardNumber Optional collector number.
+     * @param printing Optional printing info to match. Ignores any fields that are empty.
      * @return QModelIndex of the card, or invalid index if not found.
      */
-    [[nodiscard]] QModelIndex findCard(const QString &cardName,
-                                       const QString &zoneName,
-                                       const QString &providerId = "",
-                                       const QString &cardNumber = "") const;
+    [[nodiscard]] QModelIndex
+    findCard(const QString &cardName, const QString &zoneName, const PrintingRef &printing = {}) const;
 
     /**
      * @brief Adds a card using the preferred printing if available.
@@ -420,6 +417,14 @@ public:
      */
     [[nodiscard]] QStringList getCustomZoneNames(const QString &boardZoneName) const;
 
+    /**
+     * Creates a PrintingRef from the fields in a PrintingInfo
+     *
+     * @param printingInfo The printingInfo
+     * @return A PrintingRef of that printingInfo
+     */
+    static PrintingRef printingRefOf(const PrintingInfo &printingInfo);
+
 private:
     QSharedPointer<DeckList> deckList; /**< Pointer to the decklist providing the underlying data. */
     InnerDecklistNode *root;           /**< Root node of the model tree. */
@@ -430,10 +435,8 @@ private:
 
     InnerDecklistNode *createNodeIfNeeded(const QString &name, InnerDecklistNode *parent);
     QModelIndex nodeToIndex(AbstractDecklistNode *node) const;
-    [[nodiscard]] DecklistModelCardNode *findCardNode(const QString &cardName,
-                                                      const QString &zoneName,
-                                                      const QString &providerId = "",
-                                                      const QString &cardNumber = "") const;
+    [[nodiscard]] DecklistModelCardNode *
+    findCardNode(const QString &cardName, const QString &zoneName, const PrintingRef &printing) const;
 
     /**
      * @brief Determines the sorted insertion row for a card.

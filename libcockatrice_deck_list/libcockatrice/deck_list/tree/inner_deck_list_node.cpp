@@ -86,18 +86,19 @@ AbstractDecklistNode *InnerDecklistNode::findChild(const QString &_name)
     return nullptr;
 }
 
-AbstractDecklistNode *InnerDecklistNode::findCardChildByNameProviderIdAndNumber(const QString &_name,
-                                                                                const QString &_providerId,
-                                                                                const QString &_cardNumber)
+AbstractDecklistNode *InnerDecklistNode::findChild(const QString &_name, const PrintingRef &_printing)
 {
     for (const auto &i : *this) {
         if (!i || i->getName() != _name) {
             continue;
         }
-        if (_cardNumber != "" && i->getCardCollectorNumber() != _cardNumber) {
+        if (_printing.setCode != "" && i->getCardSetShortName() != _printing.setCode) {
             continue;
         }
-        if (_providerId != "" && i->getCardProviderId() != _providerId) {
+        if (_printing.collectorNumber != "" && i->getCardCollectorNumber() != _printing.collectorNumber) {
+            continue;
+        }
+        if (_printing.providerId != "" && i->getCardProviderId() != _printing.providerId) {
             continue;
         }
         return i;
