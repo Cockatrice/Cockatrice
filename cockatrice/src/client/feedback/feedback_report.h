@@ -38,7 +38,7 @@ struct FeedbackReport
     //! \brief Only for the "other" area.
     QString areaFreeText;
     QString details;
-    bool includeLog = true;
+    bool includeLog = false;
     //! \brief Redacted excerpt; empty when includeLog is false.
     QString logExcerpt;
     //! \brief Random per-install token, sent when userName is empty.

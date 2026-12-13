@@ -96,7 +96,9 @@ void DlgFeedbackReport::buildUi()
 
     includeLogCheck = new QCheckBox(formPage);
     includeLogCheck->setObjectName(QStringLiteral("feedbackIncludeLogCheck"));
-    includeLogCheck->setChecked(true);
+    // Off by default: the note on its own is enough, and the log excerpt is the
+    // part a user is least likely to have read before sending.
+    includeLogCheck->setChecked(false);
 
     previewArea = new QPlainTextEdit(formPage);
     previewArea->setObjectName(QStringLiteral("feedbackPreviewArea"));
@@ -131,7 +133,6 @@ void DlgFeedbackReport::buildUi()
     resetIdButton = new QPushButton(formPage);
     resetIdButton->setObjectName(QStringLiteral("feedbackResetIdButton"));
     resetIdButton->setAutoDefault(false);
-    resetIdButton->setFlat(true);
     resetStatusLabel = new QLabel(formPage);
     resetStatusLabel->setObjectName(QStringLiteral("feedbackResetStatusLabel"));
 
