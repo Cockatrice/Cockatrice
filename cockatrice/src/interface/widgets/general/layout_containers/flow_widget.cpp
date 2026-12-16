@@ -49,7 +49,6 @@ FlowWidget::FlowWidget(QWidget *parent,
     }
 
     mainLayout = QtUtils::makeLayout<QHBoxLayout>(this);
-    setLayout(mainLayout);
 
     const bool useScrollArea = (horizontalPolicy != Qt::ScrollBarAlwaysOff || verticalPolicy != Qt::ScrollBarAlwaysOff);
 
@@ -71,7 +70,6 @@ FlowWidget::FlowWidget(QWidget *parent,
     container->setMinimumSize(0, 0);
 
     flowLayout = new FlowLayout(container, flowDirection);
-    container->setLayout(flowLayout);
 
     if (useScrollArea) {
         scrollArea->setWidget(container);
