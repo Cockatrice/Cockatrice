@@ -505,6 +505,28 @@ static bool fontsTomlHasExplicitCardTextMax(const QString &filePath)
     return false;
 }
 
+static int findFontsSectionInsertLine(const QStringList &lines)
+{
+    int insertAt = -1;
+    for (int i = 0; i < lines.size(); ++i) {
+        const QString trimmed = lines[i].trimmed();
+        if (insertAt < 0) {
+            if (trimmed.startsWith('[') && trimmed.endsWith(']') &&
+                trimmed.mid(1, trimmed.length() - 2).trimmed().compare("Fonts", Qt::CaseInsensitive) == 0) {
+                insertAt = i + 1;
+            }
+            continue;
+        }
+        if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+            break;
+        }
+        if (!trimmed.isEmpty()) {
+            insertAt = i + 1;
+        }
+    }
+    return insertAt;
+}
+
 static bool seedCardTextMaxIntoThemeDir(const QString &themeDirPath, int maxSize)
 {
     if (themeDirPath.isEmpty() || maxSize <= 0) {
@@ -548,23 +570,7 @@ static bool seedCardTextMaxIntoThemeDir(const QString &themeDirPath, int maxSize
         // parser never reads it. Tracking the last non-blank line of the
         // section keeps the file's own comments, ordering and blank lines.
         QStringList lines = out.split('\n');
-        int insertAt = -1;
-        for (int i = 0; i < lines.size(); ++i) {
-            const QString trimmed = lines[i].trimmed();
-            if (insertAt < 0) {
-                if (trimmed.startsWith('[') && trimmed.endsWith(']') &&
-                    trimmed.mid(1, trimmed.length() - 2).trimmed().compare("Fonts", Qt::CaseInsensitive) == 0) {
-                    insertAt = i + 1;
-                }
-                continue;
-            }
-            if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
-                break;
-            }
-            if (!trimmed.isEmpty()) {
-                insertAt = i + 1;
-            }
-        }
+        const int insertAt = findFontsSectionInsertLine(lines);
 
         if (insertAt < 0) {
             out += "\n[Fonts]\n" + entry + "\n";
