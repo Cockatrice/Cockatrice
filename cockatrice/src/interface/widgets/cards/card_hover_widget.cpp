@@ -477,11 +477,6 @@ void CardHoverWidget::createNavBar()
     sideBar = new QWidget(this);
     sideBar->setObjectName("cardHoverSideBar");
 
-    navNameLabel = new QLabel(sideBar);
-    navNameLabel->setObjectName("cardHoverName");
-    navNameLabel->setAlignment(Qt::AlignCenter);
-    navNameLabel->setWordWrap(true);
-
     navGroup = new QButtonGroup(sideBar);
     navGroup->setExclusive(true);
 
@@ -497,7 +492,6 @@ void CardHoverWidget::createNavBar()
     barLayout->setContentsMargins(0, 0, 0, 0);
     barLayout->setSpacing(4);
     barLayout->setAlignment(Qt::AlignTop);
-    barLayout->addWidget(navNameLabel);
     barLayout->addWidget(navInfoBtn);
     barLayout->addWidget(navMainBtn);
     barLayout->addWidget(navMoveBtn);
@@ -771,7 +765,6 @@ void CardHoverWidget::onCardChanged()
         pic->setCard(now);
         text->setCard(now);
         nameLabel->setText(now.getInfo().getName());
-        navNameLabel->setText(now.getInfo().getName());
     }
 
     refreshDisplay();
@@ -1436,7 +1429,6 @@ void CardHoverWidget::setCard(CardItem *card, PlayerGraphicsItem *player)
     text->setCard(exactCard);
 
     nameLabel->setText(exactCard.getInfo().getName());
-    navNameLabel->setText(exactCard.getInfo().getName());
 
     connectCardSignals();
     refreshDisplay();
@@ -1481,7 +1473,6 @@ void CardHoverWidget::clearCard()
     pic->setCard(ExactCard());
     text->setCard(ExactCard());
     nameLabel->clear();
-    navNameLabel->clear();
     nameEdit->clear();
     annotationLabel->clear();
     annotationLabel->setVisible(false);

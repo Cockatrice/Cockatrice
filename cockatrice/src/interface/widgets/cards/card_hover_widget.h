@@ -134,7 +134,6 @@ private:
 
     // Vertical icon nav strip plus stacked content pages (no nested tab bars)
     QWidget *sideBar;
-    QLabel *navNameLabel;
     QToolButton *navInfoBtn;
     QToolButton *navMainBtn;
     QToolButton *navMoveBtn;
