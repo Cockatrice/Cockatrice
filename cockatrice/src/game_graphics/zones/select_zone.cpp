@@ -175,6 +175,9 @@ SelectZone::~SelectZone()
 void SelectZone::onCardAdded(CardState *addedCard)
 {
     auto *addedItem = addedCard == nullptr ? nullptr : qobject_cast<CardItem *>(addedCard->parent());
+    if (addedItem) {
+        addedItem->setRotation(0);
+    }
     if (cardClipContainer && addedItem) {
         addedItem->setParentItem(cardClipContainer);
         addedItem->setVisible(true);

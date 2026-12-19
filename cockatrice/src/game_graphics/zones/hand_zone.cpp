@@ -86,35 +86,39 @@ void HandZone::reorganizeCards()
     if (!cardItems().isEmpty()) {
         const int cardCount = cardItems().size();
         if (SettingsCache::instance().userInterface().getHorizontalHand()) {
-            bool leftJustified = SettingsCache::instance().userInterface().getLeftJustified();
-            qreal cardWidth = cardItems().at(0)->boundingRect().width();
-            const int xPadding = leftJustified ? cardWidth * 1.4 : 5;
-            qreal totalWidth =
-                leftJustified ? boundingRect().width() - (1 * xPadding) - 5 : boundingRect().width() - 2 * xPadding;
-
-            if (cardCount == 1) {
-                CardItem *c = cardItems().at(0);
-                qreal xPosition = leftJustified ? xPadding : xPadding + (totalWidth - cardWidth) / 2;
-                c->setPos(xPosition, 5);
-                c->setRealZValue(0);
-            } else {
+            if (layoutMode == HandLayoutPolicy::Mode::Fan) {
+                const QRectF cardRect = cardItems().at(0)->boundingRect();
+                const auto placements = HandLayoutPolicy::fanPlacements({.areaWidth = boundingRect().width(),
+                                                                         .areaHeight = boundingRect().height(),
+                                                                         .cardWidth = cardRect.width(),
+                                                                         .cardHeight = cardRect.height(),
+                                                                         .cardCount = cardCount});
                 for (int i = 0; i < cardCount; i++) {
                     CardItem *c = cardItems().at(i);
-                    // If the total width of the cards is smaller than the available width,
-                    // the cards do not need to overlap and are displayed in the center of the area.
-                    if (cardWidth * cardCount > totalWidth) {
-                        c->setPos(xPadding + ((qreal)i) * (totalWidth - cardWidth) / (cardCount - 1), 5);
-                    } else {
-                        qreal xPosition = leftJustified ? xPadding + ((qreal)i) * cardWidth
-                                                        : xPadding + ((qreal)i) * cardWidth +
-                                                              (totalWidth - cardCount * cardWidth) / 2;
-                        c->setPos(xPosition, 5);
-                    }
+                    c->setTransformOriginPoint(cardRect.width() / 2.0, cardRect.height() / 2.0);
+                    c->setRotation(placements.at(i).rotation);
+                    c->setPos(placements.at(i).pos);
+                    c->setRealZValue(i);
+                }
+            } else {
+                bool leftJustified = SettingsCache::instance().userInterface().getLeftJustified();
+                qreal cardWidth = cardItems().at(0)->boundingRect().width();
+                const auto positions = HandLayoutPolicy::horizontalPositions({.areaWidth = boundingRect().width(),
+                                                                              .cardWidth = cardWidth,
+                                                                              .cardCount = cardCount,
+                                                                              .leftJustified = leftJustified});
+                for (int i = 0; i < cardCount; i++) {
+                    CardItem *c = cardItems().at(i);
+                    c->setRotation(0);
+                    c->setPos(positions.at(i));
                     c->setRealZValue(i);
                 }
             }
         } else {
             // No clip container: hand cards should always be visible to the player.
+            for (CardItem *c : cardItems()) {
+                c->setRotation(0);
+            }
             const auto params = buildStackParams();
             layoutCardsVertically(params);
         }
@@ -144,5 +148,14 @@ void HandZone::setWidth(qreal _width)
 void HandZone::updateOrientation()
 {
     prepareGeometryChange();
+    reorganizeCards();
+}
+
+void HandZone::setLayoutMode(HandLayoutPolicy::Mode mode)
+{
+    if (layoutMode == mode) {
+        return;
+    }
+    layoutMode = mode;
     reorganizeCards();
 }

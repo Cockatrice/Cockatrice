@@ -9,6 +9,8 @@
 #include "board/arrow_registry.h"
 #include "board/card_item.h"
 #include "card_dimensions.h"
+#include "hand_layer.h"
+#include "hand_layout_policy.h"
 #include "phases_toolbar.h"
 #include "player/menu/player_menu.h"
 #include "player/player_graphics_item.h"
@@ -16,6 +18,7 @@
 #include "scene_layout.h"
 #include "z_values.h"
 #include "zones/card_zone.h"
+#include "zones/hand_zone.h"
 #include "zones/select_zone.h"
 #include "zones/table_zone.h"
 #include "zones/view_zone.h"
@@ -353,6 +356,12 @@ void GameScene::addPlayer(PlayerLogic *player)
 
     playerViews.insert(player->getPlayerInfo().id, view);
     addItem(view);
+    // The local hand is the one that floats: fan it in the scene-level layer.
+    if (player->getPlayerInfo().isLocal) {
+        view->getHandZoneGraphicsItem()->setLayoutMode(HandLayoutPolicy::Mode::Fan);
+    }
+    handLayers.insert(view, new HandLayer(view->getHandZoneGraphicsItem()));
+    addItem(handLayers.value(view));
     connect(view, &PlayerGraphicsItem::sizeChanged, this, &GameScene::rearrange);
 
     connect(player, &PlayerLogic::concededChanged, this, [this](int id, bool conceded) {
@@ -400,6 +409,7 @@ void GameScene::removePlayer(PlayerLogic *player)
         }
     }
     auto *view = playerViews.take(player->getPlayerInfo().id);
+    delete handLayers.take(view); // deletes the hand zone with the group
     removeItem(view);
     view->deleteLater();
     rearrange();
@@ -562,6 +572,10 @@ void GameScene::applyLayout(const SceneLayout::Output &layout)
             player->processSceneSizeChange(static_cast<int>(layout.columnWidth.value(col)));
             player->setPos(layout.positions.value(col).value(row));
             player->setMirrored(row != rows - 1); // Mirror all except bottom-most
+            // The hand's board-relative coordinates need the same origin as the board.
+            if (auto *layer = handLayers.value(player)) {
+                layer->setPos(player->pos());
+            }
         }
     }
 }
