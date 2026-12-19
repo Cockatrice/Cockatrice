@@ -89,6 +89,9 @@ private:
     QSpinBox fanHandAngleBox;
     QLabel fanHandOverlapLabel;
     QSpinBox fanHandOverlapBox;
+    QCheckBox floatingHandCheckBox;
+    QLabel floatingHandOpacityLabel;
+    QSpinBox floatingHandOpacityBox;
 
     QCheckBox invertVerticalCoordinateCheckBox;
     QLabel minPlayersForMultiColumnLayoutLabel;

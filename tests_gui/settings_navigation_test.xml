@@ -24,6 +24,8 @@
     <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/handGroupBox/fanHandCheckBox" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/handGroupBox/fanHandAngleBox" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/handGroupBox/fanHandOverlapBox" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/handGroupBox/floatingHandCheckBox" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/handGroupBox/floatingHandOpacityBox" command="expectProperty" arguments="visible,true" />
 
     <!-- ... and back to General -->
     <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="General" />

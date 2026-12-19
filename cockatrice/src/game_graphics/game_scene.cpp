@@ -65,6 +65,9 @@ class ArrowTarget;
 
 namespace
 {
+/** @brief Side gap of the floating hand strip inside the playable content area. */
+constexpr qreal floatingHandMargin = 10;
+
 /** @brief Layout metrics of one player board, fed to SceneLayout::compute. */
 SceneLayout::PlayerMetrics metricsFor(PlayerGraphicsItem *player)
 {
@@ -87,6 +90,10 @@ GameScene::GameScene(PhasesToolbar *_phasesToolbar, QObject *parent)
     animationTimer = new QBasicTimer;
     addItem(phasesToolbar);
     connect(&SettingsCache::instance().userInterface(), &InterfaceSettings::minPlayersForMultiColumnLayoutChanged, this,
+            &GameScene::rearrange);
+    // Floating the local hand only changes the anchor, not the board metrics, but the
+    // anchor is applied from the layout pass, so re-run it when the setting flips.
+    connect(&SettingsCache::instance().userInterface(), &InterfaceSettings::floatingHandChanged, this,
             &GameScene::rearrange);
     // CardText items (P/T boxes, counters, player names) read the role at
     // paint time and cache their rendering, so touch every item to invalidate
@@ -560,15 +567,26 @@ void GameScene::applyLayout(const SceneLayout::Output &layout)
         rows = std::max(rows, static_cast<int>(column.size()));
     }
 
+    const auto &interface = SettingsCache::instance().userInterface();
+    const bool floatingHand = interface.getFloatingHand() && interface.getHorizontalHand();
+    const qreal contentLeft = phasesToolbar->getWidth();
+    const qreal contentRight = layout.sceneSize.width();
+    const qreal sceneBottom = layout.sceneSize.height();
+
     for (int col = 0; col < columns.size(); ++col) {
         for (int row = 0; row < columns[col].size(); ++row) {
             PlayerGraphicsItem *player = columns[col][row];
             player->processSceneSizeChange(static_cast<int>(layout.columnWidth.value(col)));
             player->setPos(layout.positions.value(col).value(row));
             player->setMirrored(row != rows - 1); // Mirror all except bottom-most
-            // The hand's board-relative coordinates need the same origin as the board.
             if (auto *layer = handLayers.value(player)) {
-                layer->setPos(player->pos());
+                if (floatingHand && player->getLogic()->getPlayerInfo().isLocal) {
+                    // The local hand floats on the screen bottom instead of the board strip.
+                    layer->anchorToContentBottom(contentLeft, contentRight, sceneBottom, floatingHandMargin);
+                } else {
+                    // The hand's board-relative coordinates need the same origin as the board.
+                    layer->anchorToBoard(player->pos());
+                }
             }
         }
     }

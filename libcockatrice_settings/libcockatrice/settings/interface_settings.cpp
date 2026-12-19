@@ -157,6 +157,18 @@ int InterfaceSettings::getFanHandOverlap() const
     return qBound(FanHandOverlapMin, getValue("fanOverlap", "hand", QString(), 25).toInt(), FanHandOverlapMax);
 }
 
+bool InterfaceSettings::getFloatingHand() const
+{
+    return getValue("floating", "hand", QString(), false).toBool();
+}
+
+int InterfaceSettings::getFloatingHandOpacity() const
+{
+    // Opt-in overlay, but a hand-edited ini still needs a sane alpha.
+    return qBound(FloatingHandOpacityMin, getValue("floatingOpacity", "hand", QString(), 50).toInt(),
+                  FloatingHandOpacityMax);
+}
+
 bool InterfaceSettings::getInvertVerticalCoordinate() const
 {
     return getValue("invertVertical", "table", QString(), false).toBool();
@@ -382,6 +394,19 @@ void InterfaceSettings::setFanHandOverlap(int _fanHandOverlap)
     const int overlap = qBound(FanHandOverlapMin, _fanHandOverlap, FanHandOverlapMax);
     setValue(overlap, "fanOverlap", "hand");
     emit fanHandOverlapChanged(overlap);
+}
+
+void InterfaceSettings::setFloatingHand(bool _floatingHand)
+{
+    setValue(_floatingHand, "floating", "hand");
+    emit floatingHandChanged();
+}
+
+void InterfaceSettings::setFloatingHandOpacity(int _floatingHandOpacity)
+{
+    const int opacity = qBound(FloatingHandOpacityMin, _floatingHandOpacity, FloatingHandOpacityMax);
+    setValue(opacity, "floatingOpacity", "hand");
+    emit floatingHandOpacityChanged(opacity);
 }
 
 void InterfaceSettings::setInvertVerticalCoordinate(bool _invertVerticalCoordinate)
