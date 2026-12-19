@@ -30,6 +30,14 @@ set(cockatrice_SOURCES
     src/client/latency_graph_widget.cpp
     src/client/latency_status_widget.cpp
     src/client/lag_monitor.cpp
+    src/client/presence/discord_activity.cpp
+    src/client/presence/discord_activity.h
+    src/client/presence/discord_frame.cpp
+    src/client/presence/discord_frame.h
+    src/client/presence/discord_presence_client.cpp
+    src/client/presence/discord_presence_client.h
+    src/client/presence/discord_presence_identity.cpp
+    src/client/presence/discord_presence_identity.h
     src/client/sound_engine.cpp
     src/client/settings/cache_settings.cpp
     src/client/settings/card_counter_settings.cpp

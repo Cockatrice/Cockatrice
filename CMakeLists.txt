@@ -129,6 +129,9 @@ include(getversion)
 # Create a header and a cpp file containing the version hash
 include(createversionfile)
 
+# Create the presence header carrying the optional Discord application ID
+include(createpresencefile)
+
 # Define a proper install path
 if(UNIX)
   if(APPLE) # macOS
