@@ -112,6 +112,7 @@ set(cockatrice_SOURCES
     src/game_graphics/hand_counter.cpp
     src/game_graphics/log/message_log_widget.cpp
     src/game_graphics/phases_toolbar.cpp
+    src/game_graphics/player/menu/card_action_catalog.cpp
     src/game_graphics/player/menu/card_menu.cpp
     src/game_graphics/player/menu/custom_zone_menu.cpp
     src/game_graphics/player/menu/grave_menu.cpp

@@ -6,33 +6,26 @@
 
 #ifndef COCKATRICE_PT_MENU_H
 #define COCKATRICE_PT_MENU_H
+#include "card_action_catalog.h"
+
+#include <QList>
 #include <QMenu>
 #include <qtmetamacros.h>
 
 class PlayerGraphicsItem;
-class QAction;
 
+/// The "Power / toughness" submenu, rendered from the shared card action catalog.
 class PtMenu : public QMenu
 {
-
     Q_OBJECT
 
 public:
-    explicit PtMenu(PlayerGraphicsItem *player, QWidget *parent);
-    void retranslateUi();
-    void setShortcutsActive();
+    PtMenu(PlayerGraphicsItem *player, QWidget *parent, const QList<CardActionRef> &refs);
 
-    QAction *aIncP = nullptr;
-    QAction *aDecP = nullptr;
-    QAction *aFlowP = nullptr;
-    QAction *aIncT = nullptr;
-    QAction *aDecT = nullptr;
-    QAction *aFlowT = nullptr;
+private:
+    void perform(const CardActionRef &ref);
 
-    QAction *aIncPT = nullptr;
-    QAction *aDecPT = nullptr;
-    QAction *aSetPT = nullptr;
-    QAction *aResetPT = nullptr;
+    PlayerGraphicsItem *player;
 };
 
 #endif // COCKATRICE_PT_MENU_H
