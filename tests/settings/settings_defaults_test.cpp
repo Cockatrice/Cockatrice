@@ -559,6 +559,34 @@ TEST_F(SettingsDefaultsTest, Interface_BuddyConnectNotificationsEnabled_Default)
     ASSERT_EQ(s.getBuddyConnectNotificationsEnabled(), true);
 }
 
+TEST_F(SettingsDefaultsTest, Interface_FanHand_Defaults)
+{
+    InterfaceSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getFanHand(), true);
+    ASSERT_EQ(s.getFanHandAngle(), 30);
+    ASSERT_EQ(s.getFanHandOverlap(), 25);
+}
+
+TEST_F(SettingsDefaultsTest, Interface_FanHand_SetAndGet)
+{
+    InterfaceSettings s(settingsPath, nullptr);
+    s.setFanHand(false);
+    s.setFanHandAngle(45);
+    s.setFanHandOverlap(40);
+    ASSERT_EQ(s.getFanHand(), false);
+    ASSERT_EQ(s.getFanHandAngle(), 45);
+    ASSERT_EQ(s.getFanHandOverlap(), 40);
+}
+
+TEST_F(SettingsDefaultsTest, Interface_FanHand_ClampsHandEditedValues)
+{
+    InterfaceSettings s(settingsPath, nullptr);
+    s.setFanHandAngle(999);
+    s.setFanHandOverlap(-10);
+    ASSERT_EQ(s.getFanHandAngle(), 60);
+    ASSERT_EQ(s.getFanHandOverlap(), 0);
+}
+
 // --- DeckEditorSettings ---
 
 TEST_F(SettingsDefaultsTest, DeckEditor_OpenDeckInNewTab_Default)

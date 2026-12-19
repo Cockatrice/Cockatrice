@@ -31,7 +31,6 @@ HandLayoutPolicy::FanParams fanParams(qreal areaWidth, int cardCount)
             .cardCount = cardCount,
             .overlap = 0.25,
             .maxAngle = 30,
-            .maxAnglePerCard = 8,
             .bottomPadding = 5};
 }
 } // namespace
@@ -79,6 +78,22 @@ TEST(HandLayoutPolicyTest, FanSpreadsSymmetricallyAboutTheCentre)
         expectPoint(placements.at(i).pos, expectedX[i], 75);
         EXPECT_NEAR(placements.at(i).rotation, expectedRotation[i], tolerance);
     }
+}
+
+TEST(HandLayoutPolicyTest, FanArcIsTheConfiguredTotalAngle)
+{
+    // The setting is the whole arc, not a per-card cap: two cards split it evenly.
+    auto params = fanParams(500, 2);
+    params.maxAngle = 60;
+    const auto placements = HandLayoutPolicy::fanPlacements(params);
+
+    ASSERT_EQ(placements.size(), 2);
+    const qreal step = 80 * 0.75;
+    const qreal x0 = (500 - (80 + step)) / 2;
+    expectPoint(placements.at(0).pos, x0, 75);
+    expectPoint(placements.at(1).pos, x0 + step, 75);
+    EXPECT_NEAR(placements.at(0).rotation, -30, tolerance);
+    EXPECT_NEAR(placements.at(1).rotation, 30, tolerance);
 }
 
 TEST(HandLayoutPolicyTest, FanCompressesTheStepToFitTheZone)

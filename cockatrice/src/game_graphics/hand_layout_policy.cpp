@@ -63,8 +63,8 @@ QList<Placement> fanPlacements(const FanParams &params)
     const qreal x0 = (params.areaWidth - rowWidth) / 2;
     const qreal y = params.areaHeight - params.bottomPadding - params.cardHeight;
 
-    // Symmetric arc; the per-card cap keeps a two-card hand from splaying too far.
-    const qreal totalAngle = std::min(params.maxAngle, params.maxAnglePerCard * (params.cardCount - 1));
+    // Symmetric arc; the total angle is the user-facing setting.
+    const qreal totalAngle = params.maxAngle;
     const qreal angleStep = totalAngle / (params.cardCount - 1);
     const qreal middle = (params.cardCount - 1) / 2.0;
 
