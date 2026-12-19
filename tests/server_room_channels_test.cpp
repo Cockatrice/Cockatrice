@@ -6,9 +6,9 @@
 #include "libcockatrice/protocol/pb/response.pb.h"
 #include "libcockatrice/protocol/pb/server_message.pb.h"
 #include "libcockatrice/server/dev/servatrice_in_memory_database_interface.h"
-#include "server.h"
 #include "server_protocolhandler.h"
 #include "server_room.h"
+#include "support/fake_server.h"
 
 #include <QList>
 #include <QObject>
@@ -29,19 +29,6 @@
 
 namespace
 {
-
-class FakeServer : public Server
-{
-public:
-    explicit FakeServer(Server_DatabaseInterface *db) : Server()
-    {
-        setDatabaseInterface(db);
-    }
-    void insertRoom(Server_Room *newRoom)
-    {
-        addRoom(newRoom);
-    }
-};
 
 class TestRoomHandler : public Server_ProtocolHandler
 {
@@ -92,8 +79,8 @@ protected:
 class RoomChannelTest : public ::testing::Test
 {
 protected:
-    Servatrice_InMemoryDatabaseInterface db;
-    FakeServer server{&db};
+    FakeServer server;
+    Servatrice_InMemoryDatabaseInterface &db = server.database();
     QList<ServerInfo_RoomChannel> catalog;
     Server_Room *room = nullptr;
     TestRoomHandler mod{&server, &db};
