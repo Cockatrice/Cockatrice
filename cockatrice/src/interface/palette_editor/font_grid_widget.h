@@ -36,6 +36,14 @@ private:
         QFontComboBox *familyCombo = nullptr;
         QSpinBox *sizeSpin = nullptr;
         QSpinBox *minSpin = nullptr; // CardText only: shrink-to-fit floor
+        // The font this row resolves to when the role is unset. QFontComboBox
+        // cannot represent private families (the macOS system font starts with
+        // '.') and silently falls back to the first public family, so the row
+        // keeps the resolved font to write it back unchanged.
+        QFont resolvedFont;
+        // True once the user chooses a family. Only then does the combo's
+        // current font win over the resolved one.
+        bool familyPicked = false;
     };
 
     QMap<AppFont::Role, FontRow> fontRows;

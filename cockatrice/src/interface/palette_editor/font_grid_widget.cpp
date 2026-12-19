@@ -3,6 +3,7 @@
 #include "../theme_manager.h"
 
 #include <QApplication>
+#include <QComboBox>
 #include <QFont>
 #include <QFontComboBox>
 #include <QGridLayout>
@@ -56,6 +57,10 @@ FontGridWidget::FontGridWidget(QWidget *parent) : QWidget(parent)
         auto *familyCombo = new QFontComboBox(this);
         grid->addWidget(familyCombo, i, 1);
         connect(familyCombo, &QFontComboBox::currentFontChanged, this, [this] { emit fontsChanged(); });
+        // Only an explicit choice overrides the resolved family. setCurrentFont
+        // also reports its fallback family when the requested one is missing
+        // from the combo, which is not an edit.
+        connect(familyCombo, &QComboBox::activated, this, [this, role] { fontRows[role].familyPicked = true; });
 
         if (role == AppFont::CardText) {
             auto *minSpin = new QSpinBox(this);
@@ -80,7 +85,12 @@ FontGridWidget::FontGridWidget(QWidget *parent) : QWidget(parent)
 
             label->setBuddy(familyCombo);
 
-            fontRows[role] = {label, familyCombo, maxSpin, minSpin};
+            fontRows[role] = FontRow{.label = label,
+                                     .familyCombo = familyCombo,
+                                     .sizeSpin = maxSpin,
+                                     .minSpin = minSpin,
+                                     .resolvedFont = QFont(),
+                                     .familyPicked = false};
             continue;
         }
 
@@ -91,7 +101,12 @@ FontGridWidget::FontGridWidget(QWidget *parent) : QWidget(parent)
 
         label->setBuddy(familyCombo);
 
-        fontRows[role] = {label, familyCombo, sizeSpin, nullptr};
+        fontRows[role] = FontRow{.label = label,
+                                 .familyCombo = familyCombo,
+                                 .sizeSpin = sizeSpin,
+                                 .minSpin = nullptr,
+                                 .resolvedFont = QFont(),
+                                 .familyPicked = false};
     }
 
     retranslateUi();
@@ -105,7 +120,7 @@ void FontGridWidget::loadFonts(const FontConfig &cfg)
     QMetaEnum fontEnum = QMetaEnum::fromType<AppFont::Role>();
     for (int i = 0; i < fontEnum.keyCount(); ++i) {
         auto role = static_cast<AppFont::Role>(fontEnum.value(i));
-        const FontRow &row = fontRows[role];
+        FontRow &row = fontRows[role];
 
         // Roles absent from the file resolve the same way the runtime does: an unset
         // role falls back to the config's InterfaceDefault, and only then to the
@@ -113,6 +128,11 @@ void FontGridWidget::loadFonts(const FontConfig &cfg)
         // a first load must not measure against it.
         const QFont fallback = cfg.fonts.value(AppFont::InterfaceDefault, themeManager->defaultAppFont(role));
         const QFont font = cfg.fonts.value(role, fallback);
+        // Remember what this row resolves to. QFontComboBox hides private
+        // families, so on macOS it cannot select the system font and lands on
+        // the first public family instead; that fallback must not be saved.
+        row.resolvedFont = font;
+        row.familyPicked = false;
         row.familyCombo->setCurrentFont(font);
 
         if (role == AppFont::CardText && row.minSpin != nullptr) {
@@ -156,7 +176,11 @@ FontConfig FontGridWidget::currentFontConfig() const
 
         // Canonical family + point size only: a fresh QFont carries default
         // (non-bold, non-italic) weight/style, so nothing combo-side leaks in.
-        QFont font(row.familyCombo->currentFont().family());
+        // Keep the resolved family unless the user picked one, so the combo's
+        // fallback for a family it cannot show (macOS's private system font, or
+        // a theme font that is not installed) never replaces the real one.
+        const QFont familySource = row.familyPicked ? row.familyCombo->currentFont() : row.resolvedFont;
+        QFont font(familySource.family());
         font.setPointSize(row.sizeSpin->value());
         cfg.fonts[role] = font;
 
