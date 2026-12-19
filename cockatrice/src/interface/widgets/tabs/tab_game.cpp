@@ -2,6 +2,7 @@
 
 #include "../../../client/settings/cache_settings.h"
 #include "../../../client/settings/shortcuts_settings.h"
+#include "../../../client/sound_engine.h"
 #include "../../../database/interface/settings_card_preference_provider.h"
 #include "../../../game_graphics/board/abstract_card_item.h"
 #include "../game_graphics/board/arrow_item.h"
@@ -220,6 +221,7 @@ void TabGame::connectToGameEventHandler()
     connect(game->getGameEventHandler(), &GameEventHandler::emitUserEvent, this, &TabGame::emitUserEvent);
     connect(game->getGameEventHandler(), &GameEventHandler::gameStopped, this, &TabGame::stopGame);
     connect(game->getGameEventHandler(), &GameEventHandler::gameClosed, this, &TabGame::closeGame);
+    connect(game->getGameEventHandler(), &GameEventHandler::gameWon, this, &TabGame::onGameWon);
     connect(game->getGameEventHandler(), &GameEventHandler::localPlayerReadyStateChanged, this,
             &TabGame::processLocalPlayerReadyStateChanged);
     connect(game->getGameEventHandler(), &GameEventHandler::localPlayerSideboardLocked, this,
@@ -740,6 +742,16 @@ bool TabGame::leaveGame()
         }
     }
     return true;
+}
+
+/**
+ * Verifies the local player is the winner and plays the game won sound if so.
+ */
+void TabGame::onGameWon(int winnerId)
+{
+    if (game->getPlayerManager()->isLocalPlayer(winnerId)) {
+        soundEngine->playSound("game_won");
+    }
 }
 
 void TabGame::actSay()
