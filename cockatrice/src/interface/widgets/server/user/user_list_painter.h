@@ -106,13 +106,16 @@ private:
                              int textX,
                              const QString &userName,
                              bool online,
+                             bool hasBadges,
                              const Style &style);
-    static void drawCountryFlag(QPainter *painter, const QRect &rect, int textX, const ServerInfo_User &userInfo);
+    static void
+    drawCountryFlag(QPainter *painter, const QRect &avatarRect, const ServerInfo_User &userInfo, const Style &style);
     static QList<Badge> buildBadges(const UserLevelFlags &userLevel, const QString &privLevel);
     static void drawBadges(QPainter *painter,
                            const QStyleOptionViewItem &option,
                            const QRect &rect,
                            int cardRight,
+                           int textX,
                            const QList<Badge> &badges,
                            bool online,
                            const Style &style);
