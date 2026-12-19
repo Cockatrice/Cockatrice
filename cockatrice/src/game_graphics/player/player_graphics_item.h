@@ -8,15 +8,10 @@
 #define COCKATRICE_PLAYER_GRAPHICS_ITEM_H
 #include "../board/graphics_item_type.h"
 #include "../game_scene.h"
-#include "libcockatrice/utility/playmat_params.h"
 
 #include <QGraphicsObject>
 #include <QMap>
-#include <QMetaObject>
-#include <QPixmap>
 #include <QRectF>
-#include <QSize>
-#include <QSizeF>
 #include <QString>
 #include <QtGlobal>
 #include <qtmetamacros.h>
@@ -25,6 +20,7 @@ class HandZone;
 class PileZone;
 class PlayerDialogs;
 class PlayerMenu;
+class PlayerPlaymat;
 class PlayerTarget;
 class StackZone;
 class TableZone;
@@ -146,6 +142,7 @@ private:
     PlayerDialogs *playerDialogs;
     PlayerArea *playerArea;
     PlayerTarget *playerTarget;
+    PlayerPlaymat *playmat;
     QMap<int, AbstractCounter *> counterWidgets;
     QMap<QString, CardZone *> zoneGraphicsItems;
     PileZone *deckZoneGraphicsItem;
@@ -159,23 +156,9 @@ private:
     bool mirrored;
     bool handVisible = false;
 
-    QPixmap playmatPixmap;
-    QPixmap scaledPlaymatPixmap; // down-scaled copy of playmatPixmap for the current render size
-    QSize scaledPlaymatKey;      // size bucket scaledPlaymatPixmap was rendered for
-    PlaymatParams playmatParams;
-    QString playmatAttribution;
-    bool hasPlaymat = false;
-    QMetaObject::Connection playmatPixmapConnection;
-
 private slots:
     void updateBoundingRect();
     void rearrangeZones();
-    void clearPlaymat();
-    void updatePlaymat();
-    void onPlaymatPixmapReady();
-
-private:
-    QPixmap scaledPlaymatFor(const QRectF &srcRect, const QSizeF &deviceDstSize);
 };
 
 #endif // COCKATRICE_PLAYER_GRAPHICS_ITEM_H

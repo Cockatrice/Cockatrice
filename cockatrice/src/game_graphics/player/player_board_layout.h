@@ -12,6 +12,7 @@
 
 #include <QList>
 #include <QPointF>
+#include <QRectF>
 #include <QSizeF>
 #include <QtGlobal>
 
@@ -69,6 +70,15 @@ ZonePositions zonePositions(bool horizontalHand,
                             qreal handWidth,
                             qreal handHeight,
                             qreal tableHeight);
+
+/**
+ * @brief Combined rect covering the stack and table zones: the playmat's paint area.
+ * @param stackPos Top-left of the stack zone in board coordinates.
+ * @param stackSize Size of the stack zone's bounding rect.
+ * @param tablePos Top-left of the table zone in board coordinates.
+ * @param tableSize Size of the table zone's bounding rect.
+ */
+QRectF playmatArea(const QPointF &stackPos, const QSizeF &stackSize, const QPointF &tablePos, const QSizeF &tableSize);
 
 /**
  * @brief Positions for a vertical column of counters in the counter area.
