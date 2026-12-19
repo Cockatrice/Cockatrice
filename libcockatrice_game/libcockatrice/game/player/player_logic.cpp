@@ -105,6 +105,37 @@ void PlayerLogic::setZoneId(int _zoneId)
     }
 }
 
+/**
+ * @brief Asks the view to create every card the server sent for one zone.
+ *
+ * A zone that carries no card list still reports how many cards it holds: the
+ * server omits the ids of cards the local player may not see, so those slots
+ * are requested as empty cards and filled in when they are revealed.
+ */
+static void requestZoneCards(CardZoneLogic *zone, const ServerInfo_Zone &zoneInfo)
+{
+    const int cardListSize = zoneInfo.card_list_size();
+    if (!cardListSize) {
+        for (int j = 0; j < zoneInfo.card_count(); ++j) {
+            emit zone->createCardRequested(ServerInfo_Card(), false);
+        }
+        return;
+    }
+
+    for (int j = 0; j < cardListSize; ++j) {
+        ServerInfo_Card cardInfo = zoneInfo.card_list(j);
+        // Zones without coordinates (hand, piles, stack) preserve the order
+        // they arrive in on the server in the positions of their cards list.
+        // The x coordinate of such cards is always 0, so inserting at it
+        // would reverse the list on reconnect. Append instead.
+        if (!zoneInfo.with_coords()) {
+            cardInfo.set_x(-1);
+            cardInfo.set_y(-1);
+        }
+        emit zone->createCardRequested(cardInfo, false);
+    }
+}
+
 void PlayerLogic::processPlayerInfo(const ServerInfo_Player &info)
 {
     static QSet<QString> builtinZones{/* PileZones */
@@ -174,25 +205,7 @@ void PlayerLogic::processPlayerInfo(const ServerInfo_Player &info)
             continue;
         }
 
-        const int cardListSize = zoneInfo.card_list_size();
-        if (!cardListSize) {
-            for (int j = 0; j < zoneInfo.card_count(); ++j) {
-                emit zone->createCardRequested(ServerInfo_Card(), false);
-            }
-        } else {
-            for (int j = 0; j < cardListSize; ++j) {
-                ServerInfo_Card cardInfo = zoneInfo.card_list(j);
-                // Zones without coordinates (hand, piles, stack) preserve the order
-                // they arrive in on the server in the positions of their cards list.
-                // The x coordinate of such cards is always 0, so inserting at it
-                // would reverse the list on reconnect. Append instead.
-                if (!zoneInfo.with_coords()) {
-                    cardInfo.set_x(-1);
-                    cardInfo.set_y(-1);
-                }
-                emit zone->createCardRequested(cardInfo, false);
-            }
-        }
+        requestZoneCards(zone, zoneInfo);
         if (zoneInfo.has_always_reveal_top_card()) {
             zone->setAlwaysRevealTopCard(zoneInfo.always_reveal_top_card());
         }
