@@ -27,6 +27,12 @@ public:
         HoverPanelTriggerOff = 4
     };
 
+    /// Shipped panel trigger. Features that compare a value against the default (the
+    /// feature intro, for one) must read this instead of spelling the trigger out.
+    static constexpr HoverPanelTrigger DEFAULT_HOVER_PANEL_TRIGGER = HoverPanelTriggerRightClick;
+    /// Shipped zoom trigger. The hover zoom stays quiet until the user asks for it.
+    static constexpr HoverPanelTrigger DEFAULT_HOVER_ZOOM_TRIGGER = HoverPanelTriggerOff;
+
     [[nodiscard]] bool getDisplayCardNames() const override;
     [[nodiscard]] bool getRoundCardCorners() const override;
     [[nodiscard]] bool getOverrideAllCardArtWithPersonalPreference() const override;

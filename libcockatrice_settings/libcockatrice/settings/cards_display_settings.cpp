@@ -70,14 +70,15 @@ bool CardsDisplaySettings::getScaleCards() const
 
 int CardsDisplaySettings::getHoverPanelTrigger() const
 {
-    return getValue("hoverPanelTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerHover)).toInt();
+    // Right click is the default: the extended tab is opt-in, so hovering a card stays quiet.
+    return getValue("hoverPanelTrigger", QString(), QString(), static_cast<int>(DEFAULT_HOVER_PANEL_TRIGGER)).toInt();
 }
 
 int CardsDisplaySettings::getHoverZoomTrigger() const
 {
-    // Hover is the default: hovering first zooms the card, then the tab panel shows up.
-    // Either trigger can still be changed or turned off in the interface settings.
-    return getValue("hoverZoomTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerHover)).toInt();
+    // Off is the default: hovering never zooms a card unless the user asks for it.
+    // Either trigger can still be changed in the interface settings.
+    return getValue("hoverZoomTrigger", QString(), QString(), static_cast<int>(DEFAULT_HOVER_ZOOM_TRIGGER)).toInt();
 }
 
 bool CardsDisplaySettings::getHoverPanelDoubleConfirm() const

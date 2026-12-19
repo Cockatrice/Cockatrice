@@ -48,8 +48,6 @@ TEST_F(FeatureIntroActionsTest, ShippedDefaultsAreNotConfigured)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
     VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
-    cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
-    cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerHover);
 
     const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.isConfigured);
@@ -62,8 +60,7 @@ TEST_F(FeatureIntroActionsTest, OneNonDefaultTriggerCountsAsConfigured)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
     VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
-    cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
-    cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerHover);
+    cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
 
     const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.isConfigured);
@@ -90,8 +87,6 @@ TEST_F(FeatureIntroActionsTest, AcceptOnShippedDefaultsWritesNothing)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
     VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
-    cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
-    cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerHover);
 
     const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.applyAccept);
@@ -119,7 +114,7 @@ TEST_F(FeatureIntroActionsTest, DeclineWritesOffAndUndoRestoresBothTriggers)
     EXPECT_EQ(cards.getHoverPanelTrigger(), Trigger::HoverPanelTriggerWheel);
 }
 
-TEST_F(FeatureIntroActionsTest, AcceptAfterDeclineRestoresHoverAndUndoRestoresOff)
+TEST_F(FeatureIntroActionsTest, AcceptAfterDeclineRestoresShippedDefaultsAndUndoRestoresOff)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
     VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
@@ -130,8 +125,8 @@ TEST_F(FeatureIntroActionsTest, AcceptAfterDeclineRestoresHoverAndUndoRestoresOf
     ASSERT_TRUE(handlers.applyAccept);
     const FeatureIntroAction undo = handlers.applyAccept();
 
-    EXPECT_EQ(cards.getHoverZoomTrigger(), Trigger::HoverPanelTriggerHover);
-    EXPECT_EQ(cards.getHoverPanelTrigger(), Trigger::HoverPanelTriggerHover);
+    EXPECT_EQ(cards.getHoverZoomTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards.getHoverPanelTrigger(), Trigger::HoverPanelTriggerRightClick);
 
     ASSERT_TRUE(undo);
     undo();

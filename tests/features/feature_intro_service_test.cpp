@@ -92,7 +92,7 @@ TEST_F(FeatureIntroServiceTest, EntryConfiguredSinceQueueingIsSkipped)
 {
     FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
-    cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
+    cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
 
     EXPECT_TRUE(service.pendingFor(QStringLiteral("game")).isEmpty());
     const auto state = settings->getState(HOVER_ID);
