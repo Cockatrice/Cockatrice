@@ -56,13 +56,6 @@ public:
         verticalMargin = margin;
     }
     [[nodiscard]] int verticalSpacing() const;
-    [[nodiscard]] int smartSpacing(QStyle::PixelMetric pm) const;
-
-    // Layout passes (virtual so subclasses can override placement logic)
-    virtual int layoutAllRows(int originX, int originY, int availableWidth);
-    virtual void layoutSingleRow(const QList<QLayoutItem *> &rowItems, int x, int y, int availableWidth);
-    int layoutAllColumns(int originX, int originY, int availableHeight);
-    void layoutSingleColumn(const QList<QLayoutItem *> &colItems, int x, int y);
 
 protected:
     // Size-hint helpers split by direction
@@ -71,10 +64,19 @@ protected:
     [[nodiscard]] QSize calculateSizeHintVertical() const;
     [[nodiscard]] QSize calculateMinimumSizeVertical() const;
 
-    QList<QLayoutItem *> items;
     Qt::Orientation flowDirection;
     int horizontalMargin; ///< Horizontal spacing between items (-1 = use style default)
     int verticalMargin;   ///< Vertical spacing between items  (-1 = use style default)
+
+private:
+    [[nodiscard]] int smartSpacing(QStyle::PixelMetric pm) const;
+
+    virtual int layoutAllRows(int originX, int originY, int availableWidth);
+    virtual void layoutSingleRow(const QList<QLayoutItem *> &rowItems, int x, int y, int availableWidth);
+    int layoutAllColumns(int originX, int originY, int availableHeight);
+    void layoutSingleColumn(const QList<QLayoutItem *> &colItems, int x, int y);
+
+    QList<QLayoutItem *> items;
 };
 
 #endif // FLOW_LAYOUT_H
