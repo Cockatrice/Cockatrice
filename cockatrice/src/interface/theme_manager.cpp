@@ -130,8 +130,30 @@ static QString usableDefaultStyle(const QString &style)
     return style;
 }
 
+static void registerBundledFonts()
+{
+    // Shipped with the client so the Fusion theme can name Recursive Sans
+    // without relying on it being installed system-wide.
+    static const bool registered = [] {
+        const QStringList fontFiles = {
+            QStringLiteral(":/resources/fonts/RecursiveSansLnrSt-Regular.ttf"),
+            QStringLiteral(":/resources/fonts/RecursiveSansLnrSt-Italic.ttf"),
+            QStringLiteral(":/resources/fonts/RecursiveSansLnrSt-Bold.ttf"),
+            QStringLiteral(":/resources/fonts/RecursiveSansLnrSt-BoldItalic.ttf"),
+        };
+        for (const QString &fontFile : fontFiles) {
+            if (QFontDatabase::addApplicationFont(fontFile) < 0) {
+                qCWarning(ThemeManagerLog) << "Could not register bundled font:" << fontFile;
+            }
+        }
+        return true;
+    }();
+    Q_UNUSED(registered)
+}
+
 ThemeManager::ThemeManager(QObject *parent) : QObject(parent)
 {
+    registerBundledFonts();
     defaultStyleName = usableDefaultStyle(qApp->style()->objectName());
     // Capture the untouched application palette and font before any theme is
     // applied.

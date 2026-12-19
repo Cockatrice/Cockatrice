@@ -1,0 +1,5 @@
+[Fonts]
+InterfaceDefault = "Recursive Sans Linear Static, 10"
+ChatLog = "Recursive Sans Linear Static, 10"
+CardText = "Recursive Sans Linear Static, 12"
+DeckList = "Recursive Sans Linear Static, 10"
