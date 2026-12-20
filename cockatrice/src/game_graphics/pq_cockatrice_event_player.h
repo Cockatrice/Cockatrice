@@ -39,6 +39,13 @@ class QMenu;
  *       move the mouse over the card (no button), to exercise hover motion
  *   moveMouse "x,y"
  *       move the mouse to a viewport position (no button), e.g. off the cards
+ *   warpCursor "cardName,zoneName"
+ *       move the real cursor onto the card (QCursor::setPos) and then send the
+ *       move event — for phases whose dwell timer re-checks QCursor::pos() when
+ *       it fires (hover-dwell zoom / panel), where hoverCard alone cannot reach
+ *   warpMouse "x,y"
+ *       move the real cursor to a viewport position and send the move event,
+ *       e.g. off the card to trigger the hover leave before re-entering
  *   rightClickWidget ""
  *       right-click the addressed widget at its centre (e.g. the hover panel)
  *   rememberGeometry ""
@@ -82,6 +89,8 @@ private:
     bool playRightClickCard(QObject *object, const QString &arguments);
     bool playHoverCard(QObject *object, const QString &arguments);
     bool playMoveMouse(QObject *object, const QString &arguments);
+    bool playWarpCursor(QObject *object, const QString &arguments);
+    bool playWarpMouse(QObject *object, const QString &arguments);
     bool playRightClickWidget(QObject *object);
     bool playRememberGeometry(QObject *object);
     bool playExpectAnchoredEdge(QObject *object, const QString &arguments);
@@ -107,6 +116,8 @@ private:
                                const QPoint &pos,
                                Qt::MouseButton button,
                                Qt::MouseButtons buttons);
+    /** @brief Warps the real cursor to @p pos (viewport coords) and sends the move event. */
+    static void warpCursorTo(QGraphicsView *view, const QPoint &pos);
 
     QRect rememberedGeometry;
 };

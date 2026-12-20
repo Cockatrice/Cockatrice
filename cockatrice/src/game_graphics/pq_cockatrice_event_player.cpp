@@ -10,6 +10,7 @@
 #include <QAbstractItemView>
 #include <QAction>
 #include <QApplication>
+#include <QCursor>
 #include <QGraphicsScene>
 #include <QGraphicsView>
 #include <QLoggingCategory>
@@ -142,6 +143,10 @@ bool pqCockatriceEventPlayer::playEvent(QObject *object, const QString &command,
         return run(playHoverCard(object, arguments));
     } else if (command == "moveMouse") {
         return run(playMoveMouse(object, arguments));
+    } else if (command == "warpCursor") {
+        return run(playWarpCursor(object, arguments));
+    } else if (command == "warpMouse") {
+        return run(playWarpMouse(object, arguments));
     } else if (command == "rightClickWidget") {
         return run(playRightClickWidget(object));
     } else if (command == "rememberGeometry") {
@@ -428,6 +433,74 @@ bool pqCockatriceEventPlayer::playMoveMouse(QObject *object, const QString &argu
         return false;
     }
     sendMouseEvent(gv, QEvent::MouseMove, QPoint(x, y), Qt::NoButton, Qt::NoButton);
+    return true;
+}
+
+void pqCockatriceEventPlayer::warpCursorTo(QGraphicsView *view, const QPoint &pos)
+{
+    // The real pointer is what QCursor::pos() reports, and the dwell timers
+    // re-check that position when they fire (a stale timer must not show a panel
+    // under a cursor that has moved away). Moving it here is what makes the
+    // dwell path reachable from playback.
+    QCursor::setPos(view->viewport()->mapToGlobal(pos));
+    // The warp itself may surface as an asynchronous motion event (X11); the
+    // synthesised move guarantees the scene updates hover synchronously.
+    sendMouseEvent(view, QEvent::MouseMove, pos, Qt::NoButton, Qt::NoButton);
+}
+
+bool pqCockatriceEventPlayer::playWarpCursor(QObject *object, const QString &arguments)
+{
+    auto *gv = qobject_cast<QGraphicsView *>(object);
+    if (!gv) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "warpCursor: target widget is not a QGraphicsView";
+        return false;
+    }
+
+    QStringList parts = arguments.split(',');
+    if (parts.size() < 2) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "warpCursor: arguments must be 'cardName,zoneName', got:" << arguments;
+        return false;
+    }
+
+    QGraphicsScene *scene = gv->scene();
+    if (!scene) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "warpCursor: no scene";
+        return false;
+    }
+
+    auto *card = findCardInScene(scene, parts[0].trimmed(), parts[1].trimmed());
+    if (!card) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "warpCursor: card" << parts[0].trimmed() << "not found in zone" << parts[1].trimmed();
+        return false;
+    }
+
+    warpCursorTo(gv, viewportPoint(gv, card));
+    return true;
+}
+
+bool pqCockatriceEventPlayer::playWarpMouse(QObject *object, const QString &arguments)
+{
+    auto *gv = qobject_cast<QGraphicsView *>(object);
+    if (!gv) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "warpMouse: target widget is not a QGraphicsView";
+        return false;
+    }
+    const QStringList parts = arguments.split(',');
+    bool okX = false;
+    bool okY = false;
+    if (parts.size() < 2) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "warpMouse: arguments must be 'x,y', got:" << arguments;
+        return false;
+    }
+    const int x = parts[0].trimmed().toInt(&okX);
+    const int y = parts[1].trimmed().toInt(&okY);
+    if (!okX || !okY) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "warpMouse: arguments must be integers, got:" << arguments;
+        return false;
+    }
+    warpCursorTo(gv, QPoint(x, y));
     return true;
 }
 

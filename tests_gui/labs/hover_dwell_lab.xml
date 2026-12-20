@@ -1,0 +1,78 @@
+<events>
+  <!--
+      Hover-dwell lab (run explicitly, not picked up by the all-tests glob):
+
+        ./tests_gui/run_test.sh (with the visual flag) tests_gui/labs/hover_dwell_lab.xml
+
+      Needs a real display (Xvfb is enough): the dwell timers re-check
+      QCursor::pos() when they fire, so the player warps the real cursor with
+      `warpCursor` / `warpMouse` instead of only synthesising mouse moves.
+
+      The fixture tests_gui/fixtures/hover_dwell_lab pins both triggers to Hover
+      with double-confirm on:
+        - resting on the card for the hover zoom delay (400 ms) opens the compact
+          fly-out at the card's current size;
+        - hover motion over the card does not blow it up;
+        - leaving the card and re-entering it (repeat contact) blows it up at
+          once, without a second dwell;
+        - leaving the expanded panel closes it after the grace timer.
+  -->
+  <event widget="MainWindow" command="resize" arguments="1920x1080" />
+  <event widget="MainWindow" command="process_events" arguments="800" />
+
+  <!-- ===== Local two-player game ===== -->
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="Start &amp;local game..." />
+  <event widget="MainWindow/localGameDialog/generalGroupBox/numberPlayersEdit" command="set_int" arguments="2" />
+  <event widget="MainWindow/localGameDialog" command="key" arguments="16777220" />
+  <event widget="MainWindow" command="process_events" arguments="2500" />
+
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_0/qt_tabwidget_stackedwidget/deckViewContainer/loadFromClipboardButton" command="activate" arguments="" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_0/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit/contentsEdit" command="keyEvent" arguments="6,65,67108864,,0,1" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_0/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit/contentsEdit" command="typeText" arguments="1 Lightning Bolt" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_0/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit" command="keyEvent" arguments="6,16777220,67108864,,0,1" />
+  <event widget="MainWindow" command="process_events" arguments="500" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_0/qt_tabwidget_stackedwidget/deckViewContainer/readyStartButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="process_events" arguments="300" />
+
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_1/qt_tabwidget_stackedwidget/deckViewContainer/loadFromClipboardButton" command="activate" arguments="" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_1/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit/contentsEdit" command="keyEvent" arguments="6,65,67108864,,0,1" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_1/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit/contentsEdit" command="typeText" arguments="1 Lightning Bolt" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_1/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit" command="keyEvent" arguments="6,16777220,67108864,,0,1" />
+  <event widget="MainWindow" command="process_events" arguments="500" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_1/qt_tabwidget_stackedwidget/deckViewContainer/readyStartButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="process_events" arguments="1500" />
+
+  <!-- A token on the table to dwell on -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="createToken" arguments="Goblin,r,1/1" />
+  <event widget="MainWindow" command="process_events" arguments="1200" />
+
+  <!-- Hover dwell: the cursor rests on the card for the 400 ms hover zoom delay -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="warpCursor" arguments="Goblin,table" />
+  <event widget="MainWindow" command="process_events" arguments="700" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,true" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget/cardHoverImageContainer" command="expectProperty" arguments="visible,false" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-dwell-flyout.png" />
+
+  <!-- Hover motion over the card refreshes the fly-out, never blows it up -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="warpCursor" arguments="Goblin,table" />
+  <event widget="MainWindow" command="process_events" arguments="300" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,true" />
+
+  <!-- Cursor leaves the card: arms repeat contact, the fly-out stays up -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="warpMouse" arguments="900,200" />
+  <event widget="MainWindow" command="process_events" arguments="300" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,true" />
+
+  <!-- Repeat contact (leave + re-enter): blows the fly-out up with no second dwell -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="warpCursor" arguments="Goblin,table" />
+  <event widget="MainWindow" command="process_events" arguments="900" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,false" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="morphing,false" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget/cardHoverImageContainer" command="expectProperty" arguments="visible,true" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-dwell-expanded.png" />
+
+  <!-- Leaving the expanded panel closes it after the 200 ms grace timer -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="warpMouse" arguments="900,200" />
+  <event widget="MainWindow" command="process_events" arguments="700" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="visible,false" />
+</events>

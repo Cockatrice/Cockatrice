@@ -106,6 +106,8 @@ A test is an `<events>` list. Widgets are named by their path from the main wind
 | `rightClickCard` | `card,zone`                       | right-click the card without expecting a context menu (fires the hover triggers) |
 | `hoverCard`      | `card,zone`                       | moves the mouse over the card (no button) to exercise hover motion               |
 | `moveMouse`      | `x,y`                             | moves the mouse to a viewport position (no button)                               |
+| `warpCursor`     | `card,zone`                       | warps the real cursor onto the card, then sends the move — for `QCursor::pos()` dwell timers |
+| `warpMouse`      | `x,y`                             | warps the real cursor to a viewport position and sends the move (e.g. off the card) |
 | `rightClickWidget` | —                               | right-clicks the addressed widget at its centre (e.g. the hover panel)           |
 | `rememberGeometry` | —                               | records the widget's geometry for a later `expectAnchoredEdge`                    |
 | `expectAnchoredEdge` | `top` or `bottom`             | fails playback unless the remembered top/bottom edge is unchanged                 |
