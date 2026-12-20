@@ -110,6 +110,12 @@ private:
     QPointer<CardItem> hoverPopupTarget;       ///< Card the popup is intended for
     QPointer<CardItem> hoverPanelTarget;       ///< Card the panel timer will show
     bool hoverGracePending = false;            ///< Grace timer armed (mouse left a card or the popup)
+    /// Card whose board zoom runs ahead of the expanded panel reveal.
+    QPointer<CardItem> expandRevealCard;
+    /// True when a hover-dwell fly-out arms repeat hover-contact expansion.
+    bool hoverRepeatContactArmed = false;
+    /// The cursor left the card since the hover-dwell fly-out armed its repeat contact.
+    bool hoverFlyoutLeftCard = false;
 
     /**
      * @brief Updates which card is currently hovered based on scene coordinates.
@@ -120,14 +126,19 @@ private:
     /**
      * @brief Activates hover zoom state and escapes the card from its clip container
      * so hover scaling is visible beyond zone bounds.
+     *
+     * With a valid @p targetSceneRect the zoomed card fills that scene rect (anchored
+     * top or bottom per @p anchorBottom) instead of the legacy centred zoom.
      */
-    void beginHoverZoom(CardItem *card);
+    void beginHoverZoom(CardItem *card, const QRectF &targetSceneRect = QRectF(), bool anchorBottom = false);
     /** @brief Deactivates hover zoom state and restores the card to its clip container. */
     void endHoverZoom(CardItem *card);
     /** @brief Restores every lifted ancestor to its pre-hover Z-value and drops the chain. */
     void restoreHoverLift();
     /** @brief Settles a finished shrink-out: clip container and ancestor lift restore. */
     void onHoverZoomShrinkFinished(AbstractCardItem *card);
+    /** @brief Reveals the expanded panel once the board zoom has settled. */
+    void onHoverZoomInFinished(AbstractCardItem *card);
     /**
      * @brief Repaints the zones that dodge the zoomed card when its footprint moves.
      *
@@ -287,7 +298,7 @@ public:
     void fireTriggers(CardItem *card, bool zoomFired, bool panelFired);
 
     /** @brief Starts the hover zoom for a card without touching panel state. */
-    void ensureHoverZoomed(CardItem *card);
+    void ensureHoverZoomed(CardItem *card, const QRectF &targetSceneRect = QRectF(), bool anchorBottom = false);
 
     /** @brief The currently hover zoomed card, if any (used by zones to dodge it while painting). */
     CardItem *getHoverZoomedCard() const;

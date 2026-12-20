@@ -4,6 +4,7 @@
 #include "pqWidgetEventPlayer.h"
 
 #include <QModelIndex>
+#include <QRect>
 
 class CardItem;
 class QAction;
@@ -34,6 +35,16 @@ class QMenu;
  *       right-click the card without expecting a context menu — the zoom and
  *       panel triggers fire, and no menu appears when the panel trigger is
  *       bound to right-click
+ *   hoverCard "cardName,zoneName"
+ *       move the mouse over the card (no button), to exercise hover motion
+ *   moveMouse "x,y"
+ *       move the mouse to a viewport position (no button), e.g. off the cards
+ *   rightClickWidget ""
+ *       right-click the addressed widget at its centre (e.g. the hover panel)
+ *   rememberGeometry ""
+ *       records the widget's current geometry for a later expectAnchoredEdge
+ *   expectAnchoredEdge "top|bottom"
+ *       assertion: the widget kept its remembered top or bottom edge (same y)
  *   moveCard "cardName,srcZoneName,dstZoneName"
  *       left-drag the card onto the destination zone — plays a card, moves it
  *       to the graveyard/exile, puts it back into hand, ...
@@ -69,6 +80,11 @@ private:
     bool playFlipCard(QObject *object, const QString &arguments);
     bool playCardAction(QObject *object, const QString &arguments);
     bool playRightClickCard(QObject *object, const QString &arguments);
+    bool playHoverCard(QObject *object, const QString &arguments);
+    bool playMoveMouse(QObject *object, const QString &arguments);
+    bool playRightClickWidget(QObject *object);
+    bool playRememberGeometry(QObject *object);
+    bool playExpectAnchoredEdge(QObject *object, const QString &arguments);
     bool playMoveCard(QObject *object, const QString &arguments);
     bool playDrawArrow(QObject *object, const QString &arguments);
     bool playCreateToken(QObject *object, const QString &arguments);
@@ -91,6 +107,8 @@ private:
                                const QPoint &pos,
                                Qt::MouseButton button,
                                Qt::MouseButtons buttons);
+
+    QRect rememberedGeometry;
 };
 
 #endif // PQ_COCKATRICE_EVENT_PLAYER_H

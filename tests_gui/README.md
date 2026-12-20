@@ -104,6 +104,11 @@ A test is an `<events>` list. Widgets are named by their path from the main wind
 | `flipCard`       | `card,zone`                       | right-click → *Turn Over*                                                       |
 | `cardAction`     | `card,zone,label`                 | right-click → first menu entry whose label contains `label` (submenus included) |
 | `rightClickCard` | `card,zone`                       | right-click the card without expecting a context menu (fires the hover triggers) |
+| `hoverCard`      | `card,zone`                       | moves the mouse over the card (no button) to exercise hover motion               |
+| `moveMouse`      | `x,y`                             | moves the mouse to a viewport position (no button)                               |
+| `rightClickWidget` | —                               | right-clicks the addressed widget at its centre (e.g. the hover panel)           |
+| `rememberGeometry` | —                               | records the widget's geometry for a later `expectAnchoredEdge`                    |
+| `expectAnchoredEdge` | `top` or `bottom`             | fails playback unless the remembered top/bottom edge is unchanged                 |
 | `moveCard`       | `card,srcZone,dstZone`            | drags the card onto the destination zone                                        |
 | `drawArrow`      | `srcCard,srcZone,dstCard,dstZone` | right-drag an arrow between two cards                                           |
 | `createToken`    | `name,color,pt`                   | creates a token as the active local player                                      |

@@ -13,6 +13,8 @@
 
 #include <QColor>
 #include <QGraphicsItem>
+#include <QPointF>
+#include <QRectF>
 #include <QSizeF>
 #include <QString>
 #include <QtGlobal>
@@ -30,6 +32,7 @@ class AbstractCardItem : public ArrowTarget, public IAnimatedItem
     Q_OBJECT
     Q_PROPERTY(qreal cardScale READ getCardScale WRITE setCardScale)
     Q_PROPERTY(qreal cardOpacity READ getCardOpacity WRITE setCardOpacity)
+    Q_PROPERTY(QPointF hoverZoomOrigin READ getHoverZoomOrigin WRITE setHoverZoomOrigin)
 protected:
     CardState *state;
     int tapAngle;
@@ -45,10 +48,14 @@ protected:
 private:
     bool isHovered;
     bool isHoverZoomed;
+    /// Transform origin currently in effect for the hover zoom; animatable so the
+    /// card grows from/into its resting rect without a jump when the anchor changes.
+    QPointF hoverZoomOrigin;
     qreal realZValue;
     bool pendingSelectionCollapse;
     int selectionCollapseGeneration = 0; ///< Guards the deferred collapse timer against stale firings
     QPropertyAnimation *hoverZoom = nullptr;
+    QPropertyAnimation *hoverZoomOriginAnim = nullptr;
     QPropertyAnimation *opacityAnim = nullptr;
 private slots:
     void pixmapUpdated();
@@ -72,6 +79,8 @@ signals:
     void selectionChanged(AbstractCardItem *card, bool selected);
     void tappedChanged(bool tapped);
     void faceDownChanged(bool faceDown);
+    /** @brief Emitted when the hover zoom-in animation settles at its target size. */
+    void hoverZoomInFinished(AbstractCardItem *card);
     /** @brief Emitted when the hover shrink-out animation runs to completion while unhovered. */
     void hoverShrinkFinished(AbstractCardItem *card);
     /**
@@ -151,7 +160,21 @@ public:
      * stays in effect so upgrading does not silently drop it.
      */
     void setHovered(bool _hovered);
-    void setHoverZoomed(bool _hoverZoomed);
+    /**
+     * @brief Zooms the card for the hover panel, or shrinks it back.
+     *
+     * When @p targetSceneRect is valid the zoomed card is sized and anchored to fill
+     * that scene rectangle (top edge when @p anchorBottom is false, bottom edge when
+     * true) while the transform origin animates along with the scale, so the card
+     * expands in place instead of jumping. Without a target the legacy centred zoom
+     * around the card's middle is used.
+     */
+    void setHoverZoomed(bool _hoverZoomed, const QRectF &targetSceneRect = QRectF(), bool anchorBottom = false);
+    QPointF getHoverZoomOrigin() const
+    {
+        return hoverZoomOrigin;
+    }
+    void setHoverZoomOrigin(const QPointF &origin);
     qreal getCardScale() const;
     void setCardScale(qreal scale);
     qreal getCardOpacity() const;

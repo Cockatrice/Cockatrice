@@ -47,6 +47,9 @@
   <!-- A token on the table to hover -->
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="createToken" arguments="Goblin,r,1/1" />
   <event widget="MainWindow" command="process_events" arguments="1200" />
+  <!-- A bottom-row token (sorcery row) for the bottom-anchored fly-out checks -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="createToken" arguments="Lightning Bolt,r,3" />
+  <event widget="MainWindow" command="process_events" arguments="1200" />
 
   <!-- First trigger: fly-out at the card's current size -->
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="rightClickCard" arguments="Goblin,table" />
@@ -57,11 +60,64 @@
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-flyout.png" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-flyout-beside-card.png" />
 
-  <!-- Repeat the trigger: full-size panel -->
+  <!-- Hover motion over the fly-out's card must not blow it up -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="hoverCard" arguments="Goblin,table" />
+  <event widget="MainWindow" command="process_events" arguments="400" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,true" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget/cardHoverImageContainer" command="expectProperty" arguments="visible,false" />
+
+  <!-- Anchor probe: top edge of the fly-out beside a mid-board card -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rememberGeometry" arguments="" />
+
+  <!-- Repeat the trigger: card zooms first, then the panel morphs up to it -->
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="rightClickCard" arguments="Goblin,table" />
-  <event widget="MainWindow" command="process_events" arguments="800" />
+  <!-- QtTesting's 100 ms per-event delay puts this grab mid card-zoom (220 ms) -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-expand-mid-zoom.png" />
+  <event widget="MainWindow" command="process_events" arguments="700" />
   <event widget="MainWindow" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-panel-expanded-tree.txt" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,false" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="morphing,false" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget/cardHoverImageContainer" command="expectProperty" arguments="visible,true" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="top" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-expanded.png" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-expanded-with-board.png" />
+
+  <!-- Fold back: right-click on the panel morphs it back to the fly-out, top edge held -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rememberGeometry" arguments="" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rightClickWidget" arguments="" />
+  <!-- QtTesting's 100 ms per-event delay puts this grab mid fold-morph (160 ms) -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-fold-mid-morph.png" />
+  <event widget="MainWindow" command="process_events" arguments="400" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,true" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="top" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-folded-back.png" />
+
+  <!-- Second repeat: grab the panel geometry mid-morph, after the 220 ms card zoom -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rememberGeometry" arguments="" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="rightClickCard" arguments="Goblin,table" />
+  <!-- 100 ms delay + 120 ms wait + 100 ms delay = ~320 ms: mid-morph (220..420 ms) -->
+  <event widget="MainWindow" command="process_events" arguments="120" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-expand-mid-morph.png" />
+  <event widget="MainWindow" command="process_events" arguments="600" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,false" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="morphing,false" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="top" />
+
+  <!-- Fold back again so the bottom-anchored token starts from a closed panel -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rightClickWidget" arguments="" />
+  <event widget="MainWindow" command="process_events" arguments="500" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,true" />
+
+  <!-- Bottom-anchored fly-out: the bottom-row token flips the fly-out above itself -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="rightClickCard" arguments="Lightning Bolt,table" />
+  <event widget="MainWindow" command="process_events" arguments="700" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,true" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-bottom-flyout.png" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyoutAnchorBottom,true" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rememberGeometry" arguments="" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="rightClickCard" arguments="Lightning Bolt,table" />
+  <event widget="MainWindow" command="process_events" arguments="900" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,false" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="bottom" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-bottom-expanded.png" />
 </events>
