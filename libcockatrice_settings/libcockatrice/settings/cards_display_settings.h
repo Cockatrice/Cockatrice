@@ -27,6 +27,19 @@ public:
         HoverPanelTriggerOff = 4
     };
 
+    /// Bounds of the compact fly-out panel width beside the card, in pixels.
+    static constexpr int HoverPanelFlyoutWidthMin = 340;
+    static constexpr int HoverPanelFlyoutWidthMax = 560;
+    /// Bounds of the compact fly-out panel height beside the card, in pixels.
+    static constexpr int HoverPanelFlyoutHeightMin = 300;
+    static constexpr int HoverPanelFlyoutHeightMax = 900;
+    /// Bounds of the width the panel and card blow up to, in pixels.
+    static constexpr int HoverZoomCardWidthMin = 160;
+    static constexpr int HoverZoomCardWidthMax = 420;
+    /// Bounds of the full panel background height, in pixels.
+    static constexpr int HoverZoomPanelHeightMin = 300;
+    static constexpr int HoverZoomPanelHeightMax = 900;
+
     [[nodiscard]] bool getDisplayCardNames() const override;
     [[nodiscard]] bool getRoundCardCorners() const override;
     [[nodiscard]] bool getOverrideAllCardArtWithPersonalPreference() const override;
@@ -38,12 +51,20 @@ public:
     [[nodiscard]] bool getArrowDrawAnimation() const override;
     [[nodiscard]] bool getAutoRotateSidewaysLayoutCards() const override;
     [[nodiscard]] bool getScaleCards() const override;
-    /// What summons the in-game card hover panel (a HoverPanelTrigger value).
-    [[nodiscard]] int getHoverPanelTrigger() const override;
-    /// What zooms the hovered card (a HoverPanelTrigger value). Zoom and panel triggers are independent.
-    [[nodiscard]] int getHoverZoomTrigger() const override;
-    /// When true, the trigger first only zooms; repeating it shows the panel.
-    [[nodiscard]] bool getHoverPanelDoubleConfirm() const override;
+    /// What advances the hover panel/card zoom to its first stage (a HoverPanelTrigger value).
+    [[nodiscard]] int getHoverFirstTrigger() const override;
+    /// What opens the full panel (a HoverPanelTrigger value).
+    [[nodiscard]] int getHoverSecondTrigger() const override;
+    /// When true, the first trigger opens the compact fly-out; when false it only zooms the card.
+    [[nodiscard]] bool getHoverFirstOpensFlyout() const override;
+    /// Width of the compact fly-out panel beside the card, in pixels.
+    [[nodiscard]] int getHoverPanelFlyoutWidth() const override;
+    /// Height of the compact fly-out panel beside the card, in pixels.
+    [[nodiscard]] int getHoverPanelFlyoutHeight() const override;
+    /// Width in pixels the panel and the board card blow up to on the second trigger.
+    [[nodiscard]] int getHoverZoomCardWidth() const override;
+    /// Height of the expanded panel background, in pixels. The picture still grows with the width.
+    [[nodiscard]] int getHoverZoomPanelHeight() const override;
     /// Hover dwell before the zoom kicks in (ms). Only used with the hover trigger.
     [[nodiscard]] int getHoverZoomDelayMs() const override;
     /// Wait after the zoom before the tab panel shows (ms). Hover trigger, one-step only.
@@ -71,9 +92,13 @@ public:
     void setArrowDrawAnimation(bool _arrowDrawAnimation);
     void setAutoRotateSidewaysLayoutCards(bool _autoRotateSidewaysLayoutCards);
     void setCardScaling(bool _scaleCards);
-    void setHoverPanelTrigger(int _trigger);
-    void setHoverZoomTrigger(int _trigger);
-    void setHoverPanelDoubleConfirm(bool _doubleConfirm);
+    void setHoverFirstTrigger(int _trigger);
+    void setHoverSecondTrigger(int _trigger);
+    void setHoverFirstOpensFlyout(bool _flyout);
+    void setHoverPanelFlyoutWidth(int _width);
+    void setHoverPanelFlyoutHeight(int _height);
+    void setHoverZoomCardWidth(int _width);
+    void setHoverZoomPanelHeight(int _height);
     void setHoverZoomDelayMs(int _ms);
     void setHoverPanelDelayMs(int _ms);
     void setStackCardOverlapPercent(int _verticalCardOverlapPercent);
@@ -105,9 +130,13 @@ signals:
     void sampleHandSizeChanged(int amount);
     void cardLangChanged(const QString &lang);
     void cardSearchLanguageChanged(int cardSearchLanguage);
-    void hoverPanelTriggerChanged(int trigger);
-    void hoverZoomTriggerChanged(int trigger);
-    void hoverPanelDoubleConfirmChanged(bool doubleConfirm);
+    void hoverFirstTriggerChanged(int trigger);
+    void hoverSecondTriggerChanged(int trigger);
+    void hoverFirstOpensFlyoutChanged(bool flyout);
+    void hoverPanelFlyoutWidthChanged(int width);
+    void hoverPanelFlyoutHeightChanged(int height);
+    void hoverZoomCardWidthChanged(int width);
+    void hoverZoomPanelHeightChanged(int height);
     void hoverZoomDelayMsChanged(int ms);
     void hoverPanelDelayMsChanged(int ms);
 

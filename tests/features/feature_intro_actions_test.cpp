@@ -48,8 +48,6 @@ TEST_F(FeatureIntroActionsTest, ShippedDefaultsAreNotConfigured)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
     VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
-    cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
-    cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerHover);
 
     const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.isConfigured);
@@ -62,8 +60,7 @@ TEST_F(FeatureIntroActionsTest, OneNonDefaultTriggerCountsAsConfigured)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
     VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
-    cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
-    cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerHover);
+    cards.setHoverFirstTrigger(Trigger::HoverPanelTriggerWheel);
 
     const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.isConfigured);
@@ -72,12 +69,24 @@ TEST_F(FeatureIntroActionsTest, OneNonDefaultTriggerCountsAsConfigured)
     EXPECT_FALSE(handlers.isAlternativeActive());
 }
 
+TEST_F(FeatureIntroActionsTest, ZoomOnlyFirstStageCountsAsConfigured)
+{
+    CardsDisplaySettings cards(settingsPath(), nullptr);
+    VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
+    cards.setHoverFirstOpensFlyout(false);
+
+    const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
+    ASSERT_TRUE(handlers.isConfigured);
+    EXPECT_TRUE(handlers.isConfigured());
+    EXPECT_FALSE(handlers.isAlternativeActive());
+}
+
 TEST_F(FeatureIntroActionsTest, BothTriggersOffIsTheClassicBehavior)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
     VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
-    cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerOff);
-    cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerOff);
+    cards.setHoverFirstTrigger(Trigger::HoverPanelTriggerOff);
+    cards.setHoverSecondTrigger(Trigger::HoverPanelTriggerOff);
 
     const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.isConfigured);
@@ -90,8 +99,6 @@ TEST_F(FeatureIntroActionsTest, AcceptOnShippedDefaultsWritesNothing)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
     VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
-    cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
-    cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerHover);
 
     const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.applyAccept);
@@ -103,40 +110,43 @@ TEST_F(FeatureIntroActionsTest, DeclineWritesOffAndUndoRestoresBothTriggers)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
     VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
-    cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
-    cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerWheel);
+    cards.setHoverFirstTrigger(Trigger::HoverPanelTriggerRightClick);
+    cards.setHoverSecondTrigger(Trigger::HoverPanelTriggerWheel);
 
     const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.applyDecline);
     const FeatureIntroAction undo = handlers.applyDecline();
 
-    EXPECT_EQ(cards.getHoverZoomTrigger(), Trigger::HoverPanelTriggerOff);
-    EXPECT_EQ(cards.getHoverPanelTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards.getHoverFirstTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards.getHoverSecondTrigger(), Trigger::HoverPanelTriggerOff);
 
     ASSERT_TRUE(undo);
     undo();
-    EXPECT_EQ(cards.getHoverZoomTrigger(), Trigger::HoverPanelTriggerRightClick);
-    EXPECT_EQ(cards.getHoverPanelTrigger(), Trigger::HoverPanelTriggerWheel);
+    EXPECT_EQ(cards.getHoverFirstTrigger(), Trigger::HoverPanelTriggerRightClick);
+    EXPECT_EQ(cards.getHoverSecondTrigger(), Trigger::HoverPanelTriggerWheel);
 }
 
-TEST_F(FeatureIntroActionsTest, AcceptAfterDeclineRestoresHoverAndUndoRestoresOff)
+TEST_F(FeatureIntroActionsTest, AcceptAfterDeclineRestoresRightClickAndUndoRestoresOff)
 {
     CardsDisplaySettings cards(settingsPath(), nullptr);
     VisualDeckStorageSettings visualDeckStorage(settingsPath(), nullptr);
-    cards.setHoverZoomTrigger(Trigger::HoverPanelTriggerOff);
-    cards.setHoverPanelTrigger(Trigger::HoverPanelTriggerOff);
+    cards.setHoverFirstTrigger(Trigger::HoverPanelTriggerOff);
+    cards.setHoverSecondTrigger(Trigger::HoverPanelTriggerOff);
+    cards.setHoverFirstOpensFlyout(false);
 
     const FeatureIntroHandlers handlers = hoverHandlers(cards, visualDeckStorage);
     ASSERT_TRUE(handlers.applyAccept);
     const FeatureIntroAction undo = handlers.applyAccept();
 
-    EXPECT_EQ(cards.getHoverZoomTrigger(), Trigger::HoverPanelTriggerHover);
-    EXPECT_EQ(cards.getHoverPanelTrigger(), Trigger::HoverPanelTriggerHover);
+    EXPECT_EQ(cards.getHoverFirstTrigger(), Trigger::HoverPanelTriggerRightClick);
+    EXPECT_EQ(cards.getHoverSecondTrigger(), Trigger::HoverPanelTriggerRightClick);
+    EXPECT_TRUE(cards.getHoverFirstOpensFlyout());
 
     ASSERT_TRUE(undo);
     undo();
-    EXPECT_EQ(cards.getHoverZoomTrigger(), Trigger::HoverPanelTriggerOff);
-    EXPECT_EQ(cards.getHoverPanelTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards.getHoverFirstTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards.getHoverSecondTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_FALSE(cards.getHoverFirstOpensFlyout());
 }
 
 TEST_F(FeatureIntroActionsTest, DeckBoxIsTheShippedStyleAndNotConfigured)
