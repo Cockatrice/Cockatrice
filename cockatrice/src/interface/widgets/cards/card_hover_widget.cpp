@@ -1729,16 +1729,25 @@ QRect CardHoverWidget::computeExpandedGeometry(bool fromFlyoutTransition, QRect 
     // Picture height at full size (the pic has a fixed scale-factor size here).
     const int imageH = pic->sizeHint().height();
 
-    // Center the picture over the card (not corner-pinned) so the overhang is even on
-    // all sides; only the nav panel spills out to the side. Prefer spilling right, then left.
-    const int xRight = cardCenter.x() - mLeft - halfImgW;
-    const int xLeft = cardCenter.x() + mRight + halfImgW - popupSize.width();
-    const bool rightFits = xRight + popupSize.width() <= safeRight;
-    const bool leftFits = xLeft >= safeLeft;
-    popupOnRight = rightFits || !leftFits;
-    mainLayout->setDirection(popupOnRight ? QBoxLayout::LeftToRight : QBoxLayout::RightToLeft);
-
-    int x = popupOnRight ? xRight : xLeft;
+    // Horizontal placement. With a fly-out origin the panel's outer horizontal edge
+    // stays exactly where it was and the panel grows along x towards the card, so the
+    // fly-out's outer corner is the same before and after expanding. Without one,
+    // centre the picture over the card (the overhang is even on all sides), spilling
+    // the nav panel to the right, else the left.
+    int x = 0;
+    if (flyoutGeometryValid) {
+        popupOnRight = flyoutOnRight;
+        mainLayout->setDirection(popupOnRight ? QBoxLayout::LeftToRight : QBoxLayout::RightToLeft);
+        x = popupOnRight ? flyoutGeometry.x() + flyoutGeometry.width() - popupSize.width() : flyoutGeometry.x();
+    } else {
+        const int xRight = cardCenter.x() - mLeft - halfImgW;
+        const int xLeft = cardCenter.x() + mRight + halfImgW - popupSize.width();
+        const bool rightFits = xRight + popupSize.width() <= safeRight;
+        const bool leftFits = xLeft >= safeLeft;
+        popupOnRight = rightFits || !leftFits;
+        mainLayout->setDirection(popupOnRight ? QBoxLayout::LeftToRight : QBoxLayout::RightToLeft);
+        x = popupOnRight ? xRight : xLeft;
+    }
 
     // Vertical placement: when expanding from the fly-out keep its anchored edge
     // constant (top stays put or bottom stays put) and let the card fill the picture
@@ -1825,14 +1834,15 @@ void CardHoverWidget::animateExpandReveal()
     fadeIn->stop();
     fadeOut->stop();
     // Allow the window to start at the compact fly-out size while it holds the
-    // expanded layout; the morph grows it to the computed target.
+    // expanded layout; the morph grows it to the computed target. The panel is shown
+    // at full opacity and its geometry forms around the card — no fade-in.
     mainLayout->setSizeConstraint(QLayout::SetNoConstraint);
     setMinimumSize(0, 0);
     setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
 
     const QRect start = flyoutGeometryValid ? flyoutGeometry : geometry();
     setGeometry(start);
-    setWindowOpacity(0.0);
+    setWindowOpacity(1.0);
     if (isHidden()) {
         show();
     }
@@ -1842,10 +1852,6 @@ void CardHoverWidget::animateExpandReveal()
     geometryAnim->setEndValue(expandedTargetGeometry);
     geometryAnim->setDuration(EXPAND_MORPH_DURATION_MS);
     geometryAnim->setEasingCurve(QEasingCurve::InOutCubic);
-    fadeIn->setDuration(EXPAND_MORPH_DURATION_MS);
-    fadeIn->setStartValue(0.0);
-    fadeIn->setEndValue(1.0);
-    fadeIn->start();
     geometryAnim->start();
     invalidateCoveredArea();
 }
@@ -1932,18 +1938,26 @@ void CardHoverWidget::showAnimated()
     }
     fadeOut->stop();
 
-    // Fresh open: fade the whole panel in over the zoomed card. Card switches while
-    // visible keep full opacity and just show.
-    bool wasHidden = !isVisible();
+    // Fresh open. The compact fly-out just appears (no fade). The expanded panel fades
+    // in over the zoomed card. Card switches while visible keep full opacity and just show.
+    const bool wasHidden = !isVisible();
     if (wasHidden) {
-        setWindowOpacity(0.0);
+        if (flyoutMode) {
+            fadeIn->stop();
+            setWindowOpacity(1.0);
+        } else {
+            setWindowOpacity(0.0);
+        }
     }
     show();
     positionOverlays();
 
-    fadeIn->setStartValue(windowOpacity());
-    fadeIn->setEndValue(1.0);
-    fadeIn->start();
+    if (wasHidden && !flyoutMode) {
+        fadeIn->stop();
+        fadeIn->setStartValue(windowOpacity());
+        fadeIn->setEndValue(1.0);
+        fadeIn->start();
+    }
     invalidateCoveredArea();
 }
 

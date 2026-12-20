@@ -79,12 +79,24 @@ public:
         return flyoutAnchorBottom;
     }
     /**
+     * @brief True when the compact fly-out hangs off the card's right edge.
+     *
+     * The outer corner of the fly-out (top-right when top-anchored, bottom-right when
+     * bottom-anchored) is held fixed while the panel expands, and the board card zooms
+     * out of the edge next to the panel (its right edge here, its left edge when the
+     * fly-out flipped to the card's left).
+     */
+    bool isFlyoutOnRight() const
+    {
+        return flyoutOnRight;
+    }
+    /**
      * @brief Starts the fly-out → expanded transition.
      *
      * Captures the compact geometry and hides the fly-out so the board card can
      * smooth-zoom in the clear. Lays out the expanded target with the fly-out's
-     * anchored vertical edge held fixed and returns the expanded picture rect in
-     * global coordinates (the scene rect the card must zoom to fill).
+     * anchored corner held fixed and returns the expanded picture rect in global
+     * coordinates (the scene rect the card must zoom to fill).
      */
     QRect beginExpandTransition();
     /** @brief Shows the expanded panel, morphing its geometry from the fly-out rect. */

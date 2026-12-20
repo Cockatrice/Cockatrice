@@ -160,16 +160,27 @@ public:
      * stays in effect so upgrading does not silently drop it.
      */
     void setHovered(bool _hovered);
+    /** @brief Which horizontal edge of the zoomed card stays fixed on its target rect. */
+    enum class HoverZoomXAnchor
+    {
+        Center,
+        Left,
+        Right,
+    };
     /**
      * @brief Zooms the card for the hover panel, or shrinks it back.
      *
      * When @p targetSceneRect is valid the zoomed card is sized and anchored to fill
      * that scene rectangle (top edge when @p anchorBottom is false, bottom edge when
-     * true) while the transform origin animates along with the scale, so the card
-     * expands in place instead of jumping. Without a target the legacy centred zoom
+     * true; horizontally the edge picked by @p xAnchor). The transform origin snaps to
+     * the matching anchor so the card expands out of that corner with it pinned on
+     * every frame, instead of drifting. Without a target the legacy centred zoom
      * around the card's middle is used.
      */
-    void setHoverZoomed(bool _hoverZoomed, const QRectF &targetSceneRect = QRectF(), bool anchorBottom = false);
+    void setHoverZoomed(bool _hoverZoomed,
+                        const QRectF &targetSceneRect = QRectF(),
+                        bool anchorBottom = false,
+                        HoverZoomXAnchor xAnchor = HoverZoomXAnchor::Center);
     QPointF getHoverZoomOrigin() const
     {
         return hoverZoomOrigin;

@@ -79,6 +79,7 @@
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="morphing,false" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget/cardHoverImageContainer" command="expectProperty" arguments="visible,true" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="top" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="right" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-expanded.png" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-expanded-with-board.png" />
 
@@ -90,6 +91,7 @@
   <event widget="MainWindow" command="process_events" arguments="400" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,true" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="top" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="right" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-folded-back.png" />
 
   <!-- Second repeat: grab the panel geometry mid-morph, after the 220 ms card zoom -->
@@ -102,6 +104,7 @@
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,false" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="morphing,false" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="top" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="right" />
 
   <!-- Fold back again so the bottom-anchored token starts from a closed panel -->
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rightClickWidget" arguments="" />
@@ -119,5 +122,6 @@
   <event widget="MainWindow" command="process_events" arguments="900" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,false" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="bottom" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="right" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-bottom-expanded.png" />
 </events>

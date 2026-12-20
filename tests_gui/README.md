@@ -110,7 +110,7 @@ A test is an `<events>` list. Widgets are named by their path from the main wind
 | `warpMouse`      | `x,y`                             | warps the real cursor to a viewport position and sends the move (e.g. off the card) |
 | `rightClickWidget` | —                               | right-clicks the addressed widget at its centre (e.g. the hover panel)           |
 | `rememberGeometry` | —                               | records the widget's geometry for a later `expectAnchoredEdge`                    |
-| `expectAnchoredEdge` | `top` or `bottom`             | fails playback unless the remembered top/bottom edge is unchanged                 |
+| `expectAnchoredEdge` | `top`, `bottom`, `left` or `right` | fails playback unless the remembered edge is unchanged                          |
 | `moveCard`       | `card,srcZone,dstZone`            | drags the card onto the destination zone                                        |
 | `drawArrow`      | `srcCard,srcZone,dstCard,dstZone` | right-drag an arrow between two cards                                           |
 | `createToken`    | `name,color,pt`                   | creates a token as the active local player                                      |

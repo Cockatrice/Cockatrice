@@ -558,8 +558,21 @@ bool pqCockatriceEventPlayer::playExpectAnchoredEdge(QObject *object, const QStr
                                                    << rememberedGeometry.bottom() << "to" << current.bottom();
             return false;
         }
+    } else if (edge == "left") {
+        if (current.left() != rememberedGeometry.left()) {
+            qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+                << "expectAnchoredEdge: left edge moved from" << rememberedGeometry.left() << "to" << current.left();
+            return false;
+        }
+    } else if (edge == "right") {
+        if (current.right() != rememberedGeometry.right()) {
+            qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+                << "expectAnchoredEdge: right edge moved from" << rememberedGeometry.right() << "to" << current.right();
+            return false;
+        }
     } else {
-        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "expectAnchoredEdge: expected 'top' or 'bottom', got:" << arguments;
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "expectAnchoredEdge: expected 'top', 'bottom', 'left' or 'right', got:" << arguments;
         return false;
     }
     return true;

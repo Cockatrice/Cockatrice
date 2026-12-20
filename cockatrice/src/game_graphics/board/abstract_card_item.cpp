@@ -90,6 +90,9 @@ AbstractCardItem::AbstractCardItem(QGraphicsItem *parent, const CardRef &cardRef
         // The cursor may still rest on the card (e.g. wheel-up reverts the zoom),
         // in which case the highlight keeps it raised.
         setZValue(isHovered ? ZValues::HOVERED_CARD : realZValue);
+        // Back at scale 1 the origin is invisible: restore the centre so later
+        // non-hover scaling (stack scaling, selection) grows from the middle again.
+        setHoverZoomOrigin(QPointF(CardDimensions::WIDTH_HALF_F, CardDimensions::HEIGHT_HALF_F));
         // Final repaint at the settled footprint: with no scale delta the animation
         // emits no per-frame updates, and zones would keep a stale clip hole behind.
         if (scene()) {
@@ -309,13 +312,17 @@ void AbstractCardItem::setHoverZoomOrigin(const QPointF &origin)
     }
 }
 
-void AbstractCardItem::setHoverZoomed(bool _hoverZoomed, const QRectF &targetSceneRect, bool anchorBottom)
+void AbstractCardItem::setHoverZoomed(bool _hoverZoomed,
+                                      const QRectF &targetSceneRect,
+                                      bool anchorBottom,
+                                      HoverZoomXAnchor xAnchor)
 {
     const bool hasTarget = _hoverZoomed && targetSceneRect.isValid() && targetSceneRect.width() > 0.0 &&
                            targetSceneRect.height() > 0.0 && scene() != nullptr;
     if (isHoverZoomed == _hoverZoomed && !hasTarget) {
         return;
     }
+    const bool wasHoverZoomed = isHoverZoomed;
 
     if (_hoverZoomed) {
         processHoverEvent();
@@ -366,7 +373,7 @@ void AbstractCardItem::setHoverZoomed(bool _hoverZoomed, const QRectF &targetSce
 
         if (hasTarget && target > 1.0) {
             // Solve for the local origin point O that maps the zoomed card onto the
-            // requested scene rect (horizontal centre + anchored vertical edge). The
+            // requested scene rect (anchored horizontal edge + anchored vertical edge). The
             // item-to-scene map is affine: derive the part B that is independent of the
             // hover scale from the current transform, then shift the scaled picture by
             // q = (1-target)*O so its bounding box lines up.
@@ -403,8 +410,15 @@ void AbstractCardItem::setHoverZoomed(bool _hoverZoomed, const QRectF &targetSce
                     maxY = qMax(maxY, mapped.y());
                 }
             }
-            const QPointF delta(targetSceneRect.center().x() - (minX + maxX) / 2.0,
-                                anchorBottom ? targetSceneRect.bottom() - maxY : targetSceneRect.top() - minY);
+            qreal deltaX = targetSceneRect.center().x() - (minX + maxX) / 2.0;
+            if (xAnchor == HoverZoomXAnchor::Left) {
+                // The card's left edge stays on the target's left edge and it grows right.
+                deltaX = targetSceneRect.left() - minX;
+            } else if (xAnchor == HoverZoomXAnchor::Right) {
+                // The card's right edge stays on the target's right edge and it grows left.
+                deltaX = targetSceneRect.right() - maxX;
+            }
+            const QPointF delta(deltaX, anchorBottom ? targetSceneRect.bottom() - maxY : targetSceneRect.top() - minY);
             const qreal det = vx.x() * vy.y() - vy.x() * vx.y();
             if (qAbs(det) > 1e-9) {
                 const QPointF q((delta.x() * vy.y() - vy.x() * delta.y()) / det,
@@ -415,16 +429,31 @@ void AbstractCardItem::setHoverZoomed(bool _hoverZoomed, const QRectF &targetSce
     }
 
     const int durationMs = _hoverZoomed ? HOVER_ZOOM_IN_MS : HOVER_ZOOM_OUT_MS;
+    // Scaling about a fixed origin keeps the anchored corner pinned on every frame.
+    // Animating the origin along with the scale let the card slide between its start
+    // and target affordances (the "centre zoom" look). A fresh zoom can snap the
+    // origin at once — the card is only at the 1.1x hover scale or at rest, so the
+    // snap costs at most a couple of pixels — while a retarget mid-zoom keeps the
+    // origin animation so the running card does not jump.
+    const bool freshZoomIn = _hoverZoomed && !wasHoverZoomed;
     hoverZoom->stop();
     hoverZoomOriginAnim->stop();
+    if (_hoverZoomed) {
+        if (freshZoomIn) {
+            setHoverZoomOrigin(targetOrigin);
+        } else {
+            hoverZoomOriginAnim->setStartValue(hoverZoomOrigin);
+            hoverZoomOriginAnim->setEndValue(targetOrigin);
+            hoverZoomOriginAnim->setDuration(durationMs);
+            hoverZoomOriginAnim->start();
+        }
+    }
+    // Shrinking back holds the current origin; the finished handler restores the rest
+    // origin once the card is back at scale 1.
     hoverZoom->setStartValue(scale());
     hoverZoom->setEndValue(target);
     hoverZoom->setDuration(durationMs);
-    hoverZoomOriginAnim->setStartValue(hoverZoomOrigin);
-    hoverZoomOriginAnim->setEndValue(targetOrigin);
-    hoverZoomOriginAnim->setDuration(durationMs);
     hoverZoom->start();
-    hoverZoomOriginAnim->start();
     update();
 }
 

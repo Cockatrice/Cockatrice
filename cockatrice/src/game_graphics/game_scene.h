@@ -2,6 +2,7 @@
 #define GAMESCENE_H
 
 #include "animated_item.h"
+#include "board/abstract_card_item.h"
 #include "board/arrow_item.h"
 #include "board/arrow_registry.h"
 
@@ -128,9 +129,13 @@ private:
      * so hover scaling is visible beyond zone bounds.
      *
      * With a valid @p targetSceneRect the zoomed card fills that scene rect (anchored
-     * top or bottom per @p anchorBottom) instead of the legacy centred zoom.
+     * top or bottom per @p anchorBottom, left or right per @p xAnchor) instead of the
+     * legacy centred zoom.
      */
-    void beginHoverZoom(CardItem *card, const QRectF &targetSceneRect = QRectF(), bool anchorBottom = false);
+    void beginHoverZoom(CardItem *card,
+                        const QRectF &targetSceneRect = QRectF(),
+                        bool anchorBottom = false,
+                        AbstractCardItem::HoverZoomXAnchor xAnchor = AbstractCardItem::HoverZoomXAnchor::Center);
     /** @brief Deactivates hover zoom state and restores the card to its clip container. */
     void endHoverZoom(CardItem *card);
     /** @brief Restores every lifted ancestor to its pre-hover Z-value and drops the chain. */
@@ -298,7 +303,10 @@ public:
     void fireTriggers(CardItem *card, bool zoomFired, bool panelFired);
 
     /** @brief Starts the hover zoom for a card without touching panel state. */
-    void ensureHoverZoomed(CardItem *card, const QRectF &targetSceneRect = QRectF(), bool anchorBottom = false);
+    void ensureHoverZoomed(CardItem *card,
+                           const QRectF &targetSceneRect = QRectF(),
+                           bool anchorBottom = false,
+                           AbstractCardItem::HoverZoomXAnchor xAnchor = AbstractCardItem::HoverZoomXAnchor::Center);
 
     /** @brief The currently hover zoomed card, if any (used by zones to dodge it while painting). */
     CardItem *getHoverZoomedCard() const;

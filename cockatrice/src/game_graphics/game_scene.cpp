@@ -945,9 +945,12 @@ void GameScene::updateHoveredCard(CardItem *newCard)
     }
 }
 
-void GameScene::beginHoverZoom(CardItem *card, const QRectF &targetSceneRect, bool anchorBottom)
+void GameScene::beginHoverZoom(CardItem *card,
+                               const QRectF &targetSceneRect,
+                               bool anchorBottom,
+                               AbstractCardItem::HoverZoomXAnchor xAnchor)
 {
-    card->setHoverZoomed(true, targetSceneRect, anchorBottom);
+    card->setHoverZoomed(true, targetSceneRect, anchorBottom, xAnchor);
     if (auto *zone = SelectZone::findOwningSelectZone(card)) {
         zone->escapeClipForHover(card);
     }
@@ -1137,13 +1140,17 @@ void GameScene::enlargeCardHoverPopup()
     hoverRepeatContactArmed = false;
     hoverFlyoutLeftCard = false;
     // The panel steps aside so the board card can smooth-zoom in the clear to fill the
-    // expanded picture slot, whose top or bottom edge keeps the fly-out's anchored edge.
+    // expanded picture slot. The fly-out's anchored corner is held fixed and the card
+    // zooms out of the edge next to the panel, so it expands along the axes from that
+    // corner instead of drifting sideways.
     const bool anchorBottom = cardHoverWidget->isFlyoutAnchorBottom();
+    const auto xAnchor = cardHoverWidget->isFlyoutOnRight() ? AbstractCardItem::HoverZoomXAnchor::Right
+                                                            : AbstractCardItem::HoverZoomXAnchor::Left;
     const QRect pictureGlobal = cardHoverWidget->beginExpandTransition();
     const QRect pictureViewport(viewport->mapFromGlobal(pictureGlobal.topLeft()), pictureGlobal.size());
     const QRectF pictureScene = getViewportTransform().inverted().mapRect(QRectF(pictureViewport));
     expandRevealCard = card;
-    ensureHoverZoomed(card, pictureScene, anchorBottom);
+    ensureHoverZoomed(card, pictureScene, anchorBottom, xAnchor);
 }
 
 void GameScene::toggleCardHoverPopupSize()
@@ -1311,17 +1318,20 @@ void GameScene::summonHoverPanel()
     }
 }
 
-void GameScene::ensureHoverZoomed(CardItem *card, const QRectF &targetSceneRect, bool anchorBottom)
+void GameScene::ensureHoverZoomed(CardItem *card,
+                                  const QRectF &targetSceneRect,
+                                  bool anchorBottom,
+                                  AbstractCardItem::HoverZoomXAnchor xAnchor)
 {
     if (hoverZoomedCard != card) {
         if (hoverZoomedCard) {
             endHoverZoom(hoverZoomedCard);
         }
-        beginHoverZoom(card, targetSceneRect, anchorBottom);
+        beginHoverZoom(card, targetSceneRect, anchorBottom, xAnchor);
         hoverZoomedCard = card;
     } else if (targetSceneRect.isValid()) {
         // Already zoomed: retarget the running zoom to the new picture slot.
-        card->setHoverZoomed(true, targetSceneRect, anchorBottom);
+        card->setHoverZoomed(true, targetSceneRect, anchorBottom, xAnchor);
     }
 }
 
