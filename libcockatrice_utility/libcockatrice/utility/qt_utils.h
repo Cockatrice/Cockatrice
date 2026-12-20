@@ -6,8 +6,11 @@
 #include <QLayout>
 #include <QMessageBox>
 #include <QObject>
+#include <QPoint>
 #include <QPropertyAnimation>
+#include <QRect>
 #include <QScrollArea>
+#include <QSize>
 #include <QString>
 #include <QUrl>
 #include <QWidget>
@@ -202,6 +205,58 @@ static inline bool confirm(QWidget *parent,
 {
     return QMessageBox::question(parent, title, text, QMessageBox::Yes | QMessageBox::No, defaultButton) ==
            QMessageBox::Yes;
+}
+
+/**
+ * @brief Where a popup ended up after placePopupBeside().
+ */
+struct PopupPlacement
+{
+    /// Top-left corner of the popup, in global coordinates.
+    QPoint pos;
+    /// True when the popup sits to the right of its anchor; false when it flipped left.
+    bool onRight;
+};
+
+/**
+ * @brief Places a popup of @p popupSize beside @p anchor, keeping it on @p screen.
+ *
+ * Shared by the hover panel and the card zoom so the two agree on placement: the
+ * popup anchors on the anchor's top-right corner plus @p gap; when it would run off
+ * the screen's right edge it flips to the anchor's left side, and when it would run
+ * off the bottom it flips above the anchor. The result is clamped to @p screen as a
+ * last resort, so the popup stays in view even when it fits on neither side.
+ *
+ * A zero-size anchor rect places against that point, which is how the cursor-driven
+ * zoom uses it: both the right and the below offset then start at the cursor.
+ *
+ * @param anchor          Anchor rect in global coordinates.
+ * @param popupSize       Size of the popup.
+ * @param screen          Screen area the popup must stay inside, in global coordinates.
+ * @param gap             Space between the anchor and the popup.
+ * @param verticalOffset  Extra pixels added below the anchor's top edge. Zero aligns
+ *                        the top edges; the cursor zoom passes @p gap.
+ * @return The popup's top-left corner and the side it landed on.
+ */
+inline PopupPlacement
+placePopupBeside(const QRect &anchor, const QSize &popupSize, const QRect &screen, int gap, int verticalOffset = 0)
+{
+    const int screenRight = screen.x() + screen.width();
+    const int screenBottom = screen.y() + screen.height();
+
+    const bool onRight = anchor.x() + anchor.width() + gap + popupSize.width() <= screenRight;
+    int x = onRight ? anchor.x() + anchor.width() + gap : anchor.x() - gap - popupSize.width();
+
+    int y = anchor.y() + verticalOffset;
+    if (y + popupSize.height() > screenBottom) {
+        y = anchor.y() - gap - popupSize.height();
+    }
+
+    // Clamp only after the flips: on a screen too small for either side this keeps
+    // the whole popup visible instead of pushing it off-screen.
+    x = qBound(screen.x(), x, qMax(screen.x(), screenRight - popupSize.width()));
+    y = qBound(screen.y(), y, qMax(screen.y(), screenBottom - popupSize.height()));
+    return {QPoint(x, y), onRight};
 }
 } // namespace QtUtils
 

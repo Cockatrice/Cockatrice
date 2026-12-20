@@ -42,6 +42,7 @@
 #include <libcockatrice/game/zones/card_zone_logic.h>
 #include <libcockatrice/game/zones/view_zone_logic.h>
 #include <libcockatrice/settings/cards_display_settings.h>
+#include <libcockatrice/utility/qt_utils.h>
 #include <libcockatrice/utility/zone_names.h>
 
 static constexpr int TAB_MIN_WIDTH = 250;
@@ -1612,33 +1613,22 @@ void CardHoverWidget::applyPlacement()
         popupSize.setWidth(display.getHoverPanelFlyoutWidth());
         popupSize.setHeight(qMax(popupSize.height(), TAB_MIN_HEIGHT + mTop + mainLayout->contentsMargins().bottom()));
 
-        // Clamp oversized popups to the screen before choosing a side
+        // Fit the popup to the screen before choosing a side
         popupSize.setWidth(qMin(popupSize.width(), screenRect.width() - 2 * POPUP_GAP));
         popupSize.setHeight(qMin(popupSize.height(), screenRect.height() - 2 * POPUP_GAP));
 
-        // Sit beside the card, never on it. Prefer the right side; the button strip stays
-        // on the card-adjacent edge in either direction.
+        // Hang off the card's top-right corner, like the deck editor's card zoom: the
+        // top edges line up and the panel sits beside the card, never on it. The shared
+        // placement flips it to the left or above when the screen edge is in the way.
         const QPoint cardTopLeft = viewport->mapToGlobal(cardViewRect.topLeft());
         const QPoint cardBottomRight = viewport->mapToGlobal(cardViewRect.bottomRight());
-        const int rightX = cardBottomRight.x() + POPUP_GAP;
-        const int leftX = cardTopLeft.x() - POPUP_GAP - popupSize.width();
-        const bool rightFits = rightX + popupSize.width() <= screenRect.right() - POPUP_GAP;
-        const bool leftFits = leftX >= screenRect.left() + POPUP_GAP;
-        popupOnRight = rightFits || !leftFits;
+        const QtUtils::PopupPlacement placement =
+            QtUtils::placePopupBeside(QRect(cardTopLeft, cardBottomRight), popupSize,
+                                      screenRect.adjusted(POPUP_GAP, POPUP_GAP, -POPUP_GAP, -POPUP_GAP), POPUP_GAP);
+        popupOnRight = placement.onRight;
         mainLayout->setDirection(popupOnRight ? QBoxLayout::LeftToRight : QBoxLayout::RightToLeft);
 
-        int x = popupOnRight ? rightX : leftX;
-        int y = cardCenter.y() - popupSize.height() / 2;
-        if (y + popupSize.height() > screenRect.bottom() - POPUP_GAP) {
-            y = screenRect.bottom() - popupSize.height() - POPUP_GAP;
-        }
-        if (y < screenRect.top() + POPUP_GAP) {
-            y = screenRect.top() + POPUP_GAP;
-        }
-        x = qMax(screenRect.left() + POPUP_GAP, x);
-        x = qMin(screenRect.right() - popupSize.width() - POPUP_GAP, x);
-
-        move(x, y);
+        move(placement.pos);
         resize(popupSize);
         invalidateCoveredArea();
         return;

@@ -111,6 +111,7 @@ A test is an `<events>` list. Widgets are named by their path from the main wind
 | `typeText`       | `text`                            | types text one key event at a time                                              |
 | `expectProperty` | `property,value`                  | fails playback unless the widget property matches                               |
 | `screenshot`     | `path`                            | saves an image of the addressed widget; `$VAR` expands from the environment     |
+| `screenshotWithPopups` | `path`                      | like `screenshot`, plus visible overlay windows descending from it (hover panel) |
 | `dumpTree`       | `path`                            | writes the addressed widget's subtree with the paths tests address              |
 | `resize`         | `WIDTHxHEIGHT`                    | resizes the addressed widget's window                                           |
 | `selectRow`      | `row[/row…][,column]`             | selects a row of an item view through its selection model                       |

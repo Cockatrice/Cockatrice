@@ -9,6 +9,7 @@
 #include <QItemSelectionModel>
 #include <QLoggingCategory>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QPixmap>
 #include <QTextStream>
 #include <QTreeView>
@@ -107,8 +108,8 @@ bool pqWidgetTestEventPlayer::playEvent(QObject *object, const QString &command,
         return true;
     };
 
-    if (command == "screenshot") {
-        return run(playScreenshot(object, arguments));
+    if (command == "screenshot" || command == "screenshotWithPopups") {
+        return run(playScreenshot(object, arguments, command == "screenshotWithPopups"));
     }
     if (command == "dumpTree") {
         return run(playDumpTree(object, arguments));
@@ -128,7 +129,7 @@ bool pqWidgetTestEventPlayer::playEvent(QObject *object, const QString &command,
     return false;
 }
 
-bool pqWidgetTestEventPlayer::playScreenshot(QObject *object, const QString &arguments)
+bool pqWidgetTestEventPlayer::playScreenshot(QObject *object, const QString &arguments, bool withPopups)
 {
     auto *widget = qobject_cast<QWidget *>(object);
     if (!widget) {
@@ -144,11 +145,31 @@ bool pqWidgetTestEventPlayer::playScreenshot(QObject *object, const QString &arg
     // repaint() is synchronous, even on the offscreen platform, so the grab
     // contains what the previous events drew.
     widget->repaint();
-    const QPixmap pixmap = widget->grab();
+    QPixmap pixmap = widget->grab();
     if (pixmap.isNull()) {
         qCCritical(PQ_WIDGET_TEST_EVENT_PLAYER) << "screenshot: grab returned a null pixmap for" << widget;
         return false;
     }
+
+    // An overlay such as the card hover panel is a Qt::ToolTip window parented
+    // under the game view; QWidget::grab() skips it because it is a window of its
+    // own. Paint each visible descendant top-level window onto the capture at its
+    // position on screen, so the composite shows what the user actually sees.
+    if (withPopups) {
+        const QPoint origin = widget->mapToGlobal(QPoint(0, 0));
+        // topLevelWidgets() only lists parentless widgets, and the overlay keeps its
+        // parent (Qt::Window/ToolTip on a child); scan the subtree for window children.
+        const QList<QWidget *> children = widget->findChildren<QWidget *>();
+        for (QWidget *child : children) {
+            if (!child->isWindow() || !child->isVisible()) {
+                continue;
+            }
+            const QPoint offset = child->mapToGlobal(QPoint(0, 0)) - origin;
+            QPainter painter(&pixmap);
+            painter.drawPixmap(offset, child->grab());
+        }
+    }
+
     if (!pixmap.save(path)) {
         qCCritical(PQ_WIDGET_TEST_EVENT_PLAYER)
             << "screenshot: could not save" << path << "- an image format is chosen from the file extension";

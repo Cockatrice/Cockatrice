@@ -12,6 +12,7 @@
 #include "libcockatrice/card/printing/exact_card.h"
 #include "libcockatrice/card/printing/printing_info.h"
 #include "libcockatrice/deck_list/tree/inner_deck_list_node.h"
+#include "libcockatrice/utility/qt_utils.h"
 #include "libcockatrice/utility/raise_on_hover.h"
 
 #include <QAction>
@@ -48,6 +49,29 @@ static constexpr int ENLARGED_PIXMAP_OFFSET = 10;
 static constexpr int HOVER_ACTIVATE_THRESHOLD_MS = 500;
 static constexpr int ANIMATION_OFFSET = 10;       // How much the widget moves up when raised
 static constexpr int ANIMATION_DURATION_MS = 200; // Raise / lower animation length
+
+namespace
+{
+/**
+ * @brief Places the enlarged card beside @p cursorPos, inside the cursor's screen.
+ *
+ * Shared with the game's hover panel through QtUtils::placePopupBeside(): the card
+ * sits down-right of the cursor and flips left or above at a screen edge.
+ */
+QPoint enlargedPixmapPosition(const QPoint &cursorPos, const QSize &popupSize)
+{
+    QScreen *screen = QGuiApplication::screenAt(cursorPos);
+    if (!screen) {
+        screen = QGuiApplication::primaryScreen();
+    }
+    if (!screen) {
+        return cursorPos;
+    }
+    return QtUtils::placePopupBeside(QRect(cursorPos, QSize(0, 0)), popupSize, screen->geometry(),
+                                     ENLARGED_PIXMAP_OFFSET, ENLARGED_PIXMAP_OFFSET)
+        .pos;
+}
+} // namespace
 
 /**
  * @class CardInfoPictureWidget
@@ -328,22 +352,7 @@ void CardInfoPictureWidget::mouseMoveEvent(QMouseEvent *event)
     QWidget::mouseMoveEvent(event);
 
     if (hoverToZoomEnabled && enlargedPixmapWidget && enlargedPixmapWidget->isVisible()) {
-        const QPoint cursorPos = QCursor::pos();
-        const QRect screenGeometry = QGuiApplication::screenAt(cursorPos)->geometry();
-        const QSize widgetSize = enlargedPixmapWidget->size();
-
-        int newX = cursorPos.x() + ENLARGED_PIXMAP_OFFSET;
-        int newY = cursorPos.y() + ENLARGED_PIXMAP_OFFSET;
-
-        // Adjust if out of bounds
-        if (newX + widgetSize.width() > screenGeometry.right()) {
-            newX = cursorPos.x() - widgetSize.width() - ENLARGED_PIXMAP_OFFSET;
-        }
-        if (newY + widgetSize.height() > screenGeometry.bottom()) {
-            newY = cursorPos.y() - widgetSize.height() - ENLARGED_PIXMAP_OFFSET;
-        }
-
-        enlargedPixmapWidget->move(newX, newY);
+        enlargedPixmapWidget->move(enlargedPixmapPosition(QCursor::pos(), enlargedPixmapWidget->size()));
     }
 }
 
@@ -475,28 +484,7 @@ void CardInfoPictureWidget::showEnlargedPixmap()
     const QSize enlargedSize(static_cast<int>(size().width() * 2), static_cast<int>(size().width() * ASPECT_RATIO * 2));
     enlargedPixmapWidget->setCardPixmap(exactCard, enlargedSize);
 
-    const QPoint cursorPos = QCursor::pos();
-    QScreen *screen = QGuiApplication::screenAt(cursorPos);
-    if (!screen) {
-        screen = QGuiApplication::primaryScreen();
-    }
-    if (!screen) {
-        return;
-    }
-    const QRect screenGeometry = screen->geometry();
-    const QSize widgetSize = enlargedPixmapWidget->size();
-
-    int newX = cursorPos.x() + ENLARGED_PIXMAP_OFFSET;
-    int newY = cursorPos.y() + ENLARGED_PIXMAP_OFFSET;
-
-    if (newX + widgetSize.width() > screenGeometry.right()) {
-        newX = cursorPos.x() - widgetSize.width() - ENLARGED_PIXMAP_OFFSET;
-    }
-    if (newY + widgetSize.height() > screenGeometry.bottom()) {
-        newY = cursorPos.y() - widgetSize.height() - ENLARGED_PIXMAP_OFFSET;
-    }
-
-    enlargedPixmapWidget->move(newX, newY);
+    enlargedPixmapWidget->move(enlargedPixmapPosition(QCursor::pos(), enlargedPixmapWidget->size()));
 
     enlargedPixmapWidget->show();
 }
