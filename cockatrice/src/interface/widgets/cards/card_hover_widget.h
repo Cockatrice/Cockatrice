@@ -93,16 +93,22 @@ public:
     /**
      * @brief Starts the fly-out → expanded transition.
      *
-     * Captures the compact geometry and hides the fly-out so the board card can
-     * smooth-zoom in the clear. Lays out the expanded target with the fly-out's
-     * anchored corner held fixed and returns the expanded picture rect in global
-     * coordinates (the scene rect the card must zoom to fill).
+     * Captures the compact geometry and lays out the expanded target with the fly-out's
+     * anchored corner held fixed, while leaving the panel on screen in its compact
+     * layout. Returns the expanded picture rect in global coordinates: the scene rect
+     * the board card zooms to fill behind the stationary panel.
      */
     QRect beginExpandTransition();
-    /** @brief Shows the expanded panel, morphing its geometry from the fly-out rect. */
-    void animateExpandReveal();
+    /**
+     * @brief Swaps the compact fly-out for the expanded panel around the zoomed card.
+     *
+     * Runs once the board card's zoom has landed on the picture slot. The panel's outer
+     * edge, nav strip and action page do not move; the picture and its name/P-T overlays
+     * appear in the slot now occupied by the card, and the board card fades out beneath.
+     */
+    void revealExpanded();
     /** @brief Folds the expanded panel back into the compact fly-out, anchored edge fixed. */
-    void animateFoldToFlyout();
+    void foldToFlyout();
     bool isMorphing() const
     {
         return morphing;
@@ -139,7 +145,7 @@ signals:
     void sizeToggleRequested();
     /** @brief Asks the scene to dismiss the panel before a modal dialog opens. */
     void dismissRequested();
-    /** @brief Emitted when the expanded reveal morph settles with the picture in place. */
+    /** @brief Emitted when the expanded panel is revealed with the picture in place. */
     void expandedRevealed();
 
 private slots:
@@ -163,19 +169,17 @@ private:
     QTransform lastViewportTransform;
     QPointer<const QWidget> lastViewport;
 
-    // Compact fly-out geometry and vertical anchor edge kept across the expand morph
+    // Compact fly-out geometry and vertical anchor edge kept across the expand transition
     QRect flyoutGeometry;
     bool flyoutGeometryValid = false;
     bool flyoutAnchorBottom = false;
     bool flyoutOnRight = true;
     // Expanded target geometry computed before the card zoom, and the picture slot
     QRect expandedTargetGeometry;
-    QRect expandedPictureGlobalRect;
     bool expandedTargetValid = false;
-    // True while the picture/overlays may be shown; false during the morph/reveal
+    // True while the picture/overlays may be shown; false while the card zoom is in flight
     bool pictureRevealed = true;
-    // Geometry morph between the fly-out and expanded rects
-    QPropertyAnimation *geometryAnim = nullptr;
+    // True while the fly-out → expanded transition waits for the board card zoom to land
     bool morphing = false;
 
     // Viewport area the panel covered at its last placement; used to repaint what the
@@ -255,6 +259,8 @@ private:
      * @param outPictureGlobal     Receives the picture slot in global coordinates.
      */
     QRect computeExpandedGeometry(bool fromFlyoutTransition, QRect *outPictureGlobal);
+    /** @brief Pins the action pane to the compact fly-out width and direction. */
+    void applyCompactContentWidth();
     QToolButton *createNavButton(const QString &title, const QIcon &icon, int pageIndex);
     void createContentStack();
     QWidget *makeStackPage(QVBoxLayout *&layout);

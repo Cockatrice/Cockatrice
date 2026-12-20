@@ -1017,9 +1017,9 @@ void GameScene::onHoverZoomInFinished(AbstractCardItem *card)
         cardHoverWidget->isFlyout()) {
         return;
     }
-    // The card has become the expanded picture; morph the panel up to it, then the
-    // expandedRevealed connection swaps the picture in and fades the board card out.
-    cardHoverWidget->animateExpandReveal();
+    // The card has become the expanded picture; the panel swaps around it in place and
+    // the expandedRevealed connection fades the board card out underneath.
+    cardHoverWidget->revealExpanded();
 }
 
 void GameScene::onHoverZoomFootprintChanged(const QRectF &oldFootprint, const QRectF &newFootprint)
@@ -1139,10 +1139,10 @@ void GameScene::enlargeCardHoverPopup()
     }
     hoverRepeatContactArmed = false;
     hoverFlyoutLeftCard = false;
-    // The panel steps aside so the board card can smooth-zoom in the clear to fill the
-    // expanded picture slot. The fly-out's anchored corner is held fixed and the card
+    // The fly-out stays on screen while the board card smooth-zooms out to the picture
+    // slot it will occupy. The fly-out's anchored corner is held fixed and the card
     // zooms out of the edge next to the panel, so it expands along the axes from that
-    // corner instead of drifting sideways.
+    // corner instead of drifting sideways; once it lands, the panel swaps around it.
     const bool anchorBottom = cardHoverWidget->isFlyoutAnchorBottom();
     const auto xAnchor = cardHoverWidget->isFlyoutOnRight() ? AbstractCardItem::HoverZoomXAnchor::Right
                                                             : AbstractCardItem::HoverZoomXAnchor::Left;
@@ -1166,15 +1166,15 @@ void GameScene::toggleCardHoverPopupSize()
     if (!card) {
         return;
     }
-    // Fold back to the fly-out: the picture drops, the panel morphs back to the compact
-    // rect with its anchored edge fixed, and the card shrinks/fades in behind it.
+    // Fold back to the fly-out: the picture drops, the panel returns to the compact rect
+    // with its anchored edge fixed, and the card fades in and shrinks away from it.
     expandRevealCard.clear();
     card->fadeCardIn();
     if (hoverZoomedCard == card) {
         endHoverZoom(card);
         hoverZoomedCard = nullptr;
     }
-    cardHoverWidget->animateFoldToFlyout();
+    cardHoverWidget->foldToFlyout();
 }
 
 void GameScene::hideCardHoverPopup()

@@ -49,6 +49,14 @@ public:
      * than the widget) must anchor on this. Falls back to rect() until the first paint.
      */
     [[nodiscard]] QRect artRect() const;
+    /**
+     * @brief Stretches the pixmap to fill the widget instead of keeping its aspect ratio.
+     *
+     * The hover panel sizes its picture widget to the board card's own 72:102 aspect and
+     * fills it, so the panel picture matches the zoomed board card pixel for pixel and the
+     * swap between them does not move the artwork.
+     */
+    void setStretchToFill(bool enabled);
 
     /**
      * @brief The size a card picture has at @p scaleFactor percent.
@@ -95,6 +103,8 @@ private:
     bool pixmapDirty;
     /// Last drawn artwork rect, in widget coordinates; empty until the first paint.
     QRect artRectCache;
+    /// Fill the widget with the pixmap (ignoring its aspect ratio) instead of letterboxing.
+    bool stretchToFill = false;
     bool hoverToZoomEnabled;
 
     CardInfoPictureEnlargedWidget *enlargedPixmapWidget = nullptr;

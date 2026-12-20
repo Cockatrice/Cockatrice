@@ -69,7 +69,7 @@
   <!-- Anchor probe: top edge of the fly-out beside a mid-board card -->
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rememberGeometry" arguments="" />
 
-  <!-- Repeat the trigger: card zooms first, then the panel morphs up to it -->
+  <!-- Repeat the trigger: the panel stays put while the board card zooms to the picture slot -->
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="rightClickCard" arguments="Goblin,table" />
   <!-- QtTesting's 100 ms per-event delay puts this grab mid card-zoom (220 ms) -->
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-expand-mid-zoom.png" />
@@ -78,12 +78,13 @@
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="flyout,false" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectProperty" arguments="morphing,false" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget/cardHoverImageContainer" command="expectProperty" arguments="visible,true" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget/cardHoverImageContainer/cardHoverNameBar" command="expectProperty" arguments="visible,true" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="top" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="right" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-expanded.png" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-expanded-with-board.png" />
 
-  <!-- Fold back: right-click on the panel morphs it back to the fly-out, top edge held -->
+  <!-- Fold back: right-click on the panel returns it to the compact fly-out, top edge held -->
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rememberGeometry" arguments="" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rightClickWidget" arguments="" />
   <!-- QtTesting's 100 ms per-event delay puts this grab mid fold-morph (160 ms) -->
@@ -94,7 +95,7 @@
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="expectAnchoredEdge" arguments="right" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-folded-back.png" />
 
-  <!-- Second repeat: grab the panel geometry mid-morph, after the 220 ms card zoom -->
+  <!-- Second repeat: grab the panel after the 220 ms card zoom, once the picture is revealed -->
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="rememberGeometry" arguments="" />
   <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="rightClickCard" arguments="Goblin,table" />
   <!-- 100 ms delay + 120 ms wait + 100 ms delay = ~320 ms: mid-morph (220..420 ms) -->
