@@ -1,0 +1,65 @@
+<events>
+  <!--
+      Hover panel size capture lab (run explicitly, not picked up by the
+      all-tests glob).
+
+      Shows the two size controls in Settings and captures the panel in both
+      states at the shipped defaults: right-click opens a fly-out at the card's
+      current size, right-clicking it again blows it up to the full panel.
+  -->
+  <event widget="MainWindow" command="resize" arguments="1920x1080" />
+  <event widget="MainWindow" command="process_events" arguments="800" />
+
+  <!-- ===== Settings: fly-out and full-size sliders ===== -->
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+  <event widget="MainWindow" command="process_events" arguments="800" />
+  <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="User Interface" />
+  <event widget="MainWindow" command="process_events" arguments="400" />
+  <event widget="MainWindow/settingsDialog" command="resize" arguments="1100x800" />
+  <event widget="MainWindow" command="process_events" arguments="400" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1UserInterfaceSettingsPage0" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-settings-tree.txt" />
+  <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/1UserInterfaceSettingsPage0/hover-panel" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-settings-sliders.png" />
+  <event widget="MainWindow/settingsDialog/settingsOkButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="process_events" arguments="400" />
+
+  <!-- ===== Local two-player game ===== -->
+  <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="Start &amp;local game..." />
+  <event widget="MainWindow/localGameDialog/generalGroupBox/numberPlayersEdit" command="set_int" arguments="2" />
+  <event widget="MainWindow/localGameDialog" command="key" arguments="16777220" />
+  <event widget="MainWindow" command="process_events" arguments="2500" />
+
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_0/qt_tabwidget_stackedwidget/deckViewContainer/loadFromClipboardButton" command="activate" arguments="" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_0/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit/contentsEdit" command="keyEvent" arguments="6,65,67108864,,0,1" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_0/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit/contentsEdit" command="typeText" arguments="1 Lightning Bolt" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_0/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit" command="keyEvent" arguments="6,16777220,67108864,,0,1" />
+  <event widget="MainWindow" command="process_events" arguments="500" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_0/qt_tabwidget_stackedwidget/deckViewContainer/readyStartButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="process_events" arguments="300" />
+
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_1/qt_tabwidget_stackedwidget/deckViewContainer/loadFromClipboardButton" command="activate" arguments="" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_1/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit/contentsEdit" command="keyEvent" arguments="6,65,67108864,,0,1" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_1/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit/contentsEdit" command="typeText" arguments="1 Lightning Bolt" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_1/qt_tabwidget_stackedwidget/deckViewContainer/dlgDeckTextEdit" command="keyEvent" arguments="6,16777220,67108864,,0,1" />
+  <event widget="MainWindow" command="process_events" arguments="500" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/deckViewContainerWidget/tabbedDeckView_1/qt_tabwidget_stackedwidget/deckViewContainer/readyStartButton" command="activate" arguments="" />
+  <event widget="MainWindow" command="process_events" arguments="1500" />
+
+  <!-- A token on the table to hover -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="createToken" arguments="Goblin,r,1/1" />
+  <event widget="MainWindow" command="process_events" arguments="1200" />
+
+  <!-- First trigger: fly-out at the card's current size -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="rightClickCard" arguments="Goblin,table" />
+  <event widget="MainWindow" command="process_events" arguments="800" />
+  <event widget="MainWindow" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-panel-tree.txt" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget/cardHoverImageContainer" command="expectProperty" arguments="visible,false" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/board-during-flyout.png" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-flyout.png" />
+
+  <!-- Repeat the trigger: full-size panel -->
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView" command="rightClickCard" arguments="Goblin,table" />
+  <event widget="MainWindow" command="process_events" arguments="800" />
+  <event widget="MainWindow" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-panel-expanded-tree.txt" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget/cardHoverImageContainer" command="expectProperty" arguments="visible,true" />
+  <event widget="MainWindow/tabSupervisor/stackedWidget/TabGame/mainWidget/gamePlayAreaWidget/gameView/1QWidget0/cardHoverWidget" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/hover-expanded.png" />
+</events>

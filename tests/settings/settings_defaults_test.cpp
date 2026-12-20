@@ -786,7 +786,7 @@ TEST_F(SettingsDefaultsTest, CardsDisplay_ArrowDrawAnimation_Default)
 TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelTrigger_Default)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
-    ASSERT_EQ(s.getHoverPanelTrigger(), CardsDisplaySettings::HoverPanelTriggerHover);
+    ASSERT_EQ(s.getHoverPanelTrigger(), CardsDisplaySettings::HoverPanelTriggerRightClick);
 }
 
 TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelTrigger_SetAndGet)
@@ -801,7 +801,7 @@ TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelTrigger_SetAndGet)
 TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomTrigger_Default)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
-    ASSERT_EQ(s.getHoverZoomTrigger(), CardsDisplaySettings::HoverPanelTriggerHover);
+    ASSERT_EQ(s.getHoverZoomTrigger(), CardsDisplaySettings::HoverPanelTriggerRightClick);
 }
 
 TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomTrigger_SetAndGet)
@@ -814,7 +814,7 @@ TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomTrigger_SetAndGet)
 TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelDoubleConfirm_Default)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
-    ASSERT_EQ(s.getHoverPanelDoubleConfirm(), false);
+    ASSERT_EQ(s.getHoverPanelDoubleConfirm(), true);
 }
 
 TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelDoubleConfirm_SetAndGet)
@@ -824,6 +824,37 @@ TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelDoubleConfirm_SetAndGet)
     ASSERT_EQ(s.getHoverPanelDoubleConfirm(), true);
     s.setHoverPanelDoubleConfirm(false);
     ASSERT_EQ(s.getHoverPanelDoubleConfirm(), false);
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelFlyoutWidth_Default)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getHoverPanelFlyoutWidth(), 380);
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelFlyoutWidth_SetAndGet)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    s.setHoverPanelFlyoutWidth(480);
+    ASSERT_EQ(s.getHoverPanelFlyoutWidth(), 480);
+    // Out-of-range writes clamp to the slider bounds.
+    s.setHoverPanelFlyoutWidth(999);
+    ASSERT_EQ(s.getHoverPanelFlyoutWidth(), CardsDisplaySettings::HoverPanelFlyoutWidthMax);
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomCardWidth_Default)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getHoverZoomCardWidth(), 270);
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomCardWidth_SetAndGet)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    s.setHoverZoomCardWidth(320);
+    ASSERT_EQ(s.getHoverZoomCardWidth(), 320);
+    s.setHoverZoomCardWidth(1);
+    ASSERT_EQ(s.getHoverZoomCardWidth(), CardsDisplaySettings::HoverZoomCardWidthMin);
 }
 
 TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomDelayMs_Default)

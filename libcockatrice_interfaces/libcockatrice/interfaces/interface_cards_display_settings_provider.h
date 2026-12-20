@@ -22,6 +22,8 @@ public:
     [[nodiscard]] virtual int getHoverPanelTrigger() const = 0;
     [[nodiscard]] virtual int getHoverZoomTrigger() const = 0;
     [[nodiscard]] virtual bool getHoverPanelDoubleConfirm() const = 0;
+    [[nodiscard]] virtual int getHoverPanelFlyoutWidth() const = 0;
+    [[nodiscard]] virtual int getHoverZoomCardWidth() const = 0;
     [[nodiscard]] virtual int getHoverZoomDelayMs() const = 0;
     [[nodiscard]] virtual int getHoverPanelDelayMs() const = 0;
     [[nodiscard]] virtual int getStackCardOverlapPercent() const = 0;

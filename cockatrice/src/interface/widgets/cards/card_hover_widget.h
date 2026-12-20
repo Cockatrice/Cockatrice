@@ -38,6 +38,8 @@ class QHideEvent;
 class QPropertyAnimation;
 class QResizeEvent;
 class QTimer;
+class QMouseEvent;
+class QWheelEvent;
 
 class CardHoverWidget : public QFrame
 {
@@ -55,6 +57,19 @@ public:
     }
 
     void positionNextTo(const QRectF &cardSceneRect, const QTransform &viewportTransform, const QWidget *viewport);
+
+    /**
+     * @brief Switches between the compact fly-out and the expanded panel.
+     *
+     * In fly-out mode the board card stays as it is and the panel draws only the
+     * tab strip and the action pages beside it; expanded it adds the picture at
+     * getHoverZoomCardWidth() in place of the zoomed card.
+     */
+    void setFlyout(bool flyout);
+    bool isFlyout() const
+    {
+        return flyoutMode;
+    }
 
     void showAnimated();
     void hideAnimated();
@@ -77,10 +92,14 @@ protected:
     void leaveEvent(QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void hideEvent(QHideEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
 
 signals:
     void hoverEntered();
     void hoverLeft();
+    /** @brief Right-click/wheel on the panel asks the scene to blow it up or fold it back. */
+    void sizeToggleRequested();
     /** @brief Asks the scene to dismiss the panel before a modal dialog opens. */
     void dismissRequested();
 
@@ -96,6 +115,14 @@ private:
 
     // Which side of the card the panel ended up on (drives the image-adjacent layout flip)
     bool popupOnRight = true;
+    // Compact fly-out (no panel picture; the board card stays visible) vs the full panel
+    bool flyoutMode = false;
+    // Picture width in pixels while the picture is shown (the configured full width)
+    int imageWidth = 0;
+    // Last placement inputs, so the panel can re-place itself when its size changes
+    QRectF lastCardSceneRect;
+    QTransform lastViewportTransform;
+    QPointer<const QWidget> lastViewport;
 
     // Viewport area the panel covered at its last placement; used to repaint what the
     // overlay window uncovers when it moves or hides.
@@ -163,6 +190,8 @@ private:
     void createNameBarOverlay();
     void createPTOverlay();
     void createNavBar();
+    void resizePicture(int width);
+    void applyPlacement();
     QToolButton *createNavButton(const QString &title, const QIcon &icon, int pageIndex);
     void createContentStack();
     QWidget *makeStackPage(QVBoxLayout *&layout);

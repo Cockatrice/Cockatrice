@@ -138,9 +138,14 @@ private:
     void onHoverZoomFootprintChanged(const QRectF &oldFootprint, const QRectF &newFootprint);
 
     // Card hover popup methods
-    void showCardHoverPopup(CardItem *card);
+    /** @brief Shows the panel for @p card; @p flyout keeps the card at its current size. */
+    void showCardHoverPopup(CardItem *card, bool flyout);
     void hideCardHoverPopup();
     void positionCardHoverPopup();
+    /** @brief Blows a fly-out panel up to the configured full size. */
+    void enlargeCardHoverPopup();
+    /** @brief Toggles the open panel between the card-sized fly-out and the full panel. */
+    void toggleCardHoverPopupSize();
 
 public:
     /**

@@ -27,6 +27,13 @@ public:
         HoverPanelTriggerOff = 4
     };
 
+    /// Bounds of the compact fly-out panel width beside the card, in pixels.
+    static constexpr int HoverPanelFlyoutWidthMin = 340;
+    static constexpr int HoverPanelFlyoutWidthMax = 560;
+    /// Bounds of the width the panel and card blow up to, in pixels.
+    static constexpr int HoverZoomCardWidthMin = 160;
+    static constexpr int HoverZoomCardWidthMax = 420;
+
     [[nodiscard]] bool getDisplayCardNames() const override;
     [[nodiscard]] bool getRoundCardCorners() const override;
     [[nodiscard]] bool getOverrideAllCardArtWithPersonalPreference() const override;
@@ -42,8 +49,12 @@ public:
     [[nodiscard]] int getHoverPanelTrigger() const override;
     /// What zooms the hovered card (a HoverPanelTrigger value). Zoom and panel triggers are independent.
     [[nodiscard]] int getHoverZoomTrigger() const override;
-    /// When true, the trigger first only zooms; repeating it shows the panel.
+    /// When true, the trigger first opens a compact fly-out beside the card; repeating it blows it up.
     [[nodiscard]] bool getHoverPanelDoubleConfirm() const override;
+    /// Width of the compact fly-out panel beside the card, in pixels.
+    [[nodiscard]] int getHoverPanelFlyoutWidth() const override;
+    /// Width in pixels the panel and the board card blow up to on the second trigger.
+    [[nodiscard]] int getHoverZoomCardWidth() const override;
     /// Hover dwell before the zoom kicks in (ms). Only used with the hover trigger.
     [[nodiscard]] int getHoverZoomDelayMs() const override;
     /// Wait after the zoom before the tab panel shows (ms). Hover trigger, one-step only.
@@ -74,6 +85,8 @@ public:
     void setHoverPanelTrigger(int _trigger);
     void setHoverZoomTrigger(int _trigger);
     void setHoverPanelDoubleConfirm(bool _doubleConfirm);
+    void setHoverPanelFlyoutWidth(int _width);
+    void setHoverZoomCardWidth(int _width);
     void setHoverZoomDelayMs(int _ms);
     void setHoverPanelDelayMs(int _ms);
     void setStackCardOverlapPercent(int _verticalCardOverlapPercent);
@@ -108,6 +121,8 @@ signals:
     void hoverPanelTriggerChanged(int trigger);
     void hoverZoomTriggerChanged(int trigger);
     void hoverPanelDoubleConfirmChanged(bool doubleConfirm);
+    void hoverPanelFlyoutWidthChanged(int width);
+    void hoverZoomCardWidthChanged(int width);
     void hoverZoomDelayMsChanged(int ms);
     void hoverPanelDelayMsChanged(int ms);
 

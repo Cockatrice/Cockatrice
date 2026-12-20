@@ -30,6 +30,10 @@ class QMenu;
  *       right-click the card and trigger the first context menu action whose
  *       label contains actionText; submenus are searched as well, so
  *       "Add counter (A)" works
+ *   rightClickCard "cardName,zoneName"
+ *       right-click the card without expecting a context menu — the zoom and
+ *       panel triggers fire, and no menu appears when the panel trigger is
+ *       bound to right-click
  *   moveCard "cardName,srcZoneName,dstZoneName"
  *       left-drag the card onto the destination zone — plays a card, moves it
  *       to the graveyard/exile, puts it back into hand, ...
@@ -64,6 +68,7 @@ private:
     bool playClickCard(QObject *object, const QString &arguments);
     bool playFlipCard(QObject *object, const QString &arguments);
     bool playCardAction(QObject *object, const QString &arguments);
+    bool playRightClickCard(QObject *object, const QString &arguments);
     bool playMoveCard(QObject *object, const QString &arguments);
     bool playDrawArrow(QObject *object, const QString &arguments);
     bool playCreateToken(QObject *object, const QString &arguments);

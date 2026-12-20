@@ -28,6 +28,7 @@
 #include <QStackedWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <QWheelEvent>
 #include <libcockatrice/card/database/card_database_manager.h>
 #include <libcockatrice/card/database/card_database_querier.h>
 #include <libcockatrice/card/relation/card_relation.h>
@@ -40,9 +41,9 @@
 #include <libcockatrice/game/player/player_manager.h>
 #include <libcockatrice/game/zones/card_zone_logic.h>
 #include <libcockatrice/game/zones/view_zone_logic.h>
+#include <libcockatrice/settings/cards_display_settings.h>
 #include <libcockatrice/utility/zone_names.h>
 
-static constexpr int CARD_IMAGE_WIDTH = 270;
 static constexpr int TAB_MIN_WIDTH = 250;
 static constexpr int TAB_MAX_WIDTH = 300;
 static constexpr int TAB_MIN_HEIGHT = 360;
@@ -50,6 +51,14 @@ static constexpr int NAV_BUTTON_WIDTH = 78;
 static constexpr int NAV_ICON_SIZE = 24;
 static constexpr int POPUP_GAP = 6;
 static constexpr int FADE_DURATION_MS = 140;
+
+// The open panel repeats whatever control summoned it, so a click or scroll on the
+// panel only toggles its size when that control is the configured hover trigger.
+static bool hoverTriggerMatches(int trigger)
+{
+    const auto &display = SettingsCache::instance().cardsDisplay();
+    return display.getHoverZoomTrigger() == trigger || display.getHoverPanelTrigger() == trigger;
+}
 static constexpr int REFRESH_DEBOUNCE_MS = 30;
 static constexpr int OVERLAY_BTN_SIZE = 24;
 static constexpr int OVERLAY_CORNER_RADIUS = 4;
@@ -252,13 +261,12 @@ void CardHoverWidget::createImageArea()
     imageContainer = new QWidget(this);
     imageContainer->setObjectName("cardHoverImageContainer");
     imageContainer->setMouseTracking(true);
-    imageContainer->setFixedWidth(CARD_IMAGE_WIDTH);
 
     pic = new CardInfoPictureWidget(imageContainer);
     pic->setObjectName("cardHoverPic");
     pic->setMouseTracking(true);
     pic->setHoverToZoomEnabled(false);
-    pic->setScaleFactor(135); // full-picture expanded size (~270px wide)
+    resizePicture(SettingsCache::instance().cardsDisplay().getHoverZoomCardWidth());
 
     auto *picLayout = new QVBoxLayout(imageContainer);
     picLayout->setContentsMargins(0, 0, 0, 0);
@@ -1210,7 +1218,9 @@ void CardHoverWidget::positionOverlays()
         return;
     }
 
-    nameBarOverlay->show();
+    // The name bar belongs to the full-size panel; at the card's own size the pill has no
+    // room for the name and would clip, so the fly-out leaves the card art bare.
+    nameBarOverlay->setVisible(!flyoutMode);
 
     int containerWidth = imageContainer->width();
 
@@ -1495,16 +1505,94 @@ bool CardHoverWidget::hasCard() const
 
 // ---------- Positioning: the picture lands exactly over the card, tabs spill to the side ----------
 
+void CardHoverWidget::resizePicture(int width)
+{
+    width = qMax(width, 1);
+    if (width == imageWidth) {
+        return;
+    }
+    imageWidth = width;
+    if (imageContainer) {
+        imageContainer->setFixedWidth(imageWidth);
+    }
+    if (pic) {
+        // CardInfoPictureWidget sizes itself as BASE_WIDTH * scaleFactor / 100; derive the
+        // integer factor from the requested pixel width so the picture matches exactly.
+        const int baseWidth = CardInfoPictureWidget::sizeForScaleFactor(100).width();
+        pic->setScaleFactor(qRound(imageWidth * 100.0 / baseWidth));
+    }
+}
+
+void CardHoverWidget::setFlyout(bool flyout)
+{
+    if (flyoutMode == flyout) {
+        return;
+    }
+    flyoutMode = flyout;
+    // The fly-out drops the panel's picture so the board card stays visible and only
+    // the button strip and the action pages are drawn beside it; expanding puts the
+    // picture back to cover the zoomed card.
+    imageContainer->setVisible(!flyoutMode);
+    if (!flyoutMode) {
+        resizePicture(SettingsCache::instance().cardsDisplay().getHoverZoomCardWidth());
+    }
+    if (lastViewport) {
+        applyPlacement();
+    }
+    if (currentCard) {
+        positionOverlays();
+    }
+}
+
+void CardHoverWidget::mousePressEvent(QMouseEvent *event)
+{
+    // Right-click on the fly-out (or the expanded panel) asks the scene to toggle between
+    // the card-sized fly-out and the full panel when right-click is a configured trigger.
+    // Buttons keep their own clicks.
+    if (event->button() == Qt::RightButton && hoverTriggerMatches(CardsDisplaySettings::HoverPanelTriggerRightClick)) {
+        emit sizeToggleRequested();
+        event->accept();
+        return;
+    }
+    QFrame::mousePressEvent(event);
+}
+
+void CardHoverWidget::wheelEvent(QWheelEvent *event)
+{
+    const int delta = event->angleDelta().y();
+    if (delta != 0 && hoverTriggerMatches(CardsDisplaySettings::HoverPanelTriggerWheel)) {
+        emit sizeToggleRequested();
+        event->accept();
+        return;
+    }
+    QFrame::wheelEvent(event);
+}
+
 void CardHoverWidget::positionNextTo(const QRectF &cardSceneRect,
                                      const QTransform &viewportTransform,
                                      const QWidget *viewport)
 {
-    QRect cardViewRect = viewportTransform.mapRect(cardSceneRect).toRect();
-    QPoint cardCenter = viewport->mapToGlobal(cardViewRect.center());
+    lastCardSceneRect = cardSceneRect;
+    lastViewportTransform = viewportTransform;
+    lastViewport = viewport;
+    applyPlacement();
+}
 
+void CardHoverWidget::applyPlacement()
+{
+    const QWidget *viewport = lastViewport;
+    if (!viewport) {
+        return;
+    }
+    const auto &display = SettingsCache::instance().cardsDisplay();
+    QRect cardViewRect = lastViewportTransform.mapRect(lastCardSceneRect).toRect();
+
+    const int mLeft = mainLayout->contentsMargins().left();
+    const int mRight = mainLayout->contentsMargins().right();
+    const int mTop = mainLayout->contentsMargins().top();
+
+    QPoint cardCenter = viewport->mapToGlobal(cardViewRect.center());
     QSize popupSize = sizeHint();
-    popupSize = QSize(qMax(popupSize.width(), TAB_MIN_WIDTH + NAV_BUTTON_WIDTH + CARD_IMAGE_WIDTH + 40),
-                      qMax(popupSize.height(), TAB_MIN_HEIGHT + 16));
 
     auto *screen = QGuiApplication::screenAt(cardCenter);
     if (!screen) {
@@ -1512,14 +1600,66 @@ void CardHoverWidget::positionNextTo(const QRectF &cardSceneRect,
     }
     QRect screenRect = screen->availableGeometry();
 
+    if (flyoutMode) {
+        // Compact fly-out: the action pane takes the configured panel width minus the
+        // button strip and margins, so the whole panel is getHoverPanelFlyoutWidth() wide.
+        const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
+        const int contentWidth = qMax(1, display.getHoverPanelFlyoutWidth() - chromeWidth);
+        contentStack->setMinimumWidth(contentWidth);
+        contentStack->setMaximumWidth(contentWidth);
+        mainLayout->activate();
+        popupSize = sizeHint();
+        popupSize.setWidth(display.getHoverPanelFlyoutWidth());
+        popupSize.setHeight(qMax(popupSize.height(), TAB_MIN_HEIGHT + mTop + mainLayout->contentsMargins().bottom()));
+
+        // Clamp oversized popups to the screen before choosing a side
+        popupSize.setWidth(qMin(popupSize.width(), screenRect.width() - 2 * POPUP_GAP));
+        popupSize.setHeight(qMin(popupSize.height(), screenRect.height() - 2 * POPUP_GAP));
+
+        // Sit beside the card, never on it. Prefer the right side; the button strip stays
+        // on the card-adjacent edge in either direction.
+        const QPoint cardTopLeft = viewport->mapToGlobal(cardViewRect.topLeft());
+        const QPoint cardBottomRight = viewport->mapToGlobal(cardViewRect.bottomRight());
+        const int rightX = cardBottomRight.x() + POPUP_GAP;
+        const int leftX = cardTopLeft.x() - POPUP_GAP - popupSize.width();
+        const bool rightFits = rightX + popupSize.width() <= screenRect.right() - POPUP_GAP;
+        const bool leftFits = leftX >= screenRect.left() + POPUP_GAP;
+        popupOnRight = rightFits || !leftFits;
+        mainLayout->setDirection(popupOnRight ? QBoxLayout::LeftToRight : QBoxLayout::RightToLeft);
+
+        int x = popupOnRight ? rightX : leftX;
+        int y = cardCenter.y() - popupSize.height() / 2;
+        if (y + popupSize.height() > screenRect.bottom() - POPUP_GAP) {
+            y = screenRect.bottom() - popupSize.height() - POPUP_GAP;
+        }
+        if (y < screenRect.top() + POPUP_GAP) {
+            y = screenRect.top() + POPUP_GAP;
+        }
+        x = qMax(screenRect.left() + POPUP_GAP, x);
+        x = qMin(screenRect.right() - popupSize.width() - POPUP_GAP, x);
+
+        move(x, y);
+        resize(popupSize);
+        invalidateCoveredArea();
+        return;
+    }
+
+    // Expanded: the panel's picture sits over the zoomed board card at the configured width.
+    const int fullWidth = display.getHoverZoomCardWidth();
+    resizePicture(fullWidth);
+    contentStack->setMinimumWidth(TAB_MIN_WIDTH);
+    contentStack->setMaximumWidth(TAB_MAX_WIDTH);
+    popupSize = sizeHint();
+
+    const int minWidth = TAB_MIN_WIDTH + NAV_BUTTON_WIDTH + imageWidth + 40;
+    const int minHeight = TAB_MIN_HEIGHT + 16;
+    popupSize = QSize(qMax(popupSize.width(), minWidth), qMax(popupSize.height(), minHeight));
+
     // Clamp oversized popups to the screen before choosing a side
     popupSize.setWidth(qMin(popupSize.width(), screenRect.width() - 2 * POPUP_GAP));
     popupSize.setHeight(qMin(popupSize.height(), screenRect.height() - 2 * POPUP_GAP));
 
-    const int mLeft = mainLayout->contentsMargins().left();
-    const int mRight = mainLayout->contentsMargins().right();
-    const int mTop = mainLayout->contentsMargins().top();
-    const int halfImgW = CARD_IMAGE_WIDTH / 2;
+    const int halfImgW = imageWidth / 2;
     // Picture height at full size (the pic has a fixed scale-factor size here; the morph
     // collapse happens later in showAnimated).
     const int imageH = pic->sizeHint().height();
@@ -1656,6 +1796,10 @@ bool CardHoverWidget::eventFilter(QObject *obj, QEvent *event)
     // Handle click on card image to select the card in game
     if (obj == pic && event->type() == QEvent::MouseButtonPress) {
         QMouseEvent *me = static_cast<QMouseEvent *>(event);
+        if (me->button() == Qt::RightButton && hoverTriggerMatches(CardsDisplaySettings::HoverPanelTriggerRightClick)) {
+            emit sizeToggleRequested();
+            return true;
+        }
         if (me->button() == Qt::LeftButton && currentCard) {
             if (auto *scene = qobject_cast<GameScene *>(currentCard->scene())) {
                 scene->setActiveCard(currentCard);

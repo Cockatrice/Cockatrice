@@ -44,9 +44,8 @@
 
 class QSizeF;
 
-// Width the hovered card smooth-zooms to: exactly the hover panel picture size, so
-// all four corners coincide when the panel swaps in over it.
-static constexpr qreal HOVER_ZOOM_WIDTH = 270.0;
+// Width the hovered card smooth-zooms to: the configured full panel picture width,
+// so all four corners coincide when the panel swaps in over it.
 // The pre-panel hover enlargement, used for scaleCards
 static constexpr qreal LEGACY_HOVER_SCALE = 1.1;
 static constexpr int HOVER_ZOOM_IN_MS = 220;
@@ -336,7 +335,8 @@ void AbstractCardItem::setHoverZoomed(bool _hoverZoomed)
             }
         }
         if (w > 0.0 && viewScale > 0.0) {
-            target = qBound(1.0, HOVER_ZOOM_WIDTH / (w * viewScale), 6.0);
+            const qreal zoomWidth = SettingsCache::instance().cardsDisplay().getHoverZoomCardWidth();
+            target = qBound(1.0, zoomWidth / (w * viewScale), 6.0);
         }
     }
     hoverZoom->stop();

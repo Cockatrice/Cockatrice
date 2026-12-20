@@ -13,8 +13,8 @@ bool cardsConfigured(const CardsDisplaySettings &cards)
     // shipped default (an older build, or a settings write that changed nothing), so
     // its presence does not prove the user picked anything. Only a value that
     // differs from the default means the user already chose.
-    return cards.getHoverZoomTrigger() != CardsDisplaySettings::HoverPanelTriggerHover ||
-           cards.getHoverPanelTrigger() != CardsDisplaySettings::HoverPanelTriggerHover;
+    return cards.getHoverZoomTrigger() != CardsDisplaySettings::HoverPanelTriggerRightClick ||
+           cards.getHoverPanelTrigger() != CardsDisplaySettings::HoverPanelTriggerRightClick;
 }
 
 bool classicHoverActive(const CardsDisplaySettings &cards)
@@ -35,13 +35,13 @@ FeatureIntroHandlers hoverCardPanelHandlers(CardsDisplaySettings &cards)
     handlers.applyAccept = [&cards]() -> FeatureIntroAction {
         const int zoom = cards.getHoverZoomTrigger();
         const int panel = cards.getHoverPanelTrigger();
-        if (zoom == CardsDisplaySettings::HoverPanelTriggerHover &&
-            panel == CardsDisplaySettings::HoverPanelTriggerHover) {
+        if (zoom == CardsDisplaySettings::HoverPanelTriggerRightClick &&
+            panel == CardsDisplaySettings::HoverPanelTriggerRightClick) {
             return FeatureIntroAction();
         }
 
-        cards.setHoverZoomTrigger(CardsDisplaySettings::HoverPanelTriggerHover);
-        cards.setHoverPanelTrigger(CardsDisplaySettings::HoverPanelTriggerHover);
+        cards.setHoverZoomTrigger(CardsDisplaySettings::HoverPanelTriggerRightClick);
+        cards.setHoverPanelTrigger(CardsDisplaySettings::HoverPanelTriggerRightClick);
         return [&cards, zoom, panel] {
             cards.setHoverZoomTrigger(zoom);
             cards.setHoverPanelTrigger(panel);

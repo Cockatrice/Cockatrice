@@ -188,6 +188,30 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     connect(&hoverPanelDoubleConfirmCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().cardsDisplay(),
             &CardsDisplaySettings::setHoverPanelDoubleConfirm);
 
+    hoverFlyoutWidthSlider.setOrientation(Qt::Horizontal);
+    hoverFlyoutWidthSlider.setRange(CardsDisplaySettings::HoverPanelFlyoutWidthMin,
+                                    CardsDisplaySettings::HoverPanelFlyoutWidthMax);
+    hoverFlyoutWidthSlider.setSingleStep(20);
+    hoverFlyoutWidthSlider.setPageStep(40);
+    hoverFlyoutWidthSlider.setValue(SettingsCache::instance().cardsDisplay().getHoverPanelFlyoutWidth());
+    connect(&hoverFlyoutWidthSlider, &QSlider::valueChanged, &SettingsCache::instance().cardsDisplay(),
+            &CardsDisplaySettings::setHoverPanelFlyoutWidth);
+
+    hoverZoomWidthSlider.setOrientation(Qt::Horizontal);
+    hoverZoomWidthSlider.setRange(CardsDisplaySettings::HoverZoomCardWidthMin,
+                                  CardsDisplaySettings::HoverZoomCardWidthMax);
+    hoverZoomWidthSlider.setSingleStep(10);
+    hoverZoomWidthSlider.setPageStep(30);
+    hoverZoomWidthSlider.setValue(SettingsCache::instance().cardsDisplay().getHoverZoomCardWidth());
+    connect(&hoverZoomWidthSlider, &QSlider::valueChanged, &SettingsCache::instance().cardsDisplay(),
+            &CardsDisplaySettings::setHoverZoomCardWidth);
+
+    connect(&hoverFlyoutWidthSlider, &QSlider::valueChanged, this,
+            &UserInterfaceSettingsPage::updateHoverSizeValueLabels);
+    connect(&hoverZoomWidthSlider, &QSlider::valueChanged, this,
+            &UserInterfaceSettingsPage::updateHoverSizeValueLabels);
+    updateHoverSizeValueLabels();
+
     hoverZoomDelayBox.setRange(0, 5000);
     hoverZoomDelayBox.setSingleStep(50);
     hoverZoomDelayBox.setSuffix(" ms");
@@ -208,12 +232,18 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     hoverPanelGrid->addWidget(&hoverPanelTriggerLabel, 1, 0);
     hoverPanelGrid->addWidget(&hoverPanelTriggerSelector, 1, 1);
     hoverPanelGrid->addWidget(&hoverPanelDoubleConfirmCheckBox, 2, 0, 1, 2);
-    hoverPanelGrid->addWidget(&hoverZoomDelayLabel, 3, 0);
-    hoverPanelGrid->addWidget(&hoverZoomDelayBox, 3, 1);
-    hoverPanelGrid->addWidget(&hoverPanelDelayLabel, 4, 0);
-    hoverPanelGrid->addWidget(&hoverPanelDelayBox, 4, 1);
+    hoverPanelGrid->addWidget(&hoverFlyoutWidthLabel, 3, 0);
+    hoverPanelGrid->addWidget(&hoverFlyoutWidthSlider, 3, 1);
+    hoverPanelGrid->addWidget(&hoverFlyoutWidthValueLabel, 3, 2);
+    hoverPanelGrid->addWidget(&hoverZoomWidthLabel, 4, 0);
+    hoverPanelGrid->addWidget(&hoverZoomWidthSlider, 4, 1);
+    hoverPanelGrid->addWidget(&hoverZoomWidthValueLabel, 4, 2);
+    hoverPanelGrid->addWidget(&hoverZoomDelayLabel, 5, 0);
+    hoverPanelGrid->addWidget(&hoverZoomDelayBox, 5, 1);
+    hoverPanelGrid->addWidget(&hoverPanelDelayLabel, 6, 0);
+    hoverPanelGrid->addWidget(&hoverPanelDelayBox, 6, 1);
     hoverWheelNoteLabel.setWordWrap(true);
-    hoverPanelGrid->addWidget(&hoverWheelNoteLabel, 5, 0, 1, 2);
+    hoverPanelGrid->addWidget(&hoverWheelNoteLabel, 7, 0, 1, 2);
     connect(&hoverZoomTriggerSelector, &QComboBox::currentIndexChanged, this,
             &UserInterfaceSettingsPage::updateHoverPanelUiState);
     connect(&hoverPanelTriggerSelector, &QComboBox::currentIndexChanged, this,
@@ -463,6 +493,10 @@ void UserInterfaceSettingsPage::updateHoverPanelUiState()
     hoverPanelDelayLabel.setVisible(panelOnHover);
     hoverPanelDelayBox.setVisible(panelOnHover);
     hoverPanelDoubleConfirmCheckBox.setEnabled(sharedTrigger);
+    const bool flyoutStep = sharedTrigger && hoverPanelDoubleConfirmCheckBox.isChecked();
+    hoverFlyoutWidthLabel.setEnabled(flyoutStep);
+    hoverFlyoutWidthSlider.setEnabled(flyoutStep);
+    hoverFlyoutWidthValueLabel.setEnabled(flyoutStep);
     const bool panelAuto = panelOnHover && !(sharedTrigger && hoverPanelDoubleConfirmCheckBox.isChecked());
     hoverPanelDelayLabel.setEnabled(panelAuto);
     hoverPanelDelayBox.setEnabled(panelAuto);
@@ -470,6 +504,12 @@ void UserInterfaceSettingsPage::updateHoverPanelUiState()
     const bool wheelBound = hoverZoomTriggerSelector.currentIndex() == wheelTrigger ||
                             hoverPanelTriggerSelector.currentIndex() == wheelTrigger;
     hoverWheelNoteLabel.setVisible(wheelBound);
+}
+
+void UserInterfaceSettingsPage::updateHoverSizeValueLabels()
+{
+    hoverFlyoutWidthValueLabel.setText(tr("%1 px").arg(hoverFlyoutWidthSlider.value()));
+    hoverZoomWidthValueLabel.setText(tr("%1 px").arg(hoverZoomWidthSlider.value()));
 }
 
 void UserInterfaceSettingsPage::syncDeckPreviewStyleSelector(int style)
@@ -524,7 +564,12 @@ void UserInterfaceSettingsPage::retranslateUi()
         selector->setItemText(CardsDisplaySettings::HoverPanelTriggerShortcut, tr("Keyboard shortcut"));
         selector->setItemText(CardsDisplaySettings::HoverPanelTriggerOff, tr("Off"));
     }
-    hoverPanelDoubleConfirmCheckBox.setText(tr("Zoom first; repeat the action to show the panel"));
+    hoverPanelDoubleConfirmCheckBox.setText(tr("Open as a compact fly-out next to the card first; repeat to enlarge"));
+    hoverFlyoutWidthLabel.setText(tr("Fly-out width:"));
+    hoverFlyoutWidthSlider.setToolTip(tr("Width of the fly-out panel shown beside the card."));
+    hoverZoomWidthLabel.setText(tr("Full panel width:"));
+    hoverZoomWidthSlider.setToolTip(tr("Width the panel (and the card behind it) blows up to."));
+    updateHoverSizeValueLabels();
     hoverZoomDelayLabel.setText(tr("Time before the zoom kicks in:"));
     hoverPanelDelayLabel.setText(tr("Time before the tab panel shows up:"));
     hoverWheelNoteLabel.setText(

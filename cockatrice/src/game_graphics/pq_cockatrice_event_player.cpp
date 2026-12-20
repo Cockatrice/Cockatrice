@@ -136,6 +136,8 @@ bool pqCockatriceEventPlayer::playEvent(QObject *object, const QString &command,
         return run(playFlipCard(object, arguments));
     } else if (command == "cardAction") {
         return run(playCardAction(object, arguments));
+    } else if (command == "rightClickCard") {
+        return run(playRightClickCard(object, arguments));
     } else if (command == "moveCard") {
         return run(playMoveCard(object, arguments));
     } else if (command == "drawArrow") {
@@ -328,6 +330,40 @@ bool pqCockatriceEventPlayer::playCardAction(QObject *object, const QString &arg
     }
 
     return invokeCardMenuAction("cardAction", gv, card, parts.mid(2).join(',').trimmed());
+}
+
+bool pqCockatriceEventPlayer::playRightClickCard(QObject *object, const QString &arguments)
+{
+    auto *gv = qobject_cast<QGraphicsView *>(object);
+    if (!gv) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "rightClickCard: target widget is not a QGraphicsView";
+        return false;
+    }
+
+    QStringList parts = arguments.split(',');
+    if (parts.size() < 2) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "rightClickCard: arguments must be 'cardName,zoneName', got:" << arguments;
+        return false;
+    }
+
+    QGraphicsScene *scene = gv->scene();
+    if (!scene) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "rightClickCard: no scene";
+        return false;
+    }
+
+    auto *card = findCardInScene(scene, parts[0].trimmed(), parts[1].trimmed());
+    if (!card) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "rightClickCard: card" << parts[0].trimmed() << "not found in zone" << parts[1].trimmed();
+        return false;
+    }
+
+    const QPoint pos = viewportPoint(gv, card);
+    sendMouseEvent(gv, QEvent::MouseButtonPress, pos, Qt::RightButton, Qt::RightButton);
+    sendMouseEvent(gv, QEvent::MouseButtonRelease, pos, Qt::RightButton, Qt::NoButton);
+    return true;
 }
 
 bool pqCockatriceEventPlayer::invokeCardMenuAction(const char *command,
