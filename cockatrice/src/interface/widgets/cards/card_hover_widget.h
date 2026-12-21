@@ -332,6 +332,14 @@ private:
     QRect computeExpandedGeometry(bool fromFlyoutTransition, QRect *outPictureGlobal);
     /** @brief Pins the action pane to the compact fly-out width and direction. */
     void applyCompactContentWidth();
+    /**
+     * @brief Width of the action pane in the compact fly-out, in pixels.
+     *
+     * The configured fly-out width is a floor: a label that carries its shortcut hint
+     * in brackets is wider than the bare label, and clipping its tail would hide the
+     * very reminder the hint exists to be.
+     */
+    [[nodiscard]] int compactContentWidth() const;
     QToolButton *createNavButton(const QString &title, const QIcon &icon, int pageIndex);
     void createContentStack();
     QWidget *makeStackPage(QVBoxLayout *&layout);
@@ -390,7 +398,7 @@ private:
      * @param shortcutName Key in the shortcuts settings (e.g. "Player/aTap"); when it
      *                     resolves to a one-combination shortcut (a key, optionally with
      *                     modifiers) the button answers it while the panel is open and
-     *                     shows it as a dim caption under its label.
+     *                     shows it in brackets after its label.
      */
     QToolButton *createGridButton(const QString &text,
                                   const QIcon &icon,

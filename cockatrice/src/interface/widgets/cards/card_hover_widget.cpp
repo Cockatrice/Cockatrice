@@ -93,7 +93,9 @@ void disableNativeResize(QWidget *widget)
 
 static constexpr int TAB_MIN_WIDTH = 250;
 static constexpr int TAB_MAX_WIDTH = 300;
-static constexpr int NAV_BUTTON_WIDTH = 78;
+// Wide enough for the longest nav label with its digit, "Counters (4)", so the
+// strip never elides the page's own mnemonic.
+static constexpr int NAV_BUTTON_WIDTH = 92;
 static constexpr int NAV_ICON_SIZE = 24;
 static constexpr int POPUP_GAP = 6;
 static constexpr int FADE_DURATION_MS = 140;
@@ -236,77 +238,16 @@ private:
     bool bottomCorner = true;
 };
 
-// Band height and size step of the shortcut caption a button paints under its label.
-constexpr int SHORTCUT_HINT_HEIGHT = 13;
-constexpr int SHORTCUT_HINT_FONT_STEP = 2;
-
 /**
- * @brief A button that can paint its keyboard shortcut as a dim caption under its label.
+ * @brief Renders @p text with its keyboard shortcut as a trailing bracket, e.g. "Clone (Ctrl+J)".
  *
- * The caption is painted rather than laid out: it stays inside the button, adds no
- * widget of its own, and reads as a reminder (small, slightly transparent) rather
- * than as a second label competing with the action's name.
+ * The shortcut rides in the label itself: same font, same line, no extra row. A
+ * bracket is the smallest mark that still reads as an aside, so the action's name
+ * stays the thing the eye lands on while the key stays one glance away.
  */
-template <typename Base> class ShortcutHintButton : public Base
+QString withShortcutHint(const QString &text, const QString &hint)
 {
-public:
-    explicit ShortcutHintButton(QWidget *parent = nullptr) : Base(parent)
-    {
-    }
-
-    void setShortcutHint(const QString &hint)
-    {
-        if (hintText == hint) {
-            return;
-        }
-        hintText = hint;
-        if (!hintText.isEmpty()) {
-            // Reserve the caption band below the label the style lays out.
-            Base::setMinimumHeight(qMax(Base::minimumHeight(), Base::sizeHint().height()) + SHORTCUT_HINT_HEIGHT);
-        }
-        Base::update();
-    }
-
-protected:
-    void paintEvent(QPaintEvent *event) override
-    {
-        Base::paintEvent(event);
-        if (hintText.isEmpty()) {
-            return;
-        }
-        QFont hintFont = Base::font();
-        const int pixelSize =
-            hintFont.pixelSize() > 0 ? hintFont.pixelSize() : qRound(hintFont.pointSizeF() * 96.0 / 72.0);
-        hintFont.setPixelSize(qMax(7, pixelSize - SHORTCUT_HINT_FONT_STEP));
-        QColor color = Base::palette().color(QPalette::ButtonText);
-        color.setAlpha(150);
-
-        QPainter painter(this);
-        painter.setFont(hintFont);
-        painter.setPen(color);
-        const QRect band(0, Base::height() - SHORTCUT_HINT_HEIGHT, Base::width(), SHORTCUT_HINT_HEIGHT);
-        const QString shown = QFontMetrics(hintFont).elidedText(hintText, Qt::ElideRight, band.width() - 6);
-        painter.drawText(band, Qt::AlignHCenter | Qt::AlignVCenter, shown);
-    }
-
-private:
-    QString hintText;
-};
-
-using HintedToolButton = ShortcutHintButton<QToolButton>;
-using HintedPushButton = ShortcutHintButton<QPushButton>;
-
-/** @brief Gives @p button a shortcut caption; buttons without the hint type are left alone. */
-void setShortcutHint(QAbstractButton *button, const QString &hint)
-{
-    if (hint.isEmpty()) {
-        return;
-    }
-    if (auto *tool = dynamic_cast<HintedToolButton *>(button)) {
-        tool->setShortcutHint(hint);
-    } else if (auto *push = dynamic_cast<HintedPushButton *>(button)) {
-        push->setShortcutHint(hint);
-    }
+    return hint.isEmpty() ? text : QStringLiteral("%1 (%2)").arg(text, hint);
 }
 } // namespace
 
@@ -722,22 +663,23 @@ void CardHoverWidget::createNavBar()
 
 QToolButton *CardHoverWidget::createNavButton(const QString &title, const QIcon &icon, int pageIndex)
 {
-    auto *btn = new HintedToolButton(sideBar);
+    // Pages answer their strip position: 1 is Info, 2 Main, and so on. Fixed rather
+    // than configurable: they are the panel's own mnemonic, not a game action.
+    const QString digitText = QString::number(pageIndex + 1);
+
+    auto *btn = new QToolButton(sideBar);
     btn->setObjectName("cardHoverNavBtn");
-    btn->setText(title);
+    btn->setText(withShortcutHint(title, digitText));
     btn->setIcon(icon);
     btn->setIconSize(QSize(NAV_ICON_SIZE, NAV_ICON_SIZE));
     btn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     btn->setCheckable(true);
     btn->setAutoExclusive(true);
     btn->setMinimumWidth(NAV_BUTTON_WIDTH);
+    btn->setToolTip(tr("%1 (%2)").arg(title, digitText));
     navGroup->addButton(btn, pageIndex);
 
-    // Pages answer their strip position: 1 is Info, 2 Main, and so on. Fixed rather
-    // than configurable: they are the panel's own mnemonic, not a game action.
     const QKeySequence digit(QKeyCombination(Qt::Key(Qt::Key_1 + pageIndex)));
-    btn->setShortcutHint(QString::number(pageIndex + 1));
-    btn->setToolTip(tr("%1 (%2)").arg(title, QString::number(pageIndex + 1)));
     navShortcutBindings.append({QList<QKeySequence>{digit}, btn});
     return btn;
 }
@@ -869,7 +811,7 @@ QToolButton *CardHoverWidget::createGridButton(const QString &text,
                                                const QString &tooltip,
                                                const QString &shortcutName)
 {
-    auto *btn = new HintedToolButton(parent);
+    auto *btn = new QToolButton(parent);
     btn->setObjectName("cardHoverGridBtn");
     btn->setText(text);
     // Short cell labels can clip; the full text is always one hover away.
@@ -890,7 +832,7 @@ QPushButton *CardHoverWidget::createSmallButton(const QString &text,
                                                 QWidget *parent,
                                                 const QString &shortcutName)
 {
-    auto *btn = new HintedPushButton(parent ? parent : contentStack);
+    auto *btn = new QPushButton(parent ? parent : contentStack);
     btn->setText(text);
     btn->setObjectName("cardHoverActionBtn");
     btn->setMinimumHeight(30);
@@ -921,7 +863,8 @@ void CardHoverWidget::bindShortcut(QAbstractButton *button, const QString &short
         return;
     }
     actionShortcutBindings.append({keys, button});
-    setShortcutHint(button, keys.first().toString(QKeySequence::NativeText));
+    // Same font, same line: the key is a reminder riding along with the label.
+    button->setText(withShortcutHint(button->text(), keys.first().toString(QKeySequence::NativeText)));
 }
 
 QAbstractButton *CardHoverWidget::shortcutButtonFor(const QKeySequence &pressed) const
@@ -2155,16 +2098,17 @@ QRect CardHoverWidget::computeFlyoutGeometry()
                            viewport->mapToGlobal(cardViewRect.bottomRight()));
 
     // Compact fly-out: the action pane takes the configured panel width minus the
-    // button strip and margins, so the whole panel is the configured fly-out width.
+    // button strip and margins, so the whole panel is getHoverPanelFlyoutWidth() wide,
+    // growing only when a hinted label needs more room than that.
     const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
-    const int contentWidth = qMax(1, effectiveFlyoutWidth() - chromeWidth);
+    const int contentWidth = compactContentWidth();
     contentStack->setMinimumWidth(contentWidth);
     contentStack->setMaximumWidth(contentWidth);
     mainLayout->activate();
     // The panel background height follows the requested height, floored by the smallest
     // height the layout can render; the action pages scroll inside it instead of
     // stretching the panel past the requested height.
-    QSize popupSize(effectiveFlyoutWidth(), qMax(effectivePanelHeight(), effectiveMinPanelHeight()));
+    QSize popupSize(chromeWidth + contentWidth, qMax(effectivePanelHeight(), effectiveMinPanelHeight()));
 
     auto *screen = QGuiApplication::screenAt(cardGlobal.center());
     if (!screen) {
@@ -2240,10 +2184,10 @@ QRect CardHoverWidget::computeExpandedGeometry(bool fromFlyoutTransition, QRect 
     // not move the nav strip or the action page: the expanded panel is the fly-out plus
     // the picture and one gap, growing away from the anchored outer edge. Whether or
     // not a compact fly-out rect is remembered, the pane width is the effective pane
-    // width (configured, or overridden by a live drag).
+    // width (configured, or overridden by a live drag), grown to fit hinted labels.
     const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
-    const int paneWidth = effectiveFlyoutWidth();
-    const int flyoutContentWidth = qMax(1, paneWidth - chromeWidth);
+    const int flyoutContentWidth = compactContentWidth();
+    const int paneWidth = chromeWidth + flyoutContentWidth;
     contentStack->setMinimumWidth(flyoutContentWidth);
     contentStack->setMaximumWidth(flyoutContentWidth);
     // Keep the picture on the anchored vertical edge of the panel background so a
@@ -2355,12 +2299,26 @@ void CardHoverWidget::applyPlacement()
     invalidateCoveredArea();
 }
 
-void CardHoverWidget::applyCompactContentWidth()
+int CardHoverWidget::compactContentWidth() const
 {
     const int mLeft = mainLayout->contentsMargins().left();
     const int mRight = mainLayout->contentsMargins().right();
     const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
-    const int contentWidth = qMax(1, effectiveFlyoutWidth() - chromeWidth);
+    const int configured = qMax(1, effectiveFlyoutWidth() - chromeWidth);
+    // A label carrying its shortcut hint in brackets is wider than the bare label, and
+    // clipping its tail would hide the very reminder the hint exists to be. The action
+    // pages' natural width is the floor; the oracle-text page is left out because it
+    // wraps, so its own preferred width says nothing about what the actions need.
+    int natural = 0;
+    for (int i = 1; i < contentStack->count(); ++i) {
+        natural = qMax(natural, contentStack->widget(i)->sizeHint().width());
+    }
+    return qMax(configured, natural);
+}
+
+void CardHoverWidget::applyCompactContentWidth()
+{
+    const int contentWidth = compactContentWidth();
     contentStack->setMinimumWidth(contentWidth);
     contentStack->setMaximumWidth(contentWidth);
     mainLayout->setDirection(panelOnRight ? QBoxLayout::LeftToRight : QBoxLayout::RightToLeft);
