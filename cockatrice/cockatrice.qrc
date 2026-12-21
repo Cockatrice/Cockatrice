@@ -67,6 +67,12 @@
         <file>resources/backgrounds/card_triplet.svg</file>
         <file>resources/backgrounds/placeholder_printing_selector.svg</file>
 
+        <file>resources/fonts/OFL.txt</file>
+        <file>resources/fonts/FiraSans-Bold.ttf</file>
+        <file>resources/fonts/FiraSans-BoldItalic.ttf</file>
+        <file>resources/fonts/FiraSans-Italic.ttf</file>
+        <file>resources/fonts/FiraSans-Regular.ttf</file>
+
         <file>resources/config/general.svg</file>
         <file>resources/config/appearance.svg</file>
         <file>resources/config/interface.svg</file>

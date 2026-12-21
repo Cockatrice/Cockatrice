@@ -130,8 +130,26 @@ static QString usableDefaultStyle(const QString &style)
     return style;
 }
 
+static void registerBundledFonts()
+{
+    // Shipped with the client so the Fusion theme can name Fira Sans without
+    // relying on it being installed system-wide.
+    const QStringList fontFiles = {
+        QStringLiteral(":/resources/fonts/FiraSans-Regular.ttf"),
+        QStringLiteral(":/resources/fonts/FiraSans-Italic.ttf"),
+        QStringLiteral(":/resources/fonts/FiraSans-Bold.ttf"),
+        QStringLiteral(":/resources/fonts/FiraSans-BoldItalic.ttf"),
+    };
+    for (const QString &fontFile : fontFiles) {
+        if (QFontDatabase::addApplicationFont(fontFile) < 0) {
+            qCWarning(ThemeManagerLog) << "Could not register bundled font:" << fontFile;
+        }
+    }
+}
+
 ThemeManager::ThemeManager(QObject *parent) : QObject(parent)
 {
+    registerBundledFonts();
     defaultStyleName = usableDefaultStyle(qApp->style()->objectName());
     // Capture the untouched application palette and font before any theme is
     // applied.
