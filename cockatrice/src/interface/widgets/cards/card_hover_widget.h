@@ -388,8 +388,9 @@ private:
      * @brief Builds a grid action button, optionally bound to a settings shortcut.
      *
      * @param shortcutName Key in the shortcuts settings (e.g. "Player/aTap"); when it
-     *                     resolves to a single key the button answers it while the panel
-     *                     is open and shows it as a dim caption under its label.
+     *                     resolves to a one-combination shortcut (a key, optionally with
+     *                     modifiers) the button answers it while the panel is open and
+     *                     shows it as a dim caption under its label.
      */
     QToolButton *createGridButton(const QString &text,
                                   const QIcon &icon,
@@ -407,7 +408,7 @@ private:
                                    QWidget *parent = nullptr,
                                    const QString &shortcutName = QString());
 
-    /** @brief Registers @p button for the single-key shortcut settings entry @p shortcutName. */
+    /** @brief Registers @p button for the one-combination shortcut settings entry @p shortcutName. */
     void bindShortcut(QAbstractButton *button, const QString &shortcutName);
     /** @brief The button bound to @p pressed, if any; nav digits win over actions. */
     [[nodiscard]] QAbstractButton *shortcutButtonFor(const QKeySequence &pressed) const;

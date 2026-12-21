@@ -908,9 +908,9 @@ void CardHoverWidget::bindShortcut(QAbstractButton *button, const QString &short
         return;
     }
     const QList<QKeySequence> configured = SettingsCache::instance().shortcuts().getShortcut(shortcutName);
-    // Only single-key shortcuts are routed through the panel: a chord would have to
-    // swallow its first key on the off chance the rest follows, stealing it from the
-    // game's own shortcut map.
+    // Only one-combination shortcuts are routed through the panel: a multi-step
+    // sequence would have to swallow its first combination on the off chance the
+    // rest follows, stealing it from the game's own shortcut map.
     QList<QKeySequence> keys;
     for (const QKeySequence &sequence : configured) {
         if (sequence.count() == 1) {
@@ -934,7 +934,7 @@ QAbstractButton *CardHoverWidget::shortcutButtonFor(const QKeySequence &pressed)
             QAbstractButton *button = binding.button;
             // A button on a hidden page is still reachable: the shortcut belongs to the
             // card, not to the page the user happens to be looking at.
-            if (!button || button->isHidden() || !button->isEnabled()) {
+            if (!button || !button->isEnabled()) {
                 continue;
             }
             for (const QKeySequence &candidate : binding.keys) {
