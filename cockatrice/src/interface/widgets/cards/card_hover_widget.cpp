@@ -2,6 +2,7 @@
 
 #include "../../../client/settings/cache_settings.h"
 #include "../../../client/settings/card_counter_settings.h"
+#include "../../../client/settings/shortcuts_settings.h"
 #include "../../../game_graphics/board/card_item.h"
 #include "../../../game_graphics/card_dimensions.h"
 #include "../../../game_graphics/game_scene.h"
@@ -11,6 +12,7 @@
 #include "card_info_text_widget.h"
 
 #include <QAbstractAnimation>
+#include <QAbstractButton>
 #include <QApplication>
 #include <QButtonGroup>
 #include <QEasingCurve>
@@ -233,6 +235,79 @@ private:
     bool rightCorner = true;
     bool bottomCorner = true;
 };
+
+// Band height and size step of the shortcut caption a button paints under its label.
+constexpr int SHORTCUT_HINT_HEIGHT = 13;
+constexpr int SHORTCUT_HINT_FONT_STEP = 2;
+
+/**
+ * @brief A button that can paint its keyboard shortcut as a dim caption under its label.
+ *
+ * The caption is painted rather than laid out: it stays inside the button, adds no
+ * widget of its own, and reads as a reminder (small, slightly transparent) rather
+ * than as a second label competing with the action's name.
+ */
+template <typename Base> class ShortcutHintButton : public Base
+{
+public:
+    explicit ShortcutHintButton(QWidget *parent = nullptr) : Base(parent)
+    {
+    }
+
+    void setShortcutHint(const QString &hint)
+    {
+        if (hintText == hint) {
+            return;
+        }
+        hintText = hint;
+        if (!hintText.isEmpty()) {
+            // Reserve the caption band below the label the style lays out.
+            Base::setMinimumHeight(qMax(Base::minimumHeight(), Base::sizeHint().height()) + SHORTCUT_HINT_HEIGHT);
+        }
+        Base::update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent *event) override
+    {
+        Base::paintEvent(event);
+        if (hintText.isEmpty()) {
+            return;
+        }
+        QFont hintFont = Base::font();
+        const int pixelSize =
+            hintFont.pixelSize() > 0 ? hintFont.pixelSize() : qRound(hintFont.pointSizeF() * 96.0 / 72.0);
+        hintFont.setPixelSize(qMax(7, pixelSize - SHORTCUT_HINT_FONT_STEP));
+        QColor color = Base::palette().color(QPalette::ButtonText);
+        color.setAlpha(150);
+
+        QPainter painter(this);
+        painter.setFont(hintFont);
+        painter.setPen(color);
+        const QRect band(0, Base::height() - SHORTCUT_HINT_HEIGHT, Base::width(), SHORTCUT_HINT_HEIGHT);
+        const QString shown = QFontMetrics(hintFont).elidedText(hintText, Qt::ElideRight, band.width() - 6);
+        painter.drawText(band, Qt::AlignHCenter | Qt::AlignVCenter, shown);
+    }
+
+private:
+    QString hintText;
+};
+
+using HintedToolButton = ShortcutHintButton<QToolButton>;
+using HintedPushButton = ShortcutHintButton<QPushButton>;
+
+/** @brief Gives @p button a shortcut caption; buttons without the hint type are left alone. */
+void setShortcutHint(QAbstractButton *button, const QString &hint)
+{
+    if (hint.isEmpty()) {
+        return;
+    }
+    if (auto *tool = dynamic_cast<HintedToolButton *>(button)) {
+        tool->setShortcutHint(hint);
+    } else if (auto *push = dynamic_cast<HintedPushButton *>(button)) {
+        push->setShortcutHint(hint);
+    }
+}
 } // namespace
 
 CardHoverWidget::CardHoverWidget(QWidget *parent) : QFrame(parent), currentCard(nullptr), currentPlayer(nullptr)
@@ -647,10 +722,9 @@ void CardHoverWidget::createNavBar()
 
 QToolButton *CardHoverWidget::createNavButton(const QString &title, const QIcon &icon, int pageIndex)
 {
-    auto *btn = new QToolButton(sideBar);
+    auto *btn = new HintedToolButton(sideBar);
     btn->setObjectName("cardHoverNavBtn");
     btn->setText(title);
-    btn->setToolTip(title);
     btn->setIcon(icon);
     btn->setIconSize(QSize(NAV_ICON_SIZE, NAV_ICON_SIZE));
     btn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
@@ -658,6 +732,13 @@ QToolButton *CardHoverWidget::createNavButton(const QString &title, const QIcon 
     btn->setAutoExclusive(true);
     btn->setMinimumWidth(NAV_BUTTON_WIDTH);
     navGroup->addButton(btn, pageIndex);
+
+    // Pages answer their strip position: 1 is Info, 2 Main, and so on. Fixed rather
+    // than configurable: they are the panel's own mnemonic, not a game action.
+    const QKeySequence digit(QKeyCombination(Qt::Key(Qt::Key_1 + pageIndex)));
+    btn->setShortcutHint(QString::number(pageIndex + 1));
+    btn->setToolTip(tr("%1 (%2)").arg(title, QString::number(pageIndex + 1)));
+    navShortcutBindings.append({QList<QKeySequence>{digit}, btn});
     return btn;
 }
 
@@ -736,9 +817,12 @@ QWidget *CardHoverWidget::makeStackPage(QVBoxLayout *&layout)
     return page;
 }
 
-QPushButton *CardHoverWidget::createSmallButton(const QString &text, const std::function<void()> &slot, QWidget *parent)
+QPushButton *CardHoverWidget::createSmallButton(const QString &text,
+                                                const std::function<void()> &slot,
+                                                QWidget *parent,
+                                                const QString &shortcutName)
 {
-    return createSmallButton(text, QString(), slot, parent);
+    return createSmallButton(text, QString(), slot, parent, shortcutName);
 }
 
 // Packs icon-over-text tool buttons into a uniform grid so action pages use the full width.
@@ -782,9 +866,10 @@ QToolButton *CardHoverWidget::createGridButton(const QString &text,
                                                const QIcon &icon,
                                                const std::function<void()> &slot,
                                                QWidget *parent,
-                                               const QString &tooltip)
+                                               const QString &tooltip,
+                                               const QString &shortcutName)
 {
-    auto *btn = new QToolButton(parent);
+    auto *btn = new HintedToolButton(parent);
     btn->setObjectName("cardHoverGridBtn");
     btn->setText(text);
     // Short cell labels can clip; the full text is always one hover away.
@@ -795,22 +880,90 @@ QToolButton *CardHoverWidget::createGridButton(const QString &text,
     btn->setMinimumHeight(58);
     btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(btn, &QToolButton::clicked, this, [slot]() { slot(); });
+    bindShortcut(btn, shortcutName);
     return btn;
 }
 
 QPushButton *CardHoverWidget::createSmallButton(const QString &text,
                                                 const QString &tooltip,
                                                 const std::function<void()> &slot,
-                                                QWidget *parent)
+                                                QWidget *parent,
+                                                const QString &shortcutName)
 {
-    auto *btn = new QPushButton(text, parent ? parent : contentStack);
+    auto *btn = new HintedPushButton(parent ? parent : contentStack);
+    btn->setText(text);
     btn->setObjectName("cardHoverActionBtn");
     btn->setMinimumHeight(30);
     if (!tooltip.isEmpty()) {
         btn->setToolTip(tooltip);
     }
     connect(btn, &QPushButton::clicked, this, [slot]() { slot(); });
+    bindShortcut(btn, shortcutName);
     return btn;
+}
+
+void CardHoverWidget::bindShortcut(QAbstractButton *button, const QString &shortcutName)
+{
+    if (!button || shortcutName.isEmpty()) {
+        return;
+    }
+    const QList<QKeySequence> configured = SettingsCache::instance().shortcuts().getShortcut(shortcutName);
+    // Only single-key shortcuts are routed through the panel: a chord would have to
+    // swallow its first key on the off chance the rest follows, stealing it from the
+    // game's own shortcut map.
+    QList<QKeySequence> keys;
+    for (const QKeySequence &sequence : configured) {
+        if (sequence.count() == 1) {
+            keys.append(sequence);
+        }
+    }
+    if (keys.isEmpty()) {
+        return;
+    }
+    actionShortcutBindings.append({keys, button});
+    setShortcutHint(button, keys.first().toString(QKeySequence::NativeText));
+}
+
+QAbstractButton *CardHoverWidget::shortcutButtonFor(const QKeySequence &pressed) const
+{
+    if (pressed.count() != 1) {
+        return nullptr;
+    }
+    const auto findButton = [&pressed](const QList<ShortcutBinding> &bindings) -> QAbstractButton * {
+        for (const ShortcutBinding &binding : bindings) {
+            QAbstractButton *button = binding.button;
+            // A button on a hidden page is still reachable: the shortcut belongs to the
+            // card, not to the page the user happens to be looking at.
+            if (!button || button->isHidden() || !button->isEnabled()) {
+                continue;
+            }
+            for (const QKeySequence &candidate : binding.keys) {
+                if (candidate == pressed) {
+                    return button;
+                }
+            }
+        }
+        return nullptr;
+    };
+    if (QAbstractButton *nav = findButton(navShortcutBindings)) {
+        return nav;
+    }
+    return findButton(actionShortcutBindings);
+}
+
+bool CardHoverWidget::handlesShortcutKey(const QKeySequence &pressed) const
+{
+    return shortcutButtonFor(pressed) != nullptr;
+}
+
+bool CardHoverWidget::activateShortcutKey(const QKeySequence &pressed)
+{
+    QAbstractButton *button = shortcutButtonFor(pressed);
+    if (!button) {
+        return false;
+    }
+    button->click();
+    return true;
 }
 
 QPushButton *
@@ -949,6 +1102,8 @@ void CardHoverWidget::rebuildActionsForZone()
     clearLayout(movePageLayout);
     clearLayout(counterPageLayout);
     clearLayout(tokenPageLayout);
+    // The page buttons were just detached; their shortcuts go with them.
+    actionShortcutBindings.clear();
 
     if (!currentCard || !currentPlayer) {
         return;
@@ -985,17 +1140,19 @@ void CardHoverWidget::buildMainTab(const QList<CardState *> &cardList, const QSt
         grid.addSection(createSectionHeader(tr("Revealed"), mainPage));
         grid.addButton(createGridButton(
             tr("Hide"), semanticActionIcon(QStringLiteral("icons/arrow_left"), AppColor::Informational),
-            [actions, cardList]() { actions->actHide(cardList); }, mainPage));
+            [actions, cardList]() { actions->actHide(cardList); }, mainPage, {}, QStringLiteral("Player/aHide")));
         grid.addButton(createGridButton(tr("Clone"),
                                         semanticActionIcon(QStringLiteral("icons/increment"), AppColor::Positive),
-                                        invoke(cmClone), mainPage));
+                                        invoke(cmClone), mainPage, {}, QStringLiteral("Player/aClone")));
         grid.addSection(createSectionHeader(tr("Select"), mainPage));
         grid.addButton(createGridButton(
             tr("Select All"), semanticActionIcon(QStringLiteral("icons/search"), AppColor::Informational),
-            [gameScene, card]() { gameScene->selectAllInZone(card); }, mainPage));
+            [gameScene, card]() { gameScene->selectAllInZone(card); }, mainPage, {},
+            QStringLiteral("Player/aSelectAll")));
         grid.addButton(createGridButton(
             tr("Select Column"), semanticActionIcon(QStringLiteral("icons/filter"), AppColor::Informational),
-            [gameScene, card]() { gameScene->selectSameColumn(card); }, mainPage));
+            [gameScene, card]() { gameScene->selectSameColumn(card); }, mainPage, {},
+            QStringLiteral("Player/aSelectColumn")));
         layout->addStretch(1);
         return;
     }
@@ -1005,80 +1162,88 @@ void CardHoverWidget::buildMainTab(const QList<CardState *> &cardList, const QSt
         grid.addSection(createSectionHeader(tr("Battlefield"), mainPage));
         grid.addButton(createGridButton(tr("Tap / Untap"),
                                         semanticActionIcon(QStringLiteral("icons/sync"), AppColor::Informational),
-                                        invoke(cmTap), mainPage));
+                                        invoke(cmTap), mainPage, {}, QStringLiteral("Player/aTap")));
         auto *doesntUntap = createGridButton(
             tr("Skip untapping"), semanticActionIcon(QStringLiteral("icons/lock"), AppColor::Informational),
-            [actions, cardList]() { actions->cardMenuAction(cardList, cmDoesntUntap); }, mainPage);
+            [actions, cardList]() { actions->cardMenuAction(cardList, cmDoesntUntap); }, mainPage, {},
+            QStringLiteral("Player/aDoesntUntap"));
         doesntUntap->setCheckable(true);
         doesntUntap->setChecked(card->getDoesntUntap());
         grid.addButton(doesntUntap);
         grid.addButton(createGridButton(tr("Clone"),
                                         semanticActionIcon(QStringLiteral("icons/increment"), AppColor::Positive),
-                                        invoke(cmClone), mainPage));
+                                        invoke(cmClone), mainPage, {}, QStringLiteral("Player/aClone")));
         grid.addButton(createGridButton(tr("Attach to card..."),
                                         semanticActionIcon(QStringLiteral("icons/pin"), AppColor::Positive), attach,
-                                        mainPage));
+                                        mainPage, {}, QStringLiteral("Player/aAttach")));
         grid.addButton(createGridButton(tr("Draw arrow..."),
                                         semanticActionIcon(QStringLiteral("icons/share"), AppColor::Marked), drawArrow,
-                                        mainPage));
+                                        mainPage, {}, QStringLiteral("Player/aDrawArrow")));
         grid.addButton(createGridButton(
             tr("Set annotation..."), semanticActionIcon(QStringLiteral("icons/pencil"), AppColor::Marked),
             [this, actions, cardList]() {
                 runModalAction([actions, cardList]() { actions->actRequestSetAnnotationDialog(cardList); });
             },
-            mainPage));
+            mainPage, {}, QStringLiteral("Player/aSetAnnotation")));
         grid.addButton(createGridButton(tr("Turn Over"),
                                         semanticActionIcon(QStringLiteral("icons/swap"), AppColor::Hidden),
-                                        invoke(cmFlip), mainPage));
+                                        invoke(cmFlip), mainPage, {}, QStringLiteral("Player/aFlip")));
         if (card->getFaceDown()) {
             grid.addButton(createGridButton(tr("Peek at card face"),
                                             semanticActionIcon(QStringLiteral("icons/view"), AppColor::Hidden),
-                                            invoke(cmPeek), mainPage));
+                                            invoke(cmPeek), mainPage, {}, QStringLiteral("Player/aPeek")));
         }
         if (card->getAttachedTo()) {
             grid.addButton(createGridButton(
                 tr("Unattach"), semanticActionIcon(QStringLiteral("icons/arrow_undo"), AppColor::Negative),
-                [actions, cardList]() { actions->actUnattach(cardList); }, mainPage));
+                [actions, cardList]() { actions->actUnattach(cardList); }, mainPage, {},
+                QStringLiteral("Player/aUnattach")));
         }
         grid.addButton(createGridButton(
             tr("Reduce life"), semanticActionIcon(QStringLiteral("icons/arrow_down"), AppColor::Negative),
-            [actions, cardList]() { actions->actReduceLifeByPower(cardList); }, mainPage));
+            [actions, cardList]() { actions->actReduceLifeByPower(cardList); }, mainPage, {},
+            QStringLiteral("Player/aReduceLifeByPower")));
         grid.addSection(createSectionHeader(tr("Select"), mainPage));
         grid.addButton(createGridButton(
             tr("Select All"), semanticActionIcon(QStringLiteral("icons/search"), AppColor::Informational),
-            [gameScene, card]() { gameScene->selectAllInZone(card); }, mainPage));
+            [gameScene, card]() { gameScene->selectAllInZone(card); }, mainPage, {},
+            QStringLiteral("Player/aSelectAll")));
         grid.addButton(createGridButton(
             tr("Select Row"), semanticActionIcon(QStringLiteral("icons/filter"), AppColor::Informational),
-            [gameScene, card]() { gameScene->selectSameRow(card); }, mainPage));
+            [gameScene, card]() { gameScene->selectSameRow(card); }, mainPage, {},
+            QStringLiteral("Player/aSelectRow")));
     } else if (!zoneName.isEmpty()) {
         ButtonGrid grid(layout);
         grid.addSection(createSectionHeader(tr("Zone"), mainPage));
         grid.addButton(createGridButton(
             tr("Play"), semanticActionIcon(QStringLiteral("icons/arrow_right"), AppColor::Positive),
-            [actions, cardList]() { actions->actPlay(cardList); }, mainPage));
+            [actions, cardList]() { actions->actPlay(cardList); }, mainPage, {}, QStringLiteral("Player/aPlay")));
         grid.addButton(createGridButton(
             tr("Play Face Down"), semanticActionIcon(QStringLiteral("icons/arrow_right"), AppColor::Hidden),
-            [actions, cardList]() { actions->actPlayFacedown(cardList); }, mainPage));
+            [actions, cardList]() { actions->actPlayFacedown(cardList); }, mainPage, {},
+            QStringLiteral("Player/aPlayFacedown")));
         grid.addButton(createGridButton(tr("Clone"),
                                         semanticActionIcon(QStringLiteral("icons/increment"), AppColor::Positive),
-                                        invoke(cmClone), mainPage));
+                                        invoke(cmClone), mainPage, {}, QStringLiteral("Player/aClone")));
         if (zoneName == ZoneNames::STACK || zoneName == ZoneNames::HAND || zoneName == ZoneNames::GRAVE ||
             zoneName == ZoneNames::EXILE) {
             grid.addButton(createGridButton(tr("Attach to card..."),
                                             semanticActionIcon(QStringLiteral("icons/pin"), AppColor::Positive), attach,
-                                            mainPage));
+                                            mainPage, {}, QStringLiteral("Player/aAttach")));
             grid.addButton(createGridButton(tr("Draw arrow..."),
                                             semanticActionIcon(QStringLiteral("icons/share"), AppColor::Marked),
-                                            drawArrow, mainPage));
+                                            drawArrow, mainPage, {}, QStringLiteral("Player/aDrawArrow")));
         }
         grid.addSection(createSectionHeader(tr("Select"), mainPage));
         grid.addButton(createGridButton(
             tr("Select All"), semanticActionIcon(QStringLiteral("icons/search"), AppColor::Informational),
-            [gameScene, card]() { gameScene->selectAllInZone(card); }, mainPage));
+            [gameScene, card]() { gameScene->selectAllInZone(card); }, mainPage, {},
+            QStringLiteral("Player/aSelectAll")));
         if (qobject_cast<ZoneViewZoneLogic *>(card->getZone())) {
             grid.addButton(createGridButton(
                 tr("Select Column"), semanticActionIcon(QStringLiteral("icons/filter"), AppColor::Informational),
-                [gameScene, card]() { gameScene->selectSameColumn(card); }, mainPage));
+                [gameScene, card]() { gameScene->selectSameColumn(card); }, mainPage, {},
+                QStringLiteral("Player/aSelectColumn")));
         }
     } else {
         layout->addWidget(createNoteLabel(tr("No card actions here — see the Move tab."), mainPage));
@@ -1104,26 +1269,26 @@ void CardHoverWidget::buildMoveTab(const QList<CardState *> &cardList, const QSt
 
     ButtonGrid grid(layout);
     grid.addSection(createSectionHeader(tr("Move to"), movePage));
-    grid.addButton(createGridButton(tr("Top of library"),
-                                    semanticActionIcon(QStringLiteral("icons/arrow_to_top"), AppColor::Movement),
-                                    invoke(cmMoveToTopLibrary), movePage));
+    grid.addButton(createGridButton(
+        tr("Top of library"), semanticActionIcon(QStringLiteral("icons/arrow_to_top"), AppColor::Movement),
+        invoke(cmMoveToTopLibrary), movePage, {}, QStringLiteral("Player/aMoveToTopLibrary")));
     grid.addButton(createGridButton(
         tr("X from top..."), semanticActionIcon(QStringLiteral("icons/search"), AppColor::Movement),
         [actions]() { actions->actRequestMoveCardXCardsFromTopDialog(); }, movePage, tr("X from top of library...")));
-    grid.addButton(createGridButton(tr("Bottom of library"),
-                                    semanticActionIcon(QStringLiteral("icons/arrow_to_bottom"), AppColor::Movement),
-                                    invoke(cmMoveToBottomLibrary), movePage));
+    grid.addButton(createGridButton(
+        tr("Bottom of library"), semanticActionIcon(QStringLiteral("icons/arrow_to_bottom"), AppColor::Movement),
+        invoke(cmMoveToBottomLibrary), movePage, {}, QStringLiteral("Player/aMoveToBottomLibrary")));
     grid.addButton(createGridButton(tr("Table"), semanticActionIcon(QStringLiteral("icons/player"), AppColor::Positive),
-                                    invoke(cmMoveToTable), movePage));
+                                    invoke(cmMoveToTable), movePage, {}, QStringLiteral("Player/aMoveToTable")));
     grid.addButton(createGridButton(tr("Hand"),
                                     semanticActionIcon(QStringLiteral("icons/arrow_left"), AppColor::Positive),
-                                    invoke(cmMoveToHand), movePage));
-    grid.addButton(createGridButton(tr("Graveyard"),
-                                    semanticActionIcon(QStringLiteral("icons/arrow_down"), AppColor::Negative),
-                                    invoke(cmMoveToGraveyard), movePage));
+                                    invoke(cmMoveToHand), movePage, {}, QStringLiteral("Player/aMoveToHand")));
+    grid.addButton(
+        createGridButton(tr("Graveyard"), semanticActionIcon(QStringLiteral("icons/arrow_down"), AppColor::Negative),
+                         invoke(cmMoveToGraveyard), movePage, {}, QStringLiteral("Player/aMoveToGraveyard")));
     grid.addButton(createGridButton(tr("Exile"),
                                     semanticActionIcon(QStringLiteral("icons/arrow_right"), AppColor::Informational),
-                                    invoke(cmMoveToExile), movePage));
+                                    invoke(cmMoveToExile), movePage, {}, QStringLiteral("Player/aMoveToExile")));
 
     // Reveal actions live on hand / custom zones in CardMenu
     if (!zoneName.isEmpty() && zoneName != ZoneNames::TABLE && zoneName != ZoneNames::STACK &&
@@ -1139,7 +1304,7 @@ void CardHoverWidget::buildMoveTab(const QList<CardState *> &cardList, const QSt
                     actions->actReveal(cardList, fake);
                     fake->deleteLater();
                 },
-                movePage));
+                movePage, {}, QStringLiteral("Player/aRevealToAll")));
             const auto players = game->getPlayerManager()->getPlayers().values();
             for (auto *other : players) {
                 if (other == player->getLogic()) {
@@ -1161,6 +1326,19 @@ void CardHoverWidget::buildMoveTab(const QList<CardState *> &cardList, const QSt
     }
 
     layout->addStretch(1);
+}
+
+/**
+ * @brief Legacy colour word of card counter @p counterId, as its shortcut key spells it.
+ *
+ * Counters are labelled A, B, ... now, but the shortcut settings still call them by
+ * colour ("Player/aCCRed" etc., order shared with CardMenu::setShortcutsActive).
+ */
+static QString counterShortcutColorWord(int counterId)
+{
+    static const QStringList colorWords = {QStringLiteral("Red"),  QStringLiteral("Yellow"), QStringLiteral("Green"),
+                                           QStringLiteral("Cyan"), QStringLiteral("Purple"), QStringLiteral("Magenta")};
+    return counterId >= 0 && counterId < colorWords.size() ? colorWords.at(counterId) : QString();
 }
 
 void CardHoverWidget::buildCounterTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify)
@@ -1186,9 +1364,10 @@ void CardHoverWidget::buildCounterTab(const QList<CardState *> &cardList, const 
         [this, actions, cardList]() {
             runModalAction([actions, cardList]() { actions->actRequestSetPTDialog(cardList); });
         },
-        counterPage));
+        counterPage, QStringLiteral("Player/aSetPT")));
     layout->addWidget(createSmallButton(
-        tr("Reset power and toughness"), [actions, cardList]() { actions->actResetPT(cardList); }, counterPage));
+        tr("Reset power and toughness"), [actions, cardList]() { actions->actResetPT(cardList); }, counterPage,
+        QStringLiteral("Player/aResetPT")));
 
     // One group per counter: color dot plus live value in the header, its actions in
     // a compact row beneath it. Rebuilt on every card change, so values never go stale.
@@ -1200,20 +1379,25 @@ void CardHoverWidget::buildCounterTab(const QList<CardState *> &cardList, const 
         const int value = counters.value(i, 0);
         layout->addWidget(createSectionHeader(dot + tr("%1 \u00d7 %2").arg(counterName).arg(value), counterPage));
 
+        // The shortcuts still name counters by their legacy colour word (see
+        // CardMenu::setShortcutsActive), so build the settings key from it.
+        const QString colorWord = counterShortcutColorWord(i);
         auto *row = new QHBoxLayout();
         row->setSpacing(4);
         row->addWidget(createSmallButton(
-            tr("Add"), [actions, cardList, i]() { actions->actAddCardCounter(cardList, i); }, counterPage));
+            tr("Add"), [actions, cardList, i]() { actions->actAddCardCounter(cardList, i); }, counterPage,
+            QStringLiteral("Player/aCC") + colorWord));
         if (value > 0) {
             row->addWidget(createSmallButton(
-                tr("Remove"), [actions, cardList, i]() { actions->actRemoveCardCounter(cardList, i); }, counterPage));
+                tr("Remove"), [actions, cardList, i]() { actions->actRemoveCardCounter(cardList, i); }, counterPage,
+                QStringLiteral("Player/aRC") + colorWord));
         }
         row->addWidget(createSmallButton(
             tr("Set..."),
             [this, actions, cardList, i]() {
                 runModalAction([actions, cardList, i]() { actions->actRequestSetCardCounterDialog(cardList, i); });
             },
-            counterPage));
+            counterPage, QStringLiteral("Player/aSC") + colorWord));
         layout->addLayout(row);
     }
 
@@ -1639,6 +1823,7 @@ void CardHoverWidget::clearCard()
     clearLayout(movePageLayout);
     clearLayout(counterPageLayout);
     clearLayout(tokenPageLayout);
+    actionShortcutBindings.clear();
     showPage(PAGE_INFO);
 }
 

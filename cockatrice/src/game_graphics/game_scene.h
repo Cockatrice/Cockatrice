@@ -8,6 +8,7 @@
 
 #include <QGraphicsScene>
 #include <QHash>
+#include <QKeySequence>
 #include <QList>
 #include <QLoggingCategory>
 #include <QMap>
@@ -320,6 +321,17 @@ public:
 
     /** @brief The currently hover zoomed card, if any (used by zones to dodge it while painting). */
     CardItem *getHoverZoomedCard() const;
+
+    /**
+     * @brief True when the open hover panel answers @p pressed as a page or action shortcut.
+     *
+     * The panel is a tooltip window that never takes keyboard focus, so GameView offers
+     * keys here before the game's own shortcuts act on the selection. A key the panel
+     * claims therefore acts on the card the panel shows, not on the selected cards.
+     */
+    [[nodiscard]] bool hoverPanelHandlesShortcut(const QKeySequence &pressed) const;
+    /** @brief Switches the hover panel's page or runs the action bound to @p pressed. */
+    bool activateHoverPanelShortcut(const QKeySequence &pressed);
 
     /**
      * @brief Registers an item for animation updates with the shared scene timer.

@@ -12,6 +12,8 @@
 
 #include <QCursor>
 #include <QFrame>
+#include <QKeySequence>
+#include <QList>
 #include <QPoint>
 #include <QPointer>
 #include <QRect>
@@ -28,6 +30,7 @@ class CardState;
 class PlayerGraphicsItem;
 class QVBoxLayout;
 class QHBoxLayout;
+class QAbstractButton;
 class QPushButton;
 class QToolButton;
 class QButtonGroup;
@@ -131,6 +134,16 @@ public:
     void showAnimated();
     void hideAnimated();
 
+    /**
+     * @brief True when the open panel would act on this key: a page digit or an action shortcut.
+     *
+     * The panel is a tooltip window that never takes keyboard focus, so the game view
+     * offers keys to it before the game's own shortcuts see them.
+     */
+    [[nodiscard]] bool handlesShortcutKey(const QKeySequence &pressed) const;
+    /** @brief Switches to the page or runs the action bound to @p pressed; false if none. */
+    bool activateShortcutKey(const QKeySequence &pressed);
+
     /** @brief True while the panel is fading out towards a hide. */
     bool isClosing() const;
 
@@ -227,6 +240,17 @@ private:
     QSize resizedMaxGrowth;
     std::optional<QSize> resizedSize;
     std::optional<QRect> resizedFlyoutGeometryStart;
+
+    // Keyboard shortcuts the open panel answers: a key sequence plus the button it clicks.
+    // Digits bound to the nav strip live in the first list (fixed, built once); the second
+    // follows the action pages and is rebuilt whenever their buttons are.
+    struct ShortcutBinding
+    {
+        QList<QKeySequence> keys;
+        QPointer<QAbstractButton> button;
+    };
+    QList<ShortcutBinding> navShortcutBindings;
+    QList<ShortcutBinding> actionShortcutBindings;
 
     // Viewport area the panel covered at its last placement; used to repaint what the
     // overlay window uncovers when it moves or hides.
@@ -360,16 +384,33 @@ private:
     void clearLayout(QLayout *layout);
 
     QPushButton *createOverlayButton(const QString &text, const QString &tooltip, const std::function<void()> &slot);
+    /**
+     * @brief Builds a grid action button, optionally bound to a settings shortcut.
+     *
+     * @param shortcutName Key in the shortcuts settings (e.g. "Player/aTap"); when it
+     *                     resolves to a single key the button answers it while the panel
+     *                     is open and shows it as a dim caption under its label.
+     */
     QToolButton *createGridButton(const QString &text,
                                   const QIcon &icon,
                                   const std::function<void()> &slot,
                                   QWidget *parent,
-                                  const QString &tooltip = QString());
-    QPushButton *createSmallButton(const QString &text, const std::function<void()> &slot, QWidget *parent = nullptr);
+                                  const QString &tooltip = QString(),
+                                  const QString &shortcutName = QString());
+    QPushButton *createSmallButton(const QString &text,
+                                   const std::function<void()> &slot,
+                                   QWidget *parent = nullptr,
+                                   const QString &shortcutName = QString());
     QPushButton *createSmallButton(const QString &text,
                                    const QString &tooltip,
                                    const std::function<void()> &slot,
-                                   QWidget *parent = nullptr);
+                                   QWidget *parent = nullptr,
+                                   const QString &shortcutName = QString());
+
+    /** @brief Registers @p button for the single-key shortcut settings entry @p shortcutName. */
+    void bindShortcut(QAbstractButton *button, const QString &shortcutName);
+    /** @brief The button bound to @p pressed, if any; nav digits win over actions. */
+    [[nodiscard]] QAbstractButton *shortcutButtonFor(const QKeySequence &pressed) const;
 };
 
 #endif // CARDHOVERWIDGET_H
