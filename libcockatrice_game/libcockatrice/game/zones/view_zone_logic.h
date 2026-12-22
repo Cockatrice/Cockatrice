@@ -59,7 +59,7 @@ public:
      */
     void requestClose();
 
-    /** @brief Removes all cards from the view, without touching anything else. Used in replay rewind */
+    /** @brief Removes all cards from the view, without touching anything else. */
     void clearCards();
 
     [[nodiscard]] bool getCloseEmptyCardView() const;

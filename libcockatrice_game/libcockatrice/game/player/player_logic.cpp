@@ -79,7 +79,9 @@ void PlayerLogic::clear()
 
     QMapIterator<QString, CardZoneLogic *> i(zones);
     while (i.hasNext()) {
-        i.next().value()->clearContents();
+        CardZoneLogic *zone = i.next().value();
+        zone->clearContents();
+        zone->clearViews();
     }
 
     clearCounters();
@@ -150,7 +152,12 @@ void PlayerLogic::processPlayerInfo(const ServerInfo_Player &info)
 
     QMutableMapIterator<QString, CardZoneLogic *> zoneIt(zones);
     while (zoneIt.hasNext()) {
-        zoneIt.next().value()->clearContents();
+        CardZoneLogic *zone = zoneIt.next().value();
+        zone->clearContents();
+        // Views of zones with unknown contents are filled from zone dumps, which the new state can't replace
+        if (zone->contentsKnown()) {
+            zone->clearViews();
+        }
 
         if (!builtinZones.contains(zoneIt.key())) {
             zoneIt.remove();
@@ -204,7 +211,17 @@ void PlayerLogic::processPlayerInfo(const ServerInfo_Player &info)
             continue;
         }
 
+        // Detach the views that kept their cards, otherwise the zone's unknown cards would be added to them as well
+        QList<ZoneViewZoneLogic *> keptViews;
+        if (!zone->contentsKnown()) {
+            keptViews.swap(zone->getViews());
+        }
+
         requestZoneCards(zone, zoneInfo);
+
+        if (!zone->contentsKnown()) {
+            keptViews.swap(zone->getViews());
+        }
         if (zoneInfo.has_always_reveal_top_card()) {
             zone->setAlwaysRevealTopCard(zoneInfo.always_reveal_top_card());
         }
