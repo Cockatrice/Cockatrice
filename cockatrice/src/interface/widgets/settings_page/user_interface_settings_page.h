@@ -7,6 +7,7 @@
 #include <QComboBox>
 #include <QLabel>
 #include <QPushButton>
+#include <QSlider>
 #include <QSpinBox>
 #include <QToolButton>
 #include <libcockatrice/utility/macros.h>
@@ -23,6 +24,7 @@ private slots:
     void disableAllAnimations();
     void updateCommanderSpellbookUiState();
     void updateHoverPanelUiState();
+    void updateHoverPanelValueLabels();
     void syncDeckPreviewStyleSelector(int style);
 
 private:
@@ -54,6 +56,9 @@ private:
     QCheckBox hoverFirstOpensFlyoutCheckBox;
     QLabel hoverSecondTriggerLabel;
     QComboBox hoverSecondTriggerSelector;
+    QLabel hoverPanelOpacityLabel;
+    QSlider hoverPanelOpacitySlider;
+    QLabel hoverPanelOpacityValueLabel;
     QLabel hoverZoomDelayLabel;
     QSpinBox hoverZoomDelayBox;
     QLabel hoverPanelDelayLabel;

@@ -188,6 +188,18 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     connect(&hoverFirstOpensFlyoutCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().cardsDisplay(),
             &CardsDisplaySettings::setHoverFirstOpensFlyout);
 
+    hoverPanelOpacitySlider.setOrientation(Qt::Horizontal);
+    hoverPanelOpacitySlider.setRange(CardsDisplaySettings::HoverPanelOpacityMin,
+                                     CardsDisplaySettings::HoverPanelOpacityMax);
+    hoverPanelOpacitySlider.setSingleStep(5);
+    hoverPanelOpacitySlider.setPageStep(10);
+    hoverPanelOpacitySlider.setValue(SettingsCache::instance().cardsDisplay().getHoverPanelOpacity());
+    connect(&hoverPanelOpacitySlider, &QSlider::valueChanged, &SettingsCache::instance().cardsDisplay(),
+            &CardsDisplaySettings::setHoverPanelOpacity);
+    connect(&hoverPanelOpacitySlider, &QSlider::valueChanged, this,
+            &UserInterfaceSettingsPage::updateHoverPanelValueLabels);
+    updateHoverPanelValueLabels();
+
     hoverZoomDelayBox.setRange(0, 5000);
     hoverZoomDelayBox.setSingleStep(50);
     hoverZoomDelayBox.setSuffix(" ms");
@@ -208,12 +220,15 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     hoverPanelGrid->addWidget(&hoverFirstOpensFlyoutCheckBox, 1, 0, 1, 2);
     hoverPanelGrid->addWidget(&hoverSecondTriggerLabel, 2, 0);
     hoverPanelGrid->addWidget(&hoverSecondTriggerSelector, 2, 1);
-    hoverPanelGrid->addWidget(&hoverZoomDelayLabel, 3, 0);
-    hoverPanelGrid->addWidget(&hoverZoomDelayBox, 3, 1);
-    hoverPanelGrid->addWidget(&hoverPanelDelayLabel, 4, 0);
-    hoverPanelGrid->addWidget(&hoverPanelDelayBox, 4, 1);
+    hoverPanelGrid->addWidget(&hoverPanelOpacityLabel, 3, 0);
+    hoverPanelGrid->addWidget(&hoverPanelOpacitySlider, 3, 1);
+    hoverPanelGrid->addWidget(&hoverPanelOpacityValueLabel, 3, 2);
+    hoverPanelGrid->addWidget(&hoverZoomDelayLabel, 4, 0);
+    hoverPanelGrid->addWidget(&hoverZoomDelayBox, 4, 1);
+    hoverPanelGrid->addWidget(&hoverPanelDelayLabel, 5, 0);
+    hoverPanelGrid->addWidget(&hoverPanelDelayBox, 5, 1);
     hoverWheelNoteLabel.setWordWrap(true);
-    hoverPanelGrid->addWidget(&hoverWheelNoteLabel, 5, 0, 1, 2);
+    hoverPanelGrid->addWidget(&hoverWheelNoteLabel, 6, 0, 1, 2);
     connect(&hoverFirstTriggerSelector, &QComboBox::currentIndexChanged, this,
             &UserInterfaceSettingsPage::updateHoverPanelUiState);
     connect(&hoverSecondTriggerSelector, &QComboBox::currentIndexChanged, this,
@@ -469,6 +484,11 @@ void UserInterfaceSettingsPage::updateHoverPanelUiState()
     hoverWheelNoteLabel.setVisible(wheelBound);
 }
 
+void UserInterfaceSettingsPage::updateHoverPanelValueLabels()
+{
+    hoverPanelOpacityValueLabel.setText(tr("%1%").arg(hoverPanelOpacitySlider.value()));
+}
+
 void UserInterfaceSettingsPage::syncDeckPreviewStyleSelector(int style)
 {
     // The quick settings menu writes the same key; select the matching item without
@@ -527,6 +547,10 @@ void UserInterfaceSettingsPage::retranslateUi()
     hoverFirstOpensFlyoutCheckBox.setText(tr("First trigger opens a compact fly-out instead of zooming the card"));
     hoverFirstOpensFlyoutCheckBox.setToolTip(
         tr("Unchecked: the first trigger only zooms the card; the second trigger opens the full panel."));
+    hoverPanelOpacityLabel.setText(tr("Panel opacity:"));
+    hoverPanelOpacitySlider.setToolTip(
+        tr("Background opacity of the hover panel. Labels and buttons stay fully opaque."));
+    updateHoverPanelValueLabels();
     hoverZoomDelayLabel.setText(tr("Hover delay before first trigger:"));
     hoverPanelDelayLabel.setText(tr("Hover delay before full panel:"));
     hoverWheelNoteLabel.setText(
