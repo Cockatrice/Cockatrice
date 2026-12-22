@@ -43,6 +43,10 @@ public:
     /// Bounds of the hover panel background opacity, in percent.
     static constexpr int HoverPanelOpacityMin = 20;
     static constexpr int HoverPanelOpacityMax = 100;
+    /// Bounds of the extra opacity added to the panel for the buttons, in percentage points.
+    /// The effective maximum also shrinks with the panel opacity so the sum cannot exceed 100.
+    static constexpr int HoverPanelButtonOpacityBoostMin = 0;
+    static constexpr int HoverPanelButtonOpacityBoostMax = 80;
 
     [[nodiscard]] bool getDisplayCardNames() const override;
     [[nodiscard]] bool getRoundCardCorners() const override;
@@ -67,6 +71,8 @@ public:
     [[nodiscard]] QSize getHoverZoomPanelSize() const override;
     /// Background opacity of the hover panel, in percent. Content stays fully opaque.
     [[nodiscard]] int getHoverPanelOpacity() const override;
+    /// Extra opacity added to the panel opacity for the hover panel buttons, in percentage points.
+    [[nodiscard]] int getHoverPanelButtonOpacityBoost() const override;
     /// Hover dwell before the zoom kicks in (ms). Only used with the hover trigger.
     [[nodiscard]] int getHoverZoomDelayMs() const override;
     /// Wait after the zoom before the tab panel shows (ms). Hover trigger, one-step only.
@@ -100,6 +106,7 @@ public:
     void setHoverPanelFlyoutSize(const QSize &_size);
     void setHoverZoomPanelSize(const QSize &_size);
     void setHoverPanelOpacity(int _opacity);
+    void setHoverPanelButtonOpacityBoost(int _boost);
     void setHoverZoomDelayMs(int _ms);
     void setHoverPanelDelayMs(int _ms);
     void setStackCardOverlapPercent(int _verticalCardOverlapPercent);
@@ -137,6 +144,7 @@ signals:
     void hoverPanelFlyoutSizeChanged(const QSize &size);
     void hoverZoomPanelSizeChanged(const QSize &size);
     void hoverPanelOpacityChanged(int opacity);
+    void hoverPanelButtonOpacityBoostChanged(int boost);
     void hoverZoomDelayMsChanged(int ms);
     void hoverPanelDelayMsChanged(int ms);
 

@@ -24,6 +24,7 @@ private slots:
     void disableAllAnimations();
     void updateCommanderSpellbookUiState();
     void updateHoverPanelUiState();
+    void updateHoverPanelButtonBoostRange();
     void updateHoverPanelValueLabels();
     void syncDeckPreviewStyleSelector(int style);
 
@@ -59,6 +60,9 @@ private:
     QLabel hoverPanelOpacityLabel;
     QSlider hoverPanelOpacitySlider;
     QLabel hoverPanelOpacityValueLabel;
+    QLabel hoverPanelButtonOpacityBoostLabel;
+    QSlider hoverPanelButtonOpacityBoostSlider;
+    QLabel hoverPanelButtonOpacityBoostValueLabel;
     QLabel hoverZoomDelayLabel;
     QSpinBox hoverZoomDelayBox;
     QLabel hoverPanelDelayLabel;

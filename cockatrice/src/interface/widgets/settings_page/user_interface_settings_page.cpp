@@ -197,7 +197,18 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     connect(&hoverPanelOpacitySlider, &QSlider::valueChanged, &SettingsCache::instance().cardsDisplay(),
             &CardsDisplaySettings::setHoverPanelOpacity);
     connect(&hoverPanelOpacitySlider, &QSlider::valueChanged, this,
+            &UserInterfaceSettingsPage::updateHoverPanelButtonBoostRange);
+    connect(&hoverPanelOpacitySlider, &QSlider::valueChanged, this,
             &UserInterfaceSettingsPage::updateHoverPanelValueLabels);
+
+    hoverPanelButtonOpacityBoostSlider.setOrientation(Qt::Horizontal);
+    hoverPanelButtonOpacityBoostSlider.setSingleStep(5);
+    hoverPanelButtonOpacityBoostSlider.setPageStep(10);
+    connect(&hoverPanelButtonOpacityBoostSlider, &QSlider::valueChanged, &SettingsCache::instance().cardsDisplay(),
+            &CardsDisplaySettings::setHoverPanelButtonOpacityBoost);
+    connect(&hoverPanelButtonOpacityBoostSlider, &QSlider::valueChanged, this,
+            &UserInterfaceSettingsPage::updateHoverPanelValueLabels);
+    updateHoverPanelButtonBoostRange();
     updateHoverPanelValueLabels();
 
     hoverZoomDelayBox.setRange(0, 5000);
@@ -223,12 +234,15 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     hoverPanelGrid->addWidget(&hoverPanelOpacityLabel, 3, 0);
     hoverPanelGrid->addWidget(&hoverPanelOpacitySlider, 3, 1);
     hoverPanelGrid->addWidget(&hoverPanelOpacityValueLabel, 3, 2);
-    hoverPanelGrid->addWidget(&hoverZoomDelayLabel, 4, 0);
-    hoverPanelGrid->addWidget(&hoverZoomDelayBox, 4, 1);
-    hoverPanelGrid->addWidget(&hoverPanelDelayLabel, 5, 0);
-    hoverPanelGrid->addWidget(&hoverPanelDelayBox, 5, 1);
+    hoverPanelGrid->addWidget(&hoverPanelButtonOpacityBoostLabel, 4, 0);
+    hoverPanelGrid->addWidget(&hoverPanelButtonOpacityBoostSlider, 4, 1);
+    hoverPanelGrid->addWidget(&hoverPanelButtonOpacityBoostValueLabel, 4, 2);
+    hoverPanelGrid->addWidget(&hoverZoomDelayLabel, 5, 0);
+    hoverPanelGrid->addWidget(&hoverZoomDelayBox, 5, 1);
+    hoverPanelGrid->addWidget(&hoverPanelDelayLabel, 6, 0);
+    hoverPanelGrid->addWidget(&hoverPanelDelayBox, 6, 1);
     hoverWheelNoteLabel.setWordWrap(true);
-    hoverPanelGrid->addWidget(&hoverWheelNoteLabel, 6, 0, 1, 2);
+    hoverPanelGrid->addWidget(&hoverWheelNoteLabel, 7, 0, 1, 2);
     connect(&hoverFirstTriggerSelector, &QComboBox::currentIndexChanged, this,
             &UserInterfaceSettingsPage::updateHoverPanelUiState);
     connect(&hoverSecondTriggerSelector, &QComboBox::currentIndexChanged, this,
@@ -484,9 +498,22 @@ void UserInterfaceSettingsPage::updateHoverPanelUiState()
     hoverWheelNoteLabel.setVisible(wheelBound);
 }
 
+void UserInterfaceSettingsPage::updateHoverPanelButtonBoostRange()
+{
+    // The boost only fills the remaining transparency: it can never push the
+    // button opacity past fully opaque, so the maximum shrinks with the panel opacity.
+    const int maxBoost = CardsDisplaySettings::HoverPanelOpacityMax - hoverPanelOpacitySlider.value();
+    const int storedBoost = SettingsCache::instance().cardsDisplay().getHoverPanelButtonOpacityBoost();
+    const QSignalBlocker blocker(hoverPanelButtonOpacityBoostSlider);
+    hoverPanelButtonOpacityBoostSlider.setRange(CardsDisplaySettings::HoverPanelButtonOpacityBoostMin, maxBoost);
+    hoverPanelButtonOpacityBoostSlider.setValue(qMin(storedBoost, maxBoost));
+    hoverPanelButtonOpacityBoostSlider.setEnabled(maxBoost > 0);
+}
+
 void UserInterfaceSettingsPage::updateHoverPanelValueLabels()
 {
     hoverPanelOpacityValueLabel.setText(tr("%1%").arg(hoverPanelOpacitySlider.value()));
+    hoverPanelButtonOpacityBoostValueLabel.setText(tr("+%1%").arg(hoverPanelButtonOpacityBoostSlider.value()));
 }
 
 void UserInterfaceSettingsPage::syncDeckPreviewStyleSelector(int style)
@@ -549,7 +576,11 @@ void UserInterfaceSettingsPage::retranslateUi()
         tr("Unchecked: the first trigger only zooms the card; the second trigger opens the full panel."));
     hoverPanelOpacityLabel.setText(tr("Panel opacity:"));
     hoverPanelOpacitySlider.setToolTip(
-        tr("Background opacity of the hover panel. Labels and buttons stay fully opaque."));
+        tr("Background opacity of the hover panel. Labels stay opaque; buttons add the boost below."));
+    hoverPanelButtonOpacityBoostLabel.setText(tr("Button opacity boost:"));
+    hoverPanelButtonOpacityBoostSlider.setToolTip(
+        tr("Extra opacity added to the panel opacity for the buttons. The maximum is the remaining transparency up to "
+           "fully opaque."));
     updateHoverPanelValueLabels();
     hoverZoomDelayLabel.setText(tr("Hover delay before first trigger:"));
     hoverPanelDelayLabel.setText(tr("Hover delay before full panel:"));
