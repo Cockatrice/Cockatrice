@@ -12,6 +12,7 @@
 
 #include <QCursor>
 #include <QFrame>
+#include <QPoint>
 #include <QPointer>
 #include <QRect>
 #include <QSize>
@@ -172,6 +173,18 @@ private slots:
 private:
     /** @brief Shows or hides the picture for the current state; see State. */
     void applyState();
+    /** @brief Creates the corner grip that resizes the panel by dragging. */
+    void createResizeGrip();
+    /** @brief Pins the grip to the panel's free corner and sets its diagonal cursor. */
+    void positionResizeGrip();
+    /** @brief Effective action-pane width, including a live drag override. */
+    [[nodiscard]] int effectiveFlyoutWidth() const;
+    /** @brief Effective panel height for the current state, including a live drag override. */
+    [[nodiscard]] int effectivePanelHeight() const;
+    void beginResize(const QPoint &globalPos);
+    void updateResize(const QPoint &globalPos);
+    void endResize(const QPoint &globalPos);
+    void cancelResize();
     /**
      * @brief Drops the expanded target of an in-flight expand.
      *
@@ -203,6 +216,20 @@ private:
     // and which side of the card the panel hangs off (drives the image-adjacent layout flip).
     bool flyoutAnchorBottom = false;
     bool panelOnRight = true;
+
+    // Corner-drag resize: the grip sits on the free corner (outer side of the card,
+    // away from the anchored vertical edge) and updates the size settings on release.
+    QWidget *resizeGrip = nullptr;
+    bool resizing = false;
+    State resizeState = State::Hidden;
+    QPoint resizeStartGlobal;
+    int resizeBaseWidth = 0;
+    int resizeBaseHeight = 0;
+    int resizeMaxGrowthX = 0;
+    int resizeMaxGrowthY = 0;
+    std::optional<int> resizeFlyoutWidth;
+    std::optional<int> resizePanelHeight;
+    std::optional<QRect> resizeFlyoutGeometryStart;
 
     // Viewport area the panel covered at its last placement; used to repaint what the
     // overlay window uncovers when it moves or hides.

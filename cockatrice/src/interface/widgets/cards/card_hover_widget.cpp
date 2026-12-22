@@ -21,6 +21,8 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMouseEvent>
+#include <QPainter>
+#include <QPen>
 #include <QPropertyAnimation>
 #include <QPushButton>
 #include <QResizeEvent>
@@ -105,6 +107,92 @@ static QIcon semanticActionIcon(const QString &prefix, AppColor::Role role)
     return loadThemedIcon(prefix, IconTint(role, IconEmphasis::Primary));
 }
 
+namespace
+{
+/**
+ * @brief Corner grip that reports drags in global coordinates to the panel.
+ *
+ * Drawing three nested diagonal strokes in the panel's free corner matches the
+ * familiar window size grip; the cursor follows the corner's diagonal.
+ */
+class HoverResizeGrip : public QWidget
+{
+public:
+    using Handler = std::function<void(const QPoint &)>;
+
+    HoverResizeGrip(Handler onPress, Handler onMove, Handler onRelease, QWidget *parent)
+        : QWidget(parent), onPress(std::move(onPress)), onMove(std::move(onMove)), onRelease(std::move(onRelease))
+    {
+        setObjectName(QStringLiteral("cardHoverResizeGrip"));
+        setAttribute(Qt::WA_TranslucentBackground, true);
+    }
+
+    void setCorner(bool cornerRight, bool cornerBottom)
+    {
+        rightCorner = cornerRight;
+        bottomCorner = cornerBottom;
+        setCursor(rightCorner == bottomCorner ? Qt::SizeFDiagCursor : Qt::SizeBDiagCursor);
+        update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        QColor ink = palette().color(QPalette::WindowText);
+        ink.setAlpha(120);
+        painter.setPen(QPen(ink, 1.4, Qt::SolidLine, Qt::RoundCap));
+
+        const auto cornerPoint = [this](int inwardX, int inwardY) {
+            return QPoint(rightCorner ? width() - 1 - inwardX : inwardX,
+                          bottomCorner ? height() - 1 - inwardY : inwardY);
+        };
+        for (int k = 0; k < 3; ++k) {
+            const int reach = 3 + k * 3;
+            painter.drawLine(cornerPoint(2 + reach, 2), cornerPoint(2, 2 + reach));
+        }
+    }
+
+    void mousePressEvent(QMouseEvent *event) override
+    {
+        if (event->button() == Qt::LeftButton) {
+            event->accept();
+            onPress(event->globalPosition().toPoint());
+            return;
+        }
+        QWidget::mousePressEvent(event);
+    }
+
+    void mouseMoveEvent(QMouseEvent *event) override
+    {
+        if (event->buttons() & Qt::LeftButton) {
+            event->accept();
+            onMove(event->globalPosition().toPoint());
+            return;
+        }
+        QWidget::mouseMoveEvent(event);
+    }
+
+    void mouseReleaseEvent(QMouseEvent *event) override
+    {
+        if (event->button() == Qt::LeftButton) {
+            event->accept();
+            onRelease(event->globalPosition().toPoint());
+            return;
+        }
+        QWidget::mouseReleaseEvent(event);
+    }
+
+private:
+    Handler onPress;
+    Handler onMove;
+    Handler onRelease;
+    bool rightCorner = true;
+    bool bottomCorner = true;
+};
+} // namespace
+
 CardHoverWidget::CardHoverWidget(QWidget *parent) : QFrame(parent), currentCard(nullptr), currentPlayer(nullptr)
 {
     setObjectName("cardHoverWidget");
@@ -148,6 +236,7 @@ CardHoverWidget::CardHoverWidget(QWidget *parent) : QFrame(parent), currentCard(
     mainLayout->addWidget(sideBar, 0);
     mainLayout->addWidget(contentStack, 1);
     setLayout(mainLayout);
+    createResizeGrip();
 
     showPage(PAGE_INFO);
 }
@@ -1368,6 +1457,7 @@ QSize CardHoverWidget::measureCompactPTSize() const
 void CardHoverWidget::resizeEvent(QResizeEvent *event)
 {
     QFrame::resizeEvent(event);
+    positionResizeGrip();
     positionOverlays();
 }
 
@@ -1421,6 +1511,7 @@ void CardHoverWidget::updatePTDisplay()
 
 void CardHoverWidget::setCard(CardItem *card, PlayerGraphicsItem *player)
 {
+    cancelResize();
     disconnectCardSignals();
 
     if (!card || !player) {
@@ -1534,12 +1625,199 @@ void CardHoverWidget::applyState()
     // The picture and its container are on screen only in the expanded panel; the
     // fly-out and the expand transition show the board card instead, so the panel drops
     // the picture in the fly-out and keeps it hidden while the card zoom is in flight.
+    if (resizeGrip) {
+        const bool resizable = state == State::Flyout || state == State::Expanded;
+        resizeGrip->setVisible(resizable);
+        if (resizable) {
+            positionResizeGrip();
+        }
+    }
     if (pic) {
         pic->setVisible(state != State::Expanding);
     }
     if (imageContainer) {
         imageContainer->setVisible(state == State::Expanded);
     }
+}
+
+void CardHoverWidget::createResizeGrip()
+{
+    auto *grip = new HoverResizeGrip([this](const QPoint &globalPos) { beginResize(globalPos); },
+                                     [this](const QPoint &globalPos) { updateResize(globalPos); },
+                                     [this](const QPoint &globalPos) { endResize(globalPos); }, this);
+    grip->setToolTip(tr("Drag to resize the panel"));
+    grip->setVisible(false);
+    resizeGrip = grip;
+}
+
+void CardHoverWidget::positionResizeGrip()
+{
+    if (!resizeGrip) {
+        return;
+    }
+    constexpr int GRIP_SIZE = 16;
+    constexpr int GRIP_MARGIN = 2;
+    // Free corner: the outer side of the card and, vertically, the edge opposite the
+    // anchored one, so the panel grows away from the card and its pinned edge.
+    const bool freeBottom = !flyoutAnchorBottom;
+    const int x = panelOnRight ? width() - GRIP_SIZE - GRIP_MARGIN : GRIP_MARGIN;
+    const int y = freeBottom ? height() - GRIP_SIZE - GRIP_MARGIN : GRIP_MARGIN;
+    resizeGrip->setGeometry(x, y, GRIP_SIZE, GRIP_SIZE);
+    static_cast<HoverResizeGrip *>(resizeGrip)->setCorner(panelOnRight, freeBottom);
+    resizeGrip->raise();
+}
+
+int CardHoverWidget::effectiveFlyoutWidth() const
+{
+    return resizeFlyoutWidth.value_or(SettingsCache::instance().cardsDisplay().getHoverPanelFlyoutWidth());
+}
+
+int CardHoverWidget::effectivePanelHeight() const
+{
+    if (resizePanelHeight) {
+        return *resizePanelHeight;
+    }
+    const auto &display = SettingsCache::instance().cardsDisplay();
+    return state == State::Flyout ? display.getHoverPanelFlyoutHeight() : display.getHoverZoomPanelHeight();
+}
+
+void CardHoverWidget::beginResize(const QPoint &globalPos)
+{
+    if (state != State::Flyout && state != State::Expanded) {
+        return;
+    }
+    resizing = true;
+    resizeState = state;
+    resizeStartGlobal = globalPos;
+    resizeFlyoutGeometryStart = flyoutGeometry;
+
+    // Start from the size actually on screen, so the edge under the cursor follows it
+    // even when a layout minimum (long labels, the card picture) exceeds the setting.
+    int visiblePaneWidth = width();
+    if (state == State::Expanded && flyoutGeometry) {
+        visiblePaneWidth = flyoutGeometry->width();
+    }
+    resizeBaseWidth = qBound(CardsDisplaySettings::HoverPanelFlyoutWidthMin, visiblePaneWidth,
+                             CardsDisplaySettings::HoverPanelFlyoutWidthMax);
+    const bool flyoutState = state == State::Flyout;
+    const int heightMin =
+        flyoutState ? CardsDisplaySettings::HoverPanelFlyoutHeightMin : CardsDisplaySettings::HoverZoomPanelHeightMin;
+    const int heightMax =
+        flyoutState ? CardsDisplaySettings::HoverPanelFlyoutHeightMax : CardsDisplaySettings::HoverZoomPanelHeightMax;
+    resizeBaseHeight = qBound(heightMin, height(), heightMax);
+
+    // Keep the dragged edge inside the screen: beyond it placement would clamp (or flip
+    // the panel to the other side of the card) while the cursor kept going.
+    QScreen *screen = lastViewport && lastViewport->isVisible()
+                          ? QGuiApplication::screenAt(lastViewport->mapToGlobal(lastViewport->rect().center()))
+                          : QGuiApplication::screenAt(geometry().center());
+    if (!screen) {
+        screen = QGuiApplication::primaryScreen();
+    }
+    const QRect screenRect = screen->availableGeometry();
+    const QRect safeScreen = screenRect.adjusted(POPUP_GAP, POPUP_GAP, -POPUP_GAP, -POPUP_GAP);
+    const QRect current = geometry();
+    const bool freeBottom = !flyoutAnchorBottom;
+    resizeMaxGrowthX = panelOnRight ? safeScreen.left() + safeScreen.width() - (current.left() + current.width())
+                                    : current.left() - safeScreen.left();
+    resizeMaxGrowthY = freeBottom ? safeScreen.top() + safeScreen.height() - (current.top() + current.height())
+                                  : current.top() - safeScreen.top();
+    resizeMaxGrowthX = qMax(0, resizeMaxGrowthX);
+    resizeMaxGrowthY = qMax(0, resizeMaxGrowthY);
+    resizeFlyoutWidth.reset();
+    resizePanelHeight.reset();
+}
+
+void CardHoverWidget::updateResize(const QPoint &globalPos)
+{
+    if (!resizing) {
+        return;
+    }
+    const QPoint delta = globalPos - resizeStartGlobal;
+    // Growing means moving the free corner away from the card/anchor: rightwards when
+    // the panel hangs on the right, leftwards when it hangs on the left, and away from
+    // the pinned vertical edge.
+    int widthGrowth = panelOnRight ? delta.x() : -delta.x();
+    int heightGrowth = flyoutAnchorBottom ? -delta.y() : delta.y();
+
+    const bool flyoutState = resizeState == State::Flyout;
+    const int widthMin = CardsDisplaySettings::HoverPanelFlyoutWidthMin;
+    const int widthMax = CardsDisplaySettings::HoverPanelFlyoutWidthMax;
+    const int heightMin =
+        flyoutState ? CardsDisplaySettings::HoverPanelFlyoutHeightMin : CardsDisplaySettings::HoverZoomPanelHeightMin;
+    const int heightMax =
+        flyoutState ? CardsDisplaySettings::HoverPanelFlyoutHeightMax : CardsDisplaySettings::HoverZoomPanelHeightMax;
+    widthGrowth = qBound(widthMin - resizeBaseWidth, widthGrowth, widthMax - resizeBaseWidth);
+    heightGrowth = qBound(heightMin - resizeBaseHeight, heightGrowth, heightMax - resizeBaseHeight);
+    widthGrowth = qMin(widthGrowth, resizeMaxGrowthX);
+    heightGrowth = qMin(heightGrowth, resizeMaxGrowthY);
+
+    const int newWidth = resizeBaseWidth + widthGrowth;
+    const int newHeight = resizeBaseHeight + heightGrowth;
+    resizeFlyoutWidth = newWidth;
+    resizePanelHeight = newHeight;
+
+    if (resizeState == State::Expanded && resizeFlyoutGeometryStart) {
+        // The expanded panel lays the picture slot on the card-adjacent side of the
+        // fly-out rect; keep that rect's pane width in step so the panel grows on the
+        // outer side while the picture stays over the zoomed card.
+        QRect grown = *resizeFlyoutGeometryStart;
+        const int oldWidth = grown.width();
+        grown.setWidth(newWidth);
+        if (!panelOnRight) {
+            grown.moveLeft(grown.left() - (newWidth - oldWidth));
+        }
+        flyoutGeometry = grown;
+    }
+    applyPlacement();
+}
+
+void CardHoverWidget::endResize(const QPoint &globalPos)
+{
+    Q_UNUSED(globalPos);
+    if (!resizing) {
+        return;
+    }
+    resizing = false;
+    auto &display = SettingsCache::instance().cardsDisplay();
+    if (resizeFlyoutWidth && *resizeFlyoutWidth != display.getHoverPanelFlyoutWidth()) {
+        display.setHoverPanelFlyoutWidth(*resizeFlyoutWidth);
+    }
+    if (resizePanelHeight) {
+        if (resizeState == State::Flyout) {
+            if (*resizePanelHeight != display.getHoverPanelFlyoutHeight()) {
+                display.setHoverPanelFlyoutHeight(*resizePanelHeight);
+            }
+        } else if (resizeState == State::Expanded) {
+            if (*resizePanelHeight != display.getHoverZoomPanelHeight()) {
+                display.setHoverZoomPanelHeight(*resizePanelHeight);
+            }
+        }
+    }
+    resizeState = State::Hidden;
+    resizeFlyoutWidth.reset();
+    resizePanelHeight.reset();
+    resizeFlyoutGeometryStart.reset();
+    applyPlacement();
+    // A drag that ends outside the panel counts as leaving: let hover-hide resume.
+    if (isVisible() && !rect().contains(mapFromGlobal(QCursor::pos()))) {
+        emit hoverLeft();
+    }
+}
+
+void CardHoverWidget::cancelResize()
+{
+    if (!resizing) {
+        return;
+    }
+    resizing = false;
+    resizeState = State::Hidden;
+    resizeFlyoutWidth.reset();
+    resizePanelHeight.reset();
+    if (resizeFlyoutGeometryStart) {
+        flyoutGeometry = resizeFlyoutGeometryStart;
+    }
+    resizeFlyoutGeometryStart.reset();
 }
 
 void CardHoverWidget::abandonExpandTarget()
@@ -1613,7 +1891,6 @@ QRect CardHoverWidget::computeFlyoutGeometry()
     if (!viewport) {
         return geometry();
     }
-    const auto &display = SettingsCache::instance().cardsDisplay();
     QRect cardViewRect = lastViewportTransform.mapRect(lastCardSceneRect).toRect();
 
     const int mLeft = mainLayout->contentsMargins().left();
@@ -1629,15 +1906,15 @@ QRect CardHoverWidget::computeFlyoutGeometry()
     // Compact fly-out: the action pane takes the configured panel width minus the
     // button strip and margins, so the whole panel is getHoverPanelFlyoutWidth() wide.
     const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
-    const int contentWidth = qMax(1, display.getHoverPanelFlyoutWidth() - chromeWidth);
+    const int contentWidth = qMax(1, effectiveFlyoutWidth() - chromeWidth);
     contentStack->setMinimumWidth(contentWidth);
     contentStack->setMaximumWidth(contentWidth);
     mainLayout->activate();
     QSize popupSize = sizeHint();
-    popupSize.setWidth(display.getHoverPanelFlyoutWidth());
+    popupSize.setWidth(effectiveFlyoutWidth());
     // The panel background height is the configured value; the action pages scroll
     // inside it instead of stretching the panel past the requested height.
-    popupSize.setHeight(qMax(display.getHoverPanelFlyoutHeight(), mainLayout->minimumSize().height()));
+    popupSize.setHeight(qMax(effectivePanelHeight(), mainLayout->minimumSize().height()));
 
     auto *screen = QGuiApplication::screenAt(cardGlobal.center());
     if (!screen) {
@@ -1694,7 +1971,7 @@ QRect CardHoverWidget::computeExpandedGeometry(bool fromFlyoutTransition, QRect 
     // not move the nav strip or the action page: the expanded panel is the fly-out plus
     // the picture and one gap, growing away from the anchored outer edge.
     const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
-    const int flyoutContentWidth = qMax(1, display.getHoverPanelFlyoutWidth() - chromeWidth);
+    const int flyoutContentWidth = qMax(1, effectiveFlyoutWidth() - chromeWidth);
     if (flyoutGeometry) {
         contentStack->setMinimumWidth(flyoutContentWidth);
         contentStack->setMaximumWidth(flyoutContentWidth);
@@ -1717,7 +1994,7 @@ QRect CardHoverWidget::computeExpandedGeometry(bool fromFlyoutTransition, QRect 
     }
     // The configured height sizes the panel background only; the picture keeps the
     // width-derived height and the layout grows the panel if the art needs more room.
-    popupSize.setHeight(qMax(display.getHoverZoomPanelHeight(), mainLayout->minimumSize().height()));
+    popupSize.setHeight(qMax(effectivePanelHeight(), mainLayout->minimumSize().height()));
 
     auto *screen = QGuiApplication::screenAt(cardCenter);
     if (!screen) {
@@ -1801,17 +2078,17 @@ void CardHoverWidget::applyPlacement()
         resize(target.size());
     }
     mainLayout->activate();
+    positionResizeGrip();
     positionOverlays();
     invalidateCoveredArea();
 }
 
 void CardHoverWidget::applyCompactContentWidth()
 {
-    const auto &display = SettingsCache::instance().cardsDisplay();
     const int mLeft = mainLayout->contentsMargins().left();
     const int mRight = mainLayout->contentsMargins().right();
     const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
-    const int contentWidth = qMax(1, display.getHoverPanelFlyoutWidth() - chromeWidth);
+    const int contentWidth = qMax(1, effectiveFlyoutWidth() - chromeWidth);
     contentStack->setMinimumWidth(contentWidth);
     contentStack->setMaximumWidth(contentWidth);
     mainLayout->setDirection(panelOnRight ? QBoxLayout::LeftToRight : QBoxLayout::RightToLeft);
@@ -1819,6 +2096,7 @@ void CardHoverWidget::applyCompactContentWidth()
 
 QRect CardHoverWidget::beginExpandTransition()
 {
+    cancelResize();
     fadeIn->stop();
     fadeOut->stop();
     if (isVisible() && state == State::Flyout) {
@@ -1848,6 +2126,7 @@ QRect CardHoverWidget::beginExpandTransition()
         setGeometry(*flyoutGeometry);
     }
     positionOverlays();
+    positionResizeGrip();
     // State::Expanding blocks toggles and re-placement while the board card zoom is in flight.
     invalidateCoveredArea();
     return pictureGlobal;
@@ -1877,6 +2156,7 @@ void CardHoverWidget::revealExpanded()
         show();
     }
     mainLayout->activate();
+    positionResizeGrip();
     positionOverlays();
     invalidateCoveredArea();
     emit expandedRevealed();
@@ -1884,6 +2164,7 @@ void CardHoverWidget::revealExpanded()
 
 void CardHoverWidget::foldToFlyout()
 {
+    cancelResize();
     fadeIn->stop();
     fadeOut->stop();
     // Folding back abandons an in-flight expand: the board card keeps shrinking in and the
@@ -1912,6 +2193,7 @@ void CardHoverWidget::foldToFlyout()
     setGeometry(*flyoutGeometry);
     setWindowOpacity(1.0);
     mainLayout->activate();
+    positionResizeGrip();
     positionOverlays();
     invalidateCoveredArea();
 }
@@ -1982,6 +2264,7 @@ void CardHoverWidget::hideAnimated()
         // closing while the cursor keeps moving.
         return;
     }
+    cancelResize();
     // Hidden is terminal: an in-flight transition is abandoned and the fade finishes it.
     // The children keep their current visibility so nothing pops while the opacity drops.
     abandonExpandTarget();
@@ -2099,6 +2382,10 @@ void CardHoverWidget::enterEvent(QEnterEvent *event)
 void CardHoverWidget::leaveEvent(QEvent *event)
 {
     QFrame::leaveEvent(event);
+    // A resize drag keeps the panel open even when the cursor crosses its border.
+    if (resizing) {
+        return;
+    }
     // Moving the cursor onto a child widget also triggers leaveEvent on this widget;
     // only report a real departure from the popup.
     if (rect().contains(mapFromGlobal(QCursor::pos()))) {
