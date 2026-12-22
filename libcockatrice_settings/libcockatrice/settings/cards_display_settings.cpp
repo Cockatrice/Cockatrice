@@ -105,6 +105,13 @@ int CardsDisplaySettings::getHoverPanelOpacity() const
                   HoverPanelOpacityMax);
 }
 
+int CardsDisplaySettings::getHoverPanelButtonOpacityBoost() const
+{
+    return qBound(HoverPanelButtonOpacityBoostMin,
+                  getValue("hoverPanelButtonOpacityBoost", QString(), QString(), 15).toInt(),
+                  HoverPanelButtonOpacityBoostMax);
+}
+
 int CardsDisplaySettings::getHoverZoomDelayMs() const
 {
     return getValue("hoverZoomDelayMs", QString(), QString(), 400).toInt();
@@ -274,6 +281,13 @@ void CardsDisplaySettings::setHoverPanelOpacity(int _opacity)
     const int clamped = qBound(HoverPanelOpacityMin, _opacity, HoverPanelOpacityMax);
     setValue(clamped, "hoverPanelOpacity");
     emit hoverPanelOpacityChanged(clamped);
+}
+
+void CardsDisplaySettings::setHoverPanelButtonOpacityBoost(int _boost)
+{
+    const int clamped = qBound(HoverPanelButtonOpacityBoostMin, _boost, HoverPanelButtonOpacityBoostMax);
+    setValue(clamped, "hoverPanelButtonOpacityBoost");
+    emit hoverPanelButtonOpacityBoostChanged(clamped);
 }
 
 void CardsDisplaySettings::setHoverZoomDelayMs(int _ms)
