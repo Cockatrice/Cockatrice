@@ -12,6 +12,7 @@
 #include <gtest/gtest.h>
 #include <libcockatrice/deck_list/deck_list.h>
 #include <libcockatrice/protocol/pb/command_deck_select.pb.h>
+#include <libcockatrice/protocol/pb/command_move_card.pb.h>
 #include <libcockatrice/protocol/pb/command_reveal_cards.pb.h>
 #include <libcockatrice/protocol/pb/event_reveal_cards.pb.h>
 #include <libcockatrice/protocol/pb/game_event_container.pb.h>
@@ -139,6 +140,53 @@ TEST_F(RandomReveal, InvalidCountsDoNotQueueAnyReveal)
         EXPECT_NE(reveal(count, events), Response::RespOk);
         EXPECT_TRUE(events.getGameEventList().isEmpty());
     }
+}
+
+// Same game as RandomReveal: the server picks the cards moved for each -2 (RANDOM_CARD_FROM_ZONE) id.
+class RandomMove : public RandomReveal
+{
+protected:
+    Response::ResponseCode moveRandom(int count, GameEventStorage &events)
+    {
+        GameCommand command;
+        auto *request = command.MutableExtension(Command_MoveCard::ext);
+        request->set_start_zone(ZoneNames::HAND);
+        request->set_target_player_id(player->getPlayerId());
+        request->set_target_zone(ZoneNames::GRAVE);
+        request->set_x(0);
+        request->set_y(0);
+        for (int i = 0; i < count; ++i) {
+            request->mutable_cards_to_move()->add_card()->set_card_id(-2);
+        }
+        return player->processGameCommand(command, response, events);
+    }
+};
+
+TEST_F(RandomMove, DistinctRandomCardsLeaveTheHand)
+{
+    Server_CardZone *grave = player->getZones().value(ZoneNames::GRAVE);
+    ASSERT_NE(grave, nullptr);
+    GameEventStorage events;
+    ASSERT_EQ(moveRandom(2, events), Response::RespOk);
+
+    EXPECT_EQ(hand->getCards().size(), 2);
+    ASSERT_EQ(grave->getCards().size(), 2);
+    // FirstRng always returns the lowest index: the first two cards of the hand are the ones picked.
+    QStringList moved;
+    for (const Server_Card *card : grave->getCards()) {
+        moved.append(card->getProviderId());
+    }
+    moved.sort();
+    EXPECT_EQ(moved, QStringList({"0", "1"}));
+}
+
+TEST_F(RandomMove, MoreRandomCardsThanTheHandAreRejected)
+{
+    const auto original = hand->getCards();
+    GameEventStorage events;
+    EXPECT_NE(moveRandom(5, events), Response::RespOk);
+    EXPECT_EQ(hand->getCards(), original);
+    EXPECT_TRUE(events.getGameEventList().isEmpty());
 }
 } // namespace
 
