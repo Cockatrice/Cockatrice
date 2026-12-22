@@ -103,7 +103,7 @@ HandMenu::HandMenu(PlayerGraphicsItem *_player, QWidget *parent) : TearOffMenu(p
 
     mMoveRandomCardsMenu = addTearOffMenu(QString());
 
-    if (player->getLogic()->getPlayerInfo()->local || player->getLogic()->getPlayerInfo()->judge) {
+    if (player->getLogic()->isControllable()) {
         aMoveRandomCardsToTopLibrary = new QAction(this);
         aMoveRandomCardsToTopLibrary->setData(QList<QVariant>() << ZoneNames::DECK << 0);
         aMoveRandomCardsToBottomLibrary = new QAction(this);

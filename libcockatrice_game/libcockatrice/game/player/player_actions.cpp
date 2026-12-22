@@ -627,7 +627,7 @@ void PlayerActions::moveRandomHandCardsTo(int number, const QString &targetZone,
     // The server picks the cards: each RANDOM_CARD_FROM_ZONE id is replaced by a distinct random card of the hand.
     Command_MoveCard cmd;
     cmd.set_start_zone(ZoneNames::HAND);
-    cmd.set_target_player_id(player->getPlayerInfo()->getId());
+    cmd.set_target_player_id(player->getPlayerInfo().id);
     cmd.set_target_zone(targetZone.toStdString());
     cmd.set_x(x);
     cmd.set_y(0);
