@@ -32,6 +32,7 @@ public:
     [[nodiscard]] virtual QSize getHoverZoomPanelSize() const = 0;
     /// Background opacity of the hover panel, in percent. Content stays fully opaque.
     [[nodiscard]] virtual int getHoverPanelOpacity() const = 0;
+    [[nodiscard]] virtual int getHoverPanelButtonOpacityBoost() const = 0;
     [[nodiscard]] virtual int getHoverZoomDelayMs() const = 0;
     [[nodiscard]] virtual int getHoverPanelDelayMs() const = 0;
     [[nodiscard]] virtual int getStackCardOverlapPercent() const = 0;
