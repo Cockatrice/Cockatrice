@@ -32,7 +32,6 @@
 #include <QMetaType>
 #include <QPoint>
 #include <QPointF>
-#include <QRandomGenerator>
 #include <QSharedPointer>
 #include <QTimer>
 #include <QVariant>
@@ -619,18 +618,13 @@ void PlayerActions::moveTopCardsTo(int number, const QString &targetZone, bool f
 
 void PlayerActions::moveRandomHandCardsTo(int number, const QString &targetZone, int x)
 {
-    QList<int> ids;
-
-    for (CardState *card : player->getHandZone()->getCards()) {
-        ids.append(card->getId());
-    }
-    if (ids.isEmpty()) {
+    const int handSize = static_cast<int>(player->getHandZone()->getCards().size());
+    if (handSize == 0 || number <= 0) {
         return;
     }
-    number = std::min(number, static_cast<int>(ids.size()));
+    number = std::min(number, handSize);
 
-    std::shuffle(ids.begin(), ids.end(), *QRandomGenerator::global());
-
+    // The server picks the cards: each RANDOM_CARD_FROM_ZONE id is replaced by a distinct random card of the hand.
     Command_MoveCard cmd;
     cmd.set_start_zone(ZoneNames::HAND);
     cmd.set_target_player_id(player->getPlayerInfo()->getId());
@@ -639,7 +633,7 @@ void PlayerActions::moveRandomHandCardsTo(int number, const QString &targetZone,
     cmd.set_y(0);
 
     for (int i = 0; i < number; ++i) {
-        cmd.mutable_cards_to_move()->add_card()->set_card_id(ids[i]);
+        cmd.mutable_cards_to_move()->add_card()->set_card_id(RANDOM_CARD_FROM_ZONE);
     }
 
     sendGameCommand(cmd);

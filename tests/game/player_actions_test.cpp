@@ -1,7 +1,6 @@
 #include "game_test_fixture.h"
 
 #include "gtest/gtest.h"
-#include <QSet>
 #include <QString>
 #include <libcockatrice/game/player/player_actions.h>
 #include <libcockatrice/game/zones/table_zone_logic.h>
@@ -198,7 +197,7 @@ TEST(TokenCommandTest, FaceUpKnownTokenPreservesExplicitPowerToughness)
     EXPECT_EQ(command.annotation(), "Flying");
 }
 
-TEST(PlayerActionsTest, MoveRandomHandCardsSendsDistinctHandCards)
+TEST(PlayerActionsTest, MoveRandomHandCardsLetsTheServerPick)
 {
     GameHarness harness;
     for (int id = 1; id <= 5; ++id) {
@@ -219,13 +218,10 @@ TEST(PlayerActionsTest, MoveRandomHandCardsSendsDistinctHandCards)
     EXPECT_EQ(command.x(), 0);
     ASSERT_EQ(command.cards_to_move().card_size(), 3);
 
-    QSet<int> movedIds;
+    // The client does not choose the cards: it asks the server for random ones.
     for (const CardToMove &card : command.cards_to_move().card()) {
-        EXPECT_GE(card.card_id(), 1);
-        EXPECT_LE(card.card_id(), 5);
-        movedIds.insert(card.card_id());
+        EXPECT_EQ(card.card_id(), static_cast<int>(PlayerActions::RANDOM_CARD_FROM_ZONE));
     }
-    EXPECT_EQ(movedIds.size(), 3);
 }
 
 TEST(PlayerActionsTest, MoveRandomHandCardsClampsToHandSize)
