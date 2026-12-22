@@ -264,10 +264,14 @@ CardHoverWidget::CardHoverWidget(QWidget *parent) : QFrame(parent), currentCard(
     setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::ToolTip);
     setAttribute(Qt::WA_DeleteOnClose, false);
     setAttribute(Qt::WA_ShowWithoutActivating, true);
+    // Lets the panel background alpha show the board through the popup window.
+    setAttribute(Qt::WA_TranslucentBackground, true);
     setMouseTracking(true);
     setContentsMargins(0, 0, 0, 0);
 
     applyThemeStyle();
+    connect(&SettingsCache::instance().cardsDisplay(), &CardsDisplaySettings::hoverPanelOpacityChanged, this,
+            [this]() { update(); });
 
     setWindowOpacity(0.0);
 
@@ -308,10 +312,25 @@ CardHoverWidget::CardHoverWidget(QWidget *parent) : QFrame(parent), currentCard(
             &CardHoverWidget::refreshShortcuts);
 }
 
+void CardHoverWidget::paintEvent(QPaintEvent *)
+{
+    const QPalette &pal = QApplication::palette();
+    const int opacity = qBound(CardsDisplaySettings::HoverPanelOpacityMin,
+                               SettingsCache::instance().cardsDisplay().getHoverPanelOpacity(),
+                               CardsDisplaySettings::HoverPanelOpacityMax);
+    QColor background = pal.color(QPalette::Window);
+    background.setAlpha(qRound(255.0 * opacity / 100.0));
+
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setPen(QPen(pal.color(QPalette::Mid), 1));
+    painter.setBrush(background);
+    painter.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 10, 10);
+}
+
 void CardHoverWidget::applyThemeStyle()
 {
     const QPalette &pal = QApplication::palette();
-    const QString window = pal.color(QPalette::Window).name();
     const QString windowText = pal.color(QPalette::WindowText).name();
     const QString base = pal.color(QPalette::Base).name();
     const QString text = pal.color(QPalette::Text).name();
@@ -320,73 +339,75 @@ void CardHoverWidget::applyThemeStyle()
     const QString highlightedText = pal.color(QPalette::HighlightedText).name();
     const QString disabled = pal.color(QPalette::PlaceholderText).name();
 
-    // Opaque theme colors throughout — translucency proved too hard to read.
-    // The dark scrims over the card artwork itself are kept, they sit on the image, not the panel.
+    // Panel background and border are painted in paintEvent(): with
+    // WA_TranslucentBackground Qt skips stylesheet backgrounds on a top-level
+    // window. Child surfaces stay transparent so the painted alpha shows the
+    // board through; labels, buttons and card art keep their own opaque paints.
     // Guard: setStyleSheet() itself emits PaletteChange, which would otherwise
     // re-enter applyThemeStyle() via changeEvent() forever (freeze, then stack overflow).
-    QString sheet = QStringLiteral("QFrame#cardHoverWidget {"
-                                   "  background-color: %1;"
-                                   "  border: 1px solid %2;"
-                                   "  border-radius: 10px;"
+    QString sheet = QStringLiteral("QFrame#cardHoverWidget QFrame,"
+                                   "QFrame#cardHoverWidget QStackedWidget,"
+                                   "QFrame#cardHoverWidget QWidget#qt_scrollarea_viewport {"
+                                   "  background: transparent;"
                                    "}"
-                                   "QScrollArea { background: transparent; border: none; }"
+                                   "QScrollArea { border: none; }"
                                    "QToolButton[cardHoverNav=\"true\"] {"
-                                   "  background: transparent; color: %4;"
+                                   "  background: transparent; color: %3;"
                                    "  border: 1px solid transparent; border-radius: 8px;"
                                    "  padding: 7px 4px; font-size: 11px;"
                                    "}"
                                    "QToolButton[cardHoverNav=\"true\"]:hover {"
-                                   "  background: %3; border-color: %2;"
+                                   "  background: %2; border-color: %1;"
                                    "}"
                                    "QToolButton[cardHoverNav=\"true\"]:checked {"
-                                   "  background: %5; color: %6; border-color: %5;"
+                                   "  background: %4; color: %5; border-color: %4;"
                                    "}"
                                    "QLabel#cardHoverName {"
-                                   "  color: %8; font-weight: bold; font-size: 12px;"
+                                   "  color: %7; font-weight: bold; font-size: 12px;"
                                    "}"
                                    "QPushButton#cardHoverActionBtn {"
-                                   "  background: %3; color: %4;"
-                                   "  border: 1px solid %2; border-radius: 6px;"
+                                   "  background: %2; color: %3;"
+                                   "  border: 1px solid %1; border-radius: 6px;"
                                    "  padding: 5px 10px; font-size: 12px; text-align: center;"
                                    "}"
                                    "QPushButton#cardHoverActionBtn:hover {"
-                                   "  background: %5; color: %6; border-color: %5;"
+                                   "  background: %4; color: %5; border-color: %4;"
                                    "}"
                                    "QPushButton#cardHoverActionBtn:pressed {"
-                                   "  background: %5; color: %6;"
+                                   "  background: %4; color: %5;"
                                    "}"
-                                   "QPushButton#cardHoverActionBtn:checked { background: %5; color: %6; }"
-                                   "QPushButton#cardHoverActionBtn:disabled { color: %7; }"
+                                   "QPushButton#cardHoverActionBtn:checked { background: %4; color: %5; }"
+                                   "QPushButton#cardHoverActionBtn:disabled { color: %6; }"
                                    "QToolButton#cardHoverGridBtn {"
-                                   "  background: %3; color: %4;"
-                                   "  border: 1px solid %2; border-radius: 6px;"
+                                   "  background: %2; color: %3;"
+                                   "  border: 1px solid %1; border-radius: 6px;"
                                    "  padding: 6px 4px; font-size: 11px;"
                                    "}"
                                    "QToolButton#cardHoverGridBtn:hover {"
-                                   "  background: %5; color: %6; border-color: %5;"
+                                   "  background: %4; color: %5; border-color: %4;"
                                    "}"
                                    "QToolButton#cardHoverGridBtn:pressed {"
-                                   "  background: %5; color: %6;"
+                                   "  background: %4; color: %5;"
                                    "}"
-                                   "QToolButton#cardHoverGridBtn:checked { background: %5; color: %6; }"
-                                   "QToolButton#cardHoverGridBtn:disabled { color: %7; }"
+                                   "QToolButton#cardHoverGridBtn:checked { background: %4; color: %5; }"
+                                   "QToolButton#cardHoverGridBtn:disabled { color: %6; }"
                                    "QLabel#cardHoverSectionHeader {"
-                                   "  background: %2; color: %8;"
+                                   "  background: %1; color: %7;"
                                    "  border-radius: 4px; padding: 3px 6px;"
                                    "  font-weight: bold; font-size: 11px;"
                                    "}"
-                                   "QLabel#cardHoverNote { color: %7; font-style: italic; font-size: 11px; }"
+                                   "QLabel#cardHoverNote { color: %6; font-style: italic; font-size: 11px; }"
                                    "QLineEdit#cardHoverNameEdit {"
-                                   "  color: %4; background: %3; border: 1px solid %2;"
+                                   "  color: %3; background: %2; border: 1px solid %1;"
                                    "  border-radius: 3px; padding: 2px;"
                                    "  font-weight: bold; font-size: 13px;"
                                    "}"
                                    // Accent edge on the resting P/T pill: the cue that the
                                    // control rows live behind it, and the divider once they lift out.
                                    "QLabel#cardHoverPTPill {"
-                                   "  border-top: 2px solid %5;"
+                                   "  border-top: 2px solid %4;"
                                    "}")
-                        .arg(window, mid, base, text, highlight, highlightedText, disabled, windowText);
+                        .arg(mid, base, text, highlight, highlightedText, disabled, windowText);
     if (sheet == styleSheet()) {
         return;
     }

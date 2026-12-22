@@ -43,6 +43,7 @@ class QLabel;
 class QLineEdit;
 class QEnterEvent;
 class QHideEvent;
+class QPaintEvent;
 class QPropertyAnimation;
 class QResizeEvent;
 class QShowEvent;
@@ -163,6 +164,7 @@ protected:
     void changeEvent(QEvent *event) override;
     void enterEvent(QEnterEvent *event) override;
     void leaveEvent(QEvent *event) override;
+    void paintEvent(QPaintEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void showEvent(QShowEvent *event) override;
     void hideEvent(QHideEvent *event) override;
