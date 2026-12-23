@@ -46,9 +46,6 @@ class QWheelEvent;
 class CardHoverWidget : public QFrame
 {
     Q_OBJECT
-    Q_PROPERTY(bool flyout READ isFlyout)
-    Q_PROPERTY(bool morphing READ isMorphing)
-    Q_PROPERTY(bool flyoutAnchorBottom READ isFlyoutAnchorBottom)
 
 public:
     explicit CardHoverWidget(QWidget *parent = nullptr);
@@ -56,16 +53,15 @@ public:
     /**
      * @brief Where the panel is in its show → fly-out → expand lifecycle.
      *
-     * Exactly one state is current, so the impossible combinations a set of
-     * independent flags would allow (expanded but no picture, morphing while
-     * hidden) cannot be represented.
+     * Exactly one state is current, so expanded-without-picture and
+     * morphing-while-hidden cannot be represented.
      */
     enum class State
     {
-        Hidden,    // not on screen, or fading out: the next show starts from scratch
-        Flyout,    // compact strip and action page beside the board card, no picture
-        Expanding, // fly-out → expanded: the board card is zooming into the picture slot
-        Expanded   // full panel, picture over the zoomed board card
+        Hidden,    ///< not on screen, or fading out: the next show starts from scratch
+        Flyout,    ///< compact strip and action page beside the board card, no picture
+        Expanding, ///< fly-out → expanded: the board card is zooming into the picture slot
+        Expanded   ///< full panel, picture over the zoomed board card
     };
 
     void setCard(CardItem *card, PlayerGraphicsItem *player);
@@ -221,7 +217,6 @@ private:
     // away from the anchored vertical edge) and updates the size settings on release.
     QWidget *resizeGrip = nullptr;
     bool resizing = false;
-    State resizeState = State::Hidden;
     QPoint resizeStartGlobal;
     int resizeBaseWidth = 0;
     int resizeBaseHeight = 0;

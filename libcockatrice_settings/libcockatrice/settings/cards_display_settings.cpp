@@ -71,31 +71,17 @@ bool CardsDisplaySettings::getScaleCards() const
 
 int CardsDisplaySettings::getHoverFirstTrigger() const
 {
-    // Right-click by default; an older build stored this under hoverZoomTrigger.
-    return getValue("hoverFirstTrigger", QString(), QString(),
-                    getValue("hoverZoomTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerRightClick)))
-        .toInt();
+    return getValue("hoverFirstTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerRightClick)).toInt();
 }
 
 int CardsDisplaySettings::getHoverSecondTrigger() const
 {
-    // Right-click by default; an older build stored this under hoverPanelTrigger.
-    return getValue("hoverSecondTrigger", QString(), QString(),
-                    getValue("hoverPanelTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerRightClick)))
-        .toInt();
+    return getValue("hoverSecondTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerRightClick)).toInt();
 }
 
 bool CardsDisplaySettings::getHoverFirstOpensFlyout() const
 {
-    // Legacy model: the compact fly-out existed only when both independent triggers shared
-    // one control and double-confirm was on; otherwise the first action was a bare zoom.
-    const int legacyFirst =
-        getValue("hoverZoomTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerRightClick)).toInt();
-    const int legacySecond =
-        getValue("hoverPanelTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerRightClick)).toInt();
-    const bool legacyDoubleConfirm = getValue("hoverPanelDoubleConfirm", QString(), QString(), true).toBool();
-    return getValue("hoverFirstOpensFlyout", QString(), QString(), legacyDoubleConfirm && legacyFirst == legacySecond)
-        .toBool();
+    return getValue("hoverFirstOpensFlyout", QString(), QString(), true).toBool();
 }
 
 int CardsDisplaySettings::getHoverPanelFlyoutWidth() const

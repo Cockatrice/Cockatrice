@@ -819,44 +819,22 @@ TEST_F(SettingsDefaultsTest, CardsDisplay_HoverFirstOpensFlyout_DefaultAndSet)
     ASSERT_EQ(s.getHoverFirstOpensFlyout(), false);
 }
 
-TEST_F(SettingsDefaultsTest, CardsDisplay_HoverTriggers_LegacyFallback)
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverTriggers_IgnoreLegacyKeys)
 {
     {
         QSettings raw(settingsPath + "cards_display.ini", QSettings::IniFormat);
         raw.beginGroup(QStringLiteral("cards"));
         raw.setValue(QStringLiteral("hoverZoomTrigger"), 2);
         raw.setValue(QStringLiteral("hoverPanelTrigger"), 0);
-        raw.setValue(QStringLiteral("hoverPanelDoubleConfirm"), true);
+        raw.setValue(QStringLiteral("hoverPanelDoubleConfirm"), false);
         raw.endGroup();
         raw.sync();
     }
 
     CardsDisplaySettings s(settingsPath, nullptr);
-    ASSERT_EQ(s.getHoverFirstTrigger(), 2);
-    ASSERT_EQ(s.getHoverSecondTrigger(), 0);
-    // The legacy fly-out needed one shared trigger and double-confirm on.
-    ASSERT_FALSE(s.getHoverFirstOpensFlyout());
-}
-
-TEST_F(SettingsDefaultsTest, CardsDisplay_HoverFirstOpensFlyout_LegacySharedDoubleConfirm)
-{
-    {
-        QSettings raw(settingsPath + "cards_display.ini", QSettings::IniFormat);
-        raw.beginGroup(QStringLiteral("cards"));
-        raw.setValue(QStringLiteral("hoverZoomTrigger"), 1);
-        raw.setValue(QStringLiteral("hoverPanelTrigger"), 1);
-        raw.setValue(QStringLiteral("hoverPanelDoubleConfirm"), true);
-        raw.endGroup();
-        raw.sync();
-    }
-
-    CardsDisplaySettings s(settingsPath, nullptr);
-    ASSERT_EQ(s.getHoverFirstTrigger(), 1);
-    ASSERT_EQ(s.getHoverSecondTrigger(), 1);
+    ASSERT_EQ(s.getHoverFirstTrigger(), CardsDisplaySettings::HoverPanelTriggerRightClick);
+    ASSERT_EQ(s.getHoverSecondTrigger(), CardsDisplaySettings::HoverPanelTriggerRightClick);
     ASSERT_TRUE(s.getHoverFirstOpensFlyout());
-
-    s.setHoverFirstTrigger(CardsDisplaySettings::HoverPanelTriggerHover);
-    ASSERT_EQ(s.getHoverFirstTrigger(), CardsDisplaySettings::HoverPanelTriggerHover);
 }
 
 TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelFlyoutWidth_Default)

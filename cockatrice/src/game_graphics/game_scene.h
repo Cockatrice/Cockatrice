@@ -111,9 +111,12 @@ private:
     bool hoverGracePending = false;            ///< Grace timer armed (mouse left a card or the popup)
     /// Card whose board zoom runs ahead of the expanded panel reveal.
     QPointer<CardItem> expandRevealCard;
-    /// True when a hover-dwell first stage arms repeat hover-contact expansion.
+    /// True when a hover-dwell first stage resolved (a fly-out or a zoom-only card)
+    /// and the second stage is also bound to Hover: leaving and re-entering the card
+    /// then fires the second stage (enlarge the fly-out or open the full panel).
     bool hoverRepeatContactArmed = false;
-    /// The cursor left the card since the hover-dwell first stage armed its repeat contact.
+    /// True once the cursor left the card while `hoverRepeatContactArmed` is set;
+    /// re-entry only fires the repeat after this leave, and clearing one clears both.
     bool hoverFlyoutLeftCard = false;
 
     /**
@@ -154,11 +157,17 @@ private:
     // Card hover popup methods
     /** @brief Shows the panel for @p card; @p flyout keeps the card at its current size. */
     void showCardHoverPopup(CardItem *card, bool flyout);
+    /** @brief Hides the card hover panel and unwinds its hover zoom. */
     void hideCardHoverPopup();
+    /**
+     * @brief Hides the card hover panel and clears pending hover timing.
+     * @param keepZoom Leaves a zoomed board card in place when true.
+     */
+    void dismissCardHoverPopup(bool keepZoom);
     void positionCardHoverPopup();
     /** @brief Blows a fly-out panel up to the configured full size. */
     void enlargeCardHoverPopup();
-    /** @brief Toggles the open panel between the card-sized fly-out and the full panel. */
+    /** @brief Advances a fly-out to full size, or repeats the panel trigger on a full panel. */
     void toggleCardHoverPopupSize();
 
 public:

@@ -23,9 +23,9 @@ FeatureIntro hoverCardPanelIntro()
     intro.body = QCoreApplication::translate(
         "FeatureIntro",
         "Right-click a card in a game for a compact fly-out of its details and actions beside it, leaving the card "
-        "as it is on the board. Right-click again to blow it up to the full panel. Both triggers and the fly-out "
-        "and full widths can be customized in Settings under User Interface. Try them out and tell us on Discord "
-        "which way feels most intuitive.");
+        "as it is on the board. Right-click again to blow it up to the full panel. The triggers can be customized "
+        "in Settings under User Interface, and the panel's corner can be dragged to resize it. Try them out and "
+        "tell us on Discord which way feels most intuitive.");
     intro.acceptLabel = QCoreApplication::translate("FeatureIntro", "Got it");
     intro.declineLabel = QCoreApplication::translate("FeatureIntro", "Use classic");
     intro.declinedOutcome = QCoreApplication::translate("FeatureIntro", "Hover zoom and the card panel are off.");

@@ -1166,12 +1166,22 @@ void GameScene::toggleCardHoverPopupSize()
     if (!cardHoverWidget || !cardHoverWidget->hasCard() || cardHoverWidget->isMorphing()) {
         return;
     }
-    if (cardHoverWidget->isFlyout()) {
-        enlargeCardHoverPopup();
-        return;
-    }
     CardItem *card = cardHoverWidget->getCardItem();
     if (!card) {
+        return;
+    }
+    auto &display = SettingsCache::instance().cardsDisplay();
+    if (display.getHoverFirstTrigger() != CardsDisplaySettings::HoverPanelTriggerOff &&
+        !display.getHoverFirstOpensFlyout()) {
+        // The first stage is zoom-only, so there is no compact fly-out to fold back to:
+        // repeating the trigger drops the panel while keeping the board card zoomed.
+        ensureHoverZoomed(card);
+        card->fadeCardIn();
+        dismissCardHoverPopup(true);
+        return;
+    }
+    if (cardHoverWidget->isFlyout()) {
+        enlargeCardHoverPopup();
         return;
     }
     // Fold back to the fly-out: the picture drops, the panel returns to the compact rect
@@ -1187,6 +1197,11 @@ void GameScene::toggleCardHoverPopupSize()
 
 void GameScene::hideCardHoverPopup()
 {
+    dismissCardHoverPopup(false);
+}
+
+void GameScene::dismissCardHoverPopup(bool keepZoom)
+{
     // Hiding is terminal: drop all pending hover timing with it, or a dwell/panel
     // timer that resolves afterwards pops the panel back up (e.g. over the context
     // menu that hideCardHoverPopup was just called for).
@@ -1196,14 +1211,17 @@ void GameScene::hideCardHoverPopup()
     hoverGraceTimer->stop();
     hoverRepeatContactArmed = false;
     hoverFlyoutLeftCard = false;
-    if (expandRevealCard) {
-        // A pending expand zoom has no panel to reveal any more.
-        if (hoverZoomedCard == expandRevealCard) {
-            endHoverZoom(expandRevealCard);
-            hoverZoomedCard = nullptr;
-        }
-        expandRevealCard.clear();
+    // Unless the caller keeps the card zoomed, dismissing a panel lets go of its hover
+    // zoom: a pending expand zoom has no panel left to reveal, and a zoom that already
+    // landed must shrink back while the covered card fades in. A bare zoom-only trigger
+    // (no panel) keeps its zoom, e.g. right-click zooming a card while the context menu
+    // opens.
+    const bool panelVisible = cardHoverWidget && cardHoverWidget->isVisible();
+    if (!keepZoom && hoverZoomedCard && (panelVisible || (expandRevealCard && hoverZoomedCard == expandRevealCard))) {
+        endHoverZoom(hoverZoomedCard);
+        hoverZoomedCard = nullptr;
     }
+    expandRevealCard.clear();
     if (cardHoverWidget) {
         // The panel is gone: whatever card it covered must come back.
         if (CardItem *coveredCard = cardHoverWidget->getCardItem()) {
@@ -1618,14 +1636,6 @@ bool GameScene::event(QEvent *event)
             CardItem *anchor = cardHoverWidget->getCardItem();
             if (!anchor || !anchor->sceneBoundingRect().contains(press->scenePos())) {
                 hideCardHoverPopup();
-                // hideCardHoverPopup only unwinds a zoom whose reveal is still pending
-                // (expandRevealCard). Once the expanded panel is up the zoom has landed, so
-                // end it here too or the card fades back in still enlarged until the cursor
-                // moves again.
-                if (hoverZoomedCard) {
-                    endHoverZoom(hoverZoomedCard);
-                    hoverZoomedCard = nullptr;
-                }
             }
         }
     } else if (event->type() == QEvent::Leave) {
