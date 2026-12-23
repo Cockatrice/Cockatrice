@@ -55,7 +55,9 @@ QVariant CardDatabaseModel::data(const QModelIndex &index, int role) const
         case SetListColumn:
             return card->getSetsNames();
         case ManaCostColumn:
-            return role == SortRole ? QString("%1%2").arg(card->getCmc(), 4, QChar('0')).arg(card->getManaCost())
+            // The space keeps the natural sort from reading the mana value and a
+            // mana cost that starts with a digit as one number.
+            return role == SortRole ? QString("%1 %2").arg(card->getCmc(), 4, QChar('0')).arg(card->getManaCost())
                                     : card->getManaCost();
         case CardTypeColumn:
             return card->getCardType();
