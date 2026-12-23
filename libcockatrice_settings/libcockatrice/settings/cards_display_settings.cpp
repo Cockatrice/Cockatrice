@@ -5,17 +5,8 @@
 
 #include <QSharedPointer>
 #include <QVariant>
-#include <QtGlobal>
 
 class QObject;
-
-namespace
-{
-QSize clampHoverSize(const QSize &size, int minWidth, int maxWidth, int minHeight, int maxHeight)
-{
-    return QSize(qBound(minWidth, size.width(), maxWidth), qBound(minHeight, size.height(), maxHeight));
-}
-} // namespace
 
 CardsDisplaySettings::CardsDisplaySettings(const QString &settingPath, QObject *parent)
     : SettingsManager(settingPath + "cards_display.ini", "cards", QString(), parent)
@@ -94,16 +85,18 @@ bool CardsDisplaySettings::getHoverFirstOpensFlyout() const
 
 QSize CardsDisplaySettings::getHoverPanelFlyoutSize() const
 {
-    return clampHoverSize(getValue("hoverPanelFlyoutSize", QString(), QString(), QSize(380, 376)).toSize(),
-                          HoverPanelFlyoutWidthMin, HoverPanelFlyoutWidthMax, HoverPanelFlyoutHeightMin,
-                          HoverPanelFlyoutHeightMax);
+    return getValue("hoverPanelFlyoutSize", QString(), QString(), QSize(380, 376))
+        .toSize()
+        .expandedTo(QSize(HoverPanelFlyoutWidthMin, HoverPanelFlyoutHeightMin))
+        .boundedTo(QSize(HoverPanelFlyoutWidthMax, HoverPanelFlyoutHeightMax));
 }
 
 QSize CardsDisplaySettings::getHoverZoomPanelSize() const
 {
-    return clampHoverSize(getValue("hoverZoomPanelSize", QString(), QString(), QSize(270, 399)).toSize(),
-                          HoverZoomCardWidthMin, HoverZoomCardWidthMax, HoverZoomPanelHeightMin,
-                          HoverZoomPanelHeightMax);
+    return getValue("hoverZoomPanelSize", QString(), QString(), QSize(270, 399))
+        .toSize()
+        .expandedTo(QSize(HoverZoomCardWidthMin, HoverZoomPanelHeightMin))
+        .boundedTo(QSize(HoverZoomCardWidthMax, HoverZoomPanelHeightMax));
 }
 
 int CardsDisplaySettings::getHoverZoomDelayMs() const
@@ -256,16 +249,16 @@ void CardsDisplaySettings::setHoverFirstOpensFlyout(bool _flyout)
 
 void CardsDisplaySettings::setHoverPanelFlyoutSize(const QSize &_size)
 {
-    const QSize clamped = clampHoverSize(_size, HoverPanelFlyoutWidthMin, HoverPanelFlyoutWidthMax,
-                                         HoverPanelFlyoutHeightMin, HoverPanelFlyoutHeightMax);
+    const QSize clamped = _size.expandedTo(QSize(HoverPanelFlyoutWidthMin, HoverPanelFlyoutHeightMin))
+                              .boundedTo(QSize(HoverPanelFlyoutWidthMax, HoverPanelFlyoutHeightMax));
     setValue(clamped, "hoverPanelFlyoutSize");
     emit hoverPanelFlyoutSizeChanged(clamped);
 }
 
 void CardsDisplaySettings::setHoverZoomPanelSize(const QSize &_size)
 {
-    const QSize clamped = clampHoverSize(_size, HoverZoomCardWidthMin, HoverZoomCardWidthMax, HoverZoomPanelHeightMin,
-                                         HoverZoomPanelHeightMax);
+    const QSize clamped = _size.expandedTo(QSize(HoverZoomCardWidthMin, HoverZoomPanelHeightMin))
+                              .boundedTo(QSize(HoverZoomCardWidthMax, HoverZoomPanelHeightMax));
     setValue(clamped, "hoverZoomPanelSize");
     emit hoverZoomPanelSizeChanged(clamped);
 }
