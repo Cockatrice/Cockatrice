@@ -177,6 +177,8 @@ private:
     [[nodiscard]] int effectiveFlyoutWidth() const;
     /** @brief Effective panel height for the current state, including a live drag override. */
     [[nodiscard]] int effectivePanelHeight() const;
+    /** @brief Smallest panel height the current state can render, floored by the layout minimum. */
+    [[nodiscard]] int effectiveMinPanelHeight() const;
     void beginResize(const QPoint &globalPos);
     void updateResize(const QPoint &globalPos);
     void endResize(const QPoint &globalPos);
@@ -218,11 +220,11 @@ private:
     // Width is always the compact fly-out width; height is the active state's panel height.
     QWidget *resizeGrip = nullptr;
     bool resizing = false;
-    QPoint resizeStartGlobal;
-    QSize resizeBaseSize;
-    QSize resizeMaxGrowth;
-    std::optional<QSize> resizeSize;
-    std::optional<QRect> resizeFlyoutGeometryStart;
+    QPoint resizedStartGlobal;
+    QSize resizedBaseSize;
+    QSize resizedMaxGrowth;
+    std::optional<QSize> resizedSize;
+    std::optional<QRect> resizedFlyoutGeometryStart;
 
     // Viewport area the panel covered at its last placement; used to repaint what the
     // overlay window uncovers when it moves or hides.
