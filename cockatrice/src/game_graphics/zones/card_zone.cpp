@@ -56,6 +56,9 @@ void CardZone::onCardAdded(CardState *addedCard)
         return;
     }
     addedItem->setParentItem(this);
+    // A card leaving a fanned hand keeps its item rotation unless reset here; tap uses
+    // setTransform(), so this does not disturb a tapped card.
+    addedItem->setRotation(0);
     addedItem->setVisible(true);
     addedItem->update();
 }

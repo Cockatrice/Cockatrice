@@ -110,6 +110,8 @@ set(cockatrice_SOURCES
     src/game_graphics/game_scene.cpp
     src/game_graphics/game_view.cpp
     src/game_graphics/hand_counter.cpp
+    src/game_graphics/hand_layer.cpp
+    src/game_graphics/hand_layout_policy.cpp
     src/game_graphics/log/message_log_widget.cpp
     src/game_graphics/phases_toolbar.cpp
     src/game_graphics/scene_layout.cpp

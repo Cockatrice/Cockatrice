@@ -676,6 +676,15 @@ cockatrice_add_test(
 )
 cockatrice_add_test(
   NAME
+  hand_layout_policy_test
+  SOURCES
+  hand_layout_policy_test.cpp
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/game_graphics/hand_layout_policy.cpp
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/game_graphics
+)
+cockatrice_add_test(
+  NAME
   scene_layout_test
   SOURCES
   scene_layout_test.cpp
