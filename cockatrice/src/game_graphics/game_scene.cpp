@@ -8,10 +8,12 @@
 #include "board/arrow_item.h"
 #include "board/arrow_registry.h"
 #include "board/card_item.h"
+#include "card_dimensions.h"
 #include "phases_toolbar.h"
 #include "player/menu/player_menu.h"
 #include "player/player_graphics_item.h"
 #include "player/player_target.h"
+#include "scene_layout.h"
 #include "z_values.h"
 #include "zones/card_zone.h"
 #include "zones/select_zone.h"
@@ -20,6 +22,7 @@
 #include "zones/view_zone_widget.h"
 
 #include <QBasicTimer>
+#include <QBrush>
 #include <QCursor>
 #include <QDebug>
 #include <QEvent>
@@ -33,6 +36,7 @@
 #include <QMessageLogger>
 #include <QMutableHashIterator>
 #include <QObject>
+#include <QPainter>
 #include <QPoint>
 #include <QRectF>
 #include <QScrollBar>
@@ -54,10 +58,18 @@
 #include <libcockatrice/settings/cards_display_settings.h>
 #include <libcockatrice/settings/interface_settings.h>
 #include <libcockatrice/utility/zone_names.h>
-#include <numeric>
 #include <qnamespace.h>
 
 class ArrowTarget;
+
+namespace
+{
+/** @brief Layout metrics of one player board, fed to SceneLayout::compute. */
+SceneLayout::PlayerMetrics metricsFor(PlayerGraphicsItem *player)
+{
+    return {.minWidth = player->getMinimumWidth(), .height = player->boundingRect().height()};
+}
+} // namespace
 
 /**
  * @brief Constructs the GameScene.
@@ -83,6 +95,9 @@ GameScene::GameScene(PhasesToolbar *_phasesToolbar, QObject *parent)
             item->update();
         }
     });
+    // The scene paints its own surface (the band above the top row and the widened row gaps),
+    // so repaint it when the table brush changes.
+    connect(themeManager, &ThemeManager::themeChanged, this, [this] { update(); });
 
     // Card hover popup (cardHoverWidget is created lazily on first show)
     hoverActivateTimer = new QTimer(this);
@@ -408,10 +423,8 @@ void GameScene::adjustPlayerRotation(int rotationAdjustment)
  * Steps:
  * 1. Collect active players who haven't conceded.
  * 2. Rotate player list based on first local player and rotation offset.
- * 3. Determine number of columns.
- * 4. Compute scene size and layout.
- * 5. Update toolbar height and scene rectangle.
- * 6. Adjust columns and player positions to match view size.
+ * 3. Determine the number of columns and rebuild the column membership.
+ * 4. Compute and apply the aspect-matched layout for the current view size.
  */
 void GameScene::rearrange()
 {
@@ -427,13 +440,10 @@ void GameScene::rearrange()
         auto playersPlaying = collectActivePlayers(firstPlayerIndex);
         playersPlaying = rotatePlayers(playersPlaying, firstPlayerIndex);
 
-        int columns = determineColumnCount(playersPlaying.size());
-        QSizeF sceneSize = computeSceneSizeAndPlayerLayout(playersPlaying, columns);
+        const int columns = determineColumnCount(playersPlaying.size());
+        const QList<QList<SceneLayout::PlayerMetrics>> metrics = buildColumns(playersPlaying, columns);
 
-        phasesToolbar->setHeight(sceneSize.height());
-        setSceneRect(0, 0, sceneSize.width(), sceneSize.height());
-
-        processViewSizeChange(viewSize);
+        applyLayout(SceneLayout::compute(buildLayoutInput(metrics)));
     } while (needsReArrange);
     rearranging = false;
 }
@@ -444,22 +454,123 @@ void GameScene::rearrange()
  * @brief Handles view resize and redistributes player positions.
  * @param newSize New view size.
  *
- * Steps:
- * 1. Compute minimum width per column from player items.
- * 2. Determine new scene width respecting aspect ratio.
- * 3. Resize columns and reposition players proportionally.
+ * Column membership stays as it is; the layout is refitted to the new viewport aspect,
+ * with the column widths absorbing the horizontal slack and the row gap the vertical one.
  */
 void GameScene::processViewSizeChange(const QSize &newSize)
 {
     viewSize = newSize;
 
-    QList<qreal> minWidthByColumn = calculateMinWidthByColumn();
-    qreal minWidth = std::accumulate(minWidthByColumn.begin(), minWidthByColumn.end(), phasesToolbar->getWidth());
+    applyLayout(SceneLayout::compute(buildLayoutInput(currentColumnMetrics())));
+}
 
-    qreal newWidth = calculateNewSceneWidth(newSize, minWidth);
-    setSceneRect(0, 0, newWidth, sceneRect().height());
+/**
+ * @brief Rebuilds playersByColumn for @p playersPlaying and returns each column's metrics.
+ * @param playersPlaying Active players in layout order.
+ * @param columns Number of columns.
+ * @return Per-column player metrics, rows top→bottom.
+ *
+ * Column 0 (the local seat column) takes the extra row of an odd count and is filled by
+ * prepending, so the first player ends up at the bottom; the other columns fill downwards.
+ */
+QList<QList<SceneLayout::PlayerMetrics>> GameScene::buildColumns(const QList<PlayerLogic *> &playersPlaying,
+                                                                 int columns)
+{
+    playersByColumn.clear();
 
-    resizeColumnsAndPlayers(minWidthByColumn, newWidth);
+    const int rows = qCeil((qreal)playersPlaying.size() / columns);
+    QListIterator<PlayerLogic *> playersIter(playersPlaying);
+    for (int col = 0; col < columns; ++col) {
+        playersByColumn.append(QList<PlayerGraphicsItem *>());
+        const int rowsInColumn = rows - (playersPlaying.size() % columns) * col; // Adjust rows for uneven columns
+
+        for (int j = 0; j < rowsInColumn; ++j) {
+            PlayerGraphicsItem *player = playerViews.value(playersIter.next()->getPlayerInfo().id);
+            if (col == 0) {
+                playersByColumn[col].prepend(player);
+            } else {
+                playersByColumn[col].append(player);
+            }
+        }
+    }
+
+    // Derive the metrics from the finished columns instead of collecting them in loop order:
+    // column 0 fills by prepending, so loop order would pair each row with another row's
+    // height. The local seat carries the hand strip, and the bottom row would then overflow
+    // the scene by the difference.
+    return currentColumnMetrics();
+}
+
+/**
+ * @brief Layout metrics of the current playersByColumn, without rebuilding it.
+ * @return Per-column player metrics, rows top→bottom.
+ */
+QList<QList<SceneLayout::PlayerMetrics>> GameScene::currentColumnMetrics() const
+{
+    QList<QList<SceneLayout::PlayerMetrics>> metrics;
+    for (const QList<PlayerGraphicsItem *> &column : playersByColumn) {
+        QList<SceneLayout::PlayerMetrics> columnMetrics;
+        for (PlayerGraphicsItem *player : column) {
+            columnMetrics.append(metricsFor(player));
+        }
+        metrics.append(columnMetrics);
+    }
+    return metrics;
+}
+
+/**
+ * @brief Builds the pure layout input around @p columns.
+ * @param columns Per-column player metrics for the current columns.
+ * @return Input for SceneLayout::compute.
+ */
+SceneLayout::Input GameScene::buildLayoutInput(const QList<QList<SceneLayout::PlayerMetrics>> &columns) const
+{
+    return {.viewport = QSizeF(viewSize),
+            .phasesWidth = phasesToolbar->getWidth(),
+            .phasesWidthForHeight = &PhasesToolbar::widthForHeight,
+            .columns = columns,
+            .spacing = static_cast<qreal>(playerAreaSpacing),
+            .gapCap = static_cast<qreal>(CardDimensions::HEIGHT)};
+}
+
+/**
+ * @brief Applies a computed layout to the toolbar, the scene rect and every player item.
+ * @param layout Result of SceneLayout::compute for the current columns.
+ *
+ * Extra width is distributed evenly across columns: the seat columns are symmetric by
+ * construction, and only an even split keeps them the same width.
+ */
+void GameScene::applyLayout(const SceneLayout::Output &layout)
+{
+    phasesToolbar->setHeight(layout.sceneSize.height());
+    setSceneRect(0, 0, layout.sceneSize.width(), layout.sceneSize.height());
+
+    // Snapshot the columns: resizing a player's table can synchronously trigger
+    // GameScene::rearrange (table width -> sizeChanged -> updateBoundingRect ->
+    // sizeChanged -> rearrange), and rearrange rebuilds playersByColumn. Iterating
+    // the live container across that re-entrant call would use invalidated iterators.
+    const QList<QList<PlayerGraphicsItem *>> columns = playersByColumn;
+
+    int rows = 0;
+    for (const QList<PlayerGraphicsItem *> &column : columns) {
+        rows = std::max(rows, static_cast<int>(column.size()));
+    }
+
+    for (int col = 0; col < columns.size(); ++col) {
+        for (int row = 0; row < columns[col].size(); ++row) {
+            PlayerGraphicsItem *player = columns[col][row];
+            player->processSceneSizeChange(static_cast<int>(layout.columnWidth.value(col)));
+            player->setPos(layout.positions.value(col).value(row));
+            player->setMirrored(row != rows - 1); // Mirror all except bottom-most
+        }
+    }
+}
+
+void GameScene::drawBackground(QPainter *painter, const QRectF &rect)
+{
+    // The scene covers the whole viewport now, so the band above the top row and the widened
+    // row gaps are scene pixels: paint them as table instead of leaving the view's letterbox.
+    painter->fillRect(rect, themeManager->getBgBrush(ThemeManager::Table));
 }
 
 // ---------- Player Layout Helpers ----------
@@ -547,135 +658,6 @@ QList<PlayerLogic *> GameScene::rotatePlayers(const QList<PlayerLogic *> &active
 int GameScene::determineColumnCount(int playerCount)
 {
     return playerCount < SettingsCache::instance().userInterface().getMinPlayersForMultiColumnLayout() ? 1 : 2;
-}
-
-/**
- * @brief Computes layout positions and scene size based on players and columns.
- * @param playersPlaying List of active players.
- * @param columns Number of columns to split into.
- * @return Calculated scene size.
- *
- * Logic:
- * - Determine rows per column (rounding up).
- * - Calculate column widths based on widest player item.
- * - Accumulate scene width and height.
- * - Position players in columns with spacing.
- * - Mirror graphics for visual balance.
- */
-QSizeF GameScene::computeSceneSizeAndPlayerLayout(const QList<PlayerLogic *> &playersPlaying, int columns)
-{
-    playersByColumn.clear();
-
-    int rows = qCeil((qreal)playersPlaying.size() / columns);
-    qreal sceneHeight = 0, sceneWidth = -playerAreaSpacing;
-    QList<int> columnWidth;
-
-    QListIterator<PlayerLogic *> playersIter(playersPlaying);
-    for (int col = 0; col < columns; ++col) {
-        playersByColumn.append(QList<PlayerGraphicsItem *>());
-        columnWidth.append(0);
-        qreal thisColumnHeight = -playerAreaSpacing;
-        int rowsInColumn = rows - (playersPlaying.size() % columns) * col; // Adjust rows for uneven columns
-
-        for (int j = 0; j < rowsInColumn; ++j) {
-            PlayerLogic *player = playersIter.next();
-            if (col == 0) {
-                playersByColumn[col].prepend(playerViews.value(player->getPlayerInfo().id));
-            } else {
-                playersByColumn[col].append(playerViews.value(player->getPlayerInfo().id));
-            }
-
-            auto *pgItem = playerViews.value(player->getPlayerInfo().id);
-            thisColumnHeight += pgItem->boundingRect().height() + playerAreaSpacing;
-            columnWidth[col] = std::max(columnWidth[col], (int)pgItem->boundingRect().width());
-        }
-
-        sceneHeight = std::max(sceneHeight, thisColumnHeight);
-        sceneWidth += columnWidth[col] + playerAreaSpacing;
-    }
-
-    qreal phasesWidth = phasesToolbar->getWidth();
-    sceneWidth += phasesWidth;
-
-    // Position players horizontally and vertically
-    qreal x = phasesWidth;
-    for (int col = 0; col < columns; ++col) {
-        qreal y = 0;
-        for (int row = 0; row < playersByColumn[col].size(); ++row) {
-            PlayerGraphicsItem *player = playersByColumn[col][row];
-            player->setPos(x, y);
-            player->setMirrored(row != rows - 1); // Mirror all except bottom-most
-            y += player->boundingRect().height() + playerAreaSpacing;
-        }
-        x += columnWidth[col] + playerAreaSpacing;
-    }
-
-    return QSizeF(sceneWidth, sceneHeight);
-}
-
-/**
- * @brief Computes the minimum width for each column based on player minimum widths.
- * @return List of minimum widths per column.
- */
-QList<qreal> GameScene::calculateMinWidthByColumn() const
-{
-    QList<qreal> minWidthByColumn;
-    for (const auto &col : playersByColumn) {
-        qreal maxWidth = 0;
-        for (PlayerGraphicsItem *player : col) {
-            maxWidth = std::max(maxWidth, player->getMinimumWidth());
-        }
-        minWidthByColumn.append(maxWidth);
-    }
-    return minWidthByColumn;
-}
-
-/**
- * @brief Calculates new scene width considering window aspect ratio.
- * @param newSize View size.
- * @param minWidth Minimum width needed to fit all players.
- * @return Scene width respecting window and content.
- */
-qreal GameScene::calculateNewSceneWidth(const QSize &newSize, qreal minWidth) const
-{
-    qreal newRatio = (qreal)newSize.width() / newSize.height();
-    qreal minRatio = minWidth / sceneRect().height();
-
-    if (minRatio > newRatio) {
-        return minWidth; // Table dominates width
-    } else {
-        return newRatio * sceneRect().height(); // Window ratio dominates
-    }
-}
-
-/**
- * @brief Resizes columns and distributes extra width to players.
- * @param minWidthByColumn Minimum widths per column.
- * @param newWidth Total scene width.
- *
- * Extra width is distributed evenly across columns. Each player item is
- * notified to adjust internal layout for the new column width.
- */
-void GameScene::resizeColumnsAndPlayers(const QList<qreal> &minWidthByColumn, qreal newWidth)
-{
-    qreal minWidth = std::accumulate(minWidthByColumn.begin(), minWidthByColumn.end(), phasesToolbar->getWidth());
-
-    qreal extraWidthPerColumn = (newWidth - minWidth) / playersByColumn.size();
-    qreal newx = phasesToolbar->getWidth();
-
-    // Snapshot the columns: resizing a player's table can synchronously trigger
-    // GameScene::rearrange (table width -> sizeChanged -> updateBoundingRect ->
-    // sizeChanged -> rearrange), and rearrange rebuilds playersByColumn. Iterating
-    // the live container across that re-entrant call would use invalidated iterators.
-    const QList<QList<PlayerGraphicsItem *>> columns = playersByColumn;
-
-    for (int col = 0; col < columns.size(); ++col) {
-        for (PlayerGraphicsItem *player : columns[col]) {
-            player->processSceneSizeChange(minWidthByColumn[col] + extraWidthPerColumn);
-            player->setPos(newx, player->y());
-        }
-        newx += minWidthByColumn[col] + extraWidthPerColumn;
-    }
 }
 
 void GameScene::addArrow(QSharedPointer<ArrowData> data)

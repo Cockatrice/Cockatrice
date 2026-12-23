@@ -228,11 +228,21 @@ void PhasesToolbar::setHeight(double _height)
     prepareGeometryChange();
 
     height = _height;
-    ySpacing = (height - 2 * marginSize) / (buttonCount * 5 + spaceCount);
+    ySpacing = ySpacingForHeight(height);
     symbolSize = ySpacing * 5;
-    width = symbolSize + 2 * marginSize;
+    width = widthForHeight(height);
 
     rearrangeButtons();
+}
+
+qreal PhasesToolbar::ySpacingForHeight(qreal _height)
+{
+    return (_height - 2 * marginSize) / (buttonCount * 5 + spaceCount);
+}
+
+qreal PhasesToolbar::widthForHeight(qreal _height)
+{
+    return ySpacingForHeight(_height) * 5 + 2 * marginSize;
 }
 
 void PhasesToolbar::setActivePhase(int phase)
