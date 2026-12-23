@@ -84,6 +84,11 @@ private:
 
     QCheckBox horizontalHandCheckBox;
     QCheckBox leftJustifiedHandCheckBox;
+    QCheckBox fanHandCheckBox;
+    QLabel fanHandAngleLabel;
+    QSpinBox fanHandAngleBox;
+    QLabel fanHandOverlapLabel;
+    QSpinBox fanHandOverlapBox;
 
     QCheckBox invertVerticalCoordinateCheckBox;
     QLabel minPlayersForMultiColumnLayoutLabel;

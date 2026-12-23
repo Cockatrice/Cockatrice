@@ -18,6 +18,13 @@
     <event widget="MainWindow" command="pause" arguments="300" />
     <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget" command="expectProperty" arguments="currentIndex,7" />
 
+    <!-- Appearance: the hand fan controls resolve -->
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="300" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/handGroupBox/fanHandCheckBox" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/handGroupBox/fanHandAngleBox" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/handGroupBox/fanHandOverlapBox" command="expectProperty" arguments="visible,true" />
+
     <!-- ... and back to General -->
     <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="General" />
     <event widget="MainWindow" command="pause" arguments="300" />

@@ -141,6 +141,22 @@ bool InterfaceSettings::getHorizontalHand() const
     return getValue("horizontal", "hand", QString(), true).toBool();
 }
 
+bool InterfaceSettings::getFanHand() const
+{
+    return getValue("fan", "hand", QString(), true).toBool();
+}
+
+int InterfaceSettings::getFanHandAngle() const
+{
+    // The arc is a user-facing knob; clamp a hand-edited ini to a sane range.
+    return qBound(FanHandAngleMin, getValue("fanAngle", "hand", QString(), 30).toInt(), FanHandAngleMax);
+}
+
+int InterfaceSettings::getFanHandOverlap() const
+{
+    return qBound(FanHandOverlapMin, getValue("fanOverlap", "hand", QString(), 25).toInt(), FanHandOverlapMax);
+}
+
 bool InterfaceSettings::getInvertVerticalCoordinate() const
 {
     return getValue("invertVertical", "table", QString(), false).toBool();
@@ -346,6 +362,26 @@ void InterfaceSettings::setHorizontalHand(bool _horizontalHand)
 {
     setValue(_horizontalHand, "horizontal", "hand");
     emit horizontalHandChanged();
+}
+
+void InterfaceSettings::setFanHand(bool _fanHand)
+{
+    setValue(_fanHand, "fan", "hand");
+    emit fanHandChanged();
+}
+
+void InterfaceSettings::setFanHandAngle(int _fanHandAngle)
+{
+    const int angle = qBound(FanHandAngleMin, _fanHandAngle, FanHandAngleMax);
+    setValue(angle, "fanAngle", "hand");
+    emit fanHandAngleChanged(angle);
+}
+
+void InterfaceSettings::setFanHandOverlap(int _fanHandOverlap)
+{
+    const int overlap = qBound(FanHandOverlapMin, _fanHandOverlap, FanHandOverlapMax);
+    setValue(overlap, "fanOverlap", "hand");
+    emit fanHandOverlapChanged(overlap);
 }
 
 void InterfaceSettings::setInvertVerticalCoordinate(bool _invertVerticalCoordinate)
