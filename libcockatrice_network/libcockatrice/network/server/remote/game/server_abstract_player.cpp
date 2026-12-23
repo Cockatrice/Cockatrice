@@ -936,12 +936,11 @@ Server_AbstractPlayer::cmdAttachCard(const Command_AttachCard &cmd, ResponseCont
         if (cmd.has_target_card_id()) {
             targetCard = targetzone->getCard(cmd.target_card_id());
         }
-        if (targetCard) {
-            if (targetCard->getParentCard()) {
-                return Response::RespContextError;
-            }
-        } else {
+        if (!targetCard) {
             return Response::RespNameNotFound;
+        }
+        if (targetCard->getParentCard()) {
+            return Response::RespContextError;
         }
     }
 
