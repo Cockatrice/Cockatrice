@@ -129,3 +129,43 @@ TEST(HandLayoutPolicyTest, FanNeverPushesCardsPastAZoneNarrowerThanACard)
         EXPECT_NEAR(placements.at(i).pos.x(), placements.at(0).pos.x(), tolerance);
     }
 }
+
+TEST(HandLayoutPolicyTest, FloatAnchorCancelsTheBoardOffset)
+{
+    const auto anchor = HandLayoutPolicy::floatAnchor({.contentLeft = 200,
+                                                       .contentRight = 1200,
+                                                       .sceneBottom = 800,
+                                                       .zoneHeight = 112,
+                                                       .zonePos = QPointF(60, 300),
+                                                       .margin = 10});
+
+    // The layer origin cancels the zone's board-relative offset, so the strip lands
+    // margin pixels from the content left edge and flush with the scene bottom.
+    expectPoint(anchor.layerPos, 150, 388);
+    EXPECT_NEAR(anchor.zoneWidth, 980, tolerance);
+}
+
+TEST(HandLayoutPolicyTest, FloatAnchorSpansTheContentWidthMinusMargins)
+{
+    const auto anchor = HandLayoutPolicy::floatAnchor({.contentLeft = 0,
+                                                       .contentRight = 640,
+                                                       .sceneBottom = 480,
+                                                       .zoneHeight = 112,
+                                                       .zonePos = QPointF(0, 0),
+                                                       .margin = 12});
+
+    expectPoint(anchor.layerPos, 12, 368);
+    EXPECT_NEAR(anchor.zoneWidth, 616, tolerance);
+}
+
+TEST(HandLayoutPolicyTest, FloatAnchorNeverGoesNegativeOnANarrowContentArea)
+{
+    const auto anchor = HandLayoutPolicy::floatAnchor({.contentLeft = 0,
+                                                       .contentRight = 15,
+                                                       .sceneBottom = 200,
+                                                       .zoneHeight = 112,
+                                                       .zonePos = QPointF(0, 0),
+                                                       .margin = 10});
+
+    EXPECT_DOUBLE_EQ(anchor.zoneWidth, 0);
+}

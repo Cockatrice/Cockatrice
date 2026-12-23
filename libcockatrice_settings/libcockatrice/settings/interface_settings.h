@@ -41,6 +41,8 @@ public:
     [[nodiscard]] bool getFanHand() const;
     [[nodiscard]] int getFanHandAngle() const;
     [[nodiscard]] int getFanHandOverlap() const;
+    [[nodiscard]] bool getFloatingHand() const;
+    [[nodiscard]] int getFloatingHandOpacity() const;
 
     /// Bounds of the fanned-hand total arc in degrees; shared by the getter and the settings page.
     static constexpr int FanHandAngleMin = 0;
@@ -48,6 +50,9 @@ public:
     /// Bounds of the fanned-hand overlap in percent of a card width.
     static constexpr int FanHandOverlapMin = 0;
     static constexpr int FanHandOverlapMax = 75;
+    /// Bounds of the floating hand-strip background opacity in percent.
+    static constexpr int FloatingHandOpacityMin = 0;
+    static constexpr int FloatingHandOpacityMax = 100;
     [[nodiscard]] bool getInvertVerticalCoordinate() const override;
     [[nodiscard]] int getMinPlayersForMultiColumnLayout() const override;
     [[nodiscard]] int getRewindBufferingMs() const override;
@@ -90,6 +95,8 @@ public:
     void setFanHand(bool _fanHand);
     void setFanHandAngle(int _fanHandAngle);
     void setFanHandOverlap(int _fanHandOverlap);
+    void setFloatingHand(bool _floatingHand);
+    void setFloatingHandOpacity(int _floatingHandOpacity);
     void setInvertVerticalCoordinate(bool _invertVerticalCoordinate);
     void setMinPlayersForMultiColumnLayout(int _minPlayersForMultiColumnLayout);
     void setRewindBufferingMs(int _rewindBufferingMs);
@@ -117,6 +124,8 @@ signals:
     void fanHandChanged();
     void fanHandAngleChanged(int angle);
     void fanHandOverlapChanged(int percent);
+    void floatingHandChanged();
+    void floatingHandOpacityChanged(int percent);
     void invertVerticalCoordinateChanged();
     void minPlayersForMultiColumnLayoutChanged();
     void handJustificationChanged();

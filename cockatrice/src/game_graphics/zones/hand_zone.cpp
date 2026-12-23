@@ -32,6 +32,8 @@ HandZone::HandZone(HandZoneLogic *_logic, int _zoneHeight, QGraphicsItem *parent
     connect(&interface, &InterfaceSettings::fanHandChanged, this, &HandZone::updateOrientation);
     connect(&interface, &InterfaceSettings::fanHandAngleChanged, this, &HandZone::updateOrientation);
     connect(&interface, &InterfaceSettings::fanHandOverlapChanged, this, &HandZone::updateOrientation);
+    connect(&interface, &InterfaceSettings::floatingHandChanged, this, &HandZone::updateBg);
+    connect(&interface, &InterfaceSettings::floatingHandOpacityChanged, this, &HandZone::updateBg);
     updateBg();
     setCacheMode(DeviceCoordinateCache);
 }
@@ -83,7 +85,19 @@ QRectF HandZone::boundingRect() const
 void HandZone::paint(QPainter *painter, const QStyleOptionGraphicsItem * /*option*/, QWidget * /*widget*/)
 {
     QBrush brush = themeManager->getExtraBgBrush(ThemeManager::Hand, getLogic()->getPlayer()->getZoneId());
-    painter->fillRect(boundingRect(), brush);
+    const auto &interface = SettingsCache::instance().userInterface();
+    // The floating local hand fades its strip so the board stays readable under it; the
+    // cards themselves are painted by their own items and stay opaque.
+    const bool floating = interface.getHorizontalHand() && interface.getFloatingHand() &&
+                          getLogic()->getPlayer()->getPlayerInfo().isLocal;
+    if (floating) {
+        painter->save();
+        painter->setOpacity(interface.getFloatingHandOpacity() / 100.0);
+        painter->fillRect(boundingRect(), brush);
+        painter->restore();
+    } else {
+        painter->fillRect(boundingRect(), brush);
+    }
 }
 
 void HandZone::reorganizeCards()

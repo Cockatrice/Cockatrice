@@ -399,6 +399,19 @@ AppearanceSettingsPage::AppearanceSettingsPage()
             &InterfaceSettings::setFanHandOverlap);
     fanHandOverlapLabel.setBuddy(&fanHandOverlapBox);
 
+    floatingHandCheckBox.setObjectName(QStringLiteral("floatingHandCheckBox"));
+    floatingHandCheckBox.setChecked(settings.userInterface().getFloatingHand());
+    connect(&floatingHandCheckBox, &QCheckBox::QT_STATE_CHANGED, &settings.userInterface(),
+            &InterfaceSettings::setFloatingHand);
+
+    floatingHandOpacityBox.setObjectName(QStringLiteral("floatingHandOpacityBox"));
+    floatingHandOpacityBox.setRange(InterfaceSettings::FloatingHandOpacityMin,
+                                    InterfaceSettings::FloatingHandOpacityMax);
+    floatingHandOpacityBox.setValue(settings.userInterface().getFloatingHandOpacity());
+    connect(&floatingHandOpacityBox, qOverload<int>(&QSpinBox::valueChanged), &settings.userInterface(),
+            &InterfaceSettings::setFloatingHandOpacity);
+    floatingHandOpacityLabel.setBuddy(&floatingHandOpacityBox);
+
     auto *handGrid = new QGridLayout;
     handGrid->addWidget(&horizontalHandCheckBox, 0, 0, 1, 2);
     handGrid->addWidget(&leftJustifiedHandCheckBox, 1, 0, 1, 2);
@@ -407,9 +420,13 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     handGrid->addWidget(&fanHandAngleBox, 3, 1);
     handGrid->addWidget(&fanHandOverlapLabel, 4, 0);
     handGrid->addWidget(&fanHandOverlapBox, 4, 1);
+    handGrid->addWidget(&floatingHandCheckBox, 5, 0, 1, 2);
+    handGrid->addWidget(&floatingHandOpacityLabel, 6, 0);
+    handGrid->addWidget(&floatingHandOpacityBox, 6, 1);
 
-    // The fan only exists for a horizontal hand; the angle and overlap only for a fanned one.
-    const auto updateHandFanEnabled = [this]() {
+    // The fan and the floating overlay only exist for a horizontal hand; the fan numbers
+    // only for a fanned hand, the opacity only for a floating one.
+    const auto updateHandEnabled = [this]() {
         const bool horizontal = horizontalHandCheckBox.isChecked();
         fanHandCheckBox.setEnabled(horizontal);
         const bool fanned = horizontal && fanHandCheckBox.isChecked();
@@ -417,10 +434,15 @@ AppearanceSettingsPage::AppearanceSettingsPage()
         fanHandAngleBox.setEnabled(fanned);
         fanHandOverlapLabel.setEnabled(fanned);
         fanHandOverlapBox.setEnabled(fanned);
+        floatingHandCheckBox.setEnabled(horizontal);
+        const bool floating = horizontal && floatingHandCheckBox.isChecked();
+        floatingHandOpacityLabel.setEnabled(floating);
+        floatingHandOpacityBox.setEnabled(floating);
     };
-    connect(&horizontalHandCheckBox, &QCheckBox::QT_STATE_CHANGED, this, updateHandFanEnabled);
-    connect(&fanHandCheckBox, &QCheckBox::QT_STATE_CHANGED, this, updateHandFanEnabled);
-    updateHandFanEnabled();
+    connect(&horizontalHandCheckBox, &QCheckBox::QT_STATE_CHANGED, this, updateHandEnabled);
+    connect(&fanHandCheckBox, &QCheckBox::QT_STATE_CHANGED, this, updateHandEnabled);
+    connect(&floatingHandCheckBox, &QCheckBox::QT_STATE_CHANGED, this, updateHandEnabled);
+    updateHandEnabled();
 
     handGroupBox = new QGroupBox;
     handGroupBox->setObjectName(QStringLiteral("handGroupBox"));
@@ -723,6 +745,9 @@ void AppearanceSettingsPage::retranslateUi()
     fanHandAngleBox.setSuffix(tr(" °"));
     fanHandOverlapLabel.setText(tr("Fan overlap percentage:"));
     fanHandOverlapBox.setSuffix(tr("%"));
+    floatingHandCheckBox.setText(tr("Float the local hand on the screen bottom"));
+    floatingHandOpacityLabel.setText(tr("Floating hand opacity:"));
+    floatingHandOpacityBox.setSuffix(tr("%"));
 
     tableGroupBox->setTitle(tr("Table grid layout"));
     invertVerticalCoordinateCheckBox.setText(tr("Invert vertical coordinate"));

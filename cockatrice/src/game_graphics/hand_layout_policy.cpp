@@ -74,4 +74,12 @@ QList<Placement> fanPlacements(const FanParams &params)
     }
     return placements;
 }
+
+FloatAnchor floatAnchor(const FloatAnchorParams &params)
+{
+    const qreal width = std::max<qreal>(0, params.contentRight - params.contentLeft - 2 * params.margin);
+    return {.layerPos = QPointF(params.contentLeft + params.margin - params.zonePos.x(),
+                                params.sceneBottom - params.zoneHeight - params.zonePos.y()),
+            .zoneWidth = width};
+}
 } // namespace HandLayoutPolicy

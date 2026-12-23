@@ -587,6 +587,31 @@ TEST_F(SettingsDefaultsTest, Interface_FanHand_ClampsHandEditedValues)
     ASSERT_EQ(s.getFanHandOverlap(), 0);
 }
 
+TEST_F(SettingsDefaultsTest, Interface_FloatingHand_Defaults)
+{
+    InterfaceSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getFloatingHand(), false);
+    ASSERT_EQ(s.getFloatingHandOpacity(), 50);
+}
+
+TEST_F(SettingsDefaultsTest, Interface_FloatingHand_SetAndGet)
+{
+    InterfaceSettings s(settingsPath, nullptr);
+    s.setFloatingHand(true);
+    s.setFloatingHandOpacity(40);
+    ASSERT_EQ(s.getFloatingHand(), true);
+    ASSERT_EQ(s.getFloatingHandOpacity(), 40);
+}
+
+TEST_F(SettingsDefaultsTest, Interface_FloatingHand_ClampsHandEditedValues)
+{
+    InterfaceSettings s(settingsPath, nullptr);
+    s.setFloatingHandOpacity(999);
+    ASSERT_EQ(s.getFloatingHandOpacity(), 100);
+    s.setFloatingHandOpacity(-10);
+    ASSERT_EQ(s.getFloatingHandOpacity(), 0);
+}
+
 // --- DeckEditorSettings ---
 
 TEST_F(SettingsDefaultsTest, DeckEditor_OpenDeckInNewTab_Default)
