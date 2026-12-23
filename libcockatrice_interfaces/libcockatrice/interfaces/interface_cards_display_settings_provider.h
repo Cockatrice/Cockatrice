@@ -1,6 +1,7 @@
 #ifndef COCKATRICE_INTERFACE_CARDS_DISPLAY_SETTINGS_PROVIDER_H
 #define COCKATRICE_INTERFACE_CARDS_DISPLAY_SETTINGS_PROVIDER_H
 
+#include <QSize>
 #include <QString>
 
 class ICardsDisplaySettingsProvider
@@ -25,10 +26,10 @@ public:
     [[nodiscard]] virtual int getHoverSecondTrigger() const = 0;
     /// When true, the first trigger opens the compact fly-out; when false it only zooms the card.
     [[nodiscard]] virtual bool getHoverFirstOpensFlyout() const = 0;
-    [[nodiscard]] virtual int getHoverPanelFlyoutWidth() const = 0;
-    [[nodiscard]] virtual int getHoverPanelFlyoutHeight() const = 0;
-    [[nodiscard]] virtual int getHoverZoomCardWidth() const = 0;
-    [[nodiscard]] virtual int getHoverZoomPanelHeight() const = 0;
+    /// Remembered size of the compact fly-out beside the card, in pixels.
+    [[nodiscard]] virtual QSize getHoverPanelFlyoutSize() const = 0;
+    /// Remembered size of the expanded panel: picture width and panel background height, in pixels.
+    [[nodiscard]] virtual QSize getHoverZoomPanelSize() const = 0;
     [[nodiscard]] virtual int getHoverZoomDelayMs() const = 0;
     [[nodiscard]] virtual int getHoverPanelDelayMs() const = 0;
     [[nodiscard]] virtual int getStackCardOverlapPercent() const = 0;

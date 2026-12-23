@@ -366,7 +366,7 @@ void AbstractCardItem::setHoverZoomed(bool _hoverZoomed,
         if (hasTarget) {
             target = rotatedFootprint.width() > 0.0 ? targetSceneRect.width() / rotatedFootprint.width() : 1.0;
         } else if (rotatedFootprint.width() > 0.0 && viewScale > 0.0) {
-            const qreal zoomWidth = SettingsCache::instance().cardsDisplay().getHoverZoomCardWidth();
+            const qreal zoomWidth = SettingsCache::instance().cardsDisplay().getHoverZoomPanelSize().width();
             target = zoomWidth / (rotatedFootprint.width() * viewScale);
         }
         target = qBound(1.0, target, 12.0);

@@ -79,7 +79,7 @@ public:
      *
      * In fly-out mode the board card stays as it is and the panel draws only the
      * tab strip and the action pages beside it; expanded it adds the picture at
-     * getHoverZoomCardWidth() in place of the zoomed card.
+     * getHoverZoomPanelSize().width() in place of the zoomed card.
      */
     void setFlyout(bool flyout);
     bool isFlyout() const
@@ -215,15 +215,13 @@ private:
 
     // Corner-drag resize: the grip sits on the free corner (outer side of the card,
     // away from the anchored vertical edge) and updates the size settings on release.
+    // Width is always the compact fly-out width; height is the active state's panel height.
     QWidget *resizeGrip = nullptr;
     bool resizing = false;
     QPoint resizeStartGlobal;
-    int resizeBaseWidth = 0;
-    int resizeBaseHeight = 0;
-    int resizeMaxGrowthX = 0;
-    int resizeMaxGrowthY = 0;
-    std::optional<int> resizeFlyoutWidth;
-    std::optional<int> resizePanelHeight;
+    QSize resizeBaseSize;
+    QSize resizeMaxGrowth;
+    std::optional<QSize> resizeSize;
     std::optional<QRect> resizeFlyoutGeometryStart;
 
     // Viewport area the panel covered at its last placement; used to repaint what the

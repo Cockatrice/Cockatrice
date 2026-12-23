@@ -357,7 +357,7 @@ void CardHoverWidget::createImageArea()
     pic->setObjectName("cardHoverPic");
     pic->setMouseTracking(true);
     pic->setHoverToZoomEnabled(false);
-    resizePicture(SettingsCache::instance().cardsDisplay().getHoverZoomCardWidth());
+    resizePicture(SettingsCache::instance().cardsDisplay().getHoverZoomPanelSize().width());
 
     // Zero margins and spacing; pin the picture to the anchored edge of its container:
     // the panel can be taller than the card art (custom panel height), and a centred
@@ -1671,16 +1671,18 @@ void CardHoverWidget::positionResizeGrip()
 
 int CardHoverWidget::effectiveFlyoutWidth() const
 {
-    return resizeFlyoutWidth.value_or(SettingsCache::instance().cardsDisplay().getHoverPanelFlyoutWidth());
+    return resizeSize ? resizeSize->width()
+                      : SettingsCache::instance().cardsDisplay().getHoverPanelFlyoutSize().width();
 }
 
 int CardHoverWidget::effectivePanelHeight() const
 {
-    if (resizePanelHeight) {
-        return *resizePanelHeight;
+    if (resizeSize) {
+        return resizeSize->height();
     }
     const auto &display = SettingsCache::instance().cardsDisplay();
-    return state == State::Flyout ? display.getHoverPanelFlyoutHeight() : display.getHoverZoomPanelHeight();
+    return state == State::Flyout ? display.getHoverPanelFlyoutSize().height()
+                                  : display.getHoverZoomPanelSize().height();
 }
 
 void CardHoverWidget::beginResize(const QPoint &globalPos)
@@ -1698,14 +1700,14 @@ void CardHoverWidget::beginResize(const QPoint &globalPos)
     // gap before it, whether or not a compact fly-out rect is remembered.
     const int visiblePaneWidth =
         state == State::Expanded ? qMax(1, width() - imageWidth - mainLayout->spacing()) : width();
-    resizeBaseWidth = qBound(CardsDisplaySettings::HoverPanelFlyoutWidthMin, visiblePaneWidth,
-                             CardsDisplaySettings::HoverPanelFlyoutWidthMax);
     const bool flyoutState = state == State::Flyout;
     const int heightMin =
         flyoutState ? CardsDisplaySettings::HoverPanelFlyoutHeightMin : CardsDisplaySettings::HoverZoomPanelHeightMin;
     const int heightMax =
         flyoutState ? CardsDisplaySettings::HoverPanelFlyoutHeightMax : CardsDisplaySettings::HoverZoomPanelHeightMax;
-    resizeBaseHeight = qBound(heightMin, height(), heightMax);
+    resizeBaseSize = QSize(qBound(CardsDisplaySettings::HoverPanelFlyoutWidthMin, visiblePaneWidth,
+                                  CardsDisplaySettings::HoverPanelFlyoutWidthMax),
+                           qBound(heightMin, height(), heightMax));
 
     // Keep the dragged edge inside the screen: beyond it placement would clamp (or flip
     // the panel to the other side of the card) while the cursor kept going. Look up the
@@ -1724,14 +1726,12 @@ void CardHoverWidget::beginResize(const QPoint &globalPos)
     const QRect safeScreen = screenRect.adjusted(POPUP_GAP, POPUP_GAP, -POPUP_GAP, -POPUP_GAP);
     const QRect current = geometry();
     const bool freeBottom = !flyoutAnchorBottom;
-    resizeMaxGrowthX = panelOnRight ? safeScreen.left() + safeScreen.width() - (current.left() + current.width())
-                                    : current.left() - safeScreen.left();
-    resizeMaxGrowthY = freeBottom ? safeScreen.top() + safeScreen.height() - (current.top() + current.height())
-                                  : current.top() - safeScreen.top();
-    resizeMaxGrowthX = qMax(0, resizeMaxGrowthX);
-    resizeMaxGrowthY = qMax(0, resizeMaxGrowthY);
-    resizeFlyoutWidth.reset();
-    resizePanelHeight.reset();
+    const int maxGrowthX = panelOnRight ? safeScreen.left() + safeScreen.width() - (current.left() + current.width())
+                                        : current.left() - safeScreen.left();
+    const int maxGrowthY = freeBottom ? safeScreen.top() + safeScreen.height() - (current.top() + current.height())
+                                      : current.top() - safeScreen.top();
+    resizeMaxGrowth = QSize(qMax(0, maxGrowthX), qMax(0, maxGrowthY));
+    resizeSize.reset();
 }
 
 void CardHoverWidget::updateResize(const QPoint &globalPos)
@@ -1753,15 +1753,14 @@ void CardHoverWidget::updateResize(const QPoint &globalPos)
         flyoutState ? CardsDisplaySettings::HoverPanelFlyoutHeightMin : CardsDisplaySettings::HoverZoomPanelHeightMin;
     const int heightMax =
         flyoutState ? CardsDisplaySettings::HoverPanelFlyoutHeightMax : CardsDisplaySettings::HoverZoomPanelHeightMax;
-    widthGrowth = qBound(widthMin - resizeBaseWidth, widthGrowth, widthMax - resizeBaseWidth);
-    heightGrowth = qBound(heightMin - resizeBaseHeight, heightGrowth, heightMax - resizeBaseHeight);
-    widthGrowth = qMin(widthGrowth, resizeMaxGrowthX);
-    heightGrowth = qMin(heightGrowth, resizeMaxGrowthY);
+    widthGrowth = qBound(widthMin - resizeBaseSize.width(), widthGrowth, widthMax - resizeBaseSize.width());
+    heightGrowth = qBound(heightMin - resizeBaseSize.height(), heightGrowth, heightMax - resizeBaseSize.height());
+    widthGrowth = qMin(widthGrowth, resizeMaxGrowth.width());
+    heightGrowth = qMin(heightGrowth, resizeMaxGrowth.height());
 
-    const int newWidth = resizeBaseWidth + widthGrowth;
-    const int newHeight = resizeBaseHeight + heightGrowth;
-    resizeFlyoutWidth = newWidth;
-    resizePanelHeight = newHeight;
+    const int newWidth = resizeBaseSize.width() + widthGrowth;
+    const int newHeight = resizeBaseSize.height() + heightGrowth;
+    resizeSize = QSize(newWidth, newHeight);
 
     if (state == State::Expanded && resizeFlyoutGeometryStart) {
         // The expanded panel lays the picture slot on the card-adjacent side of the
@@ -1786,22 +1785,21 @@ void CardHoverWidget::endResize(const QPoint &globalPos)
     }
     resizing = false;
     auto &display = SettingsCache::instance().cardsDisplay();
-    if (resizeFlyoutWidth && *resizeFlyoutWidth != display.getHoverPanelFlyoutWidth()) {
-        display.setHoverPanelFlyoutWidth(*resizeFlyoutWidth);
-    }
-    if (resizePanelHeight) {
-        if (state == State::Flyout) {
-            if (*resizePanelHeight != display.getHoverPanelFlyoutHeight()) {
-                display.setHoverPanelFlyoutHeight(*resizePanelHeight);
-            }
-        } else if (state == State::Expanded) {
-            if (*resizePanelHeight != display.getHoverZoomPanelHeight()) {
-                display.setHoverZoomPanelHeight(*resizePanelHeight);
-            }
+    if (state == State::Flyout) {
+        const QSize current = display.getHoverPanelFlyoutSize();
+        const QSize resized = resizeSize.value_or(current);
+        if (resized != current) {
+            display.setHoverPanelFlyoutSize(resized);
+        }
+    } else if (state == State::Expanded && resizeSize) {
+        if (resizeSize->width() != display.getHoverPanelFlyoutSize().width()) {
+            display.setHoverPanelFlyoutSize(QSize(resizeSize->width(), display.getHoverPanelFlyoutSize().height()));
+        }
+        if (resizeSize->height() != display.getHoverZoomPanelSize().height()) {
+            display.setHoverZoomPanelSize(QSize(display.getHoverZoomPanelSize().width(), resizeSize->height()));
         }
     }
-    resizeFlyoutWidth.reset();
-    resizePanelHeight.reset();
+    resizeSize.reset();
     resizeFlyoutGeometryStart.reset();
     applyPlacement();
     // A drag that ends outside the panel counts as leaving: let hover-hide resume.
@@ -1816,8 +1814,7 @@ void CardHoverWidget::cancelResize()
         return;
     }
     resizing = false;
-    resizeFlyoutWidth.reset();
-    resizePanelHeight.reset();
+    resizeSize.reset();
     if (resizeFlyoutGeometryStart) {
         flyoutGeometry = resizeFlyoutGeometryStart;
     }
@@ -1841,7 +1838,7 @@ void CardHoverWidget::setFlyout(bool flyout)
     state = next;
     applyState();
     if (!flyout) {
-        resizePicture(SettingsCache::instance().cardsDisplay().getHoverZoomCardWidth());
+        resizePicture(SettingsCache::instance().cardsDisplay().getHoverZoomPanelSize().width());
     }
     if (lastViewport) {
         applyPlacement();
@@ -1909,7 +1906,7 @@ QRect CardHoverWidget::computeFlyoutGeometry()
                            viewport->mapToGlobal(cardViewRect.bottomRight()));
 
     // Compact fly-out: the action pane takes the configured panel width minus the
-    // button strip and margins, so the whole panel is getHoverPanelFlyoutWidth() wide.
+    // button strip and margins, so the whole panel is the configured fly-out width.
     const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
     const int contentWidth = qMax(1, effectiveFlyoutWidth() - chromeWidth);
     contentStack->setMinimumWidth(contentWidth);
@@ -1988,7 +1985,7 @@ QRect CardHoverWidget::computeExpandedGeometry(bool fromFlyoutTransition, QRect 
     const QPoint cardCenter = cardGlobal.center();
 
     // Expanded: the panel's picture sits at the configured full width.
-    const int fullWidth = display.getHoverZoomCardWidth();
+    const int fullWidth = display.getHoverZoomPanelSize().width();
     resizePicture(fullWidth);
 
     // The action pane keeps the compact fly-out's width so adding the picture slot does

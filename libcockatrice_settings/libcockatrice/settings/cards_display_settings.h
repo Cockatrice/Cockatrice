@@ -3,6 +3,7 @@
 
 #include "settings_manager.h"
 
+#include <QSize>
 #include <QString>
 #include <libcockatrice/interfaces/interface_cards_display_settings_provider.h>
 #include <qtmetamacros.h>
@@ -57,14 +58,10 @@ public:
     [[nodiscard]] int getHoverSecondTrigger() const override;
     /// When true, the first trigger opens the compact fly-out; when false it only zooms the card.
     [[nodiscard]] bool getHoverFirstOpensFlyout() const override;
-    /// Width of the compact fly-out panel beside the card, in pixels.
-    [[nodiscard]] int getHoverPanelFlyoutWidth() const override;
-    /// Height of the compact fly-out panel beside the card, in pixels.
-    [[nodiscard]] int getHoverPanelFlyoutHeight() const override;
-    /// Width in pixels the panel and the board card blow up to on the second trigger.
-    [[nodiscard]] int getHoverZoomCardWidth() const override;
-    /// Height of the expanded panel background, in pixels. The picture still grows with the width.
-    [[nodiscard]] int getHoverZoomPanelHeight() const override;
+    /// Remembered size of the compact fly-out beside the card, in pixels.
+    [[nodiscard]] QSize getHoverPanelFlyoutSize() const override;
+    /// Remembered size of the expanded panel: picture width and panel background height, in pixels.
+    [[nodiscard]] QSize getHoverZoomPanelSize() const override;
     /// Hover dwell before the zoom kicks in (ms). Only used with the hover trigger.
     [[nodiscard]] int getHoverZoomDelayMs() const override;
     /// Wait after the zoom before the tab panel shows (ms). Hover trigger, one-step only.
@@ -95,10 +92,8 @@ public:
     void setHoverFirstTrigger(int _trigger);
     void setHoverSecondTrigger(int _trigger);
     void setHoverFirstOpensFlyout(bool _flyout);
-    void setHoverPanelFlyoutWidth(int _width);
-    void setHoverPanelFlyoutHeight(int _height);
-    void setHoverZoomCardWidth(int _width);
-    void setHoverZoomPanelHeight(int _height);
+    void setHoverPanelFlyoutSize(const QSize &_size);
+    void setHoverZoomPanelSize(const QSize &_size);
     void setHoverZoomDelayMs(int _ms);
     void setHoverPanelDelayMs(int _ms);
     void setStackCardOverlapPercent(int _verticalCardOverlapPercent);
@@ -133,10 +128,8 @@ signals:
     void hoverFirstTriggerChanged(int trigger);
     void hoverSecondTriggerChanged(int trigger);
     void hoverFirstOpensFlyoutChanged(bool flyout);
-    void hoverPanelFlyoutWidthChanged(int width);
-    void hoverPanelFlyoutHeightChanged(int height);
-    void hoverZoomCardWidthChanged(int width);
-    void hoverZoomPanelHeightChanged(int height);
+    void hoverPanelFlyoutSizeChanged(const QSize &size);
+    void hoverZoomPanelSizeChanged(const QSize &size);
     void hoverZoomDelayMsChanged(int ms);
     void hoverPanelDelayMsChanged(int ms);
 
