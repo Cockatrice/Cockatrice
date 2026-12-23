@@ -75,6 +75,15 @@ ZonePositions zonePositions(bool horizontalHand,
     return result;
 }
 
+QRectF playmatArea(const QPointF &stackPos, const QSizeF &stackSize, const QPointF &tablePos, const QSizeF &tableSize)
+{
+    const qreal left = qMin(stackPos.x(), tablePos.x());
+    const qreal top = qMin(stackPos.y(), tablePos.y());
+    const qreal right = qMax(stackPos.x() + stackSize.width(), tablePos.x() + tableSize.width());
+    const qreal bottom = qMax(stackPos.y() + stackSize.height(), tablePos.y() + tableSize.height());
+    return {left, top, right - left, bottom - top};
+}
+
 QList<QPointF> counterColumnPositions(const QList<QSizeF> &counterSizes, qreal startY, qreal padding)
 {
     QList<QPointF> positions;

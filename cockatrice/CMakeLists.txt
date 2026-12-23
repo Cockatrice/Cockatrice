@@ -136,6 +136,7 @@ set(cockatrice_SOURCES
     src/game_graphics/player/player_dialogs.cpp
     src/game_graphics/player/player_graphics_item.cpp
     src/game_graphics/player/player_list_widget.cpp
+    src/game_graphics/player/player_playmat.cpp
     src/game_graphics/player/player_target.cpp
     src/game_graphics/zones/card_zone.cpp
     src/game_graphics/zones/hand_zone.cpp
