@@ -4,6 +4,7 @@
 #include "pqWidgetEventPlayer.h"
 
 #include <QModelIndex>
+#include <QRect>
 
 class CardItem;
 class QAction;
@@ -30,6 +31,27 @@ class QMenu;
  *       right-click the card and trigger the first context menu action whose
  *       label contains actionText; submenus are searched as well, so
  *       "Add counter (A)" works
+ *   rightClickCard "cardName,zoneName"
+ *       right-click the card without expecting a context menu — the zoom and
+ *       panel triggers fire, and no menu appears when the panel trigger is
+ *       bound to right-click
+ *   hoverCard "cardName,zoneName"
+ *       move the mouse over the card (no button), to exercise hover motion
+ *   moveMouse "x,y"
+ *       move the mouse to a viewport position (no button), e.g. off the cards
+ *   warpCursor "cardName,zoneName"
+ *       move the real cursor onto the card (QCursor::setPos) and then send the
+ *       move event — for phases whose dwell timer re-checks QCursor::pos() when
+ *       it fires (hover-dwell zoom / panel), where hoverCard alone cannot reach
+ *   warpMouse "x,y"
+ *       move the real cursor to a viewport position and send the move event,
+ *       e.g. off the card to trigger the hover leave before re-entering
+ *   rightClickWidget ""
+ *       right-click the addressed widget at its centre (e.g. the hover panel)
+ *   rememberGeometry ""
+ *       records the widget's current geometry for a later expectAnchoredEdge
+ *   expectAnchoredEdge "top|bottom"
+ *       assertion: the widget kept its remembered top or bottom edge (same y)
  *   moveCard "cardName,srcZoneName,dstZoneName"
  *       left-drag the card onto the destination zone — plays a card, moves it
  *       to the graveyard/exile, puts it back into hand, ...
@@ -64,6 +86,14 @@ private:
     bool playClickCard(QObject *object, const QString &arguments);
     bool playFlipCard(QObject *object, const QString &arguments);
     bool playCardAction(QObject *object, const QString &arguments);
+    bool playRightClickCard(QObject *object, const QString &arguments);
+    bool playHoverCard(QObject *object, const QString &arguments);
+    bool playMoveMouse(QObject *object, const QString &arguments);
+    bool playWarpCursor(QObject *object, const QString &arguments);
+    bool playWarpMouse(QObject *object, const QString &arguments);
+    bool playRightClickWidget(QObject *object);
+    bool playRememberGeometry(QObject *object);
+    bool playExpectAnchoredEdge(QObject *object, const QString &arguments);
     bool playMoveCard(QObject *object, const QString &arguments);
     bool playDrawArrow(QObject *object, const QString &arguments);
     bool playCreateToken(QObject *object, const QString &arguments);
@@ -86,6 +116,10 @@ private:
                                const QPoint &pos,
                                Qt::MouseButton button,
                                Qt::MouseButtons buttons);
+    /** @brief Warps the real cursor to @p pos (viewport coords) and sends the move event. */
+    static void warpCursorTo(QGraphicsView *view, const QPoint &pos);
+
+    QRect rememberedGeometry;
 };
 
 #endif // PQ_COCKATRICE_EVENT_PLAYER_H
