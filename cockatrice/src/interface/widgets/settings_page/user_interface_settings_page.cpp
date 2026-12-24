@@ -10,6 +10,7 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QSignalBlocker>
+#include <QSizePolicy>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <QWidget>
@@ -224,6 +225,15 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     hoverPanelDelayBox.setValue(SettingsCache::instance().cardsDisplay().getHoverPanelDelayMs());
     connect(&hoverPanelDelayBox, qOverload<int>(&QSpinBox::valueChanged), &SettingsCache::instance().cardsDisplay(),
             &CardsDisplaySettings::setHoverPanelDelayMs);
+
+    // Keep the selectors and delay boxes at their natural width: the sliders share
+    // column 1 and expand to fill it, which would otherwise stretch these controls
+    // across the full settings page.
+    for (QWidget *control :
+         {static_cast<QWidget *>(&hoverFirstTriggerSelector), static_cast<QWidget *>(&hoverSecondTriggerSelector),
+          static_cast<QWidget *>(&hoverZoomDelayBox), static_cast<QWidget *>(&hoverPanelDelayBox)}) {
+        control->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
+    }
 
     auto *hoverPanelGrid = new QGridLayout;
     hoverPanelGrid->addWidget(&hoverFirstTriggerLabel, 0, 0);
