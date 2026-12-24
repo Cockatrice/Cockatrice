@@ -30,392 +30,416 @@ ActionInfo cardActionInfo(CardActionId id)
 {
     switch (id) {
         case CardActionId::Tap:
-            return {"CardMenu",
-                    "&Tap / Untap",
-                    nullptr,
-                    "icons/sync",
-                    CardActionTint::Informational,
-                    CardActionSection::Battle,
-                    CardActionPage::Main,
-                    "aTap",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "&Tap / Untap",
+                    .shortText = nullptr,
+                    .icon = "icons/sync",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Battle,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aTap",
+                    .checkable = false};
         case CardActionId::DoesntUntap:
-            return {"CardMenu",
-                    "Skip &untapping",
-                    nullptr,
-                    "icons/lock",
-                    CardActionTint::Informational,
-                    CardActionSection::Battle,
-                    CardActionPage::Main,
-                    "aDoesntUntap",
-                    true};
+            return {.context = "CardMenu",
+                    .text = "Skip &untapping",
+                    .shortText = nullptr,
+                    .icon = "icons/lock",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Battle,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aDoesntUntap",
+                    .checkable = true};
         case CardActionId::Flip:
-            return {"CardMenu",
-                    "T&urn Over",
-                    nullptr,
-                    "icons/swap",
-                    CardActionTint::Hidden,
-                    CardActionSection::Battle,
-                    CardActionPage::Main,
-                    "aFlip",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "T&urn Over",
+                    .shortText = nullptr,
+                    .icon = "icons/swap",
+                    .tint = CardActionTint::Hidden,
+                    .section = CardActionSection::Battle,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aFlip",
+                    .checkable = false};
         case CardActionId::Peek:
-            return {"CardMenu",
-                    "&Peek at card face",
-                    nullptr,
-                    "icons/view",
-                    CardActionTint::Hidden,
-                    CardActionSection::Battle,
-                    CardActionPage::Main,
-                    "aPeek",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "&Peek at card face",
+                    .shortText = nullptr,
+                    .icon = "icons/view",
+                    .tint = CardActionTint::Hidden,
+                    .section = CardActionSection::Battle,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aPeek",
+                    .checkable = false};
         case CardActionId::Clone:
-            return {"CardMenu",
-                    "&Clone",
-                    nullptr,
-                    "icons/increment",
-                    CardActionTint::Positive,
-                    CardActionSection::Move,
-                    CardActionPage::Main,
-                    "aClone",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "&Clone",
+                    .shortText = nullptr,
+                    .icon = "icons/increment",
+                    .tint = CardActionTint::Positive,
+                    .section = CardActionSection::Move,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aClone",
+                    .checkable = false};
         case CardActionId::Play:
-            return {"CardMenu",
-                    "&Play",
-                    nullptr,
-                    "icons/arrow_right",
-                    CardActionTint::Positive,
-                    CardActionSection::Battle,
-                    CardActionPage::Main,
-                    "aPlay",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "&Play",
+                    .shortText = nullptr,
+                    .icon = "icons/arrow_right",
+                    .tint = CardActionTint::Positive,
+                    .section = CardActionSection::Battle,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aPlay",
+                    .checkable = false};
         case CardActionId::PlayFacedown:
-            return {"CardMenu",           "Play &Face Down",      nullptr,
-                    "icons/arrow_right",  CardActionTint::Hidden, CardActionSection::Battle,
-                    CardActionPage::Main, "aPlayFacedown",        false};
+            return {.context = "CardMenu",
+                    .text = "Play &Face Down",
+                    .shortText = nullptr,
+                    .icon = "icons/arrow_right",
+                    .tint = CardActionTint::Hidden,
+                    .section = CardActionSection::Battle,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aPlayFacedown",
+                    .checkable = false};
         case CardActionId::Hide:
-            return {"CardMenu",
-                    "&Hide",
-                    nullptr,
-                    "icons/arrow_left",
-                    CardActionTint::Informational,
-                    CardActionSection::Battle,
-                    CardActionPage::Main,
-                    "aHide",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "&Hide",
+                    .shortText = nullptr,
+                    .icon = "icons/arrow_left",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Battle,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aHide",
+                    .checkable = false};
         case CardActionId::Attach:
-            return {"CardMenu",
-                    "Attac&h to card...",
-                    nullptr,
-                    "icons/pin",
-                    CardActionTint::Positive,
-                    CardActionSection::Attach,
-                    CardActionPage::Main,
-                    "aAttach",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "Attac&h to card...",
+                    .shortText = nullptr,
+                    .icon = "icons/pin",
+                    .tint = CardActionTint::Positive,
+                    .section = CardActionSection::Attach,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aAttach",
+                    .checkable = false};
         case CardActionId::Unattach:
-            return {"CardMenu",
-                    "Unattac&h",
-                    nullptr,
-                    "icons/arrow_undo",
-                    CardActionTint::Negative,
-                    CardActionSection::Attach,
-                    CardActionPage::Main,
-                    "aUnattach",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "Unattac&h",
+                    .shortText = nullptr,
+                    .icon = "icons/arrow_undo",
+                    .tint = CardActionTint::Negative,
+                    .section = CardActionSection::Attach,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aUnattach",
+                    .checkable = false};
         case CardActionId::DrawArrow:
-            return {"CardMenu",           "&Draw arrow...",       nullptr,
-                    "icons/share",        CardActionTint::Marked, CardActionSection::Attach,
-                    CardActionPage::Main, "aDrawArrow",           false};
+            return {.context = "CardMenu",
+                    .text = "&Draw arrow...",
+                    .shortText = nullptr,
+                    .icon = "icons/share",
+                    .tint = CardActionTint::Marked,
+                    .section = CardActionSection::Attach,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aDrawArrow",
+                    .checkable = false};
         case CardActionId::SetAnnotation:
-            return {"CardMenu",           "&Set annotation...",   nullptr,
-                    "icons/pencil",       CardActionTint::Marked, CardActionSection::Power,
-                    CardActionPage::Main, "aSetAnnotation",       false};
+            return {.context = "CardMenu",
+                    .text = "&Set annotation...",
+                    .shortText = nullptr,
+                    .icon = "icons/pencil",
+                    .tint = CardActionTint::Marked,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aSetAnnotation",
+                    .checkable = false};
         case CardActionId::ReduceLifeByPower:
-            return {"CardMenu",           "Reduce life by power",   nullptr,
-                    "icons/arrow_down",   CardActionTint::Negative, CardActionSection::Life,
-                    CardActionPage::Main, "aReduceLifeByPower",     false};
+            return {.context = "CardMenu",
+                    .text = "Reduce life by power",
+                    .shortText = "Reduce life",
+                    .icon = "icons/arrow_down",
+                    .tint = CardActionTint::Negative,
+                    .section = CardActionSection::Life,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aReduceLifeByPower",
+                    .checkable = false};
         case CardActionId::SelectAll:
-            return {"CardMenu",
-                    "&Select All",
-                    nullptr,
-                    "icons/search",
-                    CardActionTint::Informational,
-                    CardActionSection::Select,
-                    CardActionPage::Main,
-                    "aSelectAll",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "&Select All",
+                    .shortText = nullptr,
+                    .icon = "icons/search",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Select,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aSelectAll",
+                    .checkable = false};
         case CardActionId::SelectRow:
-            return {"CardMenu",
-                    "S&elect Row",
-                    nullptr,
-                    "icons/filter",
-                    CardActionTint::Informational,
-                    CardActionSection::Select,
-                    CardActionPage::Main,
-                    "aSelectRow",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "S&elect Row",
+                    .shortText = nullptr,
+                    .icon = "icons/filter",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Select,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aSelectRow",
+                    .checkable = false};
         case CardActionId::SelectColumn:
-            return {"CardMenu",
-                    "S&elect Column",
-                    nullptr,
-                    "icons/filter",
-                    CardActionTint::Informational,
-                    CardActionSection::Select,
-                    CardActionPage::Main,
-                    "aSelectColumn",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "S&elect Column",
+                    .shortText = nullptr,
+                    .icon = "icons/filter",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Select,
+                    .page = CardActionPage::Main,
+                    .shortcut = "aSelectColumn",
+                    .checkable = false};
         case CardActionId::RevealToAll:
-            return {"CardMenu",
-                    "&All players",
-                    nullptr,
-                    "icons/share",
-                    CardActionTint::Informational,
-                    CardActionSection::Reveal,
-                    CardActionPage::Move,
-                    "aRevealToAll",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "&All players",
+                    .shortText = nullptr,
+                    .icon = "icons/share",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Reveal,
+                    .page = CardActionPage::Move,
+                    .shortcut = "aRevealToAll",
+                    .checkable = false};
         case CardActionId::RevealToPlayer:
-            return {"CardMenu",
-                    "",
-                    nullptr,
-                    "icons/player",
-                    CardActionTint::Informational,
-                    CardActionSection::Reveal,
-                    CardActionPage::Move,
-                    "",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "",
+                    .shortText = nullptr,
+                    .icon = "icons/player",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Reveal,
+                    .page = CardActionPage::Move,
+                    .shortcut = "",
+                    .checkable = false};
         case CardActionId::MoveToTopLibrary:
-            return {"MoveMenu",
-                    "&Top of library in random order",
-                    nullptr,
-                    "icons/arrow_to_top",
-                    CardActionTint::Movement,
-                    CardActionSection::Move,
-                    CardActionPage::Move,
-                    "aMoveToTopLibrary",
-                    false};
+            return {.context = "MoveMenu",
+                    .text = "&Top of library in random order",
+                    .shortText = "Top of library",
+                    .icon = "icons/arrow_to_top",
+                    .tint = CardActionTint::Movement,
+                    .section = CardActionSection::Move,
+                    .page = CardActionPage::Move,
+                    .shortcut = "aMoveToTopLibrary",
+                    .checkable = false};
         case CardActionId::MoveToXFromTop:
-            return {"MoveMenu",
-                    "X cards from the top of library...",
-                    "X from top...",
-                    "icons/search",
-                    CardActionTint::Movement,
-                    CardActionSection::Move,
-                    CardActionPage::Move,
-                    "",
-                    false};
+            return {.context = "MoveMenu",
+                    .text = "X cards from the top of library...",
+                    .shortText = "X from top...",
+                    .icon = "icons/search",
+                    .tint = CardActionTint::Movement,
+                    .section = CardActionSection::Move,
+                    .page = CardActionPage::Move,
+                    .shortcut = "",
+                    .checkable = false};
         case CardActionId::MoveToBottomLibrary:
-            return {"MoveMenu",
-                    "&Bottom of library in random order",
-                    "Bottom of library",
-                    "icons/arrow_to_bottom",
-                    CardActionTint::Movement,
-                    CardActionSection::Move,
-                    CardActionPage::Move,
-                    "aMoveToBottomLibrary",
-                    false};
+            return {.context = "MoveMenu",
+                    .text = "&Bottom of library in random order",
+                    .shortText = "Bottom of library",
+                    .icon = "icons/arrow_to_bottom",
+                    .tint = CardActionTint::Movement,
+                    .section = CardActionSection::Move,
+                    .page = CardActionPage::Move,
+                    .shortcut = "aMoveToBottomLibrary",
+                    .checkable = false};
         case CardActionId::MoveToTable:
-            return {"MoveMenu",
-                    "T&able",
-                    "Table",
-                    "icons/player",
-                    CardActionTint::Positive,
-                    CardActionSection::Move,
-                    CardActionPage::Move,
-                    "aMoveToTable",
-                    false};
+            return {.context = "MoveMenu",
+                    .text = "T&able",
+                    .shortText = "Table",
+                    .icon = "icons/player",
+                    .tint = CardActionTint::Positive,
+                    .section = CardActionSection::Move,
+                    .page = CardActionPage::Move,
+                    .shortcut = "aMoveToTable",
+                    .checkable = false};
         case CardActionId::MoveToHand:
-            return {"MoveMenu",
-                    "&Hand",
-                    "Hand",
-                    "icons/arrow_left",
-                    CardActionTint::Positive,
-                    CardActionSection::Move,
-                    CardActionPage::Move,
-                    "aMoveToHand",
-                    false};
+            return {.context = "MoveMenu",
+                    .text = "&Hand",
+                    .shortText = "Hand",
+                    .icon = "icons/arrow_left",
+                    .tint = CardActionTint::Positive,
+                    .section = CardActionSection::Move,
+                    .page = CardActionPage::Move,
+                    .shortcut = "aMoveToHand",
+                    .checkable = false};
         case CardActionId::MoveToGraveyard:
-            return {"MoveMenu",
-                    "&Graveyard",
-                    "Graveyard",
-                    "icons/arrow_down",
-                    CardActionTint::Negative,
-                    CardActionSection::Move,
-                    CardActionPage::Move,
-                    "aMoveToGraveyard",
-                    false};
+            return {.context = "MoveMenu",
+                    .text = "&Graveyard",
+                    .shortText = "Graveyard",
+                    .icon = "icons/arrow_down",
+                    .tint = CardActionTint::Negative,
+                    .section = CardActionSection::Move,
+                    .page = CardActionPage::Move,
+                    .shortcut = "aMoveToGraveyard",
+                    .checkable = false};
         case CardActionId::MoveToExile:
-            return {"MoveMenu",
-                    "&Exile",
-                    "Exile",
-                    "icons/arrow_right",
-                    CardActionTint::Informational,
-                    CardActionSection::Move,
-                    CardActionPage::Move,
-                    "aMoveToExile",
-                    false};
+            return {.context = "MoveMenu",
+                    .text = "&Exile",
+                    .shortText = "Exile",
+                    .icon = "icons/arrow_right",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Move,
+                    .page = CardActionPage::Move,
+                    .shortcut = "aMoveToExile",
+                    .checkable = false};
         case CardActionId::PtIncreasePower:
-            return {"PtMenu",
-                    "&Increase power",
-                    nullptr,
-                    "icons/increment",
-                    CardActionTint::Positive,
-                    CardActionSection::Power,
-                    CardActionPage::Counter,
-                    "aIncP",
-                    false};
+            return {.context = "PtMenu",
+                    .text = "&Increase power",
+                    .shortText = nullptr,
+                    .icon = "icons/increment",
+                    .tint = CardActionTint::Positive,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "aIncP",
+                    .checkable = false};
         case CardActionId::PtDecreasePower:
-            return {"PtMenu",
-                    "&Decrease power",
-                    nullptr,
-                    "icons/decrement",
-                    CardActionTint::Negative,
-                    CardActionSection::Power,
-                    CardActionPage::Counter,
-                    "aDecP",
-                    false};
+            return {.context = "PtMenu",
+                    .text = "&Decrease power",
+                    .shortText = nullptr,
+                    .icon = "icons/decrement",
+                    .tint = CardActionTint::Negative,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "aDecP",
+                    .checkable = false};
         case CardActionId::PtIncreaseToughness:
-            return {"PtMenu",
-                    "I&ncrease toughness",
-                    nullptr,
-                    "icons/increment",
-                    CardActionTint::Positive,
-                    CardActionSection::Power,
-                    CardActionPage::Counter,
-                    "aIncT",
-                    false};
+            return {.context = "PtMenu",
+                    .text = "I&ncrease toughness",
+                    .shortText = nullptr,
+                    .icon = "icons/increment",
+                    .tint = CardActionTint::Positive,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "aIncT",
+                    .checkable = false};
         case CardActionId::PtDecreaseToughness:
-            return {"PtMenu",
-                    "D&ecrease toughness",
-                    nullptr,
-                    "icons/decrement",
-                    CardActionTint::Negative,
-                    CardActionSection::Power,
-                    CardActionPage::Counter,
-                    "aDecT",
-                    false};
+            return {.context = "PtMenu",
+                    .text = "D&ecrease toughness",
+                    .shortText = nullptr,
+                    .icon = "icons/decrement",
+                    .tint = CardActionTint::Negative,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "aDecT",
+                    .checkable = false};
         case CardActionId::PtIncreaseBoth:
-            return {"PtMenu",
-                    "In&crease power and toughness",
-                    nullptr,
-                    "icons/increment",
-                    CardActionTint::Positive,
-                    CardActionSection::Power,
-                    CardActionPage::Counter,
-                    "aIncPT",
-                    false};
+            return {.context = "PtMenu",
+                    .text = "In&crease power and toughness",
+                    .shortText = nullptr,
+                    .icon = "icons/increment",
+                    .tint = CardActionTint::Positive,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "aIncPT",
+                    .checkable = false};
         case CardActionId::PtDecreaseBoth:
-            return {"PtMenu",
-                    "Dec&rease power and toughness",
-                    nullptr,
-                    "icons/decrement",
-                    CardActionTint::Negative,
-                    CardActionSection::Power,
-                    CardActionPage::Counter,
-                    "aDecPT",
-                    false};
+            return {.context = "PtMenu",
+                    .text = "Dec&rease power and toughness",
+                    .shortText = nullptr,
+                    .icon = "icons/decrement",
+                    .tint = CardActionTint::Negative,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "aDecPT",
+                    .checkable = false};
         case CardActionId::PtFlowPowerToToughness:
-            return {"PtMenu",
-                    "Increase power and decrease toughness",
-                    nullptr,
-                    "icons/swap",
-                    CardActionTint::Movement,
-                    CardActionSection::Power,
-                    CardActionPage::Counter,
-                    "aFlowP",
-                    false};
+            return {.context = "PtMenu",
+                    .text = "Increase power and decrease toughness",
+                    .shortText = nullptr,
+                    .icon = "icons/swap",
+                    .tint = CardActionTint::Movement,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "aFlowP",
+                    .checkable = false};
         case CardActionId::PtFlowToughnessToPower:
-            return {"PtMenu",
-                    "Decrease power and increase toughness",
-                    nullptr,
-                    "icons/swap",
-                    CardActionTint::Movement,
-                    CardActionSection::Power,
-                    CardActionPage::Counter,
-                    "aFlowT",
-                    false};
+            return {.context = "PtMenu",
+                    .text = "Decrease power and increase toughness",
+                    .shortText = nullptr,
+                    .icon = "icons/swap",
+                    .tint = CardActionTint::Movement,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "aFlowT",
+                    .checkable = false};
         case CardActionId::PtSet:
-            return {"PtMenu",
-                    "Set &power and toughness...",
-                    "Set power and toughness...",
-                    "icons/pencil",
-                    CardActionTint::Marked,
-                    CardActionSection::Power,
-                    CardActionPage::Counter,
-                    "aSetPT",
-                    false};
+            return {.context = "PtMenu",
+                    .text = "Set &power and toughness...",
+                    .shortText = "Set power and toughness...",
+                    .icon = "icons/pencil",
+                    .tint = CardActionTint::Marked,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "aSetPT",
+                    .checkable = false};
         case CardActionId::PtReset:
-            return {"PtMenu",
-                    "Reset p&ower and toughness",
-                    "Reset power and toughness",
-                    "icons/reload",
-                    CardActionTint::Informational,
-                    CardActionSection::Power,
-                    CardActionPage::Counter,
-                    "aResetPT",
-                    false};
+            return {.context = "PtMenu",
+                    .text = "Reset p&ower and toughness",
+                    .shortText = "Reset power and toughness",
+                    .icon = "icons/reload",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Power,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "aResetPT",
+                    .checkable = false};
         case CardActionId::AddCounter:
             // The counter name is inserted by cardActionLabel; the short form is the panel button.
-            return {"CardMenu",
-                    "&Add counter (%1)",
-                    "Add",
-                    "",
-                    CardActionTint::Neutral,
-                    CardActionSection::Counter,
-                    CardActionPage::Counter,
-                    "",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "&Add counter (%1)",
+                    .shortText = "Add",
+                    .icon = "",
+                    .tint = CardActionTint::Neutral,
+                    .section = CardActionSection::Counter,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "",
+                    .checkable = false};
         case CardActionId::RemoveCounter:
-            return {"CardMenu",
-                    "&Remove counter (%1)",
-                    "Remove",
-                    "",
-                    CardActionTint::Neutral,
-                    CardActionSection::Counter,
-                    CardActionPage::Counter,
-                    "",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "&Remove counter (%1)",
+                    .shortText = "Remove",
+                    .icon = "",
+                    .tint = CardActionTint::Neutral,
+                    .section = CardActionSection::Counter,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "",
+                    .checkable = false};
         case CardActionId::SetCounter:
-            return {"CardMenu",
-                    "&Set counters (%1)...",
-                    "Set...",
-                    "",
-                    CardActionTint::Neutral,
-                    CardActionSection::Counter,
-                    CardActionPage::Counter,
-                    "",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "&Set counters (%1)...",
+                    .shortText = "Set...",
+                    .icon = "",
+                    .tint = CardActionTint::Neutral,
+                    .section = CardActionSection::Counter,
+                    .page = CardActionPage::Counter,
+                    .shortcut = "",
+                    .checkable = false};
         case CardActionId::CreateRelatedToken:
-            return {"CardMenu",
-                    "Token: %1",
-                    nullptr,
-                    "icons/dragon",
-                    CardActionTint::Positive,
-                    CardActionSection::Related,
-                    CardActionPage::Token,
-                    "",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "Token: %1",
+                    .shortText = nullptr,
+                    .icon = "icons/dragon",
+                    .tint = CardActionTint::Positive,
+                    .section = CardActionSection::Related,
+                    .page = CardActionPage::Token,
+                    .shortcut = "",
+                    .checkable = false};
         case CardActionId::CreateAllRelatedTokens:
-            return {"CardMenu",
-                    "All tokens",
-                    nullptr,
-                    "icons/dragon",
-                    CardActionTint::Positive,
-                    CardActionSection::Related,
-                    CardActionPage::Token,
-                    "aCreateRelatedTokens",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "All tokens",
+                    .shortText = nullptr,
+                    .icon = "icons/dragon",
+                    .tint = CardActionTint::Positive,
+                    .section = CardActionSection::Related,
+                    .page = CardActionPage::Token,
+                    .shortcut = "aCreateRelatedTokens",
+                    .checkable = false};
         case CardActionId::ViewRelatedCard:
-            return {"CardMenu",
-                    "",
-                    nullptr,
-                    "icons/info",
-                    CardActionTint::Informational,
-                    CardActionSection::Related,
-                    CardActionPage::Token,
-                    "",
-                    false};
+            return {.context = "CardMenu",
+                    .text = "",
+                    .shortText = nullptr,
+                    .icon = "icons/info",
+                    .tint = CardActionTint::Informational,
+                    .section = CardActionSection::Related,
+                    .page = CardActionPage::Token,
+                    .shortcut = "",
+                    .checkable = false};
     }
     return {};
 }
@@ -442,7 +466,7 @@ void appendRevealActions(QList<CardActionRef> &refs, const CardActionContext &co
 {
     refs.append({CardActionId::RevealToAll});
     for (const RevealTarget &target : context.revealTargets) {
-        refs.append({CardActionId::RevealToPlayer, target.playerId});
+        refs.append({.id = CardActionId::RevealToPlayer, .variant = target.playerId});
     }
 }
 
@@ -463,18 +487,18 @@ void appendPowerActions(QList<CardActionRef> &refs)
 void appendCounterActions(QList<CardActionRef> &refs, const CardActionContext &context)
 {
     for (int i = 0; i < context.counterNames.size(); ++i) {
-        refs.append({CardActionId::AddCounter, i});
+        refs.append({.id = CardActionId::AddCounter, .variant = i});
         if (context.counters.contains(i)) {
-            refs.append({CardActionId::RemoveCounter, i});
+            refs.append({.id = CardActionId::RemoveCounter, .variant = i});
         }
-        refs.append({CardActionId::SetCounter, i});
+        refs.append({.id = CardActionId::SetCounter, .variant = i});
     }
 }
 
 void appendRelatedViewActions(QList<CardActionRef> &refs, const CardActionContext &context)
 {
     for (int i = 0; i < context.related.size(); ++i) {
-        refs.append({CardActionId::ViewRelatedCard, i});
+        refs.append({.id = CardActionId::ViewRelatedCard, .variant = i});
     }
 }
 
@@ -486,11 +510,11 @@ void appendRelatedTokenActions(QList<CardActionRef> &refs, const CardActionConte
     if (context.related.size() == 1) {
         // A single relation uses the "all tokens" action so it keeps the
         // Player/aCreateRelatedTokens shortcut, as the menu always did.
-        refs.append({CardActionId::CreateAllRelatedTokens, 0});
+        refs.append({.id = CardActionId::CreateAllRelatedTokens, .variant = 0});
         return;
     }
     for (int i = 0; i < context.related.size(); ++i) {
-        refs.append({CardActionId::CreateRelatedToken, i});
+        refs.append({.id = CardActionId::CreateRelatedToken, .variant = i});
     }
     refs.append({CardActionId::CreateAllRelatedTokens});
 }
@@ -551,7 +575,7 @@ QList<RelatedCardEntry> resolveRelatedCards(const ExactCard &card)
         const QString displayName = related.getInfo().getPowTough().isEmpty()
                                         ? related.getName()
                                         : related.getInfo().getPowTough() + " " + related.getName();
-        resolved.append({i, relations[i], displayName});
+        resolved.append({.relationIndex = i, .relation = relations[i], .displayName = displayName});
     }
     return resolved;
 }

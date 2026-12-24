@@ -2,6 +2,10 @@
 
 #include <QCoreApplication>
 #include <gtest/gtest.h>
+#include <libcockatrice/card/card_info.h>
+#include <libcockatrice/card/database/card_database.h>
+#include <libcockatrice/card/database/card_database_manager.h>
+#include <libcockatrice/card/relation/card_relation.h>
 #include <set>
 
 using namespace card_actions;
@@ -125,7 +129,7 @@ TEST(CardActionCatalog, RevealedCardHidesButNeverMoves)
 TEST(CardActionCatalog, HandRevealsAndMoves)
 {
     CardActionContext context = baseContext(CardZoneKind::Hand);
-    context.revealTargets = {{QStringLiteral("Bob"), 7}};
+    context.revealTargets = {{.name = QStringLiteral("Bob"), .playerId = 7}};
     context.isViewZone = true;
 
     const QList<CardActionRef> refs = cardActionsFor(context);
@@ -209,8 +213,7 @@ TEST(CardActionCatalog, SingleRelationKeepsTheAllTokensShortcutAndLabel)
         }
     }
     ASSERT_TRUE(found);
-    EXPECT_EQ(cardActionLabel(tokenRef, context, CardActionLabelStyle::Button),
-              QStringLiteral("Token: 1/1 Saproling"));
+    EXPECT_EQ(cardActionLabel(tokenRef, context, CardActionLabelStyle::Button), QStringLiteral("Token: 1/1 Saproling"));
     EXPECT_EQ(cardActionShortcutKey(tokenRef), QStringLiteral("Player/aCreateRelatedTokens"));
 }
 
@@ -236,6 +239,27 @@ TEST(CardActionCatalog, MultipleRelationsAddAllTokensAndKeepRelationIndexes)
     EXPECT_EQ(context.related.at(tokenIndexes.first()).relationIndex, 3);
 }
 
+TEST(CardActionCatalog, UnresolvedRelationBeforeResolvedKeepsTheOriginalRelationIndex)
+{
+    const QString resolvedName = QStringLiteral("Catalog Related Token");
+    const CardRelation unresolved{.name = QStringLiteral("Catalog Missing Relation")};
+    const CardRelation resolved{.name = resolvedName};
+    const CardInfoPtr source = CardInfo::newInstance(QStringLiteral("Catalog Source"), QStringLiteral(""), false, {},
+                                                     {unresolved, resolved}, {}, {}, CardInfo::UiAttributes());
+
+    CardDatabase *database = CardDatabaseManager::getInstance();
+    database->clear();
+    database->addCard(source);
+    database->addCard(CardInfo::newInstance(resolvedName));
+
+    const QList<RelatedCardEntry> entries = resolveRelatedCards(ExactCard(source));
+    ASSERT_EQ(entries.size(), 1);
+    EXPECT_EQ(entries.first().relationIndex, 1);
+    EXPECT_EQ(entries.first().relation.name, resolvedName);
+
+    database->clear();
+}
+
 TEST(CardActionCatalog, EveryActionHasAUniqueSlot)
 {
     QList<CardActionContext> contexts;
@@ -250,7 +274,7 @@ TEST(CardActionCatalog, EveryActionHasAUniqueSlot)
     table.faceDown = true;
     table.attachedTo = true;
     table.counters.insert(0, 2);
-    table.revealTargets = {{QStringLiteral("Bob"), 7}};
+    table.revealTargets = {{.name = QStringLiteral("Bob"), .playerId = 7}};
     table.related = {relatedEntry(0, QStringLiteral("1/1 Elf")), relatedEntry(1, QStringLiteral("2/2 Bear"))};
     contexts.append(table);
 
@@ -276,7 +300,7 @@ TEST(CardActionCatalog, EveryIdAppearsInSomeZoneAndHasWording)
     table.faceDown = true;
     table.attachedTo = true;
     table.counters.insert(0, 1);
-    table.revealTargets = {{QStringLiteral("Bob"), 7}};
+    table.revealTargets = {{.name = QStringLiteral("Bob"), .playerId = 7}};
     table.related = {relatedEntry(0, QStringLiteral("1/1 Elf")), relatedEntry(1, QStringLiteral("2/2 Bear"))};
     for (CardZoneKind zone : {CardZoneKind::Table, CardZoneKind::Stack, CardZoneKind::GraveOrExile, CardZoneKind::Hand,
                               CardZoneKind::OtherZone, CardZoneKind::NoZone}) {
@@ -295,9 +319,13 @@ TEST(CardActionCatalog, EveryIdAppearsInSomeZoneAndHasWording)
     EXPECT_EQ(exposed, all);
 
     // Variant-bearing ids are checked with the variant their surfaces render.
-    EXPECT_FALSE(cardActionLabel({CardActionId::RevealToPlayer, 7}, table, CardActionLabelStyle::Menu).isEmpty());
-    EXPECT_FALSE(cardActionLabel({CardActionId::CreateRelatedToken, 0}, table, CardActionLabelStyle::Menu).isEmpty());
-    EXPECT_FALSE(cardActionLabel({CardActionId::ViewRelatedCard, 0}, table, CardActionLabelStyle::Menu).isEmpty());
+    EXPECT_FALSE(cardActionLabel({.id = CardActionId::RevealToPlayer, .variant = 7}, table, CardActionLabelStyle::Menu)
+                     .isEmpty());
+    EXPECT_FALSE(
+        cardActionLabel({.id = CardActionId::CreateRelatedToken, .variant = 0}, table, CardActionLabelStyle::Menu)
+            .isEmpty());
+    EXPECT_FALSE(cardActionLabel({.id = CardActionId::ViewRelatedCard, .variant = 0}, table, CardActionLabelStyle::Menu)
+                     .isEmpty());
     for (CardActionId id : allCardActionIds()) {
         if (id == CardActionId::RevealToPlayer || id == CardActionId::CreateRelatedToken ||
             id == CardActionId::ViewRelatedCard) {
@@ -314,7 +342,11 @@ TEST(CardActionCatalog, MenuKeepsMnemonicsAndButtonsDropThem)
     EXPECT_TRUE(cardActionLabel({CardActionId::MoveToTopLibrary}, context, CardActionLabelStyle::Menu)
                     .contains(QLatin1Char('&')));
     EXPECT_EQ(cardActionLabel({CardActionId::MoveToTopLibrary}, context, CardActionLabelStyle::Button),
-              QStringLiteral("Top of library in random order"));
+              QStringLiteral("Top of library"));
+    EXPECT_EQ(cardActionLabel({CardActionId::ReduceLifeByPower}, context, CardActionLabelStyle::Menu),
+              QStringLiteral("Reduce life by power"));
+    EXPECT_EQ(cardActionLabel({CardActionId::ReduceLifeByPower}, context, CardActionLabelStyle::Button),
+              QStringLiteral("Reduce life"));
     EXPECT_EQ(cardActionLabel({CardActionId::MoveToXFromTop}, context, CardActionLabelStyle::Button),
               QStringLiteral("X from top..."));
 }
@@ -323,20 +355,21 @@ TEST(CardActionCatalog, ShortcutKeysUseTheExistingPlayerActions)
 {
     const CardActionContext context = baseContext(CardZoneKind::Table);
     EXPECT_EQ(cardActionShortcutKey({CardActionId::Tap}), QStringLiteral("Player/aTap"));
-    EXPECT_EQ(cardActionShortcutKey({CardActionId::AddCounter, 0}), QStringLiteral("Player/aCCRed"));
-    EXPECT_EQ(cardActionShortcutKey({CardActionId::RemoveCounter, 5}), QStringLiteral("Player/aRCMagenta"));
+    EXPECT_EQ(cardActionShortcutKey({.id = CardActionId::AddCounter, .variant = 0}), QStringLiteral("Player/aCCRed"));
+    EXPECT_EQ(cardActionShortcutKey({.id = CardActionId::RemoveCounter, .variant = 5}),
+              QStringLiteral("Player/aRCMagenta"));
     EXPECT_EQ(cardActionShortcutKey({CardActionId::MoveToExile}), QStringLiteral("Player/aMoveToExile"));
     EXPECT_TRUE(cardActionShortcutKey({CardActionId::MoveToXFromTop}).isEmpty());
-    EXPECT_TRUE(cardActionShortcutKey({CardActionId::CreateRelatedToken, 0}).isEmpty());
+    EXPECT_TRUE(cardActionShortcutKey({.id = CardActionId::CreateRelatedToken, .variant = 0}).isEmpty());
     Q_UNUSED(context);
 }
 
 TEST(CardActionCatalog, CounterWordingShowsTheColour)
 {
     const CardActionContext context = baseContext(CardZoneKind::Table);
-    EXPECT_EQ(cardActionLabel({CardActionId::AddCounter, 0}, context, CardActionLabelStyle::Menu),
+    EXPECT_EQ(cardActionLabel({.id = CardActionId::AddCounter, .variant = 0}, context, CardActionLabelStyle::Menu),
               QStringLiteral("&Add counter (Red)"));
-    EXPECT_EQ(cardActionLabel({CardActionId::AddCounter, 0}, context, CardActionLabelStyle::Button),
+    EXPECT_EQ(cardActionLabel({.id = CardActionId::AddCounter, .variant = 0}, context, CardActionLabelStyle::Button),
               QStringLiteral("Add"));
 }
 
@@ -370,7 +403,7 @@ TEST(CardActionCatalog, PanelCounterPageLeavesPowerTweaksToTheMenu)
 TEST(CardActionCatalog, PanelPagesCoverTheWholeList)
 {
     CardActionContext context = baseContext(CardZoneKind::Table);
-    context.revealTargets = {{QStringLiteral("Bob"), 7}};
+    context.revealTargets = {{.name = QStringLiteral("Bob"), .playerId = 7}};
     context.related = {relatedEntry(0, QStringLiteral("1/1 Elf"))};
     const QList<CardActionRef> refs = cardActionsFor(context);
 

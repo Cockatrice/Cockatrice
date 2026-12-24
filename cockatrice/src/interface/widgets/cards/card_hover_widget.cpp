@@ -47,6 +47,7 @@
 #include <libcockatrice/game/zones/card_zone_logic.h>
 #include <libcockatrice/game/zones/view_zone_logic.h>
 #include <libcockatrice/settings/cards_display_settings.h>
+#include <libcockatrice/utility/card_ref.h>
 #include <libcockatrice/utility/qt_utils.h>
 #include <libcockatrice/utility/zone_names.h>
 
@@ -996,7 +997,8 @@ CardActionContext CardHoverWidget::actionContext() const
             if (other == currentPlayer->getLogic()) {
                 continue;
             }
-            context.revealTargets.append({other->getPlayerInfo().getName(), other->getPlayerInfo().id});
+            context.revealTargets.append(
+                {.name = other->getPlayerInfo().getName(), .playerId = other->getPlayerInfo().id});
         }
     }
 
@@ -1061,8 +1063,8 @@ void CardHoverWidget::performAction(const CardActionRef &ref)
         if (entry.relationIndex < 0) {
             return;
         }
-        ExactCard relatedCard =
-            CardDatabaseManager::query()->getCard({entry.relation.name, card->getCard().getPrinting().getUuid()});
+        ExactCard relatedCard = CardDatabaseManager::query()->getCard(
+            CardRef{.name = entry.relation.name, .providerId = card->getCard().getPrinting().getUuid()});
         if (!relatedCard.isEmpty()) {
             text->setCard(relatedCard);
             showPage(PAGE_INFO);
@@ -1073,9 +1075,8 @@ void CardHoverWidget::performAction(const CardActionRef &ref)
     const QList<CardState *> targets = actionTargets();
     PlayerGraphicsItem *player = currentPlayer.data();
     if (cardActionOpensDialog(ref.id)) {
-        runModalAction([ref, context, player, card, targets]() {
-            performCardAction(ref, context, player, card, targets);
-        });
+        runModalAction(
+            [ref, context, player, card, targets]() { performCardAction(ref, context, player, card, targets); });
     } else {
         performCardAction(ref, context, player, card, targets);
     }
@@ -1141,21 +1142,24 @@ void CardHoverWidget::buildMoveTab(const CardActionContext &context)
     }
 
     ButtonGrid grid(layout);
-    bool moveHeaderAdded = false;
-    bool revealHeaderAdded = false;
-    for (const CardActionRef &ref : pageRefs) {
-        const CardActionSection section = cardActionSection(ref.id);
-        if (section == CardActionSection::Move && !moveHeaderAdded) {
-            grid.addSection(createSectionHeader(tr("Move to"), movePage));
-            moveHeaderAdded = true;
-        } else if (section == CardActionSection::Reveal && !revealHeaderAdded) {
-            grid.addSection(createSectionHeader(tr("Reveal to..."), movePage));
-            revealHeaderAdded = true;
+    const auto addSection = [&](CardActionSection section, const QString &header) {
+        bool headerAdded = false;
+        for (const CardActionRef &ref : pageRefs) {
+            if (cardActionSection(ref.id) != section) {
+                continue;
+            }
+            if (!headerAdded) {
+                grid.addSection(createSectionHeader(header, movePage));
+                headerAdded = true;
+            }
+            const QString tooltip = ref.id == CardActionId::MoveToXFromTop ? tr("X from top of library...") : QString();
+            grid.addButton(createGridButton(
+                cardActionLabel(ref, context, CardActionLabelStyle::Button), iconForAction(ref.id),
+                [this, ref] { performAction(ref); }, movePage, tooltip));
         }
-        grid.addButton(createGridButton(
-            cardActionLabel(ref, context, CardActionLabelStyle::Button), iconForAction(ref.id),
-            [this, ref] { performAction(ref); }, movePage));
-    }
+    };
+    addSection(CardActionSection::Move, tr("Move to"));
+    addSection(CardActionSection::Reveal, tr("Reveal to..."));
 
     layout->addStretch(1);
 }
