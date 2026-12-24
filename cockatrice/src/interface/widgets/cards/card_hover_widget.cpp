@@ -353,6 +353,7 @@ void CardHoverWidget::applyThemeStyle()
         qBound(CardsDisplaySettings::HoverPanelButtonOpacityBoostMin,
                SettingsCache::instance().cardsDisplay().getHoverPanelButtonOpacityBoost(), maxBoost);
     const QString buttonBase = styleColorWithOpacity(baseColor, panelOpacity + buttonBoost);
+    const QString infoBase = styleColorWithOpacity(baseColor, panelOpacity);
     const QString text = pal.color(QPalette::Text).name();
     const QString mid = pal.color(QPalette::Mid).name();
     const QString highlight = pal.color(QPalette::Highlight).name();
@@ -361,18 +362,24 @@ void CardHoverWidget::applyThemeStyle()
 
     // Panel background and border are painted in paintEvent(): with
     // WA_TranslucentBackground Qt skips stylesheet backgrounds on a top-level
-    // window. Child surfaces stay transparent so the painted alpha shows the
-    // board through; labels, the name input and card art keep their own opaque
-    // paints, while button fills add the configured boost to the panel opacity
-    // (capped at 100%) so they stand out.
+    // window. Only the scroll/stack containers become transparent so the painted
+    // alpha shows the board through (QLabel and QTextEdit inherit QFrame, so they
+    // keep their own paints); button fills add the configured boost to the panel
+    // opacity (capped at 100%) so they stand out, and the info text box stays
+    // visible with the same panel alpha plus a border.
     // Guard: setStyleSheet() itself emits PaletteChange, which would otherwise
     // re-enter applyThemeStyle() via changeEvent() forever (freeze, then stack overflow).
-    QString sheet = QStringLiteral("QFrame#cardHoverWidget QFrame,"
-                                   "QFrame#cardHoverWidget QStackedWidget,"
-                                   "QFrame#cardHoverWidget QWidget#qt_scrollarea_viewport {"
+    QString sheet = QStringLiteral("QFrame#cardHoverWidget QStackedWidget,"
+                                   "QFrame#cardHoverWidget QStackedWidget > QWidget,"
+                                   "QFrame#cardHoverWidget QScrollArea,"
+                                   "QFrame#cardHoverWidget QScrollArea > QWidget > QWidget,"
+                                   "QFrame#cardHoverWidget QScrollArea > QWidget#qt_scrollarea_viewport {"
                                    "  background: transparent;"
                                    "}"
                                    "QScrollArea { border: none; }"
+                                   "QFrame#cardHoverText QTextEdit {"
+                                   "  background: %9; border: 1px solid %1; border-radius: 4px;"
+                                   "}"
                                    "QToolButton[cardHoverNav=\"true\"] {"
                                    "  background: %8; color: %3;"
                                    "  border: 1px solid transparent; border-radius: 8px;"
@@ -429,7 +436,7 @@ void CardHoverWidget::applyThemeStyle()
                                    "QLabel#cardHoverPTPill {"
                                    "  border-top: 2px solid %4;"
                                    "}")
-                        .arg(mid, base, text, highlight, highlightedText, disabled, windowText, buttonBase);
+                        .arg(mid, base, text, highlight, highlightedText, disabled, windowText, buttonBase, infoBase);
     if (sheet == styleSheet()) {
         return;
     }
