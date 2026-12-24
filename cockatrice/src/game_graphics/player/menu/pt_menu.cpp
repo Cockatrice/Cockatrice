@@ -35,8 +35,7 @@ PtMenu::PtMenu(PlayerGraphicsItem *_player, QWidget *parent, const QList<CardAct
         }
         connect(action, &QAction::triggered, this, [this, ref] {
             GameScene *gameScene = player->getGameScene();
-            const QList<CardState *> selection =
-                gameScene ? gameScene->selectedCardStates() : QList<CardState *>{};
+            const QList<CardState *> selection = gameScene ? gameScene->selectedCardStates() : QList<CardState *>{};
             performCardAction(ref, CardActionContext(), player, nullptr, selection);
         });
         previous = ref.id;
