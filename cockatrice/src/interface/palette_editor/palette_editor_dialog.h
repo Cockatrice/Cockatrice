@@ -26,6 +26,8 @@ class PaletteEditorDialog : public QDialog
 public:
     explicit PaletteEditorDialog(const QString &themeDirPath, const QString &themeName, QWidget *parent = nullptr);
     void loadSchemes();
+    // Rejects without saving and reloads the active theme, so live palette and
+    // font previews do not leak out of the editor.
     void reject() override;
 
 private slots:
