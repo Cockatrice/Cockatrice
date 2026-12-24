@@ -786,6 +786,19 @@ add_subdirectory(loading_from_clipboard)
 add_subdirectory(model_contract)
 add_subdirectory(movecard_tests)
 add_subdirectory(oracle)
+
+# Client settings sources shared by tests that compile settings-backed code.
+# libcockatrice_settings itself only exists when a client/UI-capable target is built.
+set(SETTINGS_SOURCES
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/network/update/client/release_channel.cpp
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/settings/cache_settings.cpp
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/settings/card_counter_settings.cpp
+    ${CMAKE_SOURCE_DIR}/cockatrice/src/client/settings/shortcuts_settings.cpp
+    ${VERSION_STRING_CPP}
+)
+set(SETTINGS_LIBS libcockatrice_network libcockatrice_settings)
+set(SETTINGS_INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/cockatrice/src)
+
 add_subdirectory(settings)
 
 # libcockatrice_game only exists when the client is built.
@@ -807,16 +820,6 @@ endif()
 # loader_local_matching_test and deck_state_manager_test links libcockatrice_settings,
 # which only exists when a client/UI-capable target is being built.
 if(WITH_ORACLE OR WITH_CLIENT)
-  set(SETTINGS_SOURCES
-      ${CMAKE_SOURCE_DIR}/cockatrice/src/client/network/update/client/release_channel.cpp
-      ${CMAKE_SOURCE_DIR}/cockatrice/src/client/settings/cache_settings.cpp
-      ${CMAKE_SOURCE_DIR}/cockatrice/src/client/settings/card_counter_settings.cpp
-      ${CMAKE_SOURCE_DIR}/cockatrice/src/client/settings/shortcuts_settings.cpp
-      ${VERSION_STRING_CPP}
-  )
-  set(SETTINGS_LIBS libcockatrice_network libcockatrice_settings)
-  set(SETTINGS_INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/cockatrice/src)
-
   add_subdirectory(card_actions)
 
   cockatrice_add_test(
