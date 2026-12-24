@@ -12,6 +12,7 @@
 
 #include <QCursor>
 #include <QFrame>
+#include <QIcon>
 #include <QPoint>
 #include <QPointer>
 #include <QRect>
@@ -20,6 +21,8 @@
 #include <functional>
 #include <libcockatrice/card/printing/exact_card.h>
 #include <optional>
+
+#include "../../../game_graphics/player/menu/card_action_catalog.h"
 
 class CardInfoPictureWidget;
 class CardInfoTextWidget;
@@ -333,11 +336,18 @@ private:
     void rebuildActionsForZone();
     /** @brief Whether the local player may edit the current card (own card, judge, writable zone). */
     bool canModifyCurrentCard() const;
-    void buildMainTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify);
-    void buildMoveTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify);
-    void buildCounterTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify);
-    void buildTokenTab(CardItem *card, bool canModify);
-    void addRelatedViewButtons(QVBoxLayout *layout);
+    /** @brief The catalog inputs for the hovered card; the menu builds the same context. */
+    card_actions::CardActionContext actionContext() const;
+    /** @brief Cards an action applies to: the hovered card only; selection is a separate policy. */
+    QList<CardState *> actionTargets() const;
+    /** @brief Runs a catalog action for the panel, deferring modal dialogs behind the popup. */
+    void performAction(const card_actions::CardActionRef &ref);
+    /** @brief Theme icon for a catalog action, or a null icon when the catalog draws it itself. */
+    QIcon iconForAction(card_actions::CardActionId id) const;
+    void buildMainTab(const card_actions::CardActionContext &context);
+    void buildMoveTab(const card_actions::CardActionContext &context);
+    void buildCounterTab(const card_actions::CardActionContext &context);
+    void buildTokenTab(const card_actions::CardActionContext &context);
     void updatePTDisplay();
     void positionOverlays();
     /** @brief Shows/hides the P/T control rows; the value pill stays at the bottom. */
