@@ -131,7 +131,7 @@ private:
      *
      * With a valid @p targetSceneRect the zoomed card fills that scene rect (anchored
      * top or bottom per @p anchorBottom, left or right per @p xAnchor) instead of the
-     * legacy centred zoom.
+     * centred zoom.
      */
     void beginHoverZoom(CardItem *card,
                         const QRectF &targetSceneRect = QRectF(),
@@ -304,10 +304,13 @@ public:
     CardItem *pickCardAt(const QPointF &scenePos);
 
     /**
-     * @brief Fires the zoom and/or panel trigger for a card (one explicit user action).
-     * When both fire on one action, double-confirm arms on first fire and shows on repeat.
+     * @brief Fires whichever configured hover-panel stages listen to one explicit user action.
+     *
+     * The first stage opens the compact fly-out or zooms the card; the second opens the full
+     * panel. When both stages listen to the same action, the first fire advances the first stage
+     * and repeating the action advances the second.
      */
-    void fireTriggers(CardItem *card, bool zoomFired, bool panelFired);
+    void fireTriggers(CardItem *card, bool firstFired, bool secondFired);
 
     /** @brief Starts the hover zoom for a card without touching panel state. */
     void ensureHoverZoomed(CardItem *card,

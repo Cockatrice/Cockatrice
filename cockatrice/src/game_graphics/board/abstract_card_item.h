@@ -174,8 +174,8 @@ public:
      * that scene rectangle (top edge when @p anchorBottom is false, bottom edge when
      * true; horizontally the edge picked by @p xAnchor). The transform origin snaps to
      * the matching anchor so the card expands out of that corner with it pinned on
-     * every frame, instead of drifting. Without a target the legacy centred zoom
-     * around the card's middle is used.
+     * every frame, instead of drifting. Without a target the centred zoom around the
+     * card's middle is used.
      */
     void setHoverZoomed(bool _hoverZoomed,
                         const QRectF &targetSceneRect = QRectF(),

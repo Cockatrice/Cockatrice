@@ -95,14 +95,6 @@ static constexpr int NAV_BUTTON_WIDTH = 78;
 static constexpr int NAV_ICON_SIZE = 24;
 static constexpr int POPUP_GAP = 6;
 static constexpr int FADE_DURATION_MS = 140;
-
-// The open panel repeats whatever control summoned it, so a click or scroll on the
-// panel only toggles its size when that control is the configured hover trigger.
-static bool hoverTriggerMatches(int trigger)
-{
-    const auto &display = SettingsCache::instance().cardsDisplay();
-    return display.getHoverFirstTrigger() == trigger || display.getHoverSecondTrigger() == trigger;
-}
 static constexpr int REFRESH_DEBOUNCE_MS = 30;
 static constexpr int OVERLAY_BTN_SIZE = 24;
 static constexpr int OVERLAY_CORNER_RADIUS = 4;
@@ -120,6 +112,14 @@ static constexpr double PT_HOVER_REGION_WIDTH = 0.35;
 static constexpr double PT_HOVER_REGION_HEIGHT = 0.20;
 // Halo around the resting pill that still counts as "on the P/T box" for opening the rows.
 static constexpr int PT_OPEN_HALO = 4;
+
+// The open panel repeats whatever control summoned it, so a click or scroll on the
+// panel only toggles its size when that control is a configured panel trigger.
+static bool hoverTriggerMatches(int trigger)
+{
+    const auto &display = SettingsCache::instance().cardsDisplay();
+    return display.getHoverFirstTrigger() == trigger || display.getHoverSecondTrigger() == trigger;
+}
 
 enum HoverPanelPage
 {
@@ -1943,9 +1943,9 @@ void CardHoverWidget::positionNextTo(const QRectF &cardSceneRect,
     lastCardSceneRect = cardSceneRect;
     lastViewportTransform = viewportTransform;
     lastViewport = viewport;
-    // While a transition is in flight the geometry is owned by it; keep the fresh card
-    // inputs for the next placement pass instead of snapping the window.
-    if (state == State::Expanding) {
+    // While hidden or a transition is in flight the geometry is owned by something else;
+    // keep the fresh card inputs for the next placement pass instead of snapping the window.
+    if (state == State::Hidden || state == State::Expanding) {
         return;
     }
     applyPlacement();
@@ -1976,12 +1976,10 @@ QRect CardHoverWidget::computeFlyoutGeometry()
     contentStack->setMinimumWidth(contentWidth);
     contentStack->setMaximumWidth(contentWidth);
     mainLayout->activate();
-    QSize popupSize = sizeHint();
-    popupSize.setWidth(effectiveFlyoutWidth());
     // The panel background height follows the requested height, floored by the smallest
     // height the layout can render; the action pages scroll inside it instead of
     // stretching the panel past the requested height.
-    popupSize.setHeight(qMax(effectivePanelHeight(), effectiveMinPanelHeight()));
+    QSize popupSize(effectiveFlyoutWidth(), qMax(effectivePanelHeight(), effectiveMinPanelHeight()));
 
     auto *screen = QGuiApplication::screenAt(cardGlobal.center());
     if (!screen) {
@@ -2068,12 +2066,10 @@ QRect CardHoverWidget::computeExpandedGeometry(bool fromFlyoutTransition, QRect 
     const bool pictureBottomAligned = flyoutAnchorBottom;
     pictureLayout->setAlignment(pic, pictureBottomAligned ? Qt::AlignBottom : Qt::AlignTop);
     mainLayout->activate();
-    QSize popupSize = sizeHint();
-
-    popupSize.setWidth(paneWidth + mainLayout->spacing() + imageWidth);
     // The requested height sizes the panel background only; the picture keeps the
     // width-derived height and the layout minimum floors the panel if the art needs more room.
-    popupSize.setHeight(qMax(effectivePanelHeight(), effectiveMinPanelHeight()));
+    QSize popupSize(paneWidth + mainLayout->spacing() + imageWidth,
+                    qMax(effectivePanelHeight(), effectiveMinPanelHeight()));
 
     auto *screen = QGuiApplication::screenAt(cardCenter);
     if (!screen) {
@@ -2147,7 +2143,7 @@ QRect CardHoverWidget::computeExpandedGeometry(bool fromFlyoutTransition, QRect 
 
 void CardHoverWidget::applyPlacement()
 {
-    if (!lastViewport) {
+    if (!lastViewport || state == State::Hidden) {
         return;
     }
     // Apply the target atomically: drop the layout's automatic minimum-size constraint
