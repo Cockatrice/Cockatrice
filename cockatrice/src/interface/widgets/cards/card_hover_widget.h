@@ -311,7 +311,7 @@ private:
     QRect computeExpandedGeometry(bool fromFlyoutTransition, QRect *outPictureGlobal);
     /** @brief Pins the action pane to the compact fly-out width and direction. */
     void applyCompactContentWidth();
-    QToolButton *createNavButton(const QString &title, const QIcon &icon, int pageIndex);
+    QToolButton *createNavButton(const QString &title, const QIcon &icon, int pageIndex, const QString &objectName);
     void createContentStack();
     QWidget *makeStackPage(QVBoxLayout *&layout);
     void showPage(int index);
