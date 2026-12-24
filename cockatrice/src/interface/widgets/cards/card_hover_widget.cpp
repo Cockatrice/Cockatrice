@@ -2,6 +2,7 @@
 
 #include "../../../client/settings/cache_settings.h"
 #include "../../../client/settings/card_counter_settings.h"
+#include "../../../client/settings/shortcuts_settings.h"
 #include "../../../game_graphics/board/card_item.h"
 #include "../../../game_graphics/card_dimensions.h"
 #include "../../../game_graphics/game_scene.h"
@@ -12,6 +13,7 @@
 #include "card_info_text_widget.h"
 
 #include <QAbstractAnimation>
+#include <QAbstractButton>
 #include <QApplication>
 #include <QButtonGroup>
 #include <QEasingCurve>
@@ -93,7 +95,9 @@ void disableNativeResize(QWidget *widget)
 
 static constexpr int TAB_MIN_WIDTH = 250;
 static constexpr int TAB_MAX_WIDTH = 300;
-static constexpr int NAV_BUTTON_WIDTH = 78;
+// Minimum width enough for the longest default nav label, "Counters (4)"; the strip
+// grows past this when a configured shortcut hint needs more room.
+static constexpr int NAV_BUTTON_WIDTH = 92;
 static constexpr int NAV_ICON_SIZE = 24;
 static constexpr int POPUP_GAP = 6;
 static constexpr int FADE_DURATION_MS = 140;
@@ -235,6 +239,18 @@ private:
     bool rightCorner = true;
     bool bottomCorner = true;
 };
+
+/**
+ * @brief Renders @p text with its keyboard shortcut as a trailing bracket, e.g. "Clone (Ctrl+J)".
+ *
+ * The shortcut rides in the label itself: same font, same line, no extra row. A
+ * bracket is the smallest mark that still reads as an aside, so the action's name
+ * stays the thing the eye lands on while the key stays one glance away.
+ */
+QString withShortcutHint(const QString &text, const QString &hint)
+{
+    return hint.isEmpty() ? text : QStringLiteral("%1 (%2)").arg(text, hint);
+}
 } // namespace
 
 CardHoverWidget::CardHoverWidget(QWidget *parent) : QFrame(parent), currentCard(nullptr), currentPlayer(nullptr)
@@ -286,6 +302,9 @@ CardHoverWidget::CardHoverWidget(QWidget *parent) : QFrame(parent), currentCard(
     createResizeGrip();
 
     showPage(PAGE_INFO);
+
+    connect(&SettingsCache::instance().shortcuts(), &ShortcutsSettings::shortCutChanged, this,
+            &CardHoverWidget::refreshShortcuts);
 }
 
 void CardHoverWidget::applyThemeStyle()
@@ -626,15 +645,20 @@ void CardHoverWidget::createNavBar()
     navGroup = new QButtonGroup(sideBar);
     navGroup->setExclusive(true);
 
-    navInfoBtn = createNavButton(tr("Info"), categoryTabIcon(QStringLiteral("icons/info")), PAGE_INFO,
+    navInfoBtn = createNavButton(tr("Info"), QStringLiteral("Player/aHoverPanelInfo"),
+                                 categoryTabIcon(QStringLiteral("icons/info")), PAGE_INFO,
                                  QStringLiteral("cardHoverNavInfoBtn"));
-    navMainBtn = createNavButton(tr("Main"), categoryTabIcon(QStringLiteral("icons/settings")), PAGE_MAIN,
+    navMainBtn = createNavButton(tr("Main"), QStringLiteral("Player/aHoverPanelMain"),
+                                 categoryTabIcon(QStringLiteral("icons/settings")), PAGE_MAIN,
                                  QStringLiteral("cardHoverNavMainBtn"));
-    navMoveBtn = createNavButton(tr("Move"), categoryTabIcon(QStringLiteral("icons/swap")), PAGE_MOVE,
+    navMoveBtn = createNavButton(tr("Move"), QStringLiteral("Player/aHoverPanelMove"),
+                                 categoryTabIcon(QStringLiteral("icons/swap")), PAGE_MOVE,
                                  QStringLiteral("cardHoverNavMoveBtn"));
-    navCounterBtn = createNavButton(tr("Counters"), categoryTabIcon(QStringLiteral("icons/increment")), PAGE_COUNTER,
+    navCounterBtn = createNavButton(tr("Counters"), QStringLiteral("Player/aHoverPanelCounters"),
+                                    categoryTabIcon(QStringLiteral("icons/increment")), PAGE_COUNTER,
                                     QStringLiteral("cardHoverNavCounterBtn"));
-    navTokenBtn = createNavButton(tr("Tokens"), categoryTabIcon(QStringLiteral("icons/dragon")), PAGE_TOKEN,
+    navTokenBtn = createNavButton(tr("Tokens"), QStringLiteral("Player/aHoverPanelTokens"),
+                                  categoryTabIcon(QStringLiteral("icons/dragon")), PAGE_TOKEN,
                                   QStringLiteral("cardHoverNavTokenBtn"));
 
     connect(navGroup, &QButtonGroup::idClicked, this, [this](int id) { contentStack->setCurrentIndex(id); });
@@ -650,16 +674,20 @@ void CardHoverWidget::createNavBar()
     barLayout->addWidget(navTokenBtn);
     barLayout->addStretch(1);
     sideBar->setLayout(barLayout);
+
+    bindNavShortcuts();
 }
 
-QToolButton *
-CardHoverWidget::createNavButton(const QString &title, const QIcon &icon, int pageIndex, const QString &objectName)
+QToolButton *CardHoverWidget::createNavButton(const QString &title,
+                                              const QString &shortcutName,
+                                              const QIcon &icon,
+                                              int pageIndex,
+                                              const QString &objectName)
 {
     auto *btn = new QToolButton(sideBar);
     btn->setObjectName(objectName);
     btn->setProperty("cardHoverNav", true);
     btn->setText(title);
-    btn->setToolTip(title);
     btn->setIcon(icon);
     btn->setIconSize(QSize(NAV_ICON_SIZE, NAV_ICON_SIZE));
     btn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
@@ -667,7 +695,51 @@ CardHoverWidget::createNavButton(const QString &title, const QIcon &icon, int pa
     btn->setAutoExclusive(true);
     btn->setMinimumWidth(NAV_BUTTON_WIDTH);
     navGroup->addButton(btn, pageIndex);
+    navPages.append(NavPage{.button = btn, .title = title, .shortcutName = shortcutName});
     return btn;
+}
+
+void CardHoverWidget::bindNavShortcuts()
+{
+    navShortcutBindings.clear();
+    for (const NavPage &page : navPages) {
+        if (!page.button) {
+            continue;
+        }
+        const QList<QKeySequence> keys = SettingsCache::instance().shortcuts().getShortcut(page.shortcutName);
+        QList<QKeySequence> boundKeys;
+        for (const QKeySequence &key : keys) {
+            if (!key.isEmpty()) {
+                boundKeys.append(key);
+            }
+        }
+        if (!boundKeys.isEmpty()) {
+            navShortcutBindings.append(ShortcutBinding{.keys = boundKeys, .button = page.button});
+        }
+        const QString hint = boundKeys.isEmpty() ? QString() : boundKeys.first().toString(QKeySequence::NativeText);
+        page.button->setText(withShortcutHint(page.title, hint));
+        page.button->setToolTip(hint.isEmpty() ? page.title : tr("%1 (%2)").arg(page.title, hint));
+    }
+}
+
+void CardHoverWidget::refreshShortcuts()
+{
+    bindNavShortcuts();
+    rebuildActionsForZone();
+    if (isVisible() && !isMorphing()) {
+        applyPlacement();
+    }
+}
+
+int CardHoverWidget::navStripWidth() const
+{
+    int width = NAV_BUTTON_WIDTH;
+    for (const NavPage &page : navPages) {
+        if (page.button) {
+            width = qMax(width, page.button->sizeHint().width());
+        }
+    }
+    return width;
 }
 
 void CardHoverWidget::showPage(int index)
@@ -812,7 +884,8 @@ QPushButton *CardHoverWidget::createSmallButton(const QString &text,
                                                 const std::function<void()> &slot,
                                                 QWidget *parent)
 {
-    auto *btn = new QPushButton(text, parent ? parent : contentStack);
+    auto *btn = new QPushButton(parent ? parent : contentStack);
+    btn->setText(text);
     btn->setObjectName("cardHoverActionBtn");
     btn->setMinimumHeight(30);
     if (!tooltip.isEmpty()) {
@@ -820,6 +893,69 @@ QPushButton *CardHoverWidget::createSmallButton(const QString &text,
     }
     connect(btn, &QPushButton::clicked, this, [slot]() { slot(); });
     return btn;
+}
+
+void CardHoverWidget::bindShortcut(QAbstractButton *button, const CardActionRef &ref)
+{
+    if (!button) {
+        return;
+    }
+    const QString shortcutName = CardActions::shortcutKey(ref);
+    if (shortcutName.isEmpty()) {
+        return;
+    }
+    const QList<QKeySequence> keys = SettingsCache::instance().shortcuts().getShortcut(shortcutName);
+    QList<QKeySequence> boundKeys;
+    for (const QKeySequence &key : keys) {
+        if (!key.isEmpty()) {
+            boundKeys.append(key);
+        }
+    }
+    if (boundKeys.isEmpty()) {
+        return;
+    }
+    actionShortcutBindings.append(ShortcutBinding{.keys = boundKeys, .button = button});
+    // Same font, same line: the key is a reminder riding along with the label.
+    button->setText(withShortcutHint(button->text(), boundKeys.first().toString(QKeySequence::NativeText)));
+}
+
+QAbstractButton *CardHoverWidget::shortcutButtonFor(const QKeySequence &pressed) const
+{
+    const auto findButton = [&pressed](const QList<ShortcutBinding> &bindings) -> QAbstractButton * {
+        for (const ShortcutBinding &binding : bindings) {
+            QAbstractButton *button = binding.button;
+            // A button on a hidden page is still reachable: the shortcut belongs to the
+            // card, not to the page the user happens to be looking at.
+            if (!button || !button->isEnabled()) {
+                continue;
+            }
+            for (const QKeySequence &candidate : binding.keys) {
+                if (candidate == pressed) {
+                    return button;
+                }
+            }
+        }
+        return nullptr;
+    };
+    if (QAbstractButton *nav = findButton(navShortcutBindings)) {
+        return nav;
+    }
+    return findButton(actionShortcutBindings);
+}
+
+bool CardHoverWidget::handlesShortcutKey(const QKeySequence &pressed) const
+{
+    return shortcutButtonFor(pressed) != nullptr;
+}
+
+bool CardHoverWidget::activateShortcutKey(const QKeySequence &pressed)
+{
+    QAbstractButton *button = shortcutButtonFor(pressed);
+    if (!button) {
+        return false;
+    }
+    button->click();
+    return true;
 }
 
 QPushButton *
@@ -958,6 +1094,8 @@ void CardHoverWidget::rebuildActionsForZone()
     clearLayout(movePageLayout);
     clearLayout(counterPageLayout);
     clearLayout(tokenPageLayout);
+    // The page buttons were just detached; their shortcuts go with them.
+    actionShortcutBindings.clear();
 
     if (!currentCard || !currentPlayer) {
         return;
@@ -1130,6 +1268,7 @@ void CardHoverWidget::buildMainTab(const CardActionContext &context)
             button->setCheckable(true);
             button->setChecked(currentCard->getDoesntUntap());
         }
+        bindShortcut(button, ref);
         grid.addButton(button);
     }
 
@@ -1159,9 +1298,11 @@ void CardHoverWidget::buildMoveTab(const CardActionContext &context)
                 headerAdded = true;
             }
             const QString tooltip = ref.id == CardActionId::MoveToXFromTop ? tr("X from top of library...") : QString();
-            grid.addButton(createGridButton(
+            auto *button = createGridButton(
                 CardActions::label(ref, context, CardActionLabelStyle::Button), iconForAction(ref.id),
-                [this, ref] { performAction(ref); }, movePage, tooltip));
+                [this, ref] { performAction(ref); }, movePage, tooltip);
+            bindShortcut(button, ref);
+            grid.addButton(button);
         }
     };
     addSection(CardActionSection::Move, tr("Move to"));
@@ -1193,9 +1334,11 @@ void CardHoverWidget::buildCounterTab(const CardActionContext &context)
                 layout->addWidget(createSectionHeader(tr("Power / Toughness"), counterPage));
                 powerHeaderAdded = true;
             }
-            layout->addWidget(createSmallButton(
+            auto *button = createSmallButton(
                 CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
-                counterPage));
+                counterPage);
+            bindShortcut(button, ref);
+            layout->addWidget(button);
             continue;
         }
 
@@ -1213,9 +1356,11 @@ void CardHoverWidget::buildCounterTab(const CardActionContext &context)
         if (counterRow == nullptr) {
             continue;
         }
-        counterRow->addWidget(createSmallButton(
+        auto *button = createSmallButton(
             CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
-            counterPage));
+            counterPage);
+        bindShortcut(button, ref);
+        counterRow->addWidget(button);
     }
 
     layout->addStretch(1);
@@ -1239,18 +1384,22 @@ void CardHoverWidget::buildTokenTab(const CardActionContext &context)
     if (!tokenRefs.isEmpty()) {
         layout->addWidget(createSectionHeader(tr("Tokens"), tokenPage));
         for (const CardActionRef &ref : tokenRefs) {
-            layout->addWidget(createSmallButton(
+            auto *button = createSmallButton(
                 CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
-                tokenPage));
+                tokenPage);
+            bindShortcut(button, ref);
+            layout->addWidget(button);
         }
     }
 
     if (!viewRefs.isEmpty()) {
         layout->addWidget(createSectionHeader(tr("Related cards"), tokenPage));
         for (const CardActionRef &ref : viewRefs) {
-            layout->addWidget(createSmallButton(
+            auto *button = createSmallButton(
                 CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
-                tokenPage));
+                tokenPage);
+            bindShortcut(button, ref);
+            layout->addWidget(button);
         }
     }
 
@@ -1574,6 +1723,7 @@ void CardHoverWidget::clearCard()
     clearLayout(movePageLayout);
     clearLayout(counterPageLayout);
     clearLayout(tokenPageLayout);
+    actionShortcutBindings.clear();
     showPage(PAGE_INFO);
 }
 
@@ -1905,16 +2055,17 @@ QRect CardHoverWidget::computeFlyoutGeometry()
                            viewport->mapToGlobal(cardViewRect.bottomRight()));
 
     // Compact fly-out: the action pane takes the configured panel width minus the
-    // button strip and margins, so the whole panel is the configured fly-out width.
-    const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
-    const int contentWidth = qMax(1, effectiveFlyoutWidth() - chromeWidth);
+    // button strip and margins, so the whole panel is getHoverPanelFlyoutWidth() wide,
+    // growing only when a hinted label needs more room than that.
+    const int chromeWidth = navStripWidth() + mainLayout->spacing() + mLeft + mRight;
+    const int contentWidth = compactContentWidth();
     contentStack->setMinimumWidth(contentWidth);
     contentStack->setMaximumWidth(contentWidth);
     mainLayout->activate();
     // The panel background height follows the requested height, floored by the smallest
     // height the layout can render; the action pages scroll inside it instead of
     // stretching the panel past the requested height.
-    QSize popupSize(effectiveFlyoutWidth(), qMax(effectivePanelHeight(), effectiveMinPanelHeight()));
+    QSize popupSize(chromeWidth + contentWidth, qMax(effectivePanelHeight(), effectiveMinPanelHeight()));
 
     auto *screen = QGuiApplication::screenAt(cardGlobal.center());
     if (!screen) {
@@ -1990,10 +2141,10 @@ QRect CardHoverWidget::computeExpandedGeometry(bool fromFlyoutTransition, QRect 
     // not move the nav strip or the action page: the expanded panel is the fly-out plus
     // the picture and one gap, growing away from the anchored outer edge. Whether or
     // not a compact fly-out rect is remembered, the pane width is the effective pane
-    // width (configured, or overridden by a live drag).
-    const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
-    const int paneWidth = effectiveFlyoutWidth();
-    const int flyoutContentWidth = qMax(1, paneWidth - chromeWidth);
+    // width (configured, or overridden by a live drag), grown to fit hinted labels.
+    const int chromeWidth = navStripWidth() + mainLayout->spacing() + mLeft + mRight;
+    const int flyoutContentWidth = compactContentWidth();
+    const int paneWidth = chromeWidth + flyoutContentWidth;
     contentStack->setMinimumWidth(flyoutContentWidth);
     contentStack->setMaximumWidth(flyoutContentWidth);
     // Keep the picture on the anchored vertical edge of the panel background so a
@@ -2105,12 +2256,26 @@ void CardHoverWidget::applyPlacement()
     invalidateCoveredArea();
 }
 
-void CardHoverWidget::applyCompactContentWidth()
+int CardHoverWidget::compactContentWidth() const
 {
     const int mLeft = mainLayout->contentsMargins().left();
     const int mRight = mainLayout->contentsMargins().right();
-    const int chromeWidth = NAV_BUTTON_WIDTH + mainLayout->spacing() + mLeft + mRight;
-    const int contentWidth = qMax(1, effectiveFlyoutWidth() - chromeWidth);
+    const int chromeWidth = navStripWidth() + mainLayout->spacing() + mLeft + mRight;
+    const int configured = qMax(1, effectiveFlyoutWidth() - chromeWidth);
+    // A label carrying its shortcut hint in brackets is wider than the bare label, and
+    // clipping its tail would hide the very reminder the hint exists to be. The action
+    // pages' natural width is the floor; the oracle-text page is left out because it
+    // wraps, so its own preferred width says nothing about what the actions need.
+    int natural = 0;
+    for (int i = 1; i < contentStack->count(); ++i) {
+        natural = qMax(natural, contentStack->widget(i)->sizeHint().width());
+    }
+    return qMax(configured, natural);
+}
+
+void CardHoverWidget::applyCompactContentWidth()
+{
+    const int contentWidth = compactContentWidth();
     contentStack->setMinimumWidth(contentWidth);
     contentStack->setMaximumWidth(contentWidth);
     mainLayout->setDirection(panelOnRight ? QBoxLayout::LeftToRight : QBoxLayout::RightToLeft);
