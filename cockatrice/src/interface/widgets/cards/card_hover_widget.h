@@ -39,6 +39,7 @@ class QEnterEvent;
 class QHideEvent;
 class QPropertyAnimation;
 class QResizeEvent;
+class QShowEvent;
 class QTimer;
 class QMouseEvent;
 class QWheelEvent;
@@ -147,6 +148,7 @@ protected:
     void enterEvent(QEnterEvent *event) override;
     void leaveEvent(QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    void showEvent(QShowEvent *event) override;
     void hideEvent(QHideEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;

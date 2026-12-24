@@ -28,6 +28,7 @@
 #include <QResizeEvent>
 #include <QScreen>
 #include <QScrollArea>
+#include <QShowEvent>
 #include <QStackedWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -47,6 +48,46 @@
 #include <libcockatrice/settings/cards_display_settings.h>
 #include <libcockatrice/utility/qt_utils.h>
 #include <libcockatrice/utility/zone_names.h>
+
+#ifdef Q_OS_MACOS
+#include <objc/message.h>
+#include <objc/runtime.h>
+#endif
+
+namespace
+{
+#ifdef Q_OS_MACOS
+/**
+ * @brief Removes AppKit's native resize affordance from the panel's NSWindow.
+ *
+ * Qt's macOS plugin marks every window whose type is not exactly Qt::Popup as
+ * resizable (QCocoaWindow::windowStyleMask()), including Qt::ToolTip, which is
+ * Qt::Popup | Qt::Sheet. AppKit then lets the user drag the native window edge,
+ * bypassing the corner grip and the widget's own min/max and persistence logic.
+ * Clearing NSWindowStyleMaskResizable once the native window exists keeps
+ * Qt::ToolTip's grab and activation behavior without a native resize handle.
+ */
+void disableNativeResize(QWidget *widget)
+{
+    constexpr unsigned long resizableMask = 1UL << 3; // NSWindowStyleMaskResizable
+    id view = reinterpret_cast<id>(widget->winId());
+    if (!view) {
+        return;
+    }
+    auto sendObject = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend);
+    id window = sendObject(view, sel_registerName("window"));
+    if (!window) {
+        return;
+    }
+    auto getStyleMask = reinterpret_cast<unsigned long (*)(id, SEL)>(objc_msgSend);
+    auto setStyleMask = reinterpret_cast<void (*)(id, SEL, unsigned long)>(objc_msgSend);
+    const unsigned long mask = getStyleMask(window, sel_registerName("styleMask"));
+    if (mask & resizableMask) {
+        setStyleMask(window, sel_registerName("setStyleMask:"), mask & ~resizableMask);
+    }
+}
+#endif
+} // namespace
 
 static constexpr int TAB_MIN_WIDTH = 250;
 static constexpr int TAB_MAX_WIDTH = 300;
@@ -198,6 +239,9 @@ CardHoverWidget::CardHoverWidget(QWidget *parent) : QFrame(parent), currentCard(
 {
     setObjectName("cardHoverWidget");
     setFrameShape(QFrame::StyledPanel);
+    // Qt::ToolTip (Qt::Popup | Qt::Sheet) keeps the panel always on top and holds
+    // the input grab. Qt's macOS plugin marks non-exact-Popup windows resizable,
+    // so showEvent() clears that native flag to leave the corner grip in charge.
     setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::ToolTip);
     setAttribute(Qt::WA_DeleteOnClose, false);
     setAttribute(Qt::WA_ShowWithoutActivating, true);
@@ -1460,6 +1504,14 @@ void CardHoverWidget::resizeEvent(QResizeEvent *event)
     QFrame::resizeEvent(event);
     positionResizeGrip();
     positionOverlays();
+}
+
+void CardHoverWidget::showEvent(QShowEvent *event)
+{
+    QFrame::showEvent(event);
+#ifdef Q_OS_MACOS
+    disableNativeResize(this);
+#endif
 }
 
 void CardHoverWidget::hideEvent(QHideEvent *event)
