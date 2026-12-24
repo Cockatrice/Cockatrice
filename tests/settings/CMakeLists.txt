@@ -17,6 +17,21 @@ cockatrice_add_test(NAME settings_migration_test SOURCES settings_migration_test
 
 cockatrice_add_test(
   NAME
+  shortcuts_settings_test
+  SOURCES
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/client/settings/shortcuts_settings.cpp
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/game_graphics/player/menu/card_action_catalog.cpp
+  ${VERSION_STRING_CPP}
+  shortcuts_settings_test.cpp
+  LIBS
+  libcockatrice_card
+  libcockatrice_utility
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
+)
+
+cockatrice_add_test(
+  NAME
   servatrice_settings_test
   SOURCES
   ${CMAKE_SOURCE_DIR}/servatrice/src/settingscache.cpp

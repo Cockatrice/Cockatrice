@@ -16,6 +16,7 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QButtonGroup>
+#include <QCoreApplication>
 #include <QEasingCurve>
 #include <QEvent>
 #include <QGridLayout>
@@ -249,7 +250,7 @@ private:
  */
 QString withShortcutHint(const QString &text, const QString &hint)
 {
-    return hint.isEmpty() ? text : QStringLiteral("%1 (%2)").arg(text, hint);
+    return hint.isEmpty() ? text : QCoreApplication::translate("CardHoverWidget", "%1 (%2)").arg(text, hint);
 }
 } // namespace
 
@@ -718,7 +719,7 @@ void CardHoverWidget::bindNavShortcuts()
         }
         const QString hint = boundKeys.isEmpty() ? QString() : boundKeys.first().toString(QKeySequence::NativeText);
         page.button->setText(withShortcutHint(page.title, hint));
-        page.button->setToolTip(hint.isEmpty() ? page.title : tr("%1 (%2)").arg(page.title, hint));
+        page.button->setToolTip(withShortcutHint(page.title, hint));
     }
 }
 
