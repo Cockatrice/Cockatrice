@@ -49,11 +49,11 @@ private:
     QCheckBox lifeCounterAnimationsCheckBox;
     QCheckBox battlefieldFlashCheckBox;
 
-    QLabel hoverPanelTriggerLabel;
-    QComboBox hoverPanelTriggerSelector;
-    QLabel hoverZoomTriggerLabel;
-    QComboBox hoverZoomTriggerSelector;
-    QCheckBox hoverPanelDoubleConfirmCheckBox;
+    QLabel hoverFirstTriggerLabel;
+    QComboBox hoverFirstTriggerSelector;
+    QCheckBox hoverFirstOpensFlyoutCheckBox;
+    QLabel hoverSecondTriggerLabel;
+    QComboBox hoverSecondTriggerSelector;
     QLabel hoverZoomDelayLabel;
     QSpinBox hoverZoomDelayBox;
     QLabel hoverPanelDelayLabel;

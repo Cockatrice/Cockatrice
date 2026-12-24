@@ -242,18 +242,28 @@ void CardInfoPictureWidget::paintEvent(QPaintEvent *event)
 
     // Compute final scaled size
     QSize pixmapSize = transformedPixmap.size();
-    QSize scaledSize = pixmapSize.scaled(availableSize, Qt::KeepAspectRatio);
+    QSize scaledSize = stretchToFill ? availableSize : pixmapSize.scaled(availableSize, Qt::KeepAspectRatio);
 
     // Pre-scale the pixmap once before drawing
-    QPixmap finalPixmap = transformedPixmap.scaled(scaledSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QPixmap finalPixmap;
+    if (stretchToFill) {
+        finalPixmap = transformedPixmap.scaled(scaledSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    } else {
+        finalPixmap = transformedPixmap.scaled(scaledSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    }
     finalPixmap.setDevicePixelRatio(dpr); // Ensure correct display on high-DPI screens
 
     // Compute target rectangle with explicit integer conversion
-    int targetX = static_cast<int>((availableSize.width() - scaledSize.width()) / (2 * dpr));
-    int targetY = static_cast<int>((availableSize.height() - scaledSize.height()) / (2 * dpr));
-    int targetW = static_cast<int>(scaledSize.width() / dpr);
-    int targetH = static_cast<int>(scaledSize.height() / dpr);
-    QRect targetRect{targetX, targetY, targetW, targetH};
+    QRect targetRect;
+    if (stretchToFill) {
+        targetRect = rect();
+    } else {
+        int targetX = static_cast<int>((availableSize.width() - scaledSize.width()) / (2 * dpr));
+        int targetY = static_cast<int>((availableSize.height() - scaledSize.height()) / (2 * dpr));
+        int targetW = static_cast<int>(scaledSize.width() / dpr);
+        int targetH = static_cast<int>(scaledSize.height() / dpr);
+        targetRect = QRect{targetX, targetY, targetW, targetH};
+    }
 
     // Compute rounded corner radius
     // Ensure consistent rounding
@@ -287,6 +297,15 @@ void CardInfoPictureWidget::paintEvent(QPaintEvent *event)
 QRect CardInfoPictureWidget::artRect() const
 {
     return artRectCache.isEmpty() ? rect() : artRectCache;
+}
+
+void CardInfoPictureWidget::setStretchToFill(bool enabled)
+{
+    if (stretchToFill == enabled) {
+        return;
+    }
+    stretchToFill = enabled;
+    updatePixmap();
 }
 
 /**

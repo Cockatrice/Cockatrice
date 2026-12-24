@@ -68,21 +68,35 @@ bool CardsDisplaySettings::getScaleCards() const
     return getValue("scaleCards", QString(), QString(), true).toBool();
 }
 
-int CardsDisplaySettings::getHoverPanelTrigger() const
+int CardsDisplaySettings::getHoverFirstTrigger() const
 {
-    return getValue("hoverPanelTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerHover)).toInt();
+    return getValue("hoverFirstTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerRightClick)).toInt();
 }
 
-int CardsDisplaySettings::getHoverZoomTrigger() const
+int CardsDisplaySettings::getHoverSecondTrigger() const
 {
-    // Hover is the default: hovering first zooms the card, then the tab panel shows up.
-    // Either trigger can still be changed or turned off in the interface settings.
-    return getValue("hoverZoomTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerHover)).toInt();
+    return getValue("hoverSecondTrigger", QString(), QString(), static_cast<int>(HoverPanelTriggerRightClick)).toInt();
 }
 
-bool CardsDisplaySettings::getHoverPanelDoubleConfirm() const
+bool CardsDisplaySettings::getHoverFirstOpensFlyout() const
 {
-    return getValue("hoverPanelDoubleConfirm", QString(), QString(), false).toBool();
+    return getValue("hoverFirstOpensFlyout", QString(), QString(), true).toBool();
+}
+
+QSize CardsDisplaySettings::getHoverPanelFlyoutSize() const
+{
+    return getValue("hoverPanelFlyoutSize", QString(), QString(), QSize(380, 376))
+        .toSize()
+        .expandedTo(QSize(HoverPanelFlyoutWidthMin, HoverPanelFlyoutHeightMin))
+        .boundedTo(QSize(HoverPanelFlyoutWidthMax, HoverPanelFlyoutHeightMax));
+}
+
+QSize CardsDisplaySettings::getHoverZoomPanelSize() const
+{
+    return getValue("hoverZoomPanelSize", QString(), QString(), QSize(270, 399))
+        .toSize()
+        .expandedTo(QSize(HoverZoomCardWidthMin, HoverZoomPanelHeightMin))
+        .boundedTo(QSize(HoverZoomCardWidthMax, HoverZoomPanelHeightMax));
 }
 
 int CardsDisplaySettings::getHoverZoomDelayMs() const
@@ -215,22 +229,38 @@ void CardsDisplaySettings::setCardScaling(bool _scaleCards)
     setValue(_scaleCards, "scaleCards");
 }
 
-void CardsDisplaySettings::setHoverPanelTrigger(int _trigger)
+void CardsDisplaySettings::setHoverFirstTrigger(int _trigger)
 {
-    setValue(_trigger, "hoverPanelTrigger");
-    emit hoverPanelTriggerChanged(_trigger);
+    setValue(_trigger, "hoverFirstTrigger");
+    emit hoverFirstTriggerChanged(_trigger);
 }
 
-void CardsDisplaySettings::setHoverZoomTrigger(int _trigger)
+void CardsDisplaySettings::setHoverSecondTrigger(int _trigger)
 {
-    setValue(_trigger, "hoverZoomTrigger");
-    emit hoverZoomTriggerChanged(_trigger);
+    setValue(_trigger, "hoverSecondTrigger");
+    emit hoverSecondTriggerChanged(_trigger);
 }
 
-void CardsDisplaySettings::setHoverPanelDoubleConfirm(bool _doubleConfirm)
+void CardsDisplaySettings::setHoverFirstOpensFlyout(bool _flyout)
 {
-    setValue(_doubleConfirm, "hoverPanelDoubleConfirm");
-    emit hoverPanelDoubleConfirmChanged(_doubleConfirm);
+    setValue(_flyout, "hoverFirstOpensFlyout");
+    emit hoverFirstOpensFlyoutChanged(_flyout);
+}
+
+void CardsDisplaySettings::setHoverPanelFlyoutSize(const QSize &_size)
+{
+    const QSize clamped = _size.expandedTo(QSize(HoverPanelFlyoutWidthMin, HoverPanelFlyoutHeightMin))
+                              .boundedTo(QSize(HoverPanelFlyoutWidthMax, HoverPanelFlyoutHeightMax));
+    setValue(clamped, "hoverPanelFlyoutSize");
+    emit hoverPanelFlyoutSizeChanged(clamped);
+}
+
+void CardsDisplaySettings::setHoverZoomPanelSize(const QSize &_size)
+{
+    const QSize clamped = _size.expandedTo(QSize(HoverZoomCardWidthMin, HoverZoomPanelHeightMin))
+                              .boundedTo(QSize(HoverZoomCardWidthMax, HoverZoomPanelHeightMax));
+    setValue(clamped, "hoverZoomPanelSize");
+    emit hoverZoomPanelSizeChanged(clamped);
 }
 
 void CardsDisplaySettings::setHoverZoomDelayMs(int _ms)

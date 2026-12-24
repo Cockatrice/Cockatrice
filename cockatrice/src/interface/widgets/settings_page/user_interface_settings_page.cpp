@@ -164,29 +164,29 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     animationGroupBox->setLayout(animationGrid);
 
     // hover panel settings
-    hoverZoomTriggerSelector.addItem(QString());
-    hoverZoomTriggerSelector.addItem(QString());
-    hoverZoomTriggerSelector.addItem(QString());
-    hoverZoomTriggerSelector.addItem(QString());
-    hoverZoomTriggerSelector.addItem(QString());
-    hoverZoomTriggerSelector.setCurrentIndex(
-        clampHoverTrigger(SettingsCache::instance().cardsDisplay().getHoverZoomTrigger()));
-    connect(&hoverZoomTriggerSelector, &QComboBox::currentIndexChanged, &SettingsCache::instance().cardsDisplay(),
-            &CardsDisplaySettings::setHoverZoomTrigger);
+    hoverFirstTriggerSelector.addItem(QString());
+    hoverFirstTriggerSelector.addItem(QString());
+    hoverFirstTriggerSelector.addItem(QString());
+    hoverFirstTriggerSelector.addItem(QString());
+    hoverFirstTriggerSelector.addItem(QString());
+    hoverFirstTriggerSelector.setCurrentIndex(
+        clampHoverTrigger(SettingsCache::instance().cardsDisplay().getHoverFirstTrigger()));
+    connect(&hoverFirstTriggerSelector, &QComboBox::currentIndexChanged, &SettingsCache::instance().cardsDisplay(),
+            &CardsDisplaySettings::setHoverFirstTrigger);
 
-    hoverPanelTriggerSelector.addItem(QString());
-    hoverPanelTriggerSelector.addItem(QString());
-    hoverPanelTriggerSelector.addItem(QString());
-    hoverPanelTriggerSelector.addItem(QString());
-    hoverPanelTriggerSelector.addItem(QString());
-    hoverPanelTriggerSelector.setCurrentIndex(
-        clampHoverTrigger(SettingsCache::instance().cardsDisplay().getHoverPanelTrigger()));
-    connect(&hoverPanelTriggerSelector, &QComboBox::currentIndexChanged, &SettingsCache::instance().cardsDisplay(),
-            &CardsDisplaySettings::setHoverPanelTrigger);
+    hoverSecondTriggerSelector.addItem(QString());
+    hoverSecondTriggerSelector.addItem(QString());
+    hoverSecondTriggerSelector.addItem(QString());
+    hoverSecondTriggerSelector.addItem(QString());
+    hoverSecondTriggerSelector.addItem(QString());
+    hoverSecondTriggerSelector.setCurrentIndex(
+        clampHoverTrigger(SettingsCache::instance().cardsDisplay().getHoverSecondTrigger()));
+    connect(&hoverSecondTriggerSelector, &QComboBox::currentIndexChanged, &SettingsCache::instance().cardsDisplay(),
+            &CardsDisplaySettings::setHoverSecondTrigger);
 
-    hoverPanelDoubleConfirmCheckBox.setChecked(SettingsCache::instance().cardsDisplay().getHoverPanelDoubleConfirm());
-    connect(&hoverPanelDoubleConfirmCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().cardsDisplay(),
-            &CardsDisplaySettings::setHoverPanelDoubleConfirm);
+    hoverFirstOpensFlyoutCheckBox.setChecked(SettingsCache::instance().cardsDisplay().getHoverFirstOpensFlyout());
+    connect(&hoverFirstOpensFlyoutCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().cardsDisplay(),
+            &CardsDisplaySettings::setHoverFirstOpensFlyout);
 
     hoverZoomDelayBox.setRange(0, 5000);
     hoverZoomDelayBox.setSingleStep(50);
@@ -203,22 +203,22 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
             &CardsDisplaySettings::setHoverPanelDelayMs);
 
     auto *hoverPanelGrid = new QGridLayout;
-    hoverPanelGrid->addWidget(&hoverZoomTriggerLabel, 0, 0);
-    hoverPanelGrid->addWidget(&hoverZoomTriggerSelector, 0, 1);
-    hoverPanelGrid->addWidget(&hoverPanelTriggerLabel, 1, 0);
-    hoverPanelGrid->addWidget(&hoverPanelTriggerSelector, 1, 1);
-    hoverPanelGrid->addWidget(&hoverPanelDoubleConfirmCheckBox, 2, 0, 1, 2);
+    hoverPanelGrid->addWidget(&hoverFirstTriggerLabel, 0, 0);
+    hoverPanelGrid->addWidget(&hoverFirstTriggerSelector, 0, 1);
+    hoverPanelGrid->addWidget(&hoverFirstOpensFlyoutCheckBox, 1, 0, 1, 2);
+    hoverPanelGrid->addWidget(&hoverSecondTriggerLabel, 2, 0);
+    hoverPanelGrid->addWidget(&hoverSecondTriggerSelector, 2, 1);
     hoverPanelGrid->addWidget(&hoverZoomDelayLabel, 3, 0);
     hoverPanelGrid->addWidget(&hoverZoomDelayBox, 3, 1);
     hoverPanelGrid->addWidget(&hoverPanelDelayLabel, 4, 0);
     hoverPanelGrid->addWidget(&hoverPanelDelayBox, 4, 1);
     hoverWheelNoteLabel.setWordWrap(true);
     hoverPanelGrid->addWidget(&hoverWheelNoteLabel, 5, 0, 1, 2);
-    connect(&hoverZoomTriggerSelector, &QComboBox::currentIndexChanged, this,
+    connect(&hoverFirstTriggerSelector, &QComboBox::currentIndexChanged, this,
             &UserInterfaceSettingsPage::updateHoverPanelUiState);
-    connect(&hoverPanelTriggerSelector, &QComboBox::currentIndexChanged, this,
+    connect(&hoverSecondTriggerSelector, &QComboBox::currentIndexChanged, this,
             &UserInterfaceSettingsPage::updateHoverPanelUiState);
-    connect(&hoverPanelDoubleConfirmCheckBox, &QCheckBox::QT_STATE_CHANGED, this,
+    connect(&hoverFirstOpensFlyoutCheckBox, &QCheckBox::QT_STATE_CHANGED, this,
             &UserInterfaceSettingsPage::updateHoverPanelUiState);
     updateHoverPanelUiState();
 
@@ -447,28 +447,25 @@ void UserInterfaceSettingsPage::updateCommanderSpellbookUiState()
 
 void UserInterfaceSettingsPage::updateHoverPanelUiState()
 {
-    // Phase timers only apply to the hover trigger; double-confirm only applies when
-    // both phases share one trigger (repeating it).
     const auto hoverTrigger = CardsDisplaySettings::HoverPanelTriggerHover;
     const auto wheelTrigger = CardsDisplaySettings::HoverPanelTriggerWheel;
     const auto offTrigger = CardsDisplaySettings::HoverPanelTriggerOff;
-    const bool zoomOnHover = hoverZoomTriggerSelector.currentIndex() == hoverTrigger;
-    const bool panelOnHover = hoverPanelTriggerSelector.currentIndex() == hoverTrigger;
-    const bool anyOff =
-        hoverZoomTriggerSelector.currentIndex() == offTrigger || hoverPanelTriggerSelector.currentIndex() == offTrigger;
-    const bool sharedTrigger =
-        !anyOff && hoverZoomTriggerSelector.currentIndex() == hoverPanelTriggerSelector.currentIndex();
-    hoverZoomDelayLabel.setVisible(zoomOnHover);
-    hoverZoomDelayBox.setVisible(zoomOnHover);
-    hoverPanelDelayLabel.setVisible(panelOnHover);
-    hoverPanelDelayBox.setVisible(panelOnHover);
-    hoverPanelDoubleConfirmCheckBox.setEnabled(sharedTrigger);
-    const bool panelAuto = panelOnHover && !(sharedTrigger && hoverPanelDoubleConfirmCheckBox.isChecked());
-    hoverPanelDelayLabel.setEnabled(panelAuto);
-    hoverPanelDelayBox.setEnabled(panelAuto);
+    const int firstTrigger = hoverFirstTriggerSelector.currentIndex();
+    const int secondTrigger = hoverSecondTriggerSelector.currentIndex();
+    // The dwell drives the first stage when the first trigger hovers, or the full panel
+    // directly when only the second trigger hovers.
+    const bool hoverBound = firstTrigger == hoverTrigger || secondTrigger == hoverTrigger;
+    hoverZoomDelayLabel.setVisible(hoverBound);
+    hoverZoomDelayBox.setVisible(hoverBound);
+    // A hover second stage sharing the first trigger advances by repeat contact, not a timer.
+    const bool panelDelayUsed = secondTrigger == hoverTrigger && firstTrigger != hoverTrigger;
+    hoverPanelDelayLabel.setVisible(panelDelayUsed);
+    hoverPanelDelayBox.setVisible(panelDelayUsed);
+    // The fly-out only exists as the first stage.
+    const bool firstOn = firstTrigger != offTrigger;
+    hoverFirstOpensFlyoutCheckBox.setEnabled(firstOn);
     // The wheel trigger consumes wheel events over cards, so the board cannot scroll there.
-    const bool wheelBound = hoverZoomTriggerSelector.currentIndex() == wheelTrigger ||
-                            hoverPanelTriggerSelector.currentIndex() == wheelTrigger;
+    const bool wheelBound = firstTrigger == wheelTrigger || secondTrigger == wheelTrigger;
     hoverWheelNoteLabel.setVisible(wheelBound);
 }
 
@@ -515,18 +512,23 @@ void UserInterfaceSettingsPage::retranslateUi()
     battlefieldFlashCheckBox.setText(tr("Battlefield flash on damage"));
 
     hoverPanelGroupBox->setTitle(tr("Hover panel settings"));
-    hoverPanelTriggerLabel.setText(tr("Show the card panel on:"));
-    hoverZoomTriggerLabel.setText(tr("Zoom the card on:"));
-    for (auto *selector : {&hoverPanelTriggerSelector, &hoverZoomTriggerSelector}) {
+    hoverFirstTriggerLabel.setText(tr("First trigger:"));
+    hoverSecondTriggerLabel.setText(tr("Second trigger:"));
+    for (auto *selector : {&hoverFirstTriggerSelector, &hoverSecondTriggerSelector}) {
         selector->setItemText(CardsDisplaySettings::HoverPanelTriggerHover, tr("Hover"));
         selector->setItemText(CardsDisplaySettings::HoverPanelTriggerRightClick, tr("Right-click"));
         selector->setItemText(CardsDisplaySettings::HoverPanelTriggerWheel, tr("Mouse wheel"));
         selector->setItemText(CardsDisplaySettings::HoverPanelTriggerShortcut, tr("Keyboard shortcut"));
         selector->setItemText(CardsDisplaySettings::HoverPanelTriggerOff, tr("Off"));
     }
-    hoverPanelDoubleConfirmCheckBox.setText(tr("Zoom first; repeat the action to show the panel"));
-    hoverZoomDelayLabel.setText(tr("Time before the zoom kicks in:"));
-    hoverPanelDelayLabel.setText(tr("Time before the tab panel shows up:"));
+    hoverFirstTriggerLabel.setToolTip(tr("What zooms the card or opens the compact fly-out the first time."));
+    hoverSecondTriggerLabel.setToolTip(
+        tr("What opens the full panel. Repeating the first trigger also opens it when both share one."));
+    hoverFirstOpensFlyoutCheckBox.setText(tr("First trigger opens a compact fly-out instead of zooming the card"));
+    hoverFirstOpensFlyoutCheckBox.setToolTip(
+        tr("Unchecked: the first trigger only zooms the card; the second trigger opens the full panel."));
+    hoverZoomDelayLabel.setText(tr("Hover delay before first trigger:"));
+    hoverPanelDelayLabel.setText(tr("Hover delay before full panel:"));
     hoverWheelNoteLabel.setText(
         tr("Note: the mouse wheel action replaces board scrolling over cards; scroll up to zoom back out."));
 

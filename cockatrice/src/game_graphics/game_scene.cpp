@@ -267,16 +267,16 @@ void GameScene::onCardRightClicked(AbstractCardItem *abstractCard, QPoint screen
         return;
     }
 
-    // The zoom and panel triggers are independently bindable: a right-click fires
-    // whichever phases listen to it. When the panel is the trigger it carries every
-    // action itself, so the context menu stays suppressed; when right-click only zooms,
-    // the menu still opens, since nothing else would summon it.
+    // Right-click fires whichever stage(s) are bound to it. When right-click opens the
+    // panel it carries every action itself, so the context menu stays suppressed; when
+    // right-click only zooms the card, the menu still opens, since nothing else would
+    // summon it.
     auto &display = SettingsCache::instance().cardsDisplay();
-    const bool zoomFired = display.getHoverZoomTrigger() == CardsDisplaySettings::HoverPanelTriggerRightClick;
-    const bool panelFired = display.getHoverPanelTrigger() == CardsDisplaySettings::HoverPanelTriggerRightClick;
-    if (zoomFired || panelFired) {
-        fireTriggers(card, zoomFired, panelFired);
-        if (panelFired) {
+    const bool firstFired = display.getHoverFirstTrigger() == CardsDisplaySettings::HoverPanelTriggerRightClick;
+    const bool secondFired = display.getHoverSecondTrigger() == CardsDisplaySettings::HoverPanelTriggerRightClick;
+    if (firstFired || secondFired) {
+        fireTriggers(card, firstFired, secondFired);
+        if (secondFired || (firstFired && display.getHoverFirstOpensFlyout())) {
             return;
         }
     }
@@ -841,6 +841,15 @@ void GameScene::updateHoveredCard(CardItem *newCard)
     // shortcut) resolves first, then the zoom follows. This keeps the feature calm.
     bool wasHoveringCard = (hoverZoomedCard != nullptr);
     if (hoverZoomedCard && (newCard != hoverZoomedCard)) {
+        if (expandRevealCard == hoverZoomedCard) {
+            // The board-card zoom was interrupted before the panel could swap in
+            // around it: drop the reveal and fold back to the compact fly-out so the
+            // panel cannot stay stuck mid-transition.
+            expandRevealCard.clear();
+            if (cardHoverWidget && cardHoverWidget->isMorphing()) {
+                cardHoverWidget->foldToFlyout();
+            }
+        }
         endHoverZoom(hoverZoomedCard);
         hoverZoomedCard = nullptr;
     }
@@ -857,9 +866,10 @@ void GameScene::updateHoveredCard(CardItem *newCard)
     }
 
     auto &display = SettingsCache::instance().cardsDisplay();
-    const int zoomTrigger = display.getHoverZoomTrigger();
-    const int panelTrigger = display.getHoverPanelTrigger();
-    const bool doubleConfirm = display.getHoverPanelDoubleConfirm() && zoomTrigger == panelTrigger;
+    const int firstTrigger = display.getHoverFirstTrigger();
+    const int secondTrigger = display.getHoverSecondTrigger();
+    const bool firstOnHover = firstTrigger == CardsDisplaySettings::HoverPanelTriggerHover;
+    const bool secondOnHover = secondTrigger == CardsDisplaySettings::HoverPanelTriggerHover;
 
     if (newCard) {
         // Cancel any pending grace timer (mouse is back on a card)
@@ -868,15 +878,37 @@ void GameScene::updateHoveredCard(CardItem *newCard)
 
         if (newCard == hoverZoomedCard) {
             // Steady state: zoom already up. Refresh an open panel, otherwise nothing —
-            // in particular this must not re-fire an armed double-confirm.
+            // in particular this must not re-fire an armed repeat. A zoom-only first stage
+            // (no panel yet) advances to the full panel on repeat hover contact.
             if (cardHoverWidget && cardHoverWidget->isVisible() && cardHoverWidget->getCardItem() == newCard) {
                 cardHoverWidget->refreshDisplay();
+            } else if (secondOnHover && hoverRepeatContactArmed && hoverFlyoutLeftCard) {
+                hoverRepeatContactArmed = false;
+                hoverFlyoutLeftCard = false;
+                ensureHoverZoomed(newCard);
+                showCardHoverPopup(newCard, false);
             }
             return;
         }
         if (cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing() &&
             cardHoverWidget->getCardItem() == newCard) {
-            // Panel open but zoom dropped (e.g. survived a Leave) — zoom back and refresh.
+            if (cardHoverWidget->isFlyout()) {
+                // A visible fly-out only refreshes as the cursor moves over its card;
+                // hover motion alone must never blow it up. The one hover expansion is a
+                // repeat hover-contact (leave + re-enter with hover as the second trigger).
+                if (secondOnHover && hoverRepeatContactArmed && hoverFlyoutLeftCard) {
+                    hoverRepeatContactArmed = false;
+                    hoverFlyoutLeftCard = false;
+                    enlargeCardHoverPopup();
+                } else if (!cardHoverWidget->isMorphing()) {
+                    cardHoverWidget->refreshDisplay();
+                }
+                return;
+            }
+            // Expanded panel open but zoom dropped (e.g. survived a Leave) — zoom back and refresh.
+            if (cardHoverWidget->isMorphing()) {
+                return;
+            }
             beginHoverZoom(newCard);
             hoverZoomedCard = newCard;
             cardHoverWidget->refreshDisplay();
@@ -887,19 +919,9 @@ void GameScene::updateHoveredCard(CardItem *newCard)
             // first, then fall through to first contact so the new card follows the
             // normal dwell instead of the old panel trailing the cursor.
             hideCardHoverPopup();
-            confirmArmedCard.clear();
         }
-        if (zoomTrigger != CardsDisplaySettings::HoverPanelTriggerHover &&
-            panelTrigger != CardsDisplaySettings::HoverPanelTriggerHover) {
-            // Mouse contact alone drives neither phase in this config.
-            return;
-        }
-        if (doubleConfirm && confirmArmedCard == newCard) {
-            // Repeat hover on an armed card: zoom and show at once, no second dwell.
-            beginHoverZoom(newCard);
-            hoverZoomedCard = newCard;
-            confirmArmedCard.clear();
-            showCardHoverPopup(newCard);
+        if (!firstOnHover && !secondOnHover) {
+            // Mouse contact alone drives neither stage in this config.
             return;
         }
         if (newCard != hoverPopupTarget) {
@@ -908,29 +930,36 @@ void GameScene::updateHoveredCard(CardItem *newCard)
             hoverActivateTimer->start(display.getHoverZoomDelayMs());
         }
     } else {
+        // The cursor genuinely left the card: a hover first stage (fly-out or zoom-only)
+        // can now be advanced to the full panel by re-entering it (repeat contact), but
+        // only after this leave.
+        const bool panelUp = cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing();
+        if (hoverRepeatContactArmed) {
+            if (panelUp && cardHoverWidget->isFlyout()) {
+                hoverFlyoutLeftCard = true;
+            } else if (!panelUp && hoverZoomedCard) {
+                hoverFlyoutLeftCard = true;
+            }
+        }
         // No card hovered: drop any pending dwell/panel timers (kills stale shows) and start
         // the grace timer only when the mouse just left a card with the panel open.
         hoverPopupTarget = nullptr;
         hoverPanelTarget = nullptr;
         hoverActivateTimer->stop();
         hoverPanelTimer->stop();
-        // Non-hover zoom arms only make sense while approaching the card: leaving
-        // re-arms the zoom for the next explicit trigger instead of showing the panel.
-        // (Hover-trigger arms survive the leave so re-entering completes the repeat.)
-        if (zoomTrigger != CardsDisplaySettings::HoverPanelTriggerHover) {
-            confirmArmedCard.clear();
-        }
-        if (wasHoveringCard && cardHoverWidget && cardHoverWidget->isVisible() &&
-            !cardHoverWidget->isMouseOverWidget() && !hoverGracePending) {
+        if (wasHoveringCard && panelUp && !cardHoverWidget->isMouseOverWidget() && !hoverGracePending) {
             hoverGracePending = true;
             hoverGraceTimer->start();
         }
     }
 }
 
-void GameScene::beginHoverZoom(CardItem *card)
+void GameScene::beginHoverZoom(CardItem *card,
+                               const QRectF &targetSceneRect,
+                               bool anchorBottom,
+                               AbstractCardItem::HoverZoomXAnchor xAnchor)
 {
-    card->setHoverZoomed(true);
+    card->setHoverZoomed(true, targetSceneRect, anchorBottom, xAnchor);
     if (auto *zone = SelectZone::findOwningSelectZone(card)) {
         zone->escapeClipForHover(card);
     }
@@ -954,6 +983,8 @@ void GameScene::beginHoverZoom(CardItem *card)
     }
     liftOwner = card;
     connect(card, &AbstractCardItem::hoverShrinkFinished, this, &GameScene::onHoverZoomShrinkFinished,
+            Qt::UniqueConnection);
+    connect(card, &AbstractCardItem::hoverZoomInFinished, this, &GameScene::onHoverZoomInFinished,
             Qt::UniqueConnection);
     connect(card, &AbstractCardItem::hoverFootprintChanged, this, &GameScene::onHoverZoomFootprintChanged,
             Qt::UniqueConnection);
@@ -982,6 +1013,22 @@ void GameScene::onHoverZoomShrinkFinished(AbstractCardItem *card)
         return;
     }
     restoreHoverLift();
+}
+
+void GameScene::onHoverZoomInFinished(AbstractCardItem *card)
+{
+    auto *cardItem = qobject_cast<CardItem *>(card);
+    if (!cardItem || expandRevealCard != cardItem) {
+        return;
+    }
+    expandRevealCard.clear();
+    if (!cardHoverWidget || !cardHoverWidget->hasCard() || cardHoverWidget->getCardItem() != cardItem ||
+        cardHoverWidget->isFlyout()) {
+        return;
+    }
+    // The card has become the expanded picture; the panel swaps around it in place and
+    // the expandedRevealed connection fades the board card out underneath.
+    cardHoverWidget->revealExpanded();
 }
 
 void GameScene::onHoverZoomFootprintChanged(const QRectF &oldFootprint, const QRectF &newFootprint)
@@ -1016,7 +1063,7 @@ void GameScene::restoreHoverLift()
 
 // ---------- Card Hover Popup ----------
 
-void GameScene::showCardHoverPopup(CardItem *card)
+void GameScene::showCardHoverPopup(CardItem *card, bool flyout)
 {
     if (!card || !card->getOwner()) {
         return;
@@ -1033,7 +1080,9 @@ void GameScene::showCardHoverPopup(CardItem *card)
     hoverGraceTimer->stop();
     hoverPopupTarget = card;
     hoverPanelTarget = nullptr;
-    confirmArmedCard.clear();
+    expandRevealCard.clear();
+    hoverRepeatContactArmed = false;
+    hoverFlyoutLeftCard = false;
 
     if (!cardHoverWidget) {
         auto *viewport = views().isEmpty() ? nullptr : views().first()->viewport();
@@ -1041,6 +1090,16 @@ void GameScene::showCardHoverPopup(CardItem *card)
         connect(cardHoverWidget, &CardHoverWidget::hoverEntered, this, &GameScene::onHoverWidgetEntered);
         connect(cardHoverWidget, &CardHoverWidget::hoverLeft, this, &GameScene::onHoverWidgetLeft);
         connect(cardHoverWidget, &CardHoverWidget::dismissRequested, this, &GameScene::hideCardHoverPopup);
+        connect(cardHoverWidget, &CardHoverWidget::sizeToggleRequested, this, &GameScene::toggleCardHoverPopupSize);
+        connect(cardHoverWidget, &CardHoverWidget::expandedRevealed, this, [this] {
+            if (!cardHoverWidget || !cardHoverWidget->hasCard() || cardHoverWidget->isFlyout()) {
+                return;
+            }
+            // The panel picture now sits exactly over the zoomed card: fade the board copy out.
+            if (CardItem *card = cardHoverWidget->getCardItem()) {
+                card->fadeCardOut();
+            }
+        });
 
         // Keep the popup anchored to its card while the view scrolls, zooms, or resizes
         if (!views().isEmpty()) {
@@ -1055,9 +1114,11 @@ void GameScene::showCardHoverPopup(CardItem *card)
 
     // Crossfade: the opaque panel picture sits exactly over the zoomed card, so fade
     // the board card out underneath it (masks any residual size/corner mismatch) and
-    // fade any previously shown card back in.
+    // fade any previously shown card back in. A fly-out stays at the card's own size, so
+    // the card is left visible behind it instead.
     CardItem *oldCard = cardHoverWidget->hasCard() ? cardHoverWidget->getCardItem() : nullptr;
 
+    cardHoverWidget->setFlyout(flyout);
     cardHoverWidget->setCard(card, playerView);
     positionCardHoverPopup();
     cardHoverWidget->showAnimated();
@@ -1065,10 +1126,81 @@ void GameScene::showCardHoverPopup(CardItem *card)
     if (oldCard && oldCard != card) {
         oldCard->fadeCardIn();
     }
-    card->fadeCardOut();
+    if (!flyout) {
+        card->fadeCardOut();
+    }
+}
+
+void GameScene::enlargeCardHoverPopup()
+{
+    if (!cardHoverWidget || !cardHoverWidget->hasCard() || !cardHoverWidget->isFlyout() ||
+        cardHoverWidget->isMorphing() || !cardHoverWidget->isVisible()) {
+        return;
+    }
+    CardItem *card = cardHoverWidget->getCardItem();
+    if (!card || views().isEmpty()) {
+        return;
+    }
+    QWidget *viewport = views().first()->viewport();
+    if (!viewport) {
+        return;
+    }
+    hoverRepeatContactArmed = false;
+    hoverFlyoutLeftCard = false;
+    // The fly-out stays on screen while the board card smooth-zooms out to the picture
+    // slot it will occupy. The fly-out's anchored corner is held fixed and the card
+    // zooms out of the edge next to the panel, so it expands along the axes from that
+    // corner instead of drifting sideways; once it lands, the panel swaps around it.
+    const bool anchorBottom = cardHoverWidget->isFlyoutAnchorBottom();
+    const auto xAnchor = cardHoverWidget->isFlyoutOnRight() ? AbstractCardItem::HoverZoomXAnchor::Right
+                                                            : AbstractCardItem::HoverZoomXAnchor::Left;
+    const QRect pictureGlobal = cardHoverWidget->beginExpandTransition();
+    const QRect pictureViewport(viewport->mapFromGlobal(pictureGlobal.topLeft()), pictureGlobal.size());
+    const QRectF pictureScene = getViewportTransform().inverted().mapRect(QRectF(pictureViewport));
+    expandRevealCard = card;
+    ensureHoverZoomed(card, pictureScene, anchorBottom, xAnchor);
+}
+
+void GameScene::toggleCardHoverPopupSize()
+{
+    if (!cardHoverWidget || !cardHoverWidget->hasCard() || cardHoverWidget->isMorphing()) {
+        return;
+    }
+    CardItem *card = cardHoverWidget->getCardItem();
+    if (!card) {
+        return;
+    }
+    auto &display = SettingsCache::instance().cardsDisplay();
+    if (display.getHoverFirstTrigger() != CardsDisplaySettings::HoverPanelTriggerOff &&
+        !display.getHoverFirstOpensFlyout()) {
+        // The first stage is zoom-only, so there is no compact fly-out to fold back to:
+        // repeating the trigger drops the panel while keeping the board card zoomed.
+        ensureHoverZoomed(card);
+        card->fadeCardIn();
+        dismissCardHoverPopup(true);
+        return;
+    }
+    if (cardHoverWidget->isFlyout()) {
+        enlargeCardHoverPopup();
+        return;
+    }
+    // Fold back to the fly-out: the picture drops, the panel returns to the compact rect
+    // with its anchored edge fixed, and the card fades in and shrinks away from it.
+    expandRevealCard.clear();
+    card->fadeCardIn();
+    if (hoverZoomedCard == card) {
+        endHoverZoom(card);
+        hoverZoomedCard = nullptr;
+    }
+    cardHoverWidget->foldToFlyout();
 }
 
 void GameScene::hideCardHoverPopup()
+{
+    dismissCardHoverPopup(false);
+}
+
+void GameScene::dismissCardHoverPopup(bool keepZoom)
 {
     // Hiding is terminal: drop all pending hover timing with it, or a dwell/panel
     // timer that resolves afterwards pops the panel back up (e.g. over the context
@@ -1077,6 +1209,19 @@ void GameScene::hideCardHoverPopup()
     hoverPanelTimer->stop();
     hoverGracePending = false;
     hoverGraceTimer->stop();
+    hoverRepeatContactArmed = false;
+    hoverFlyoutLeftCard = false;
+    // Unless the caller keeps the card zoomed, dismissing a panel lets go of its hover
+    // zoom: a pending expand zoom has no panel left to reveal, and a zoom that already
+    // landed must shrink back while the covered card fades in. A bare zoom-only trigger
+    // (no panel) keeps its zoom, e.g. right-click zooming a card while the context menu
+    // opens.
+    const bool panelVisible = cardHoverWidget && cardHoverWidget->isVisible();
+    if (!keepZoom && hoverZoomedCard && (panelVisible || (expandRevealCard && hoverZoomedCard == expandRevealCard))) {
+        endHoverZoom(hoverZoomedCard);
+        hoverZoomedCard = nullptr;
+    }
+    expandRevealCard.clear();
     if (cardHoverWidget) {
         // The panel is gone: whatever card it covered must come back.
         if (CardItem *coveredCard = cardHoverWidget->getCardItem()) {
@@ -1122,26 +1267,36 @@ void GameScene::onHoverActivateTimeout()
         return;
     }
     auto &display = SettingsCache::instance().cardsDisplay();
-    const bool zoomPhase = display.getHoverZoomTrigger() == CardsDisplaySettings::HoverPanelTriggerHover;
-    const bool panelPhase = display.getHoverPanelTrigger() == CardsDisplaySettings::HoverPanelTriggerHover;
-    const bool effectiveDouble =
-        display.getHoverPanelDoubleConfirm() && display.getHoverZoomTrigger() == display.getHoverPanelTrigger();
-    if (hoverZoomedCard && hoverZoomedCard != target) {
-        endHoverZoom(hoverZoomedCard);
+    const int firstTrigger = display.getHoverFirstTrigger();
+    const int secondTrigger = display.getHoverSecondTrigger();
+    const bool firstOnHover = firstTrigger == CardsDisplaySettings::HoverPanelTriggerHover;
+    const bool secondOnHover = secondTrigger == CardsDisplaySettings::HoverPanelTriggerHover;
+    if (!firstOnHover && !secondOnHover) {
+        return;
     }
-    if (zoomPhase) {
-        if (hoverZoomedCard != target) {
+    if (firstOnHover) {
+        // Dwell drives the first stage: a compact fly-out or a bare board-card zoom.
+        if (hoverZoomedCard && hoverZoomedCard != target) {
+            endHoverZoom(hoverZoomedCard);
+        }
+        if (display.getHoverFirstOpensFlyout()) {
+            showCardHoverPopup(target, true);
+        } else if (hoverZoomedCard != target) {
             beginHoverZoom(target);
             hoverZoomedCard = target;
         }
-        if (effectiveDouble) {
-            confirmArmedCard = target;
-        }
+        // Only a hover second stage advances on a repeat hover contact.
+        hoverRepeatContactArmed = secondOnHover;
+        hoverFlyoutLeftCard = false;
+        return;
     }
-    if (panelPhase && !effectiveDouble) {
-        hoverPanelTarget = target;
-        hoverPanelTimer->start(display.getHoverPanelDelayMs());
+    // The first trigger is not hover, so hovering is bound to the full-panel stage:
+    // zoom first, then show the expanded panel after the configured delay.
+    if (hoverZoomedCard && hoverZoomedCard != target) {
+        endHoverZoom(hoverZoomedCard);
     }
+    hoverPanelTarget = target;
+    hoverPanelTimer->start(display.getHoverPanelDelayMs());
 }
 
 void GameScene::onHoverPanelTimeout()
@@ -1159,7 +1314,7 @@ void GameScene::onHoverPanelTimeout()
         return;
     }
     ensureHoverZoomed(target);
-    showCardHoverPopup(target);
+    showCardHoverPopup(target, false);
 }
 
 void GameScene::onHoverGraceTimeout()
@@ -1173,6 +1328,13 @@ void GameScene::onHoverGraceTimeout()
 
 void GameScene::summonHoverPanel()
 {
+    // With the panel already up the shortcut repeats the trigger: blow a fly-out up (or
+    // fold an expanded panel back) instead of picking the card the panel covers.
+    if (cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing() &&
+        cardHoverWidget->hasCard()) {
+        toggleCardHoverPopupSize();
+        return;
+    }
     // Summon for whatever is under the cursor right now; hovering is not required.
     if (views().isEmpty()) {
         return;
@@ -1181,31 +1343,51 @@ void GameScene::summonHoverPanel()
     const QPointF cursorScene = view->mapToScene(view->viewport()->mapFromGlobal(QCursor::pos()));
     if (CardItem *card = pickCardAt(cursorScene)) {
         auto &display = SettingsCache::instance().cardsDisplay();
-        fireTriggers(card, display.getHoverZoomTrigger() == CardsDisplaySettings::HoverPanelTriggerShortcut,
-                     display.getHoverPanelTrigger() == CardsDisplaySettings::HoverPanelTriggerShortcut);
+        const bool firstFired = display.getHoverFirstTrigger() == CardsDisplaySettings::HoverPanelTriggerShortcut;
+        const bool secondFired = display.getHoverSecondTrigger() == CardsDisplaySettings::HoverPanelTriggerShortcut;
+        fireTriggers(card, firstFired, secondFired);
     }
 }
 
-void GameScene::ensureHoverZoomed(CardItem *card)
+void GameScene::ensureHoverZoomed(CardItem *card,
+                                  const QRectF &targetSceneRect,
+                                  bool anchorBottom,
+                                  AbstractCardItem::HoverZoomXAnchor xAnchor)
 {
     if (hoverZoomedCard != card) {
         if (hoverZoomedCard) {
             endHoverZoom(hoverZoomedCard);
         }
-        beginHoverZoom(card);
+        beginHoverZoom(card, targetSceneRect, anchorBottom, xAnchor);
         hoverZoomedCard = card;
+    } else if (targetSceneRect.isValid()) {
+        // Already zoomed: retarget the running zoom to the new picture slot.
+        card->setHoverZoomed(true, targetSceneRect, anchorBottom, xAnchor);
     }
 }
 
-void GameScene::fireTriggers(CardItem *card, bool zoomFired, bool panelFired)
+void GameScene::fireTriggers(CardItem *card, bool firstFired, bool secondFired)
 {
     if (!card || !card->getOwner()) {
         return;
     }
 
-    if (cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing() &&
-        cardHoverWidget->getCardItem() == card) {
-        cardHoverWidget->refreshDisplay();
+    auto &display = SettingsCache::instance().cardsDisplay();
+    const bool panelUp = cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing();
+    const bool panelForCard = panelUp && cardHoverWidget->getCardItem() == card;
+
+    if (panelForCard) {
+        // The trigger repeats on an open panel: a fly-out advances to the full panel when
+        // the second trigger fires; an already expanded panel just refreshes.
+        if (cardHoverWidget->isFlyout()) {
+            if (secondFired) {
+                enlargeCardHoverPopup();
+            } else if (!cardHoverWidget->isMorphing()) {
+                cardHoverWidget->refreshDisplay();
+            }
+        } else {
+            cardHoverWidget->refreshDisplay();
+        }
         return;
     }
 
@@ -1215,34 +1397,22 @@ void GameScene::fireTriggers(CardItem *card, bool zoomFired, bool panelFired)
     hoverActivateTimer->stop();
     hoverPanelTimer->stop();
 
-    auto &display = SettingsCache::instance().cardsDisplay();
-    const bool effectiveDouble =
-        display.getHoverPanelDoubleConfirm() && display.getHoverZoomTrigger() == display.getHoverPanelTrigger();
+    // A zoom-only first stage has no panel yet; the second trigger wraps the full panel
+    // around the already zoomed card.
+    const bool zoomOnlyForCard = hoverZoomedCard == card;
 
-    if (zoomFired && panelFired) {
-        // Both phases on one action: one-step zooms and shows at once (the crossfade
-        // covers it); double-confirm arms on first fire and shows on repeat.
-        if (effectiveDouble) {
-            if (confirmArmedCard == card) {
-                confirmArmedCard.clear();
-                ensureHoverZoomed(card);
-                showCardHoverPopup(card);
-            } else {
-                confirmArmedCard = card;
-                ensureHoverZoomed(card);
-            }
-        } else {
-            ensureHoverZoomed(card);
-            showCardHoverPopup(card);
-        }
+    if (secondFired && (zoomOnlyForCard || !firstFired)) {
+        ensureHoverZoomed(card);
+        showCardHoverPopup(card, false);
         return;
     }
-    if (zoomFired) {
-        ensureHoverZoomed(card);
-    }
-    if (panelFired) {
-        ensureHoverZoomed(card);
-        showCardHoverPopup(card);
+    if (firstFired) {
+        // First stage: the compact fly-out beside the card, or just the board-card zoom.
+        if (display.getHoverFirstOpensFlyout()) {
+            showCardHoverPopup(card, true);
+        } else {
+            ensureHoverZoomed(card);
+        }
     }
 }
 
@@ -1431,9 +1601,9 @@ bool GameScene::event(QEvent *event)
         // backing out of the gesture undoes it; with nothing to revert the event falls
         // through to normal scrolling.
         auto &display = SettingsCache::instance().cardsDisplay();
-        const bool zoomFired = display.getHoverZoomTrigger() == CardsDisplaySettings::HoverPanelTriggerWheel;
-        const bool panelFired = display.getHoverPanelTrigger() == CardsDisplaySettings::HoverPanelTriggerWheel;
-        if (zoomFired || panelFired) {
+        const bool firstFired = display.getHoverFirstTrigger() == CardsDisplaySettings::HoverPanelTriggerWheel;
+        const bool secondFired = display.getHoverSecondTrigger() == CardsDisplaySettings::HoverPanelTriggerWheel;
+        if (firstFired || secondFired) {
             auto *wheelEvent = static_cast<QGraphicsSceneWheelEvent *>(event);
             // QGraphicsSceneWheelEvent carries delta()/pixelDelta(), not angleDelta().
             const int wheelUp = !wheelEvent->pixelDelta().isNull()
@@ -1443,7 +1613,6 @@ bool GameScene::event(QEvent *event)
                 if ((cardHoverWidget && cardHoverWidget->isVisible()) || hoverZoomedCard) {
                     hoverPopupTarget = nullptr;
                     hoverPanelTarget = nullptr;
-                    confirmArmedCard.clear();
                     hideCardHoverPopup();
                     if (hoverZoomedCard) {
                         endHoverZoom(hoverZoomedCard);
@@ -1453,9 +1622,20 @@ bool GameScene::event(QEvent *event)
                     return true;
                 }
             } else if (CardItem *card = pickCardAt(wheelEvent->scenePos())) {
-                fireTriggers(card, zoomFired, panelFired);
+                fireTriggers(card, firstFired, secondFired);
                 event->accept();
                 return true;
+            }
+        }
+    } else if (event->type() == QEvent::GraphicsSceneMousePress) {
+        // A click away from the panel's own card dismisses it: the fly-out is a separate
+        // overlay window sitting beside the card, so no click on the board would otherwise
+        // close it. The press is not consumed, so selection and game actions still run.
+        if (cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing()) {
+            const auto *press = static_cast<QGraphicsSceneMouseEvent *>(event);
+            CardItem *anchor = cardHoverWidget->getCardItem();
+            if (!anchor || !anchor->sceneBoundingRect().contains(press->scenePos())) {
+                hideCardHoverPopup();
             }
         }
     } else if (event->type() == QEvent::Leave) {

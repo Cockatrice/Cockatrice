@@ -13,14 +13,15 @@ bool cardsConfigured(const CardsDisplaySettings &cards)
     // shipped default (an older build, or a settings write that changed nothing), so
     // its presence does not prove the user picked anything. Only a value that
     // differs from the default means the user already chose.
-    return cards.getHoverZoomTrigger() != CardsDisplaySettings::HoverPanelTriggerHover ||
-           cards.getHoverPanelTrigger() != CardsDisplaySettings::HoverPanelTriggerHover;
+    return cards.getHoverFirstTrigger() != CardsDisplaySettings::HoverPanelTriggerRightClick ||
+           cards.getHoverSecondTrigger() != CardsDisplaySettings::HoverPanelTriggerRightClick ||
+           !cards.getHoverFirstOpensFlyout();
 }
 
 bool classicHoverActive(const CardsDisplaySettings &cards)
 {
-    return cards.getHoverZoomTrigger() == CardsDisplaySettings::HoverPanelTriggerOff &&
-           cards.getHoverPanelTrigger() == CardsDisplaySettings::HoverPanelTriggerOff;
+    return cards.getHoverFirstTrigger() == CardsDisplaySettings::HoverPanelTriggerOff &&
+           cards.getHoverSecondTrigger() == CardsDisplaySettings::HoverPanelTriggerOff;
 }
 
 FeatureIntroHandlers hoverCardPanelHandlers(CardsDisplaySettings &cards)
@@ -33,28 +34,31 @@ FeatureIntroHandlers hoverCardPanelHandlers(CardsDisplaySettings &cards)
     // exactly this call, so it has to put both back. A no-op write would record
     // "you are using it" over settings that say otherwise.
     handlers.applyAccept = [&cards]() -> FeatureIntroAction {
-        const int zoom = cards.getHoverZoomTrigger();
-        const int panel = cards.getHoverPanelTrigger();
-        if (zoom == CardsDisplaySettings::HoverPanelTriggerHover &&
-            panel == CardsDisplaySettings::HoverPanelTriggerHover) {
+        const int first = cards.getHoverFirstTrigger();
+        const int second = cards.getHoverSecondTrigger();
+        const bool flyout = cards.getHoverFirstOpensFlyout();
+        if (first == CardsDisplaySettings::HoverPanelTriggerRightClick &&
+            second == CardsDisplaySettings::HoverPanelTriggerRightClick && flyout) {
             return FeatureIntroAction();
         }
 
-        cards.setHoverZoomTrigger(CardsDisplaySettings::HoverPanelTriggerHover);
-        cards.setHoverPanelTrigger(CardsDisplaySettings::HoverPanelTriggerHover);
-        return [&cards, zoom, panel] {
-            cards.setHoverZoomTrigger(zoom);
-            cards.setHoverPanelTrigger(panel);
+        cards.setHoverFirstTrigger(CardsDisplaySettings::HoverPanelTriggerRightClick);
+        cards.setHoverSecondTrigger(CardsDisplaySettings::HoverPanelTriggerRightClick);
+        cards.setHoverFirstOpensFlyout(true);
+        return [&cards, first, second, flyout] {
+            cards.setHoverFirstTrigger(first);
+            cards.setHoverSecondTrigger(second);
+            cards.setHoverFirstOpensFlyout(flyout);
         };
     };
     handlers.applyDecline = [&cards] {
-        const int zoom = cards.getHoverZoomTrigger();
-        const int panel = cards.getHoverPanelTrigger();
-        cards.setHoverZoomTrigger(CardsDisplaySettings::HoverPanelTriggerOff);
-        cards.setHoverPanelTrigger(CardsDisplaySettings::HoverPanelTriggerOff);
-        return [&cards, zoom, panel] {
-            cards.setHoverZoomTrigger(zoom);
-            cards.setHoverPanelTrigger(panel);
+        const int first = cards.getHoverFirstTrigger();
+        const int second = cards.getHoverSecondTrigger();
+        cards.setHoverFirstTrigger(CardsDisplaySettings::HoverPanelTriggerOff);
+        cards.setHoverSecondTrigger(CardsDisplaySettings::HoverPanelTriggerOff);
+        return [&cards, first, second] {
+            cards.setHoverFirstTrigger(first);
+            cards.setHoverSecondTrigger(second);
         };
     };
     return handlers;
