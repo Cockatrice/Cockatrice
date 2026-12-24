@@ -38,6 +38,7 @@ public:
     void setShortcutsInactive() override;
 
 private slots:
+    void onMoveRandomCardsTriggered();
     void populateRevealHandMenuWithActivePlayers();
     void populateRevealRandomHandCardMenuWithActivePlayers();
     void onRevealHandTriggered();
@@ -67,6 +68,12 @@ private:
 
     QMenu *mRevealRandomHandCards = nullptr;
     QAction *aRevealRandomHandCardsToAll = nullptr;
+
+    QMenu *mMoveRandomCardsMenu = nullptr;
+    QAction *aMoveRandomCardsToTopLibrary = nullptr;
+    QAction *aMoveRandomCardsToBottomLibrary = nullptr;
+    QAction *aMoveRandomCardsToGrave = nullptr;
+    QAction *aMoveRandomCardsToRfg = nullptr;
 
     QMenu *mMoveHandMenu = nullptr;
     QAction *aMoveHandToTopLibrary = nullptr;

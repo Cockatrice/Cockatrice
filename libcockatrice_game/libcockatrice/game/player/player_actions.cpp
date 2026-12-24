@@ -616,6 +616,29 @@ void PlayerActions::moveTopCardsTo(int number, const QString &targetZone, bool f
     sendGameCommand(cmd);
 }
 
+void PlayerActions::moveRandomHandCardsTo(int number, const QString &targetZone, int x)
+{
+    const int handSize = static_cast<int>(player->getHandZone()->getCards().size());
+    if (handSize == 0 || number <= 0) {
+        return;
+    }
+    number = std::min(number, handSize);
+
+    // The server picks the cards: each RANDOM_CARD_FROM_ZONE id is replaced by a distinct random card of the hand.
+    Command_MoveCard cmd;
+    cmd.set_start_zone(ZoneNames::HAND);
+    cmd.set_target_player_id(player->getPlayerInfo().id);
+    cmd.set_target_zone(targetZone.toStdString());
+    cmd.set_x(x);
+    cmd.set_y(0);
+
+    for (int i = 0; i < number; ++i) {
+        cmd.mutable_cards_to_move()->add_card()->set_card_id(RANDOM_CARD_FROM_ZONE);
+    }
+
+    sendGameCommand(cmd);
+}
+
 void PlayerActions::actRequestMoveTopCardsUntilDialog()
 {
     stopMoveTopCardsUntil();

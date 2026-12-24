@@ -836,9 +836,29 @@ Server_AbstractPlayer::cmdMoveCard(const Command_MoveCard &cmd, ResponseContaine
         return Response::RespContextError;
     }
 
-    QList<const CardToMove *> cardsToMove;
+    // A card_id of -2 (ie Player::RANDOM_CARD_FROM_ZONE) asks the server to pick a random card from the start
+    // zone. Partial Fisher-Yates on a copy, as in cmdRevealRandomCards: each physical card is picked at most once.
+    // Hidden zones address cards by position, so -2 is left untouched there and rejected by moveCard.
+    QList<CardToMove> resolvedCards;
+    auto candidates = startZone->getCards();
+    int picked = 0;
     for (int i = 0; i < cmd.cards_to_move().card_size(); ++i) {
-        cardsToMove.append(&cmd.cards_to_move().card(i));
+        CardToMove card = cmd.cards_to_move().card(i);
+        if (card.card_id() == -2 && startZone->getType() != ServerInfo_Zone::HiddenZone) {
+            if (picked >= candidates.size()) {
+                return Response::RespContextError;
+            }
+            const int selected = game->getRng().rand(picked, candidates.size() - 1);
+            candidates.swapItemsAt(picked, selected);
+            card.set_card_id(candidates.at(picked)->getId());
+            ++picked;
+        }
+        resolvedCards.append(card);
+    }
+
+    QList<const CardToMove *> cardsToMove;
+    for (const CardToMove &card : resolvedCards) {
+        cardsToMove.append(&card);
     }
 
     return moveCard(ges, startZone, cardsToMove, targetZone, cmd.x(), cmd.y(), true, false, cmd.is_reversed());
