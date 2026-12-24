@@ -51,6 +51,7 @@ class QAction;
 class QToolButton;
 class QWidget;
 class pqTestUtility;
+class FeedbackSubmitter;
 struct LocalGameOptions;
 
 inline Q_LOGGING_CATEGORY(WindowMainLog, "window_main");
@@ -104,6 +105,7 @@ private slots:
     void actSettings();
     void actAbout();
     void actTips();
+    void actSendFeedback();
     void actWhatsNew();
     /// Opens the index, narrowed to @a surface when one is named.
     void openWhatsNew(const QString &surface);
@@ -231,7 +233,7 @@ private:
     QAction *aManageSets, *aEditTokens, *aOpenCustomFolder, *aOpenCustomsetsFolder, *aAddCustomSet,
         *aReloadCardDatabase;
     QAction *aTips, *aUpdate, *aCheckCardUpdates, *aCheckCardUpdatesBackground, *aFirstRunWizard, *aStatusBar,
-        *aViewLog, *aOpenSettingsFolder, *aWhatsNew;
+        *aViewLog, *aOpenSettingsFolder, *aWhatsNew, *aSendFeedback;
 #ifdef WITH_GUI_TEST
     QAction *aRecord, *aPlayRecording, *aTestUpdateAvailable, *aTestUpdateUpToDate, *aTestUpdateChecking,
         *aTestUpdateGlyph;
@@ -270,13 +272,14 @@ private:
     DlgViewLog *logviewDialog;
     GameReplay *replay;
     DlgTipOfTheDay *tip;
+    FeedbackSubmitter *feedbackSubmitter = nullptr;
     QUrl connectTo;
 #ifdef WITH_GUI_TEST
     pqTestUtility *testUtility;
 #endif
 
 public:
-    explicit MainWindow(QWidget *parent = nullptr);
+    explicit MainWindow(QWidget *parent = nullptr, FeedbackSubmitter *feedbackSubmitter = nullptr);
     void setConnectTo(QString url)
     {
         connectTo = QUrl(QString("cockatrice://%1").arg(url));
