@@ -66,16 +66,16 @@ PtMenu::PtMenu(PlayerGraphicsItem *player, QWidget *parent) : QMenu(tr("Power / 
 
 void PtMenu::retranslateUi()
 {
-    aIncP->setText(tr("&Increase power"));
-    aDecP->setText(tr("&Decrease power"));
-    aIncT->setText(tr("I&ncrease toughness"));
-    aDecT->setText(tr("D&ecrease toughness"));
-    aIncPT->setText(tr("In&crease power and toughness"));
-    aDecPT->setText(tr("Dec&rease power and toughness"));
+    aIncP->setText(tr("Increase power"));
+    aDecP->setText(tr("Decrease power"));
+    aIncT->setText(tr("Increase toughness"));
+    aDecT->setText(tr("Decrease toughness"));
+    aIncPT->setText(tr("Increase power and toughness"));
+    aDecPT->setText(tr("Decrease power and toughness"));
     aFlowP->setText(tr("Increase power and decrease toughness"));
     aFlowT->setText(tr("Decrease power and increase toughness"));
-    aSetPT->setText(tr("Set &power and toughness..."));
-    aResetPT->setText(tr("Reset p&ower and toughness"));
+    aSetPT->setText(tr("Set power and toughness..."));
+    aResetPT->setText(tr("Reset power and toughness"));
 }
 
 void PtMenu::setShortcutsActive()

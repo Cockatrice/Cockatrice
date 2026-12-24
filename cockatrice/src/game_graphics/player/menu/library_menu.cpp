@@ -222,50 +222,50 @@ void LibraryMenu::createViewActions()
 
 void LibraryMenu::retranslateUi()
 {
-    setTitle(tr("&Library"));
+    setTitle(tr("Library"));
 
     if (player->getLogic()->isControllable()) {
-        aViewLibrary->setText(tr("&View library"));
-        aViewTopCards->setText(tr("View &top cards of library..."));
+        aViewLibrary->setText(tr("View library"));
+        aViewTopCards->setText(tr("View top cards of library..."));
         aViewBottomCards->setText(tr("View bottom cards of library..."));
-        mRevealLibrary->setTitle(tr("Reveal &library to..."));
+        mRevealLibrary->setTitle(tr("Reveal library to..."));
         mLendLibrary->setTitle(tr("Lend library to..."));
-        mRevealTopCard->setTitle(tr("Reveal &top cards to..."));
-        topLibraryMenu->setTitle(tr("&Top of library..."));
-        bottomLibraryMenu->setTitle(tr("&Bottom of library..."));
-        aAlwaysRevealTopCard->setText(tr("&Always reveal top card"));
-        aAlwaysLookAtTopCard->setText(tr("&Always look at top card"));
-        aOpenDeckInDeckEditor->setText(tr("&Open deck in deck editor"));
+        mRevealTopCard->setTitle(tr("Reveal top cards to..."));
+        topLibraryMenu->setTitle(tr("Top of library..."));
+        bottomLibraryMenu->setTitle(tr("Bottom of library..."));
+        aAlwaysRevealTopCard->setText(tr("Always reveal top card"));
+        aAlwaysLookAtTopCard->setText(tr("Always look at top card"));
+        aOpenDeckInDeckEditor->setText(tr("Open deck in deck editor"));
 
-        aDrawCard->setText(tr("&Draw card"));
-        aDrawCards->setText(tr("D&raw cards..."));
-        aUndoDraw->setText(tr("&Undo last draw"));
+        aDrawCard->setText(tr("Draw card"));
+        aDrawCards->setText(tr("Draw cards..."));
+        aUndoDraw->setText(tr("Undo last draw"));
 
         aShuffle->setText(tr("Shuffle"));
 
-        aMoveTopToPlay->setText(tr("&Play top card"));
-        aMoveTopToPlayFaceDown->setText(tr("Play top card &face down"));
-        aMoveTopCardToBottom->setText(tr("Put top card on &bottom"));
-        aMoveTopCardToGraveyard->setText(tr("Move top card to grave&yard"));
-        aMoveTopCardToExile->setText(tr("Move top card to e&xile"));
-        aMoveTopCardsToGraveyard->setText(tr("Move top cards to &graveyard..."));
+        aMoveTopToPlay->setText(tr("Play top card"));
+        aMoveTopToPlayFaceDown->setText(tr("Play top card face down"));
+        aMoveTopCardToBottom->setText(tr("Put top card on bottom"));
+        aMoveTopCardToGraveyard->setText(tr("Move top card to graveyard"));
+        aMoveTopCardToExile->setText(tr("Move top card to exile"));
+        aMoveTopCardsToGraveyard->setText(tr("Move top cards to graveyard..."));
         aMoveTopCardsToGraveyardFaceDown->setText(tr("Move top cards to graveyard face down..."));
-        aMoveTopCardsToExile->setText(tr("Move top cards to &exile..."));
+        aMoveTopCardsToExile->setText(tr("Move top cards to exile..."));
         aMoveTopCardsToExileFaceDown->setText(tr("Move top cards to exile face down..."));
-        aMoveTopCardsUntil->setText(tr("Put top cards on stack &until..."));
+        aMoveTopCardsUntil->setText(tr("Put top cards on stack until..."));
         aShuffleTopCards->setText(tr("Shuffle top cards..."));
 
-        aDrawBottomCard->setText(tr("&Draw bottom card"));
-        aDrawBottomCards->setText(tr("D&raw bottom cards..."));
-        aMoveBottomToPlay->setText(tr("&Play bottom card"));
-        aMoveBottomToPlayFaceDown->setText(tr("Play bottom card &face down"));
-        aMoveBottomCardToGraveyard->setText(tr("Move bottom card to grave&yard"));
-        aMoveBottomCardToExile->setText(tr("Move bottom card to e&xile"));
-        aMoveBottomCardsToGraveyard->setText(tr("Move bottom cards to &graveyard..."));
+        aDrawBottomCard->setText(tr("Draw bottom card"));
+        aDrawBottomCards->setText(tr("Draw bottom cards..."));
+        aMoveBottomToPlay->setText(tr("Play bottom card"));
+        aMoveBottomToPlayFaceDown->setText(tr("Play bottom card face down"));
+        aMoveBottomCardToGraveyard->setText(tr("Move bottom card to graveyard"));
+        aMoveBottomCardToExile->setText(tr("Move bottom card to exile"));
+        aMoveBottomCardsToGraveyard->setText(tr("Move bottom cards to graveyard..."));
         aMoveBottomCardsToGraveyardFaceDown->setText(tr("Move bottom cards to graveyard face down..."));
-        aMoveBottomCardsToExile->setText(tr("Move bottom cards to &exile..."));
+        aMoveBottomCardsToExile->setText(tr("Move bottom cards to exile..."));
         aMoveBottomCardsToExileFaceDown->setText(tr("Move bottom cards to exile face down..."));
-        aMoveBottomCardToTop->setText(tr("Put bottom card on &top"));
+        aMoveBottomCardToTop->setText(tr("Put bottom card on top"));
         aShuffleBottomCards->setText(tr("Shuffle bottom cards..."));
     }
 }
@@ -274,7 +274,7 @@ void LibraryMenu::populateRevealLibraryMenuWithActivePlayers()
 {
     mRevealLibrary->clear();
 
-    QAction *allPlayers = mRevealLibrary->addAction(tr("&All players"));
+    QAction *allPlayers = mRevealLibrary->addAction(tr("All players"));
     allPlayers->setData(-1);
     connect(allPlayers, &QAction::triggered, this, &LibraryMenu::onRevealLibraryTriggered);
 
@@ -310,7 +310,7 @@ void LibraryMenu::populateRevealTopCardMenuWithActivePlayers()
 {
     mRevealTopCard->clear();
 
-    QAction *allPlayers = mRevealTopCard->addAction(tr("&All players"));
+    QAction *allPlayers = mRevealTopCard->addAction(tr("All players"));
     allPlayers->setData(-1);
     connect(allPlayers, &QAction::triggered, this, &LibraryMenu::onRevealTopCardTriggered);
 

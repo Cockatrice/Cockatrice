@@ -20,7 +20,7 @@ SayMenu::SayMenu(PlayerGraphicsItem *_player) : player(_player)
 
 void SayMenu::retranslateUi()
 {
-    setTitle(tr("S&ay"));
+    setTitle(tr("Say"));
 }
 
 void SayMenu::setShortcutsActive()

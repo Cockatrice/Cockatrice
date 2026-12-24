@@ -332,7 +332,7 @@ void CardMenu::createHandOrCustomZoneMenu(bool canModifyCard)
     addAction(aPlay);
     addAction(aPlayFacedown);
 
-    QMenu *revealMenu = addMenu(tr("Re&veal to..."));
+    QMenu *revealMenu = addMenu(tr("Reveal to..."));
 
     initContextualPlayersMenu(revealMenu, aRevealToAll);
 
@@ -519,41 +519,41 @@ void CardMenu::drawArrow()
 
 void CardMenu::retranslateUi()
 {
-    aSelectAll->setText(tr("&Select All"));
-    aSelectRow->setText(tr("S&elect Row"));
-    aSelectColumn->setText(tr("S&elect Column"));
+    aSelectAll->setText(tr("Select All"));
+    aSelectRow->setText(tr("Select Row"));
+    aSelectColumn->setText(tr("Select Column"));
 
-    aPlay->setText(tr("&Play"));
-    aHide->setText(tr("&Hide"));
-    aPlayFacedown->setText(tr("Play &Face Down"));
-    aRevealToAll->setText(tr("&All players"));
+    aPlay->setText(tr("Play"));
+    aHide->setText(tr("Hide"));
+    aPlayFacedown->setText(tr("Play Face Down"));
+    aRevealToAll->setText(tr("All players"));
     //: Turn sideways or back again
-    aTap->setText(tr("&Tap / Untap"));
-    aDoesntUntap->setText(tr("Skip &untapping"));
+    aTap->setText(tr("Tap / Untap"));
+    aDoesntUntap->setText(tr("Skip untapping"));
     //: Turn face up/face down
-    aFlip->setText(tr("T&urn Over")); // Only the user facing names in client got renamed to "turn over"
+    aFlip->setText(tr("Turn Over")); // Only the user facing names in client got renamed to "turn over"
     // All code and proto bits are still unchanged (flip) for compatibility reasons
     // A protocol rewrite with v3 could incorporate that, see #3100
-    aPeek->setText(tr("&Peek at card face"));
-    aClone->setText(tr("&Clone"));
-    aAttach->setText(tr("Attac&h to card..."));
-    aUnattach->setText(tr("Unattac&h"));
-    aDrawArrow->setText(tr("&Draw arrow..."));
-    aSetAnnotation->setText(tr("&Set annotation..."));
+    aPeek->setText(tr("Peek at card face"));
+    aClone->setText(tr("Clone"));
+    aAttach->setText(tr("Attach to card..."));
+    aUnattach->setText(tr("Unattach"));
+    aDrawArrow->setText(tr("Draw arrow..."));
+    aSetAnnotation->setText(tr("Set annotation..."));
     aReduceLifeByPower->setText(tr("Reduce life by power"));
 
-    mCardCounters->setTitle(tr("Ca&rd counters"));
+    mCardCounters->setTitle(tr("Card counters"));
 
     auto &cardCounterSettings = SettingsCache::instance().cardCounters();
 
     for (int i = 0; i < aAddCounter.size(); ++i) {
-        aAddCounter[i]->setText(tr("&Add counter (%1)").arg(cardCounterSettings.displayName(i)));
+        aAddCounter[i]->setText(tr("Add counter (%1)").arg(cardCounterSettings.displayName(i)));
     }
     for (int i = 0; i < aRemoveCounter.size(); ++i) {
-        aRemoveCounter[i]->setText(tr("&Remove counter (%1)").arg(cardCounterSettings.displayName(i)));
+        aRemoveCounter[i]->setText(tr("Remove counter (%1)").arg(cardCounterSettings.displayName(i)));
     }
     for (int i = 0; i < aSetCounter.size(); ++i) {
-        aSetCounter[i]->setText(tr("&Set counters (%1)...").arg(cardCounterSettings.displayName(i)));
+        aSetCounter[i]->setText(tr("Set counters (%1)...").arg(cardCounterSettings.displayName(i)));
     }
 }
 
