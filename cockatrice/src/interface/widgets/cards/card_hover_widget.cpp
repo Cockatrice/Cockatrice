@@ -470,8 +470,7 @@ void CardHoverWidget::createNameBarOverlay()
         }
         if (canModifyCurrentCard()) {
             if (auto *actions = currentCard->getOwner()->getPlayerActions()) {
-                QList<CardState *> cardList{currentCard->getState()};
-                actions->actSetAnnotation(cardList, nameEdit->text());
+                actions->actSetAnnotation(getTargetedCards(), nameEdit->text());
             }
         }
         nameEdit->setVisible(false);
@@ -513,10 +512,7 @@ void CardHoverWidget::createPTOverlay()
         }
         return nullptr;
     };
-    auto cardList = [this]() -> QList<CardState *> {
-        return currentCard && currentCard->getState() ? QList<CardState *>{currentCard->getState()}
-                                                      : QList<CardState *>();
-    };
+    auto cardList = [this]() -> QList<CardState *> { return getTargetedCards(); };
 
     // Control rows: hidden at rest, shown while the P/T area is hovered.
     ptControls = new QWidget(ptOverlay);
@@ -574,9 +570,10 @@ void CardHoverWidget::createPTOverlay()
         }
     });
     btnSetPT = createOverlayButton("SET", tr("Set power/toughness..."), [this, getActions, cardList]() {
-        runModalAction([getActions, cardList]() {
+        const QList<CardState *> cards = cardList();
+        runModalAction([getActions, cards]() {
             if (auto *a = getActions()) {
-                a->actRequestSetPTDialog(cardList());
+                a->actRequestSetPTDialog(cards);
             }
         });
     });
@@ -1089,6 +1086,27 @@ bool CardHoverWidget::canModifyCurrentCard() const
     return true;
 }
 
+QList<CardState *> CardHoverWidget::getTargetedCards() const
+{
+    if (!currentCard || !currentCard->getState()) {
+        return {};
+    }
+    if (currentCard->isSelected()) {
+        if (auto *scene = qobject_cast<GameScene *>(currentCard->scene())) {
+            QList<CardState *> selected;
+            for (auto *state : scene->selectedCardStates()) {
+                if (state) {
+                    selected.append(state);
+                }
+            }
+            if (!selected.isEmpty()) {
+                return selected;
+            }
+        }
+    }
+    return {currentCard->getState()};
+}
+
 void CardHoverWidget::rebuildActionsForZone()
 {
     clearLayout(mainPageLayout);
@@ -1143,15 +1161,6 @@ CardActionContext CardHoverWidget::actionContext() const
 
     context.related = RelatedCardEntry::resolve(card->getCard());
     return context;
-}
-
-QList<CardState *> CardHoverWidget::actionTargets() const
-{
-    if (!currentCard || !currentCard->getState()) {
-        return {};
-    }
-    // Selection semantics are decided by the menu/shortcut work, not the panel.
-    return {currentCard->getState()};
 }
 
 QIcon CardHoverWidget::iconForAction(CardActionId id) const
@@ -1211,7 +1220,7 @@ void CardHoverWidget::performAction(const CardActionRef &ref)
         return;
     }
 
-    const QList<CardState *> targets = actionTargets();
+    const QList<CardState *> targets = getTargetedCards();
     PlayerGraphicsItem *player = currentPlayer.data();
     if (CardActions::opensDialog(ref.id)) {
         runModalAction(
