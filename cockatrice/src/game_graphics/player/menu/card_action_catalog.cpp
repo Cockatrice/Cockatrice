@@ -31,7 +31,7 @@ ActionInfo cardActionInfo(CardActionId id)
     switch (id) {
         case CardActionId::Tap:
             return {.context = "CardMenu",
-                    .text = "&Tap / Untap",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Tap / Untap"),
                     .shortText = nullptr,
                     .icon = "icons/sync",
                     .tint = CardActionTint::Informational,
@@ -41,7 +41,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::DoesntUntap:
             return {.context = "CardMenu",
-                    .text = "Skip &untapping",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "Skip &untapping"),
                     .shortText = nullptr,
                     .icon = "icons/lock",
                     .tint = CardActionTint::Informational,
@@ -51,7 +51,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = true};
         case CardActionId::Flip:
             return {.context = "CardMenu",
-                    .text = "T&urn Over",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "T&urn Over"),
                     .shortText = nullptr,
                     .icon = "icons/swap",
                     .tint = CardActionTint::Hidden,
@@ -61,7 +61,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::Peek:
             return {.context = "CardMenu",
-                    .text = "&Peek at card face",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Peek at card face"),
                     .shortText = nullptr,
                     .icon = "icons/view",
                     .tint = CardActionTint::Hidden,
@@ -71,7 +71,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::Clone:
             return {.context = "CardMenu",
-                    .text = "&Clone",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Clone"),
                     .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
@@ -81,7 +81,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::Play:
             return {.context = "CardMenu",
-                    .text = "&Play",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Play"),
                     .shortText = nullptr,
                     .icon = "icons/arrow_right",
                     .tint = CardActionTint::Positive,
@@ -91,7 +91,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PlayFacedown:
             return {.context = "CardMenu",
-                    .text = "Play &Face Down",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "Play &Face Down"),
                     .shortText = nullptr,
                     .icon = "icons/arrow_right",
                     .tint = CardActionTint::Hidden,
@@ -101,7 +101,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::Hide:
             return {.context = "CardMenu",
-                    .text = "&Hide",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Hide"),
                     .shortText = nullptr,
                     .icon = "icons/arrow_left",
                     .tint = CardActionTint::Informational,
@@ -111,7 +111,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::Attach:
             return {.context = "CardMenu",
-                    .text = "Attac&h to card...",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "Attac&h to card..."),
                     .shortText = nullptr,
                     .icon = "icons/pin",
                     .tint = CardActionTint::Positive,
@@ -121,7 +121,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::Unattach:
             return {.context = "CardMenu",
-                    .text = "Unattac&h",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "Unattac&h"),
                     .shortText = nullptr,
                     .icon = "icons/arrow_undo",
                     .tint = CardActionTint::Negative,
@@ -131,7 +131,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::DrawArrow:
             return {.context = "CardMenu",
-                    .text = "&Draw arrow...",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Draw arrow..."),
                     .shortText = nullptr,
                     .icon = "icons/share",
                     .tint = CardActionTint::Marked,
@@ -141,7 +141,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::SetAnnotation:
             return {.context = "CardMenu",
-                    .text = "&Set annotation...",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Set annotation..."),
                     .shortText = nullptr,
                     .icon = "icons/pencil",
                     .tint = CardActionTint::Marked,
@@ -151,8 +151,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::ReduceLifeByPower:
             return {.context = "CardMenu",
-                    .text = "Reduce life by power",
-                    .shortText = "Reduce life",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "Reduce life by power"),
+                    .shortText = QT_TRANSLATE_NOOP("CardMenu", "Reduce life"),
                     .icon = "icons/arrow_down",
                     .tint = CardActionTint::Negative,
                     .section = CardActionSection::Life,
@@ -161,7 +161,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::SelectAll:
             return {.context = "CardMenu",
-                    .text = "&Select All",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Select All"),
                     .shortText = nullptr,
                     .icon = "icons/search",
                     .tint = CardActionTint::Informational,
@@ -171,7 +171,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::SelectRow:
             return {.context = "CardMenu",
-                    .text = "S&elect Row",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "S&elect Row"),
                     .shortText = nullptr,
                     .icon = "icons/filter",
                     .tint = CardActionTint::Informational,
@@ -181,7 +181,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::SelectColumn:
             return {.context = "CardMenu",
-                    .text = "S&elect Column",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "S&elect Column"),
                     .shortText = nullptr,
                     .icon = "icons/filter",
                     .tint = CardActionTint::Informational,
@@ -191,7 +191,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::RevealToAll:
             return {.context = "CardMenu",
-                    .text = "&All players",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&All players"),
                     .shortText = nullptr,
                     .icon = "icons/share",
                     .tint = CardActionTint::Informational,
@@ -211,8 +211,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::MoveToTopLibrary:
             return {.context = "MoveMenu",
-                    .text = "&Top of library in random order",
-                    .shortText = "Top of library",
+                    .text = QT_TRANSLATE_NOOP("MoveMenu", "&Top of library in random order"),
+                    .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Top of library"),
                     .icon = "icons/arrow_to_top",
                     .tint = CardActionTint::Movement,
                     .section = CardActionSection::Move,
@@ -221,8 +221,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::MoveToXFromTop:
             return {.context = "MoveMenu",
-                    .text = "X cards from the top of library...",
-                    .shortText = "X from top...",
+                    .text = QT_TRANSLATE_NOOP("MoveMenu", "X cards from the top of library..."),
+                    .shortText = QT_TRANSLATE_NOOP("MoveMenu", "X from top..."),
                     .icon = "icons/search",
                     .tint = CardActionTint::Movement,
                     .section = CardActionSection::Move,
@@ -231,8 +231,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::MoveToBottomLibrary:
             return {.context = "MoveMenu",
-                    .text = "&Bottom of library in random order",
-                    .shortText = "Bottom of library",
+                    .text = QT_TRANSLATE_NOOP("MoveMenu", "&Bottom of library in random order"),
+                    .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Bottom of library"),
                     .icon = "icons/arrow_to_bottom",
                     .tint = CardActionTint::Movement,
                     .section = CardActionSection::Move,
@@ -241,8 +241,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::MoveToTable:
             return {.context = "MoveMenu",
-                    .text = "T&able",
-                    .shortText = "Table",
+                    .text = QT_TRANSLATE_NOOP("MoveMenu", "T&able"),
+                    .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Table"),
                     .icon = "icons/player",
                     .tint = CardActionTint::Positive,
                     .section = CardActionSection::Move,
@@ -251,8 +251,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::MoveToHand:
             return {.context = "MoveMenu",
-                    .text = "&Hand",
-                    .shortText = "Hand",
+                    .text = QT_TRANSLATE_NOOP("MoveMenu", "&Hand"),
+                    .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Hand"),
                     .icon = "icons/arrow_left",
                     .tint = CardActionTint::Positive,
                     .section = CardActionSection::Move,
@@ -261,8 +261,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::MoveToGraveyard:
             return {.context = "MoveMenu",
-                    .text = "&Graveyard",
-                    .shortText = "Graveyard",
+                    .text = QT_TRANSLATE_NOOP("MoveMenu", "&Graveyard"),
+                    .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Graveyard"),
                     .icon = "icons/arrow_down",
                     .tint = CardActionTint::Negative,
                     .section = CardActionSection::Move,
@@ -271,8 +271,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::MoveToExile:
             return {.context = "MoveMenu",
-                    .text = "&Exile",
-                    .shortText = "Exile",
+                    .text = QT_TRANSLATE_NOOP("MoveMenu", "&Exile"),
+                    .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Exile"),
                     .icon = "icons/arrow_right",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Move,
@@ -281,7 +281,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PtIncreasePower:
             return {.context = "PtMenu",
-                    .text = "&Increase power",
+                    .text = QT_TRANSLATE_NOOP("PtMenu", "&Increase power"),
                     .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
@@ -291,7 +291,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PtDecreasePower:
             return {.context = "PtMenu",
-                    .text = "&Decrease power",
+                    .text = QT_TRANSLATE_NOOP("PtMenu", "&Decrease power"),
                     .shortText = nullptr,
                     .icon = "icons/decrement",
                     .tint = CardActionTint::Negative,
@@ -301,7 +301,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PtIncreaseToughness:
             return {.context = "PtMenu",
-                    .text = "I&ncrease toughness",
+                    .text = QT_TRANSLATE_NOOP("PtMenu", "I&ncrease toughness"),
                     .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
@@ -311,7 +311,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PtDecreaseToughness:
             return {.context = "PtMenu",
-                    .text = "D&ecrease toughness",
+                    .text = QT_TRANSLATE_NOOP("PtMenu", "D&ecrease toughness"),
                     .shortText = nullptr,
                     .icon = "icons/decrement",
                     .tint = CardActionTint::Negative,
@@ -321,7 +321,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PtIncreaseBoth:
             return {.context = "PtMenu",
-                    .text = "In&crease power and toughness",
+                    .text = QT_TRANSLATE_NOOP("PtMenu", "In&crease power and toughness"),
                     .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
@@ -331,7 +331,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PtDecreaseBoth:
             return {.context = "PtMenu",
-                    .text = "Dec&rease power and toughness",
+                    .text = QT_TRANSLATE_NOOP("PtMenu", "Dec&rease power and toughness"),
                     .shortText = nullptr,
                     .icon = "icons/decrement",
                     .tint = CardActionTint::Negative,
@@ -341,7 +341,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PtFlowPowerToToughness:
             return {.context = "PtMenu",
-                    .text = "Increase power and decrease toughness",
+                    .text = QT_TRANSLATE_NOOP("PtMenu", "Increase power and decrease toughness"),
                     .shortText = nullptr,
                     .icon = "icons/swap",
                     .tint = CardActionTint::Movement,
@@ -351,7 +351,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PtFlowToughnessToPower:
             return {.context = "PtMenu",
-                    .text = "Decrease power and increase toughness",
+                    .text = QT_TRANSLATE_NOOP("PtMenu", "Decrease power and increase toughness"),
                     .shortText = nullptr,
                     .icon = "icons/swap",
                     .tint = CardActionTint::Movement,
@@ -361,8 +361,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PtSet:
             return {.context = "PtMenu",
-                    .text = "Set &power and toughness...",
-                    .shortText = "Set power and toughness...",
+                    .text = QT_TRANSLATE_NOOP("PtMenu", "Set &power and toughness..."),
+                    .shortText = QT_TRANSLATE_NOOP("PtMenu", "Set power and toughness..."),
                     .icon = "icons/pencil",
                     .tint = CardActionTint::Marked,
                     .section = CardActionSection::Power,
@@ -371,8 +371,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::PtReset:
             return {.context = "PtMenu",
-                    .text = "Reset p&ower and toughness",
-                    .shortText = "Reset power and toughness",
+                    .text = QT_TRANSLATE_NOOP("PtMenu", "Reset p&ower and toughness"),
+                    .shortText = QT_TRANSLATE_NOOP("PtMenu", "Reset power and toughness"),
                     .icon = "icons/reload",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Power,
@@ -382,8 +382,8 @@ ActionInfo cardActionInfo(CardActionId id)
         case CardActionId::AddCounter:
             // The counter name is inserted by cardActionLabel; the short form is the panel button.
             return {.context = "CardMenu",
-                    .text = "&Add counter (%1)",
-                    .shortText = "Add",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Add counter (%1)"),
+                    .shortText = QT_TRANSLATE_NOOP("CardMenu", "Add"),
                     .icon = "",
                     .tint = CardActionTint::Neutral,
                     .section = CardActionSection::Counter,
@@ -392,8 +392,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::RemoveCounter:
             return {.context = "CardMenu",
-                    .text = "&Remove counter (%1)",
-                    .shortText = "Remove",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Remove counter (%1)"),
+                    .shortText = QT_TRANSLATE_NOOP("CardMenu", "Remove"),
                     .icon = "",
                     .tint = CardActionTint::Neutral,
                     .section = CardActionSection::Counter,
@@ -402,8 +402,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::SetCounter:
             return {.context = "CardMenu",
-                    .text = "&Set counters (%1)...",
-                    .shortText = "Set...",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "&Set counters (%1)..."),
+                    .shortText = QT_TRANSLATE_NOOP("CardMenu", "Set..."),
                     .icon = "",
                     .tint = CardActionTint::Neutral,
                     .section = CardActionSection::Counter,
@@ -412,7 +412,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::CreateRelatedToken:
             return {.context = "CardMenu",
-                    .text = "Token: %1",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "Token: %1"),
                     .shortText = nullptr,
                     .icon = "icons/dragon",
                     .tint = CardActionTint::Positive,
@@ -422,7 +422,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .checkable = false};
         case CardActionId::CreateAllRelatedTokens:
             return {.context = "CardMenu",
-                    .text = "All tokens",
+                    .text = QT_TRANSLATE_NOOP("CardMenu", "All tokens"),
                     .shortText = nullptr,
                     .icon = "icons/dragon",
                     .tint = CardActionTint::Positive,
