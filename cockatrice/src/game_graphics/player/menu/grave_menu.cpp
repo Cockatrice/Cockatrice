@@ -85,7 +85,7 @@ void GraveyardMenu::populateRevealRandomMenuWithActivePlayers()
 {
     mRevealRandomGraveyardCard->clear();
 
-    QAction *allPlayers = mRevealRandomGraveyardCard->addAction(tr("&All players"));
+    QAction *allPlayers = mRevealRandomGraveyardCard->addAction(tr("All players"));
     allPlayers->setData(-1);
     connect(allPlayers, &QAction::triggered, this, &GraveyardMenu::onRevealRandomTriggered);
 
@@ -111,16 +111,16 @@ void GraveyardMenu::onRevealRandomTriggered()
 
 void GraveyardMenu::retranslateUi()
 {
-    setTitle(tr("&Graveyard"));
+    setTitle(tr("Graveyard"));
 
-    aViewGraveyard->setText(tr("&View graveyard"));
+    aViewGraveyard->setText(tr("View graveyard"));
 
     if (player->getLogic()->isControllable()) {
-        moveGraveMenu->setTitle(tr("&Move graveyard to..."));
-        aMoveGraveToTopLibrary->setText(tr("&Top of library"));
-        aMoveGraveToBottomLibrary->setText(tr("&Bottom of library"));
-        aMoveGraveToHand->setText(tr("&Hand"));
-        aMoveGraveToRfg->setText(tr("&Exile"));
+        moveGraveMenu->setTitle(tr("Move graveyard to..."));
+        aMoveGraveToTopLibrary->setText(tr("Top of library"));
+        aMoveGraveToBottomLibrary->setText(tr("Bottom of library"));
+        aMoveGraveToHand->setText(tr("Hand"));
+        aMoveGraveToRfg->setText(tr("Exile"));
 
         mRevealRandomGraveyardCard->setTitle(tr("Reveal random card to..."));
     }

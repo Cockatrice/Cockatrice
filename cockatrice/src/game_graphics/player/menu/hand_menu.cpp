@@ -133,30 +133,30 @@ HandMenu::HandMenu(PlayerGraphicsItem *_player, QWidget *parent) : TearOffMenu(p
 
 void HandMenu::retranslateUi()
 {
-    setTitle(tr("&Hand"));
+    setTitle(tr("Hand"));
 
     if (player->getLogic()->isControllable()) {
-        aViewHand->setText(tr("&View hand"));
+        aViewHand->setText(tr("View hand"));
 
         mSortHand->setTitle(tr("Sort hand by..."));
         aSortHandByName->setText(tr("Name"));
         aSortHandByType->setText(tr("Type"));
         aSortHandByManaValue->setText(tr("Mana Value"));
 
-        aMulligan->setText(tr("Take &mulligan (Choose hand size)"));
+        aMulligan->setText(tr("Take mulligan (Choose hand size)"));
         aMulliganSame->setText(tr("Take mulligan (Same hand size)"));
         aMulliganMinusOne->setText(tr("Take mulligan (Hand size - 1)"));
 
-        mMoveHandMenu->setTitle(tr("&Move hand to..."));
-        aMoveHandToTopLibrary->setText(tr("&Top of library"));
-        aMoveHandToBottomLibrary->setText(tr("&Bottom of library"));
-        aMoveHandToGrave->setText(tr("&Graveyard"));
-        aMoveHandToRfg->setText(tr("&Exile"));
+        mMoveHandMenu->setTitle(tr("Move hand to..."));
+        aMoveHandToTopLibrary->setText(tr("Top of library"));
+        aMoveHandToBottomLibrary->setText(tr("Bottom of library"));
+        aMoveHandToGrave->setText(tr("Graveyard"));
+        aMoveHandToRfg->setText(tr("Exile"));
 
-        mRevealHand->setTitle(tr("&Reveal hand to..."));
+        mRevealHand->setTitle(tr("Reveal hand to..."));
         aRevealHandToAll->setText(tr("All players"));
 
-        mRevealRandomHandCard->setTitle(tr("Reveal r&andom card to..."));
+        mRevealRandomHandCard->setTitle(tr("Reveal random card to..."));
         aRevealRandomHandCardToAll->setText(tr("All players"));
         mRevealRandomHandCards->setTitle(tr("Reveal a chosen number of random cards to..."));
         aRevealRandomHandCardsToAll->setText(tr("All players"));

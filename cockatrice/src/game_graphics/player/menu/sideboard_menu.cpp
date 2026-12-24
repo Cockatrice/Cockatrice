@@ -25,8 +25,8 @@ SideboardMenu::SideboardMenu(PlayerGraphicsItem *player, QMenu *playerMenu) : QM
 
 void SideboardMenu::retranslateUi()
 {
-    setTitle(tr("&Sideboard"));
-    aViewSideboard->setText(tr("&View sideboard"));
+    setTitle(tr("Sideboard"));
+    aViewSideboard->setText(tr("View sideboard"));
 }
 
 void SideboardMenu::setShortcutsActive()

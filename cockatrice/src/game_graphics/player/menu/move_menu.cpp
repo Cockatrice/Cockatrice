@@ -74,11 +74,11 @@ void MoveMenu::setShortcutsActive()
 
 void MoveMenu::retranslateUi()
 {
-    aMoveToTopLibrary->setText(tr("&Top of library in random order"));
+    aMoveToTopLibrary->setText(tr("Top of library in random order"));
     aMoveToXfromTopOfLibrary->setText(tr("X cards from the top of library..."));
-    aMoveToBottomLibrary->setText(tr("&Bottom of library in random order"));
-    aMoveToTable->setText(tr("T&able"));
-    aMoveToHand->setText(tr("&Hand"));
-    aMoveToGraveyard->setText(tr("&Graveyard"));
-    aMoveToExile->setText(tr("&Exile"));
+    aMoveToBottomLibrary->setText(tr("Bottom of library in random order"));
+    aMoveToTable->setText(tr("Table"));
+    aMoveToHand->setText(tr("Hand"));
+    aMoveToGraveyard->setText(tr("Graveyard"));
+    aMoveToExile->setText(tr("Exile"));
 }

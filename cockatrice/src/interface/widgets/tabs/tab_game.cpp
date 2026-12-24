@@ -371,69 +371,69 @@ void TabGame::retranslateUi()
         for (int i = 0; i < phaseActions.size(); ++i) {
             phaseActions[i]->setText(phasesToolbar->getLongPhaseName(i));
         }
-        phasesMenu->setTitle(tr("&Phases"));
+        phasesMenu->setTitle(tr("Phases"));
     }
 
-    gameMenu->setTitle(tr("&Game"));
+    gameMenu->setTitle(tr("Game"));
     if (aNextPhase) {
-        aNextPhase->setText(tr("Next &phase"));
+        aNextPhase->setText(tr("Next phase"));
     }
     if (aNextPhaseAction) {
-        aNextPhaseAction->setText(tr("Next phase with &action"));
+        aNextPhaseAction->setText(tr("Next phase with action"));
     }
     if (aNextTurn) {
-        aNextTurn->setText(tr("Next &turn"));
+        aNextTurn->setText(tr("Next turn"));
     }
     if (aReverseTurn) {
         aReverseTurn->setText(tr("Reverse turn order"));
     }
     if (aTurnOrder) {
-        aTurnOrder->setText(tr("&Set turn order..."));
+        aTurnOrder->setText(tr("Set turn order..."));
     }
     if (aRemoveLocalArrows) {
-        aRemoveLocalArrows->setText(tr("&Remove all local arrows"));
+        aRemoveLocalArrows->setText(tr("Remove all local arrows"));
     }
     if (aRotateViewCW) {
-        aRotateViewCW->setText(tr("Rotate View Cl&ockwise"));
+        aRotateViewCW->setText(tr("Rotate View Clockwise"));
     }
     if (aRotateViewCCW) {
-        aRotateViewCCW->setText(tr("Rotate View Co&unterclockwise"));
+        aRotateViewCCW->setText(tr("Rotate View Counterclockwise"));
     }
     if (aGameInfo) {
-        aGameInfo->setText(tr("Game &information"));
+        aGameInfo->setText(tr("Game information"));
     }
     if (aCopyGameLink) {
-        aCopyGameLink->setText(tr("Cop&y game link"));
+        aCopyGameLink->setText(tr("Copy game link"));
     }
     if (aInviteToGame) {
         aInviteToGame->setText(tr("Invite to Game..."));
     }
     if (aConcede) {
         if (game->getPlayerManager()->isMainPlayerConceded()) {
-            aConcede->setText(tr("Un&concede"));
+            aConcede->setText(tr("Unconcede"));
         } else {
-            aConcede->setText(tr("&Concede"));
+            aConcede->setText(tr("Concede"));
         }
     }
     if (aLeaveGame) {
         if (replayDock) {
-            aLeaveGame->setText(tr("C&lose replay"));
+            aLeaveGame->setText(tr("Close replay"));
         } else {
-            aLeaveGame->setText(tr("&Leave game"));
+            aLeaveGame->setText(tr("Leave game"));
         }
     }
     if (aFocusChat) {
-        aFocusChat->setText(tr("&Focus Chat"));
+        aFocusChat->setText(tr("Focus Chat"));
     }
     if (sayLabel) {
-        sayLabel->setText(tr("&Say:"));
+        sayLabel->setText(tr("Say:"));
     }
 
     if (aCardMenu) {
         aCardMenu->setText(tr("Selected cards"));
     }
 
-    viewMenu->setTitle(tr("&View"));
+    viewMenu->setTitle(tr("View"));
 
     dockToActions[cardInfoDock].menu->setTitle(tr("Card Info"));
     dockToActions[messageLayoutDock].menu->setTitle(tr("Messages"));
@@ -1041,7 +1041,7 @@ void TabGame::startGame(bool _resuming)
     static_cast<GameScene *>(gameView->scene())->rearrange();
 
     if (aConcede != nullptr) {
-        aConcede->setText(tr("&Concede"));
+        aConcede->setText(tr("Concede"));
         aConcede->setEnabled(true);
     }
     updateTurnOrderAction();
@@ -1064,7 +1064,7 @@ void TabGame::stopGame()
     scene->clearViews();
 
     if (aConcede != nullptr) {
-        aConcede->setText(tr("&Concede"));
+        aConcede->setText(tr("Concede"));
         aConcede->setEnabled(false);
     }
     updateTurnOrderAction();

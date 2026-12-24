@@ -22,7 +22,7 @@ CustomZoneMenu::CustomZoneMenu(PlayerGraphicsItem *_player) : player(_player)
 
 void CustomZoneMenu::retranslateUi()
 {
-    setTitle(tr("C&ustom Zones"));
+    setTitle(tr("Custom Zones"));
 
     if (player->getLogic()->isControllable()) {
 

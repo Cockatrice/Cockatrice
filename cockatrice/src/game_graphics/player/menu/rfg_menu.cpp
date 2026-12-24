@@ -68,15 +68,15 @@ void RfgMenu::createViewActions()
 
 void RfgMenu::retranslateUi()
 {
-    setTitle(tr("&Exile"));
+    setTitle(tr("Exile"));
 
-    aViewRfg->setText(tr("&View exile"));
+    aViewRfg->setText(tr("View exile"));
 
     if (player->getLogic()->isControllable()) {
-        moveRfgMenu->setTitle(tr("&Move exile to..."));
-        aMoveRfgToTopLibrary->setText(tr("&Top of library"));
-        aMoveRfgToBottomLibrary->setText(tr("&Bottom of library"));
-        aMoveRfgToHand->setText(tr("&Hand"));
-        aMoveRfgToGrave->setText(tr("&Graveyard"));
+        moveRfgMenu->setTitle(tr("Move exile to..."));
+        aMoveRfgToTopLibrary->setText(tr("Top of library"));
+        aMoveRfgToBottomLibrary->setText(tr("Bottom of library"));
+        aMoveRfgToHand->setText(tr("Hand"));
+        aMoveRfgToGrave->setText(tr("Graveyard"));
     }
 }
