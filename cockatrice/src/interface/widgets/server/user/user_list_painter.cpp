@@ -33,9 +33,9 @@
 #include <qnumeric.h>
 
 static constexpr int RowHeight = 72;
-static constexpr int AvatarSize = 36;
-static constexpr int LeftPadding = 14;
-static constexpr int TextSpacing = 10;
+static constexpr int AvatarSize = 50;
+static constexpr int LeftPadding = 16;
+static constexpr int TextSpacing = 14;
 
 QSize UserListPainter::sizeHint()
 {
@@ -111,26 +111,10 @@ void UserListPainter::drawBackground(QPainter *painter,
                                      const Style &style,
                                      bool hasRole)
 {
+    const qreal tint = selected ? 0.28 : (hasRole ? 0.12 : 0.06);
     QLinearGradient bg(cardRect.topLeft(), cardRect.topRight());
-    if (style.dark) {
-        // Dark mode darkens the role color to fit the dark surface and fades
-        // it into the deep navy surface on the right. The text drop shadow
-        // keeps the username legible over the colored edge.
-        bg.setColorAt(0, selected ? accentColor.darker(130) : accentColor.darker(320));
-        bg.setColorAt(1, selected ? QColor(40, 48, 60) : QColor(18, 22, 30));
-    } else if (hasRole) {
-        // Light mode pegs the role color on the left at near full strength
-        // and fades it into the white surface on the right. The tint stays
-        // bright enough that the dark text remains legible without a shadow.
-        bg.setColorAt(0, blend(style.cardStart, accentColor, selected ? 0.75 : 0.65));
-        bg.setColorAt(1, blend(style.cardEnd, accentColor, selected ? 0.18 : 0.10));
-    } else {
-        // Regular users keep a scaled-down accent tint so the banner card art
-        // stays legible over a colored backdrop (the pre-branch painter was
-        // always dark-styled) while the role hierarchy still reads.
-        bg.setColorAt(0, blend(style.cardStart, accentColor, (selected ? 0.75 : 0.65) * 0.7));
-        bg.setColorAt(1, blend(style.cardEnd, accentColor, (selected ? 0.18 : 0.10) * 0.7));
-    }
+    bg.setColorAt(0, blend(style.cardStart, accentColor, tint));
+    bg.setColorAt(1, blend(style.cardEnd, accentColor, tint * 0.35));
 
     painter->setPen(Qt::NoPen);
     painter->setBrush(bg);
@@ -267,9 +251,9 @@ void UserListPainter::drawAvatar(QPainter *painter,
         painter->drawEllipse(avatarRect);
 
         const QPixmap pawn =
-            UserLevelPixmapGenerator::generatePixmap(24, userLevel, userInfo.pawn_colors(), false, privLevel);
+            UserLevelPixmapGenerator::generatePixmap(34, userLevel, userInfo.pawn_colors(), false, privLevel);
 
-        painter->drawPixmap(avatarRect.center().x() - 12, avatarRect.center().y() - 12, pawn);
+        painter->drawPixmap(avatarRect.center().x() - 17, avatarRect.center().y() - 17, pawn);
     }
 
     painter->restore();
@@ -291,16 +275,23 @@ void UserListPainter::drawUserName(QPainter *painter,
                                    int textX,
                                    const QString &userName,
                                    bool online,
+                                   bool hasBadges,
                                    const Style &style)
 {
     Q_UNUSED(option);
-    // Family comes from the InterfaceDefault theme role; bold stays caller-side.
+    // Keep the theme font family while giving names a clearer visual hierarchy.
     QFont nameFont = themeManager->appFont(AppFont::InterfaceDefault);
-    nameFont.setBold(true);
+    if (nameFont.pointSizeF() > 0) {
+        nameFont.setPointSizeF(nameFont.pointSizeF() * 1.40);
+    } else {
+        nameFont.setPixelSize(qRound(nameFont.pixelSize() * 1.40));
+    }
+    nameFont.setWeight(QFont::DemiBold);
     painter->setFont(nameFont);
 
-    const QRect nameRect(textX, rect.top() + 8, cardRight - textX - 10, 20);
-    const QString elidedName = QFontMetrics(nameFont).elidedText(userName, Qt::ElideRight, cardRight - textX - 10);
+    const int textWidth = qMax(0, cardRight - textX - 10);
+    const QRect nameRect(textX, hasBadges ? rect.top() + 7 : rect.top(), textWidth, hasBadges ? 33 : rect.height());
+    const QString elidedName = QFontMetrics(nameFont).elidedText(userName, Qt::ElideRight, textWidth);
 
     if (style.dropShadow) {
         painter->setPen(QColor(0, 0, 0, 200));
@@ -311,12 +302,23 @@ void UserListPainter::drawUserName(QPainter *painter,
     painter->drawText(nameRect, Qt::AlignVCenter | Qt::AlignLeft, elidedName);
 }
 
-void UserListPainter::drawCountryFlag(QPainter *painter, const QRect &rect, int textX, const ServerInfo_User &userInfo)
+void UserListPainter::drawCountryFlag(QPainter *painter,
+                                      const QRect &avatarRect,
+                                      const ServerInfo_User &userInfo,
+                                      const Style &style)
 {
-    const QPixmap flag = CountryPixmapGenerator::generatePixmap(13, QString::fromStdString(userInfo.country()));
-    if (!flag.isNull()) {
-        painter->drawPixmap(textX, rect.top() + 46, flag);
+    const QPixmap flag = CountryPixmapGenerator::generatePixmap(15, QString::fromStdString(userInfo.country()));
+    if (flag.isNull()) {
+        return;
     }
+
+    const QSize flagSize = flag.deviceIndependentSize().toSize();
+    const QRect flagRect(avatarRect.right() - flagSize.width() + 6, avatarRect.bottom() - flagSize.height() + 4,
+                         flagSize.width(), flagSize.height());
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(style.cardStart);
+    painter->drawRoundedRect(flagRect.adjusted(-1, -1, 1, 1), 3, 3);
+    painter->drawPixmap(flagRect, flag);
 }
 
 QList<UserListPainter::Badge> UserListPainter::buildBadges(const UserLevelFlags &userLevel, const QString &privLevel)
@@ -346,6 +348,7 @@ void UserListPainter::drawBadges(QPainter *painter,
                                  const QStyleOptionViewItem &option,
                                  const QRect &rect,
                                  int cardRight,
+                                 int textX,
                                  const QList<Badge> &badges,
                                  bool online,
                                  const Style &style)
@@ -355,28 +358,25 @@ void UserListPainter::drawBadges(QPainter *painter,
     }
 
     Q_UNUSED(option);
-    // Family comes from the InterfaceDefault theme role; the *0.68 size and bold stay caller-side.
+    // Family comes from the InterfaceDefault theme role; the *0.94 size and bold stay caller-side.
     QFont badgeFont = themeManager->appFont(AppFont::InterfaceDefault);
-    badgeFont.setPointSizeF(badgeFont.pointSizeF() * 0.68);
+    badgeFont.setPointSizeF(badgeFont.pointSizeF() * 0.94);
     badgeFont.setBold(true);
     painter->setFont(badgeFont);
 
     QFontMetrics fm(badgeFont);
 
-    int totalBadgeW = 0;
-    for (const Badge &b : badges) {
-        totalBadgeW += fm.horizontalAdvance(b.text) + 8 + 4;
-    }
-    totalBadgeW -= 4;
-
-    int bx = cardRight - 6 - totalBadgeW;
+    int bx = textX;
 
     for (const Badge &b : badges) {
         const QColor col = online ? b.color : blend(b.color, style.base, 0.55);
         const QColor surface = blend(col, style.base, style.dark ? 0.55 : 0.78);
         const QColor text = style.dark ? blend(col, Qt::white, 0.5) : blend(col, Qt::black, 0.35);
         const int bw = fm.horizontalAdvance(b.text) + 8;
-        const QRect br(bx, rect.top() + 44, bw, 13);
+        if (bx + bw > cardRight - 8) {
+            break;
+        }
+        const QRect br(bx, rect.top() + 43, bw, 19);
 
         painter->setPen(Qt::NoPen);
         painter->setBrush(surface);
@@ -433,11 +433,10 @@ void UserListPainter::paint(QPainter *painter,
     drawStatusRing(painter, avatarRect, online, style);
 
     const int textX = avatarRect.right() + TextSpacing;
-    drawUserName(painter, option, rect, cardRight, textX, userName, online, style);
-    drawCountryFlag(painter, rect, textX, userInfo);
-
     const QList<Badge> badges = buildBadges(userLevel, privLevel);
-    drawBadges(painter, option, rect, cardRight, badges, online, style);
+    drawUserName(painter, option, rect, cardRight, textX, userName, online, !badges.isEmpty(), style);
+    drawCountryFlag(painter, avatarRect, userInfo, style);
+    drawBadges(painter, option, rect, cardRight, textX, badges, online, style);
 
     painter->restore();
 }
