@@ -98,7 +98,7 @@ CardMenu::CardMenu(PlayerGraphicsItem *_player, CardItem *_card, bool _shortcuts
             context.counterNames.append(cardCounters.displayName(i));
         }
         for (const auto &playerInfo : playersInfo) {
-            context.revealTargets.append({playerInfo.first, playerInfo.second});
+            context.revealTargets.append({.name = playerInfo.first, .playerId = playerInfo.second});
         }
     }
 
@@ -134,7 +134,11 @@ QAction *CardMenu::actionFor(const CardActionRef &ref)
         action->setCheckable(true);
         action->setChecked(card->getDoesntUntap());
     }
-    if (shortcutsActive) {
+    // Shortcuts are shown for every action except related-token creation, which
+    // follows shortcutsActive like the other card menus' token actions.
+    const bool relatedTokenAction =
+        ref.id == CardActionId::CreateRelatedToken || ref.id == CardActionId::CreateAllRelatedTokens;
+    if (shortcutsActive || !relatedTokenAction) {
         const QString shortcut = cardActionShortcutKey(ref);
         if (!shortcut.isEmpty()) {
             action->setShortcuts(SettingsCache::instance().shortcuts().getShortcut(shortcut));
@@ -171,7 +175,7 @@ void CardMenu::addCounterMenu(const QList<CardActionRef> &refs)
 
 void CardMenu::addRevealMenu(const QList<CardActionRef> &refs)
 {
-    QMenu *menu = addMenu(tr("Reve&al to..."));
+    QMenu *menu = addMenu(tr("Re&veal to..."));
     for (const CardActionRef &ref : refs) {
         menu->addAction(actionFor(ref));
         // "All players" stays its own block above the individual recipients.
@@ -319,7 +323,7 @@ void CardMenu::performAction(const CardActionRef &ref)
             return;
         }
         const RelatedCardEntry entry = context.related.value(ref.variant);
-        emit cardInfoRequested({entry.relation.name, card->getCard().getPrinting().getUuid()});
+        emit cardInfoRequested({.name = entry.relation.name, .providerId = card->getCard().getPrinting().getUuid()});
         return;
     }
 

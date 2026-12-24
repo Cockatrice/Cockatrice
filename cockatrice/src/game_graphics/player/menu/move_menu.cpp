@@ -25,8 +25,7 @@ MoveMenu::MoveMenu(PlayerGraphicsItem *_player, QWidget *parent, const QList<Car
         }
         connect(action, &QAction::triggered, this, [this, ref] {
             GameScene *gameScene = player->getGameScene();
-            const QList<CardState *> selection =
-                gameScene ? gameScene->selectedCardStates() : QList<CardState *>{};
+            const QList<CardState *> selection = gameScene ? gameScene->selectedCardStates() : QList<CardState *>{};
             performCardAction(ref, CardActionContext(), player, nullptr, selection);
         });
         // Library moves stay one block; every zone move gets its own, as before.
