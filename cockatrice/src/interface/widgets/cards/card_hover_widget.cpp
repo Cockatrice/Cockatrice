@@ -312,15 +312,15 @@ void CardHoverWidget::applyThemeStyle()
                                    "  border-radius: 10px;"
                                    "}"
                                    "QScrollArea { background: transparent; border: none; }"
-                                   "QToolButton#cardHoverNavBtn {"
+                                   "QToolButton[cardHoverNav=\"true\"] {"
                                    "  background: transparent; color: %4;"
                                    "  border: 1px solid transparent; border-radius: 8px;"
                                    "  padding: 7px 4px; font-size: 11px;"
                                    "}"
-                                   "QToolButton#cardHoverNavBtn:hover {"
+                                   "QToolButton[cardHoverNav=\"true\"]:hover {"
                                    "  background: %3; border-color: %2;"
                                    "}"
-                                   "QToolButton#cardHoverNavBtn:checked {"
+                                   "QToolButton[cardHoverNav=\"true\"]:checked {"
                                    "  background: %5; color: %6; border-color: %5;"
                                    "}"
                                    "QLabel#cardHoverName {"
@@ -628,11 +628,16 @@ void CardHoverWidget::createNavBar()
     navGroup = new QButtonGroup(sideBar);
     navGroup->setExclusive(true);
 
-    navInfoBtn = createNavButton(tr("Info"), categoryTabIcon(QStringLiteral("icons/info")), PAGE_INFO);
-    navMainBtn = createNavButton(tr("Main"), categoryTabIcon(QStringLiteral("icons/settings")), PAGE_MAIN);
-    navMoveBtn = createNavButton(tr("Move"), categoryTabIcon(QStringLiteral("icons/swap")), PAGE_MOVE);
-    navCounterBtn = createNavButton(tr("Counters"), categoryTabIcon(QStringLiteral("icons/increment")), PAGE_COUNTER);
-    navTokenBtn = createNavButton(tr("Tokens"), categoryTabIcon(QStringLiteral("icons/dragon")), PAGE_TOKEN);
+    navInfoBtn = createNavButton(tr("Info"), categoryTabIcon(QStringLiteral("icons/info")), PAGE_INFO,
+                                 QStringLiteral("cardHoverNavInfoBtn"));
+    navMainBtn = createNavButton(tr("Main"), categoryTabIcon(QStringLiteral("icons/settings")), PAGE_MAIN,
+                                 QStringLiteral("cardHoverNavMainBtn"));
+    navMoveBtn = createNavButton(tr("Move"), categoryTabIcon(QStringLiteral("icons/swap")), PAGE_MOVE,
+                                 QStringLiteral("cardHoverNavMoveBtn"));
+    navCounterBtn = createNavButton(tr("Counters"), categoryTabIcon(QStringLiteral("icons/increment")), PAGE_COUNTER,
+                                    QStringLiteral("cardHoverNavCounterBtn"));
+    navTokenBtn = createNavButton(tr("Tokens"), categoryTabIcon(QStringLiteral("icons/dragon")), PAGE_TOKEN,
+                                  QStringLiteral("cardHoverNavTokenBtn"));
 
     connect(navGroup, &QButtonGroup::idClicked, this, [this](int id) { contentStack->setCurrentIndex(id); });
 
@@ -649,10 +654,12 @@ void CardHoverWidget::createNavBar()
     sideBar->setLayout(barLayout);
 }
 
-QToolButton *CardHoverWidget::createNavButton(const QString &title, const QIcon &icon, int pageIndex)
+QToolButton *
+CardHoverWidget::createNavButton(const QString &title, const QIcon &icon, int pageIndex, const QString &objectName)
 {
     auto *btn = new QToolButton(sideBar);
-    btn->setObjectName("cardHoverNavBtn");
+    btn->setObjectName(objectName);
+    btn->setProperty("cardHoverNav", true);
     btn->setText(title);
     btn->setToolTip(title);
     btn->setIcon(icon);
