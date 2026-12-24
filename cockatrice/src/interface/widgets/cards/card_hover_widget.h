@@ -16,6 +16,8 @@
 #include <QCursor>
 #include <QFrame>
 #include <QIcon>
+#include <QKeySequence>
+#include <QList>
 #include <QPoint>
 #include <QPointer>
 #include <QRect>
@@ -32,6 +34,7 @@ class CardState;
 class PlayerGraphicsItem;
 class QVBoxLayout;
 class QHBoxLayout;
+class QAbstractButton;
 class QPushButton;
 class QToolButton;
 class QButtonGroup;
@@ -135,6 +138,16 @@ public:
     void showAnimated();
     void hideAnimated();
 
+    /**
+     * @brief True when the open panel would act on this key: a page or action shortcut.
+     *
+     * The panel is a tooltip window that never takes keyboard focus, so the game view
+     * offers keys to it before the game's own shortcuts see them.
+     */
+    [[nodiscard]] bool handlesShortcutKey(const QKeySequence &pressed) const;
+    /** @brief Switches to the page or runs the action bound to @p pressed; false if none. */
+    bool activateShortcutKey(const QKeySequence &pressed);
+
     /** @brief True while the panel is fading out towards a hide. */
     bool isClosing() const;
 
@@ -171,6 +184,7 @@ private slots:
     void onCardChanged();
     void onCardDestroyed();
     void applyThemeStyle();
+    void refreshShortcuts();
 
 private:
     /** @brief Shows or hides the picture for the current state; see State. */
@@ -231,6 +245,24 @@ private:
     QSize resizedMaxGrowth;
     std::optional<QSize> resizedSize;
     std::optional<QRect> resizedFlyoutGeometryStart;
+
+    // Keyboard shortcuts the open panel answers: a key sequence plus the button it clicks.
+    // Page shortcuts bound to the nav strip live in the first list (rebuilt on settings
+    // changes); the second follows the action pages and is rebuilt whenever their buttons are.
+    struct ShortcutBinding
+    {
+        QList<QKeySequence> keys;
+        QPointer<QAbstractButton> button;
+    };
+    struct NavPage
+    {
+        QToolButton *button;
+        QString title;
+        QString shortcutName;
+    };
+    QList<NavPage> navPages;
+    QList<ShortcutBinding> navShortcutBindings;
+    QList<ShortcutBinding> actionShortcutBindings;
 
     // Viewport area the panel covered at its last placement; used to repaint what the
     // overlay window uncovers when it moves or hides.
@@ -312,7 +344,23 @@ private:
     QRect computeExpandedGeometry(bool fromFlyoutTransition, QRect *outPictureGlobal);
     /** @brief Pins the action pane to the compact fly-out width and direction. */
     void applyCompactContentWidth();
-    QToolButton *createNavButton(const QString &title, const QIcon &icon, int pageIndex, const QString &objectName);
+    /**
+     * @brief Width of the action pane in the compact fly-out, in pixels.
+     *
+     * The configured fly-out width is a floor: a label that carries its shortcut hint
+     * in brackets is wider than the bare label, and clipping its tail would hide the
+     * very reminder the hint exists to be.
+     */
+    [[nodiscard]] int compactContentWidth() const;
+    /** @brief Width of the nav strip, grown past its minimum to fit a configured shortcut hint. */
+    [[nodiscard]] int navStripWidth() const;
+    QToolButton *createNavButton(const QString &title,
+                                 const QString &shortcutName,
+                                 const QIcon &icon,
+                                 int pageIndex,
+                                 const QString &objectName);
+    /** @brief Rebuilds the nav strip's page shortcuts and bracket hints from the settings. */
+    void bindNavShortcuts();
     void createContentStack();
     QWidget *makeStackPage(QVBoxLayout *&layout);
     void showPage(int index);
@@ -381,6 +429,17 @@ private:
                                    const QString &tooltip,
                                    const std::function<void()> &slot,
                                    QWidget *parent = nullptr);
+
+    /**
+     * @brief Registers @p button for the catalog action's shortcut, if any.
+     *
+     * Resolves the shortcut through CardActionRef::shortcutKey() + the shortcuts settings
+     * and shows it in brackets after the button label. The button's clicked handler
+     * already dispatches through CardActions::perform().
+     */
+    void bindShortcut(QAbstractButton *button, const CardActionRef &ref);
+    /** @brief The button bound to @p pressed, if any; nav page shortcuts win over actions. */
+    [[nodiscard]] QAbstractButton *shortcutButtonFor(const QKeySequence &pressed) const;
 };
 
 #endif // CARDHOVERWIDGET_H
