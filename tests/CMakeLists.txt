@@ -650,6 +650,20 @@ cockatrice_add_test(
 )
 cockatrice_add_test(
   NAME
+  deck_list_statistics_analyzer_test
+  SOURCES
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/interface/widgets/deck_analytics/deck_list_statistics_analyzer.cpp
+  ${VERSION_STRING_CPP}
+  deck_list_statistics_analyzer_test.cpp
+  LIBS
+  libcockatrice_models
+  libcockatrice_card
+  libcockatrice_deck_list
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
+)
+cockatrice_add_test(
+  NAME
   deck_sync_profile_test
   SOURCES
   ${CMAKE_SOURCE_DIR}/cockatrice/src/interface/deck_sync/deck_sync_profile.cpp
