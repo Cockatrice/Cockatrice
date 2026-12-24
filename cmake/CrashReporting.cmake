@@ -15,6 +15,9 @@ set(COCKATRICE_SENTRY_DSN
     ""
     CACHE STRING "Sentry DSN baked into the client; empty disables crash-report upload at runtime"
 )
+# Sentry only detects a release as semver when it is named <package>@<version>
+# (Release.package stays NULL otherwise).
+set(COCKATRICE_SENTRY_RELEASE_NAME "cockatrice@${PROJECT_VERSION}")
 # Pinned stable release; tag verified at https://github.com/getsentry/sentry-native/tags.
 set(COCKATRICE_SENTRY_TAG
     "0.17.6"
@@ -32,12 +35,12 @@ function(cockatrice_target_enable_crash_reporting _target)
   endif()
   # Always baked in (possibly empty): main() prefers the COCKATRICE_SENTRY_DSN env var at runtime.
   target_compile_definitions(${_target} PRIVATE "COCKATRICE_SENTRY_DSN=\"${COCKATRICE_SENTRY_DSN}\"")
-  # Sentry release for events from this target: PROJECT_VERSION (getversion.cmake ran before this
-  # file was included). Deliberately not PROJECT_VERSION_FRIENDLY / VERSION_STRING — that carries
-  # a build date, so every build of the same version would land in a different Sentry release.
-  # PROJECT_VERSION matches what the installer reports in its own log and what CPack derives the
-  # package version from, so client and installer events group under one release.
-  target_compile_definitions(${_target} PRIVATE "COCKATRICE_SENTRY_RELEASE=\"${PROJECT_VERSION}\"")
+  # Sentry release for events from this target: cockatrice@PROJECT_VERSION (getversion.cmake ran
+  # before this file was included). Deliberately not PROJECT_VERSION_FRIENDLY / VERSION_STRING —
+  # that carries a build date, so every build of the same version would land in a different
+  # Sentry release. PROJECT_VERSION matches what the installer reports in its own log, so client
+  # and installer events group under one release.
+  target_compile_definitions(${_target} PRIVATE "COCKATRICE_SENTRY_RELEASE=\"${COCKATRICE_SENTRY_RELEASE_NAME}\"")
 endfunction()
 
 if(WITH_CRASH_REPORTING AND WITH_CLIENT)
@@ -190,11 +193,11 @@ set(CPACK_SENTRY_ENABLED "0")
 set(CPACK_SENTRY_KEY "")
 set(CPACK_SENTRY_ENVELOPE_URL "")
 set(CPACK_SENTRY_DSN_FULL "")
-# Deliberately PROJECT_VERSION: that is what the client bakes as its Sentry release and what CI passes to
-# `sentry-cli debug-files upload`, so installer and client events group under one release. It is not the
-# CPACK_PACKAGE_VERSION the installer logs in its own log line — on Development tags PROJECT_VERSION carries a
-# "-<label>" suffix (getversion.cmake) while CPACK_PACKAGE_VERSION is only MAJOR.MINOR.PATCH.
-set(CPACK_SENTRY_RELEASE "${PROJECT_VERSION}")
+# Same package@version string the client bakes as its Sentry release, so installer and client events
+# group under one release. It is not the CPACK_PACKAGE_VERSION the installer logs in its own log
+# line — on Development tags PROJECT_VERSION carries a "-<label>" suffix (getversion.cmake) while
+# CPACK_PACKAGE_VERSION is only MAJOR.MINOR.PATCH.
+set(CPACK_SENTRY_RELEASE "${COCKATRICE_SENTRY_RELEASE_NAME}")
 
 # Canonical <scheme>://<key>@<host>/<project-id>. Deliberately unanchored, so a trailing slash still matches.
 # A self-hosted DSN with a path prefix (e.g. GlitchTip behind a subpath) does not match and falls through to the

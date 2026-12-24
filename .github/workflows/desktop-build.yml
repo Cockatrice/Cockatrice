@@ -68,10 +68,9 @@ jobs:
     outputs:
       tag: ${{ steps.configure.outputs.tag }}
       sha: ${{ steps.configure.outputs.sha }}
-      # MAJ.MIN.PATCH[-beta[.N]] of a tag build; empty otherwise. Mirrors what
-      # cmake/getversion.cmake derives as PROJECT_VERSION, which the client bakes as its
-      # Sentry release (cmake/CrashReporting.cmake) — symbol uploads must use the same
-      # string so stack traces de-symbolicate against this build's binaries.
+      # cockatrice@MAJ.MIN.PATCH[-beta[.N]] of a tag build; empty otherwise. Mirrors what
+      # cmake/CrashReporting.cmake bakes as the client's Sentry release
+      # (cockatrice@PROJECT_VERSION).
       sentry_release: ${{ steps.configure.outputs.sentry_release }}
 
     steps:
@@ -85,7 +84,7 @@ jobs:
             echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
             # Tag format is YYYY-MM-DD-{Release|Development}-MAJ.MIN.PATCH[-beta[.N]];
             # PROJECT_VERSION is the tail after the type (see cmake/getversion.cmake).
-            echo "sentry_release=$(sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}-(Release|Development)-//' <<< "$GITHUB_REF_NAME")" >> "$GITHUB_OUTPUT"
+            echo "sentry_release=cockatrice@$(sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}-(Release|Development)-//' <<< "$GITHUB_REF_NAME")" >> "$GITHUB_OUTPUT"
           fi
           echo "sha=$RESOLVED_SHA" >> "$GITHUB_OUTPUT"
 
