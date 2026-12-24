@@ -5,9 +5,8 @@
 
 #include "libcockatrice/protocol/pb/response.pb.h"
 #include "libcockatrice/protocol/pb/server_message.pb.h"
-#include "libcockatrice/server/dev/servatrice_in_memory_database_interface.h"
-#include "server.h"
 #include "server_protocolhandler.h"
+#include "support/fake_server.h"
 
 #include <QString>
 #include <gtest/gtest.h>
@@ -18,24 +17,6 @@
 
 namespace
 {
-
-class FakeServer : public Server
-{
-public:
-    FakeServer()
-    {
-        auto *db = new Servatrice_InMemoryDatabaseInterface();
-        db->setAuthenticationResult(PasswordChangeRequired);
-
-        ServerInfo_User user;
-        user.set_name("mod");
-        user.set_user_level(ServerInfo_User::IsUser | ServerInfo_User::IsRegistered | ServerInfo_User::IsModerator);
-        user.set_id(1);
-        db->addUser(user);
-
-        setDatabaseInterface(db);
-    }
-};
 
 class TestHandler : public Server_ProtocolHandler
 {
@@ -77,6 +58,18 @@ class ForcedPasswordChangeTest : public ::testing::Test
 protected:
     FakeServer server;
     TestHandler handler{&server, server.getDatabaseInterface()};
+
+    void SetUp() override
+    {
+        auto *db = &server.database();
+        db->setAuthenticationResult(PasswordChangeRequired);
+
+        ServerInfo_User user;
+        user.set_name("mod");
+        user.set_user_level(ServerInfo_User::IsUser | ServerInfo_User::IsRegistered | ServerInfo_User::IsModerator);
+        user.set_id(1);
+        db->addUser(user);
+    }
 
     void login()
     {
