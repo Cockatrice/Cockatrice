@@ -86,6 +86,8 @@ signals:
     void releaseShown();
     /** A terminal state without notes replaced the wait card, so a dialog host can shrink. */
     void contentShrunk();
+    /** A download started or ended, so a dialog host can pin and release its height. */
+    void downloadingChanged(bool downloading);
     /** The installer was handed off after a finished download. */
     void downloadCompleted();
 
@@ -125,10 +127,10 @@ private:
     /** Release whose notes the card already reported; empty until the first report. */
     QString shownNotesRelease;
 
-    QLabel *titleLabel, *versionLabel, *updateNotesLink, *statusLabel, *headerIcon;
+    QLabel *titleLabel, *versionLabel, *updateNotesLink, *statusLabel, *headerIcon, *installHintLabel;
     QLabel *channelLabel, *channelInfoLabel;
     QComboBox *channelBox;
-    QPixmap updateAvailablePixmap, upToDatePixmap;
+    QPixmap checkForUpdatesPixmap, updateAvailablePixmap, updateErrorPixmap, upToDatePixmap;
     QTextBrowser *notesView;
     QProgressBar *progress;
     QPushButton *actionButton, *stopDownload;

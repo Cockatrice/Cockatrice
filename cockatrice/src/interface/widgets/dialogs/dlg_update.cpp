@@ -2,6 +2,7 @@
 
 #include "../update/client_update_widget.h"
 
+#include <QPoint>
 #include <QPushButton>
 #include <QSize>
 #include <QVBoxLayout>
@@ -47,10 +48,27 @@ DlgUpdate::DlgUpdate(QWidget *parent, Release *knownRelease, bool knownCompatibl
         resize(width(), sizeHint().height());
     });
     connect(card, &ClientUpdateWidget::releaseShown, this, [this] {
+        const bool wasVisible = isVisible();
+        const QPoint oldCenter = wasVisible ? frameGeometry().center() : QPoint();
         setMinimumSize(UPDATE_DIALOG_MINIMUM_SIZE);
         resize(UPDATE_DIALOG_PREFERRED_SIZE);
+        if (wasVisible) {
+            // Keep the dialog centered where it was instead of growing down from the top-left.
+            move(pos() + oldCenter - frameGeometry().center());
+        }
     });
     connect(card, &ClientUpdateWidget::contentShrunk, this, &DlgUpdate::fitToContent);
+    connect(card, &ClientUpdateWidget::downloadingChanged, this, [this](bool downloading) {
+        if (downloading) {
+            // Pin the height while the progress bar takes the notes' space so the dialog cannot grow.
+            setMinimumHeight(height());
+            setMaximumHeight(height());
+        } else {
+            setMaximumHeight(QWIDGETSIZE_MAX);
+            setMinimumSize(UPDATE_DIALOG_MINIMUM_SIZE);
+        }
+        this->layout()->activate();
+    });
 
     if (knownRelease != nullptr) {
         // The startup check already fetched this release; a second request would only make the
