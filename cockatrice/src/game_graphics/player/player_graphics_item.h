@@ -49,8 +49,6 @@ public:
         return Type;
     }
 
-    static constexpr int counterAreaWidth = 55;
-
     explicit PlayerGraphicsItem(PlayerLogic *player);
     void initializeZones();
 
