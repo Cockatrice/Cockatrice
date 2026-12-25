@@ -1382,6 +1382,20 @@ void GameScene::summonHoverPanel()
     }
 }
 
+bool GameScene::hoverPanelHandlesShortcut(const QKeySequence &pressed) const
+{
+    return cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing() &&
+           cardHoverWidget->handlesShortcutKey(pressed);
+}
+
+bool GameScene::activateHoverPanelShortcut(const QKeySequence &pressed)
+{
+    if (!cardHoverWidget || !cardHoverWidget->isVisible() || cardHoverWidget->isClosing()) {
+        return false;
+    }
+    return cardHoverWidget->activateShortcutKey(pressed);
+}
+
 void GameScene::ensureHoverZoomed(CardItem *card,
                                   const QRectF &targetSceneRect,
                                   bool anchorBottom,
