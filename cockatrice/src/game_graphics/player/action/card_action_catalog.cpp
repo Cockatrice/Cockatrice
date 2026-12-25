@@ -9,7 +9,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::Tap:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Tap / Untap"),
-                    .shortText = nullptr,
                     .icon = "icons/sync",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Battle,
@@ -19,7 +18,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::DoesntUntap:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Skip untapping"),
-                    .shortText = nullptr,
                     .icon = "icons/lock",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Battle,
@@ -29,7 +27,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::Flip:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Turn Over"),
-                    .shortText = nullptr,
                     .icon = "icons/swap",
                     .tint = CardActionTint::Hidden,
                     .section = CardActionSection::Battle,
@@ -39,7 +36,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::Peek:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Peek at card face"),
-                    .shortText = nullptr,
                     .icon = "icons/view",
                     .tint = CardActionTint::Hidden,
                     .section = CardActionSection::Battle,
@@ -49,7 +45,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::Clone:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Clone"),
-                    .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
                     .section = CardActionSection::Move,
@@ -59,7 +54,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::Play:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Play"),
-                    .shortText = nullptr,
                     .icon = "icons/arrow_right",
                     .tint = CardActionTint::Positive,
                     .section = CardActionSection::Battle,
@@ -69,7 +63,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::PlayFacedown:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Play Face Down"),
-                    .shortText = nullptr,
                     .icon = "icons/arrow_right",
                     .tint = CardActionTint::Hidden,
                     .section = CardActionSection::Battle,
@@ -79,7 +72,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::Hide:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Hide"),
-                    .shortText = nullptr,
                     .icon = "icons/arrow_left",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Battle,
@@ -89,7 +81,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::Attach:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Attach to card..."),
-                    .shortText = nullptr,
                     .icon = "icons/pin",
                     .tint = CardActionTint::Positive,
                     .section = CardActionSection::Attach,
@@ -99,7 +90,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::Unattach:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Unattach"),
-                    .shortText = nullptr,
                     .icon = "icons/arrow_undo",
                     .tint = CardActionTint::Negative,
                     .section = CardActionSection::Attach,
@@ -109,7 +99,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::DrawArrow:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Draw arrow..."),
-                    .shortText = nullptr,
                     .icon = "icons/share",
                     .tint = CardActionTint::Marked,
                     .section = CardActionSection::Attach,
@@ -119,7 +108,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::SetAnnotation:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Set annotation..."),
-                    .shortText = nullptr,
                     .icon = "icons/pencil",
                     .tint = CardActionTint::Marked,
                     .section = CardActionSection::PT,
@@ -139,7 +127,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::SelectAll:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Select All"),
-                    .shortText = nullptr,
                     .icon = "icons/search",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Select,
@@ -149,7 +136,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::SelectRow:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Select Row"),
-                    .shortText = nullptr,
                     .icon = "icons/filter",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Select,
@@ -159,7 +145,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::SelectColumn:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Select Column"),
-                    .shortText = nullptr,
                     .icon = "icons/filter",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Select,
@@ -169,7 +154,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::RevealToAll:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "All players"),
-                    .shortText = nullptr,
                     .icon = "icons/share",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Reveal,
@@ -179,7 +163,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::RevealToPlayer:
             return {.translationContext = "CardMenu",
                     .text = "",
-                    .shortText = nullptr,
                     .icon = "icons/player",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Reveal,
@@ -259,7 +242,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::PtIncreasePower:
             return {.translationContext = "PtMenu",
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Increase power"),
-                    .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
                     .section = CardActionSection::PT,
@@ -269,7 +251,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::PtDecreasePower:
             return {.translationContext = "PtMenu",
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Decrease power"),
-                    .shortText = nullptr,
                     .icon = "icons/decrement",
                     .tint = CardActionTint::Negative,
                     .section = CardActionSection::PT,
@@ -279,7 +260,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::PtIncreaseToughness:
             return {.translationContext = "PtMenu",
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Increase toughness"),
-                    .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
                     .section = CardActionSection::PT,
@@ -289,7 +269,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::PtDecreaseToughness:
             return {.translationContext = "PtMenu",
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Decrease toughness"),
-                    .shortText = nullptr,
                     .icon = "icons/decrement",
                     .tint = CardActionTint::Negative,
                     .section = CardActionSection::PT,
@@ -299,7 +278,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::PtIncreaseBoth:
             return {.translationContext = "PtMenu",
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Increase power and toughness"),
-                    .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
                     .section = CardActionSection::PT,
@@ -309,7 +287,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::PtDecreaseBoth:
             return {.translationContext = "PtMenu",
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Decrease power and toughness"),
-                    .shortText = nullptr,
                     .icon = "icons/decrement",
                     .tint = CardActionTint::Negative,
                     .section = CardActionSection::PT,
@@ -319,7 +296,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::PtFlowPowerToToughness:
             return {.translationContext = "PtMenu",
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Increase power and decrease toughness"),
-                    .shortText = nullptr,
                     .icon = "icons/swap",
                     .tint = CardActionTint::Movement,
                     .section = CardActionSection::PT,
@@ -329,7 +305,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::PtFlowToughnessToPower:
             return {.translationContext = "PtMenu",
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Decrease power and increase toughness"),
-                    .shortText = nullptr,
                     .icon = "icons/swap",
                     .tint = CardActionTint::Movement,
                     .section = CardActionSection::PT,
@@ -390,7 +365,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::CreateRelatedToken:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Token: %1"),
-                    .shortText = nullptr,
                     .icon = "icons/dragon",
                     .tint = CardActionTint::Positive,
                     .section = CardActionSection::Related,
@@ -400,7 +374,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::CreateAllRelatedTokens:
             return {.translationContext = "CardMenu",
                     .text = QT_TRANSLATE_NOOP("CardMenu", "All tokens"),
-                    .shortText = nullptr,
                     .icon = "icons/dragon",
                     .tint = CardActionTint::Positive,
                     .section = CardActionSection::Related,
@@ -410,7 +383,6 @@ ActionInfo ActionInfo::fromId(CardActionId id)
         case CardActionId::ViewRelatedCard:
             return {.translationContext = "CardMenu",
                     .text = "",
-                    .shortText = nullptr,
                     .icon = "icons/info",
                     .tint = CardActionTint::Informational,
                     .section = CardActionSection::Related,
