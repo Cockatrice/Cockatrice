@@ -14,12 +14,7 @@
 #define COCKATRICE_CARD_ACTION_CATALOG_H
 
 #include <QList>
-#include <QMap>
-#include <QPair>
 #include <QString>
-#include <QStringList>
-#include <libcockatrice/card/printing/exact_card.h>
-#include <libcockatrice/card/relation/card_relation.h>
 
 /** @brief Counter colours the catalog exposes. CardCounterSettings has six fixed names. */
 inline constexpr int CARD_ACTION_COUNTER_COUNT = 6;
@@ -105,92 +100,36 @@ enum class CardActionTint
     Movement
 };
 
-/** @brief Label flavour of a catalog action. */
-enum class CardActionLabelStyle
+/** @brief Translation domain of a catalog row's wording. */
+enum class CardActionTranslationContext
 {
-    Menu,  ///< Full wording.
-    Button ///< Prefers shortText when present.
+    CardMenu,
+    MoveMenu,
+    PtMenu
 };
 
-/** @brief Which of a card's zones it sits in. The view/reveal flags refine these. */
-enum class CardZoneKind
+/** @brief One catalog row: wording, icon, block, panel page, shortcut and toggle flag. */
+struct ActionInfo
 {
-    NoZone,
-    Table,
-    Stack,
-    GraveOrExile,
-    Hand,
-    OtherZone
-};
-
-/** @brief A relation the card can create or reveal, resolved against the card database. */
-struct RelatedCardEntry
-{
-    /** @brief Index into the card's full getAllRelatedCards() list, for actCreateRelatedCard(). */
-    int relationIndex = -1;
-    CardRelation relation;
-    /** @brief "n/n Name" when the related card has power/toughness, otherwise just its name. */
-    QString displayName;
-
-    /**
-     * @brief Resolve the card's relations against the database.
-     *
-     * Unresolvable relations are dropped; relationIndex keeps actCreateRelatedCard()
-     * pointed at the original list.
-     */
-    static QList<RelatedCardEntry> resolve(const ExactCard &card);
-};
-
-/** @brief One recipient of a reveal. playerId is the value actReveal() expects on the QAction. */
-struct RevealTarget
-{
-    QString name;
-    int playerId = -1;
-
-    bool operator==(const RevealTarget &) const = default;
-};
-
-/**
- * @brief Everything CardActionRef::actionsFor() needs to know about the hovered or clicked card.
- *
- * Build it from the card; do not encode availability in the surface. The same
- * context must produce the same list in the menu and the panel.
- */
-struct CardActionContext
-{
-    CardZoneKind zone = CardZoneKind::NoZone;
-    /** @brief The card is in a writeable reveal view: actions work but the zone is not the table. */
-    bool isViewZone = false;
-    /** @brief A read-only reveal view: only Hide and inspect actions make sense. */
-    bool isReveal = false;
-    bool canModify = false;
-    bool faceDown = false;
-    bool attachedTo = false;
-    QMap<int, int> counters;
-    /** @brief Six counter display names, in CardCounterSettings order. */
-    QStringList counterNames;
-    QList<RevealTarget> revealTargets;
-    QList<RelatedCardEntry> related;
-};
-
-/** @brief A catalog entry. */
-struct CardActionRef
-{
-    CardActionId id;
-    /** @brief Index: counter colour, player id, related-card index, or -1. */
-    int variant = -1;
-
-    /** @brief The ordered action list for a card, or empty when nothing applies. */
-    static QList<CardActionRef> actionsFor(const CardActionContext &context);
-
-    bool operator==(const CardActionRef &) const = default;
+    CardActionTranslationContext context;
+    const char *text;
+    const char *shortText = nullptr; // nullptr: Button uses text without a separate short form
+    const char *icon;
+    CardActionTint tint;
+    CardActionSection section;
+    CardActionPage page;
+    const char *shortcut;
+    bool checkable;
 };
 
 /** @brief Catalog helpers shared by every surface. */
 namespace CardActions
 {
-/** @brief Map a protocol zone name to the catalog's zone kind. Empty name means no zone. */
-CardZoneKind zoneKindForName(const QString &zoneName);
+/** @brief The catalog row for @p id. */
+ActionInfo cardActionInfo(CardActionId id);
+
+/** @brief Translation domain name for @p context. */
+const char *translationContext(CardActionTranslationContext context);
 
 /** @brief The menu block that separates @p id from actions in other blocks. */
 CardActionSection section(CardActionId id);
@@ -219,17 +158,11 @@ bool isPanelAction(CardActionId id);
  */
 bool opensDialog(CardActionId id);
 
-/** @brief Shortcut key under Player/, or an empty string when the action has none. */
-QString shortcutKey(const CardActionRef &ref);
-
 /** @brief Resource icon prefix such as "icons/sync", or empty for actions the surface draws itself. */
 QString iconKey(CardActionId id);
 
 /** @brief Theme role for the action's icon. */
 CardActionTint tint(CardActionId id);
-
-/** @brief Menu wording uses full text; Button wording prefers shortText when present. */
-QString label(const CardActionRef &ref, const CardActionContext &context, CardActionLabelStyle style);
 
 /** @brief Every id the catalog knows. */
 const QList<CardActionId> &allIds();

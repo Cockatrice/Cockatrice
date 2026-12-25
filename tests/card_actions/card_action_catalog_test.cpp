@@ -1,6 +1,12 @@
 #include "card_action_catalog.h"
+#include "card_action_context.h"
+#include "card_action_ref.h"
+#include "client/settings/cache_settings.h"
+#include "client/settings/card_counter_settings.h"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QStandardPaths>
 #include <gtest/gtest.h>
 #include <libcockatrice/card/card_info.h>
 #include <libcockatrice/card/database/card_database.h>
@@ -24,8 +30,6 @@ CardActionContext baseContext(CardZoneKind zone)
     CardActionContext context;
     context.zone = zone;
     context.canModify = true;
-    context.counterNames = {QStringLiteral("Red"),  QStringLiteral("Yellow"), QStringLiteral("Green"),
-                            QStringLiteral("Cyan"), QStringLiteral("Purple"), QStringLiteral("Magenta")};
     return context;
 }
 
@@ -211,9 +215,8 @@ TEST(CardActionCatalog, SingleRelationKeepsTheAllTokensShortcutAndLabel)
         }
     }
     ASSERT_TRUE(found);
-    EXPECT_EQ(CardActions::label(tokenRef, context, CardActionLabelStyle::Button),
-              QStringLiteral("Token: 1/1 Saproling"));
-    EXPECT_EQ(CardActions::shortcutKey(tokenRef), QStringLiteral("Player/aCreateRelatedTokens"));
+    EXPECT_EQ(tokenRef.label(context, CardActionLabelStyle::Button), QStringLiteral("Token: 1/1 Saproling"));
+    EXPECT_EQ(tokenRef.shortcutKey(), QStringLiteral("Player/aCreateRelatedTokens"));
 }
 
 TEST(CardActionCatalog, MultipleRelationsAddAllTokensAndKeepRelationIndexes)
@@ -318,21 +321,18 @@ TEST(CardActionCatalog, EveryIdAppearsInSomeZoneAndHasWording)
     EXPECT_EQ(exposed, all);
 
     // Variant-bearing ids are checked with the variant their surfaces render.
-    EXPECT_FALSE(
-        CardActions::label({.id = CardActionId::RevealToPlayer, .variant = 7}, table, CardActionLabelStyle::Menu)
-            .isEmpty());
-    EXPECT_FALSE(
-        CardActions::label({.id = CardActionId::CreateRelatedToken, .variant = 0}, table, CardActionLabelStyle::Menu)
-            .isEmpty());
-    EXPECT_FALSE(
-        CardActions::label({.id = CardActionId::ViewRelatedCard, .variant = 0}, table, CardActionLabelStyle::Menu)
-            .isEmpty());
+    const CardActionRef revealToPlayer{.id = CardActionId::RevealToPlayer, .variant = 7};
+    const CardActionRef createRelatedToken{.id = CardActionId::CreateRelatedToken, .variant = 0};
+    const CardActionRef viewRelatedCard{.id = CardActionId::ViewRelatedCard, .variant = 0};
+    EXPECT_FALSE(revealToPlayer.label(table, CardActionLabelStyle::Menu).isEmpty());
+    EXPECT_FALSE(createRelatedToken.label(table, CardActionLabelStyle::Menu).isEmpty());
+    EXPECT_FALSE(viewRelatedCard.label(table, CardActionLabelStyle::Menu).isEmpty());
     for (CardActionId id : CardActions::allIds()) {
         if (id == CardActionId::RevealToPlayer || id == CardActionId::CreateRelatedToken ||
             id == CardActionId::ViewRelatedCard) {
             continue;
         }
-        EXPECT_FALSE(CardActions::label({id}, table, CardActionLabelStyle::Menu).isEmpty()) << static_cast<int>(id);
+        EXPECT_FALSE(CardActionRef{id}.label(table, CardActionLabelStyle::Menu).isEmpty()) << static_cast<int>(id);
     }
 }
 
@@ -340,20 +340,20 @@ TEST(CardActionCatalog, MenuUsesFullWordingAndButtonsUseShortText)
 {
     const CardActionContext context = baseContext(CardZoneKind::Table);
 
-    EXPECT_EQ(CardActions::label({CardActionId::MoveToTopLibrary}, context, CardActionLabelStyle::Menu),
+    EXPECT_EQ(CardActionRef{CardActionId::MoveToTopLibrary}.label(context, CardActionLabelStyle::Menu),
               QStringLiteral("Top of library in random order"));
-    EXPECT_EQ(CardActions::label({CardActionId::MoveToTopLibrary}, context, CardActionLabelStyle::Button),
+    EXPECT_EQ(CardActionRef{CardActionId::MoveToTopLibrary}.label(context, CardActionLabelStyle::Button),
               QStringLiteral("Top of library"));
-    EXPECT_EQ(CardActions::label({CardActionId::ReduceLifeByPower}, context, CardActionLabelStyle::Menu),
+    EXPECT_EQ(CardActionRef{CardActionId::ReduceLifeByPower}.label(context, CardActionLabelStyle::Menu),
               QStringLiteral("Reduce life by power"));
-    EXPECT_EQ(CardActions::label({CardActionId::ReduceLifeByPower}, context, CardActionLabelStyle::Button),
+    EXPECT_EQ(CardActionRef{CardActionId::ReduceLifeByPower}.label(context, CardActionLabelStyle::Button),
               QStringLiteral("Reduce life"));
-    EXPECT_EQ(CardActions::label({CardActionId::MoveToXFromTop}, context, CardActionLabelStyle::Menu),
+    EXPECT_EQ(CardActionRef{CardActionId::MoveToXFromTop}.label(context, CardActionLabelStyle::Menu),
               QStringLiteral("X cards from the top of library..."));
-    EXPECT_EQ(CardActions::label({CardActionId::MoveToXFromTop}, context, CardActionLabelStyle::Button),
+    EXPECT_EQ(CardActionRef{CardActionId::MoveToXFromTop}.label(context, CardActionLabelStyle::Button),
               QStringLiteral("X from top..."));
     for (CardActionId id : CardActions::allIds()) {
-        EXPECT_FALSE(CardActions::label({id}, context, CardActionLabelStyle::Menu).contains(QLatin1Char('&')))
+        EXPECT_FALSE(CardActionRef{id}.label(context, CardActionLabelStyle::Menu).contains(QLatin1Char('&')))
             << static_cast<int>(id);
     }
 }
@@ -361,24 +361,26 @@ TEST(CardActionCatalog, MenuUsesFullWordingAndButtonsUseShortText)
 TEST(CardActionCatalog, ShortcutKeysUseTheExistingPlayerActions)
 {
     const CardActionContext context = baseContext(CardZoneKind::Table);
-    EXPECT_EQ(CardActions::shortcutKey({CardActionId::Tap}), QStringLiteral("Player/aTap"));
-    EXPECT_EQ(CardActions::shortcutKey({.id = CardActionId::AddCounter, .variant = 0}),
-              QStringLiteral("Player/aCCRed"));
-    EXPECT_EQ(CardActions::shortcutKey({.id = CardActionId::RemoveCounter, .variant = 5}),
-              QStringLiteral("Player/aRCMagenta"));
-    EXPECT_EQ(CardActions::shortcutKey({CardActionId::MoveToExile}), QStringLiteral("Player/aMoveToExile"));
-    EXPECT_TRUE(CardActions::shortcutKey({CardActionId::MoveToXFromTop}).isEmpty());
-    EXPECT_TRUE(CardActions::shortcutKey({.id = CardActionId::CreateRelatedToken, .variant = 0}).isEmpty());
+    EXPECT_EQ(CardActionRef{CardActionId::Tap}.shortcutKey(), QStringLiteral("Player/aTap"));
+    const CardActionRef addCounter{.id = CardActionId::AddCounter, .variant = 0};
+    EXPECT_EQ(addCounter.shortcutKey(), QStringLiteral("Player/aCCRed"));
+    const CardActionRef removeCounter{.id = CardActionId::RemoveCounter, .variant = 5};
+    EXPECT_EQ(removeCounter.shortcutKey(), QStringLiteral("Player/aRCMagenta"));
+    EXPECT_EQ(CardActionRef{CardActionId::MoveToExile}.shortcutKey(), QStringLiteral("Player/aMoveToExile"));
+    EXPECT_TRUE(CardActionRef{CardActionId::MoveToXFromTop}.shortcutKey().isEmpty());
+    const CardActionRef createRelatedToken{.id = CardActionId::CreateRelatedToken, .variant = 0};
+    EXPECT_TRUE(createRelatedToken.shortcutKey().isEmpty());
     Q_UNUSED(context);
 }
 
 TEST(CardActionCatalog, CounterWordingShowsTheColour)
 {
     const CardActionContext context = baseContext(CardZoneKind::Table);
-    EXPECT_EQ(CardActions::label({.id = CardActionId::AddCounter, .variant = 0}, context, CardActionLabelStyle::Menu),
-              QStringLiteral("Add counter (Red)"));
-    EXPECT_EQ(CardActions::label({.id = CardActionId::AddCounter, .variant = 0}, context, CardActionLabelStyle::Button),
-              QStringLiteral("Add"));
+    const CardActionRef addCounter{.id = CardActionId::AddCounter, .variant = 0};
+    const QString counterName = SettingsCache::instance().cardCounters().displayName(0);
+    EXPECT_EQ(addCounter.label(context, CardActionLabelStyle::Menu),
+              QStringLiteral("Add counter (%1)").arg(counterName));
+    EXPECT_EQ(addCounter.label(context, CardActionLabelStyle::Button), QStringLiteral("Add"));
 }
 
 TEST(CardActionCatalog, PanelCounterPageLeavesPowerTweaksToTheMenu)
@@ -436,4 +438,24 @@ TEST(CardActionCatalog, PanelPagesCoverTheWholeList)
     for (const CardActionRef &ref : refs) {
         EXPECT_EQ(paged.count(ref), 1) << static_cast<int>(ref.id);
     }
+}
+
+int main(int argc, char **argv)
+{
+    // Redirect SettingsCache reads/writes (app-data location) away from the real user profile.
+    QStandardPaths::setTestModeEnabled(true);
+    QCoreApplication app(argc, argv);
+    QCoreApplication::setOrganizationName(QStringLiteral("CockatriceTest"));
+    QCoreApplication::setApplicationName(
+        QStringLiteral("card-action-catalog-test-%1").arg(QCoreApplication::applicationPid()));
+
+    ::testing::InitGoogleTest(&argc, argv);
+    int result = RUN_ALL_TESTS();
+
+    if (!::testing::GTEST_FLAG(list_tests)) {
+        QDir(SettingsCache::instance().getDataPath()).removeRecursively();
+        QDir(SettingsCache::instance().getCachePath()).removeRecursively();
+    }
+
+    return result;
 }

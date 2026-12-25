@@ -7,7 +7,7 @@
 #ifndef COCKATRICE_MOVE_MENU_H
 #define COCKATRICE_MOVE_MENU_H
 
-#include "card_action_catalog.h"
+#include "../action/card_action_ref.h"
 
 #include <QList>
 #include <QMenu>

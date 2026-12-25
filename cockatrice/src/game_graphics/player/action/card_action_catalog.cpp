@@ -2,33 +2,14 @@
 
 #include <QCoreApplication>
 #include <QtGlobal>
-#include <libcockatrice/card/card_info.h>
-#include <libcockatrice/card/database/card_database_manager.h>
-#include <libcockatrice/card/database/card_database_querier.h>
-#include <libcockatrice/card/printing/printing_info.h>
-#include <libcockatrice/utility/card_ref.h>
-#include <libcockatrice/utility/zone_names.h>
 
-namespace
+namespace CardActions
 {
-struct ActionInfo
-{
-    const char *context;
-    const char *text;
-    const char *shortText = nullptr; // nullptr: Button uses text without a separate short form
-    const char *icon;
-    CardActionTint tint;
-    CardActionSection section;
-    CardActionPage page;
-    const char *shortcut;
-    bool checkable;
-};
-
 ActionInfo cardActionInfo(CardActionId id)
 {
     switch (id) {
         case CardActionId::Tap:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Tap / Untap"),
                     .shortText = nullptr,
                     .icon = "icons/sync",
@@ -38,7 +19,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aTap",
                     .checkable = false};
         case CardActionId::DoesntUntap:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Skip untapping"),
                     .shortText = nullptr,
                     .icon = "icons/lock",
@@ -48,7 +29,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aDoesntUntap",
                     .checkable = true};
         case CardActionId::Flip:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Turn Over"),
                     .shortText = nullptr,
                     .icon = "icons/swap",
@@ -58,7 +39,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aFlip",
                     .checkable = false};
         case CardActionId::Peek:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Peek at card face"),
                     .shortText = nullptr,
                     .icon = "icons/view",
@@ -68,7 +49,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aPeek",
                     .checkable = false};
         case CardActionId::Clone:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Clone"),
                     .shortText = nullptr,
                     .icon = "icons/increment",
@@ -78,7 +59,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aClone",
                     .checkable = false};
         case CardActionId::Play:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Play"),
                     .shortText = nullptr,
                     .icon = "icons/arrow_right",
@@ -88,7 +69,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aPlay",
                     .checkable = false};
         case CardActionId::PlayFacedown:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Play Face Down"),
                     .shortText = nullptr,
                     .icon = "icons/arrow_right",
@@ -98,7 +79,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aPlayFacedown",
                     .checkable = false};
         case CardActionId::Hide:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Hide"),
                     .shortText = nullptr,
                     .icon = "icons/arrow_left",
@@ -108,7 +89,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aHide",
                     .checkable = false};
         case CardActionId::Attach:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Attach to card..."),
                     .shortText = nullptr,
                     .icon = "icons/pin",
@@ -118,7 +99,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aAttach",
                     .checkable = false};
         case CardActionId::Unattach:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Unattach"),
                     .shortText = nullptr,
                     .icon = "icons/arrow_undo",
@@ -128,7 +109,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aUnattach",
                     .checkable = false};
         case CardActionId::DrawArrow:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Draw arrow..."),
                     .shortText = nullptr,
                     .icon = "icons/share",
@@ -138,7 +119,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aDrawArrow",
                     .checkable = false};
         case CardActionId::SetAnnotation:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Set annotation..."),
                     .shortText = nullptr,
                     .icon = "icons/pencil",
@@ -148,7 +129,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aSetAnnotation",
                     .checkable = false};
         case CardActionId::ReduceLifeByPower:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Reduce life by power"),
                     .shortText = QT_TRANSLATE_NOOP("CardMenu", "Reduce life"),
                     .icon = "icons/arrow_down",
@@ -158,7 +139,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aReduceLifeByPower",
                     .checkable = false};
         case CardActionId::SelectAll:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Select All"),
                     .shortText = nullptr,
                     .icon = "icons/search",
@@ -168,7 +149,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aSelectAll",
                     .checkable = false};
         case CardActionId::SelectRow:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Select Row"),
                     .shortText = nullptr,
                     .icon = "icons/filter",
@@ -178,7 +159,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aSelectRow",
                     .checkable = false};
         case CardActionId::SelectColumn:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Select Column"),
                     .shortText = nullptr,
                     .icon = "icons/filter",
@@ -188,7 +169,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aSelectColumn",
                     .checkable = false};
         case CardActionId::RevealToAll:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "All players"),
                     .shortText = nullptr,
                     .icon = "icons/share",
@@ -198,7 +179,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aRevealToAll",
                     .checkable = false};
         case CardActionId::RevealToPlayer:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = "",
                     .shortText = nullptr,
                     .icon = "icons/player",
@@ -208,7 +189,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "",
                     .checkable = false};
         case CardActionId::MoveToTopLibrary:
-            return {.context = "MoveMenu",
+            return {.context = CardActionTranslationContext::MoveMenu,
                     .text = QT_TRANSLATE_NOOP("MoveMenu", "Top of library in random order"),
                     .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Top of library"),
                     .icon = "icons/arrow_to_top",
@@ -218,7 +199,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aMoveToTopLibrary",
                     .checkable = false};
         case CardActionId::MoveToXFromTop:
-            return {.context = "MoveMenu",
+            return {.context = CardActionTranslationContext::MoveMenu,
                     .text = QT_TRANSLATE_NOOP("MoveMenu", "X cards from the top of library..."),
                     .shortText = QT_TRANSLATE_NOOP("MoveMenu", "X from top..."),
                     .icon = "icons/search",
@@ -228,7 +209,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "",
                     .checkable = false};
         case CardActionId::MoveToBottomLibrary:
-            return {.context = "MoveMenu",
+            return {.context = CardActionTranslationContext::MoveMenu,
                     .text = QT_TRANSLATE_NOOP("MoveMenu", "Bottom of library in random order"),
                     .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Bottom of library"),
                     .icon = "icons/arrow_to_bottom",
@@ -238,7 +219,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aMoveToBottomLibrary",
                     .checkable = false};
         case CardActionId::MoveToTable:
-            return {.context = "MoveMenu",
+            return {.context = CardActionTranslationContext::MoveMenu,
                     .text = QT_TRANSLATE_NOOP("MoveMenu", "Table"),
                     .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Table"),
                     .icon = "icons/player",
@@ -248,7 +229,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aMoveToTable",
                     .checkable = false};
         case CardActionId::MoveToHand:
-            return {.context = "MoveMenu",
+            return {.context = CardActionTranslationContext::MoveMenu,
                     .text = QT_TRANSLATE_NOOP("MoveMenu", "Hand"),
                     .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Hand"),
                     .icon = "icons/arrow_left",
@@ -258,7 +239,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aMoveToHand",
                     .checkable = false};
         case CardActionId::MoveToGraveyard:
-            return {.context = "MoveMenu",
+            return {.context = CardActionTranslationContext::MoveMenu,
                     .text = QT_TRANSLATE_NOOP("MoveMenu", "Graveyard"),
                     .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Graveyard"),
                     .icon = "icons/arrow_down",
@@ -268,7 +249,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aMoveToGraveyard",
                     .checkable = false};
         case CardActionId::MoveToExile:
-            return {.context = "MoveMenu",
+            return {.context = CardActionTranslationContext::MoveMenu,
                     .text = QT_TRANSLATE_NOOP("MoveMenu", "Exile"),
                     .shortText = QT_TRANSLATE_NOOP("MoveMenu", "Exile"),
                     .icon = "icons/arrow_right",
@@ -278,7 +259,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aMoveToExile",
                     .checkable = false};
         case CardActionId::PtIncreasePower:
-            return {.context = "PtMenu",
+            return {.context = CardActionTranslationContext::PtMenu,
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Increase power"),
                     .shortText = nullptr,
                     .icon = "icons/increment",
@@ -288,7 +269,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aIncP",
                     .checkable = false};
         case CardActionId::PtDecreasePower:
-            return {.context = "PtMenu",
+            return {.context = CardActionTranslationContext::PtMenu,
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Decrease power"),
                     .shortText = nullptr,
                     .icon = "icons/decrement",
@@ -298,7 +279,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aDecP",
                     .checkable = false};
         case CardActionId::PtIncreaseToughness:
-            return {.context = "PtMenu",
+            return {.context = CardActionTranslationContext::PtMenu,
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Increase toughness"),
                     .shortText = nullptr,
                     .icon = "icons/increment",
@@ -308,7 +289,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aIncT",
                     .checkable = false};
         case CardActionId::PtDecreaseToughness:
-            return {.context = "PtMenu",
+            return {.context = CardActionTranslationContext::PtMenu,
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Decrease toughness"),
                     .shortText = nullptr,
                     .icon = "icons/decrement",
@@ -318,7 +299,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aDecT",
                     .checkable = false};
         case CardActionId::PtIncreaseBoth:
-            return {.context = "PtMenu",
+            return {.context = CardActionTranslationContext::PtMenu,
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Increase power and toughness"),
                     .shortText = nullptr,
                     .icon = "icons/increment",
@@ -328,7 +309,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aIncPT",
                     .checkable = false};
         case CardActionId::PtDecreaseBoth:
-            return {.context = "PtMenu",
+            return {.context = CardActionTranslationContext::PtMenu,
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Decrease power and toughness"),
                     .shortText = nullptr,
                     .icon = "icons/decrement",
@@ -338,7 +319,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aDecPT",
                     .checkable = false};
         case CardActionId::PtFlowPowerToToughness:
-            return {.context = "PtMenu",
+            return {.context = CardActionTranslationContext::PtMenu,
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Increase power and decrease toughness"),
                     .shortText = nullptr,
                     .icon = "icons/swap",
@@ -348,7 +329,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aFlowP",
                     .checkable = false};
         case CardActionId::PtFlowToughnessToPower:
-            return {.context = "PtMenu",
+            return {.context = CardActionTranslationContext::PtMenu,
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Decrease power and increase toughness"),
                     .shortText = nullptr,
                     .icon = "icons/swap",
@@ -358,7 +339,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aFlowT",
                     .checkable = false};
         case CardActionId::PtSet:
-            return {.context = "PtMenu",
+            return {.context = CardActionTranslationContext::PtMenu,
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Set power and toughness..."),
                     .shortText = QT_TRANSLATE_NOOP("PtMenu", "Set power and toughness..."),
                     .icon = "icons/pencil",
@@ -368,7 +349,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aSetPT",
                     .checkable = false};
         case CardActionId::PtReset:
-            return {.context = "PtMenu",
+            return {.context = CardActionTranslationContext::PtMenu,
                     .text = QT_TRANSLATE_NOOP("PtMenu", "Reset power and toughness"),
                     .shortText = QT_TRANSLATE_NOOP("PtMenu", "Reset power and toughness"),
                     .icon = "icons/reload",
@@ -378,8 +359,8 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aResetPT",
                     .checkable = false};
         case CardActionId::AddCounter:
-            // The counter name is inserted by CardActions::label; the short form is the panel button.
-            return {.context = "CardMenu",
+            // The counter name is inserted by CardActionRef::label; the short form is the panel button.
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Add counter (%1)"),
                     .shortText = QT_TRANSLATE_NOOP("CardMenu", "Add"),
                     .icon = "",
@@ -389,7 +370,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "",
                     .checkable = false};
         case CardActionId::RemoveCounter:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Remove counter (%1)"),
                     .shortText = QT_TRANSLATE_NOOP("CardMenu", "Remove"),
                     .icon = "",
@@ -399,7 +380,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "",
                     .checkable = false};
         case CardActionId::SetCounter:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Set counters (%1)..."),
                     .shortText = QT_TRANSLATE_NOOP("CardMenu", "Set..."),
                     .icon = "",
@@ -409,7 +390,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "",
                     .checkable = false};
         case CardActionId::CreateRelatedToken:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "Token: %1"),
                     .shortText = nullptr,
                     .icon = "icons/dragon",
@@ -419,7 +400,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "",
                     .checkable = false};
         case CardActionId::CreateAllRelatedTokens:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = QT_TRANSLATE_NOOP("CardMenu", "All tokens"),
                     .shortText = nullptr,
                     .icon = "icons/dragon",
@@ -429,7 +410,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortcut = "aCreateRelatedTokens",
                     .checkable = false};
         case CardActionId::ViewRelatedCard:
-            return {.context = "CardMenu",
+            return {.context = CardActionTranslationContext::CardMenu,
                     .text = "",
                     .shortText = nullptr,
                     .icon = "icons/info",
@@ -442,264 +423,17 @@ ActionInfo cardActionInfo(CardActionId id)
     return {};
 }
 
-const QStringList &counterColorWords()
+const char *translationContext(CardActionTranslationContext context)
 {
-    static const QStringList words = {QStringLiteral("Red"),  QStringLiteral("Yellow"), QStringLiteral("Green"),
-                                      QStringLiteral("Cyan"), QStringLiteral("Purple"), QStringLiteral("Magenta")};
-    return words;
-}
-
-void appendMoveActions(QList<CardActionRef> &refs)
-{
-    refs.append({CardActionId::MoveToTopLibrary});
-    refs.append({CardActionId::MoveToXFromTop});
-    refs.append({CardActionId::MoveToBottomLibrary});
-    refs.append({CardActionId::MoveToTable});
-    refs.append({CardActionId::MoveToHand});
-    refs.append({CardActionId::MoveToGraveyard});
-    refs.append({CardActionId::MoveToExile});
-}
-
-void appendRevealActions(QList<CardActionRef> &refs, const CardActionContext &context)
-{
-    refs.append({CardActionId::RevealToAll});
-    for (const RevealTarget &target : context.revealTargets) {
-        refs.append({.id = CardActionId::RevealToPlayer, .variant = target.playerId});
+    switch (context) {
+        case CardActionTranslationContext::CardMenu:
+            return "CardMenu";
+        case CardActionTranslationContext::MoveMenu:
+            return "MoveMenu";
+        case CardActionTranslationContext::PtMenu:
+            return "PtMenu";
     }
-}
-
-void appendPowerActions(QList<CardActionRef> &refs)
-{
-    refs.append({CardActionId::PtIncreasePower});
-    refs.append({CardActionId::PtDecreasePower});
-    refs.append({CardActionId::PtFlowPowerToToughness});
-    refs.append({CardActionId::PtIncreaseToughness});
-    refs.append({CardActionId::PtDecreaseToughness});
-    refs.append({CardActionId::PtFlowToughnessToPower});
-    refs.append({CardActionId::PtIncreaseBoth});
-    refs.append({CardActionId::PtDecreaseBoth});
-    refs.append({CardActionId::PtSet});
-    refs.append({CardActionId::PtReset});
-}
-
-void appendCounterActions(QList<CardActionRef> &refs, const CardActionContext &context)
-{
-    for (int i = 0; i < context.counterNames.size(); ++i) {
-        refs.append({.id = CardActionId::AddCounter, .variant = i});
-        if (context.counters.contains(i)) {
-            refs.append({.id = CardActionId::RemoveCounter, .variant = i});
-        }
-        refs.append({.id = CardActionId::SetCounter, .variant = i});
-    }
-}
-
-void appendRelatedViewActions(QList<CardActionRef> &refs, const CardActionContext &context)
-{
-    for (int i = 0; i < context.related.size(); ++i) {
-        refs.append({.id = CardActionId::ViewRelatedCard, .variant = i});
-    }
-}
-
-void appendRelatedTokenActions(QList<CardActionRef> &refs, const CardActionContext &context)
-{
-    if (context.related.isEmpty()) {
-        return;
-    }
-    if (context.related.size() == 1) {
-        // A single relation uses the "all tokens" action so it keeps the
-        // Player/aCreateRelatedTokens shortcut, as the menu always did.
-        refs.append({.id = CardActionId::CreateAllRelatedTokens, .variant = 0});
-        return;
-    }
-    for (int i = 0; i < context.related.size(); ++i) {
-        refs.append({.id = CardActionId::CreateRelatedToken, .variant = i});
-    }
-    refs.append({CardActionId::CreateAllRelatedTokens});
-}
-
-QString relationTokenLabel(const CardRelation &relation, const QString &displayName)
-{
-    if (relation.doesAttach()) {
-        return relation.doesTransform()
-                   ? QCoreApplication::translate("CardMenu", "Token: Transform into \"%1\"").arg(displayName)
-                   : QCoreApplication::translate("CardMenu", "Token: Attach to \"%1\"").arg(displayName);
-    }
-    if (relation.isVariableCount) {
-        return QCoreApplication::translate("CardMenu", "Token: X %1").arg(displayName);
-    }
-    if (relation.defaultCount != 1) {
-        return QCoreApplication::translate("CardMenu", "Token: %1x %2").arg(relation.defaultCount).arg(displayName);
-    }
-    return QCoreApplication::translate("CardMenu", "Token: %1").arg(displayName);
-}
-} // namespace
-
-QList<RelatedCardEntry> RelatedCardEntry::resolve(const ExactCard &card)
-{
-    QList<RelatedCardEntry> resolved;
-    if (card.isEmpty()) {
-        return resolved;
-    }
-
-    const QList<CardRelation> relations = card.getInfo().getAllRelatedCards();
-    for (int i = 0; i < relations.size(); ++i) {
-        ExactCard related = CardDatabaseManager::query()->getCardFromSameSet(relations[i].name, card.getPrinting());
-        if (!related) {
-            related = CardDatabaseManager::query()->getCard(CardRef{relations[i].name});
-        }
-        if (!related) {
-            continue;
-        }
-        const QString displayName = related.getInfo().getPowTough().isEmpty()
-                                        ? related.getName()
-                                        : related.getInfo().getPowTough() + " " + related.getName();
-        resolved.append({.relationIndex = i, .relation = relations[i], .displayName = displayName});
-    }
-    return resolved;
-}
-
-QList<CardActionRef> CardActionRef::actionsFor(const CardActionContext &context)
-{
-    QList<CardActionRef> refs;
-
-    // A read-only reveal window offers inspection only, whatever the role says.
-    if (context.isReveal) {
-        refs.append({CardActionId::Hide});
-        refs.append({CardActionId::Clone});
-        refs.append({CardActionId::SelectAll});
-        refs.append({CardActionId::SelectColumn});
-        appendRelatedViewActions(refs, context);
-        return refs;
-    }
-
-    // A card without a zone has no zone actions; its menu is only the move list.
-    if (context.zone == CardZoneKind::NoZone) {
-        if (context.canModify) {
-            appendMoveActions(refs);
-        }
-        return refs;
-    }
-
-    if (!context.canModify) {
-        // Someone else's card: the same inspect-only set, without Hide.
-        refs.append({CardActionId::DrawArrow});
-        refs.append({CardActionId::Clone});
-        if (context.zone == CardZoneKind::Table) {
-            refs.append({CardActionId::ReduceLifeByPower});
-        }
-        refs.append({CardActionId::SelectAll});
-        if (context.zone == CardZoneKind::Table) {
-            refs.append({CardActionId::SelectRow});
-        }
-        if (context.zone == CardZoneKind::GraveOrExile || context.isViewZone) {
-            refs.append({CardActionId::SelectColumn});
-        }
-        appendRelatedViewActions(refs, context);
-        appendRelatedTokenActions(refs, context);
-        return refs;
-    }
-
-    switch (context.zone) {
-        case CardZoneKind::Table:
-            refs.append({CardActionId::Tap});
-            refs.append({CardActionId::DoesntUntap});
-            refs.append({CardActionId::Flip});
-            if (context.faceDown) {
-                refs.append({CardActionId::Peek});
-            }
-            refs.append({CardActionId::Clone});
-            appendMoveActions(refs);
-            refs.append({CardActionId::Attach});
-            if (context.attachedTo) {
-                refs.append({CardActionId::Unattach});
-            }
-            refs.append({CardActionId::DrawArrow});
-            appendPowerActions(refs);
-            refs.append({CardActionId::SetAnnotation});
-            refs.append({CardActionId::ReduceLifeByPower});
-            refs.append({CardActionId::SelectAll});
-            refs.append({CardActionId::SelectRow});
-            appendCounterActions(refs, context);
-            appendRelatedViewActions(refs, context);
-            appendRelatedTokenActions(refs, context);
-            break;
-        case CardZoneKind::Stack:
-            refs.append({CardActionId::Play});
-            refs.append({CardActionId::PlayFacedown});
-            refs.append({CardActionId::Clone});
-            appendMoveActions(refs);
-            refs.append({CardActionId::Attach});
-            refs.append({CardActionId::DrawArrow});
-            refs.append({CardActionId::SelectAll});
-            appendRelatedViewActions(refs, context);
-            appendRelatedTokenActions(refs, context);
-            break;
-        case CardZoneKind::GraveOrExile:
-            refs.append({CardActionId::Play});
-            refs.append({CardActionId::PlayFacedown});
-            refs.append({CardActionId::Clone});
-            appendMoveActions(refs);
-            refs.append({CardActionId::Attach});
-            refs.append({CardActionId::DrawArrow});
-            refs.append({CardActionId::SelectAll});
-            refs.append({CardActionId::SelectColumn});
-            appendRelatedViewActions(refs, context);
-            appendRelatedTokenActions(refs, context);
-            break;
-        case CardZoneKind::Hand:
-            refs.append({CardActionId::Play});
-            refs.append({CardActionId::PlayFacedown});
-            appendRevealActions(refs, context);
-            refs.append({CardActionId::Clone});
-            appendMoveActions(refs);
-            refs.append({CardActionId::Attach});
-            refs.append({CardActionId::DrawArrow});
-            refs.append({CardActionId::SelectAll});
-            if (context.isViewZone) {
-                refs.append({CardActionId::SelectColumn});
-            }
-            appendRelatedViewActions(refs, context);
-            appendRelatedTokenActions(refs, context);
-            break;
-        case CardZoneKind::OtherZone:
-            refs.append({CardActionId::Play});
-            refs.append({CardActionId::PlayFacedown});
-            appendRevealActions(refs, context);
-            refs.append({CardActionId::Clone});
-            appendMoveActions(refs);
-            refs.append({CardActionId::SelectAll});
-            if (context.isViewZone) {
-                refs.append({CardActionId::SelectColumn});
-            }
-            appendRelatedViewActions(refs, context);
-            break;
-        case CardZoneKind::NoZone:
-            // Handled before the switch: a zoneless card only gets its move list.
-            break;
-    }
-    return refs;
-}
-
-namespace CardActions
-{
-CardZoneKind zoneKindForName(const QString &zoneName)
-{
-    if (zoneName.isEmpty()) {
-        return CardZoneKind::NoZone;
-    }
-    if (zoneName == QLatin1String(ZoneNames::TABLE)) {
-        return CardZoneKind::Table;
-    }
-    if (zoneName == QLatin1String(ZoneNames::STACK)) {
-        return CardZoneKind::Stack;
-    }
-    if (zoneName == QLatin1String(ZoneNames::GRAVE) || zoneName == QLatin1String(ZoneNames::EXILE)) {
-        return CardZoneKind::GraveOrExile;
-    }
-    if (zoneName == QLatin1String(ZoneNames::HAND)) {
-        return CardZoneKind::Hand;
-    }
-    return CardZoneKind::OtherZone;
+    return "CardMenu";
 }
 
 CardActionSection section(CardActionId id)
@@ -749,30 +483,6 @@ bool opensDialog(CardActionId id)
     }
 }
 
-QString shortcutKey(const CardActionRef &ref)
-{
-    QString counterPrefix;
-    switch (ref.id) {
-        case CardActionId::AddCounter:
-            counterPrefix = QStringLiteral("Player/aCC");
-            break;
-        case CardActionId::RemoveCounter:
-            counterPrefix = QStringLiteral("Player/aRC");
-            break;
-        case CardActionId::SetCounter:
-            counterPrefix = QStringLiteral("Player/aSC");
-            break;
-        default:
-            break;
-    }
-    if (!counterPrefix.isEmpty()) {
-        const QString word = counterColorWords().value(ref.variant);
-        return word.isEmpty() ? QString() : counterPrefix + word;
-    }
-    const QString key = QLatin1String(cardActionInfo(ref.id).shortcut);
-    return key.isEmpty() ? QString() : QStringLiteral("Player/") + key;
-}
-
 QString iconKey(CardActionId id)
 {
     return QLatin1String(cardActionInfo(id).icon);
@@ -781,55 +491,6 @@ QString iconKey(CardActionId id)
 CardActionTint tint(CardActionId id)
 {
     return cardActionInfo(id).tint;
-}
-
-QString label(const CardActionRef &ref, const CardActionContext &context, CardActionLabelStyle style)
-{
-    const ActionInfo info = cardActionInfo(ref.id);
-
-    switch (ref.id) {
-        case CardActionId::RevealToPlayer:
-            for (const RevealTarget &target : context.revealTargets) {
-                if (target.playerId == ref.variant) {
-                    return target.name;
-                }
-            }
-            return {};
-        case CardActionId::AddCounter:
-        case CardActionId::RemoveCounter:
-        case CardActionId::SetCounter: {
-            if (style == CardActionLabelStyle::Button) {
-                return QCoreApplication::translate(info.context, info.shortText);
-            }
-            const QString name = context.counterNames.value(ref.variant);
-            return QCoreApplication::translate(info.context, info.text).arg(name);
-        }
-        case CardActionId::CreateRelatedToken: {
-            if (ref.variant < 0 || ref.variant >= context.related.size()) {
-                return {};
-            }
-            const RelatedCardEntry &entry = context.related.at(ref.variant);
-            return relationTokenLabel(entry.relation, entry.displayName);
-        }
-        case CardActionId::CreateAllRelatedTokens: {
-            if (context.related.size() == 1) {
-                const RelatedCardEntry &entry = context.related.first();
-                return relationTokenLabel(entry.relation, entry.displayName);
-            }
-            break;
-        }
-        case CardActionId::ViewRelatedCard: {
-            if (ref.variant < 0 || ref.variant >= context.related.size()) {
-                return {};
-            }
-            return context.related.at(ref.variant).relation.name;
-        }
-        default:
-            break;
-    }
-
-    const char *source = style == CardActionLabelStyle::Button && info.shortText ? info.shortText : info.text;
-    return QCoreApplication::translate(info.context, source);
 }
 
 const QList<CardActionId> &allIds()

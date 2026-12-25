@@ -10,7 +10,8 @@
 #ifndef CARDHOVERWIDGET_H
 #define CARDHOVERWIDGET_H
 
-#include "../../../game_graphics/player/menu/card_action_catalog.h"
+#include "../../../game_graphics/player/action/card_action_context.h"
+#include "../../../game_graphics/player/action/card_action_ref.h"
 
 #include <QCursor>
 #include <QFrame>

@@ -776,7 +776,6 @@ if(WITH_CLIENT)
   )
 endif()
 
-add_subdirectory(card_actions)
 add_subdirectory(card_zone_algorithms)
 add_subdirectory(carddatabase)
 add_subdirectory(deck_list_model)
@@ -817,6 +816,8 @@ if(WITH_ORACLE OR WITH_CLIENT)
   )
   set(SETTINGS_LIBS libcockatrice_network libcockatrice_settings)
   set(SETTINGS_INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/cockatrice/src)
+
+  add_subdirectory(card_actions)
 
   cockatrice_add_test(
     NAME

@@ -5,7 +5,7 @@
 #include "../../../game_graphics/board/card_item.h"
 #include "../../../game_graphics/card_dimensions.h"
 #include "../../../game_graphics/game_scene.h"
-#include "../../../game_graphics/player/menu/card_action_executor.h"
+#include "../../../game_graphics/player/action/card_action_executor.h"
 #include "../../../game_graphics/player/player_graphics_item.h"
 #include "../../theme_icon.h"
 #include "card_info_picture_widget.h"
@@ -991,11 +991,6 @@ CardActionContext CardHoverWidget::actionContext() const
     context.attachedTo = card->getAttachedTo() != nullptr;
     context.counters = card->getCounters();
 
-    auto &cardCounters = SettingsCache::instance().cardCounters();
-    for (int i = 0; i < CARD_ACTION_COUNTER_COUNT; ++i) {
-        context.counterNames.append(cardCounters.displayName(i));
-    }
-
     auto *game = currentPlayer->getLogic()->getGame();
     if (game && game->getPlayerManager()) {
         for (auto *other : game->getPlayerManager()->getPlayers().values()) {
@@ -1123,7 +1118,7 @@ void CardHoverWidget::buildMainTab(const CardActionContext &context)
             selectHeaderAdded = true;
         }
         auto *button = createGridButton(
-            CardActions::label(ref, context, CardActionLabelStyle::Button), iconForAction(ref.id),
+            ref.label(context, CardActionLabelStyle::Button), iconForAction(ref.id),
             [this, ref] { performAction(ref); }, mainPage);
         if (CardActions::isCheckable(ref.id) && currentCard) {
             button->setCheckable(true);
@@ -1159,7 +1154,7 @@ void CardHoverWidget::buildMoveTab(const CardActionContext &context)
             }
             const QString tooltip = ref.id == CardActionId::MoveToXFromTop ? tr("X from top of library...") : QString();
             grid.addButton(createGridButton(
-                CardActions::label(ref, context, CardActionLabelStyle::Button), iconForAction(ref.id),
+                ref.label(context, CardActionLabelStyle::Button), iconForAction(ref.id),
                 [this, ref] { performAction(ref); }, movePage, tooltip));
         }
     };
@@ -1193,14 +1188,13 @@ void CardHoverWidget::buildCounterTab(const CardActionContext &context)
                 powerHeaderAdded = true;
             }
             layout->addWidget(createSmallButton(
-                CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
-                counterPage));
+                ref.label(context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); }, counterPage));
             continue;
         }
 
         if (ref.variant != counterVariant) {
             counterVariant = ref.variant;
-            const QString name = context.counterNames.value(counterVariant);
+            const QString name = SettingsCache::instance().cardCounters().displayName(counterVariant);
             const QString dot = QStringLiteral("<font color=\"%1\">\u25cf</font> ")
                                     .arg(SettingsCache::instance().cardCounters().color(counterVariant).name());
             const int value = context.counters.value(counterVariant, 0);
@@ -1213,8 +1207,7 @@ void CardHoverWidget::buildCounterTab(const CardActionContext &context)
             continue;
         }
         counterRow->addWidget(createSmallButton(
-            CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
-            counterPage));
+            ref.label(context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); }, counterPage));
     }
 
     layout->addStretch(1);
@@ -1239,8 +1232,7 @@ void CardHoverWidget::buildTokenTab(const CardActionContext &context)
         layout->addWidget(createSectionHeader(tr("Tokens"), tokenPage));
         for (const CardActionRef &ref : tokenRefs) {
             layout->addWidget(createSmallButton(
-                CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
-                tokenPage));
+                ref.label(context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); }, tokenPage));
         }
     }
 
@@ -1248,8 +1240,7 @@ void CardHoverWidget::buildTokenTab(const CardActionContext &context)
         layout->addWidget(createSectionHeader(tr("Related cards"), tokenPage));
         for (const CardActionRef &ref : viewRefs) {
             layout->addWidget(createSmallButton(
-                CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
-                tokenPage));
+                ref.label(context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); }, tokenPage));
         }
     }
 

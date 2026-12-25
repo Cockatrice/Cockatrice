@@ -10,7 +10,8 @@
 #ifndef COCKATRICE_CARD_ACTION_EXECUTOR_H
 #define COCKATRICE_CARD_ACTION_EXECUTOR_H
 
-#include "card_action_catalog.h"
+#include "card_action_context.h"
+#include "card_action_ref.h"
 
 #include <QList>
 

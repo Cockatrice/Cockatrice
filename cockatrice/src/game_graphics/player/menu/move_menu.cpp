@@ -3,8 +3,9 @@
 #include "../../../client/settings/cache_settings.h"
 #include "../../../client/settings/shortcuts_settings.h"
 #include "../../game_scene.h"
+#include "../action/card_action_executor.h"
 #include "../player_graphics_item.h"
-#include "card_action_executor.h"
+#include "move_menu.h"
 
 #include <QAction>
 
@@ -16,8 +17,8 @@ MoveMenu::MoveMenu(PlayerGraphicsItem *_player, QWidget *parent, const QList<Car
         if (needSeparator) {
             addSeparator();
         }
-        QAction *action = addAction(CardActions::label(ref, CardActionContext(), CardActionLabelStyle::Menu));
-        const QString shortcut = CardActions::shortcutKey(ref);
+        QAction *action = addAction(ref.label(CardActionContext(), CardActionLabelStyle::Menu));
+        const QString shortcut = ref.shortcutKey();
         if (!shortcut.isEmpty()) {
             action->setShortcuts(SettingsCache::instance().shortcuts().getShortcut(shortcut));
         }

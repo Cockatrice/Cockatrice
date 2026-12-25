@@ -5,8 +5,8 @@
 #include "../../../client/settings/shortcuts_settings.h"
 #include "../../board/card_item.h"
 #include "../../game_scene.h"
+#include "../action/card_action_executor.h"
 #include "../player_graphics_item.h"
-#include "card_action_executor.h"
 #include "libcockatrice/card/printing/exact_card.h"
 #include "libcockatrice/utility/card_ref.h"
 #include "move_menu.h"
@@ -52,6 +52,23 @@ bool isPowerAction(const CardActionRef &ref)
     return CardActions::section(ref.id) == CardActionSection::PT &&
            CardActions::page(ref.id) == CardActionPage::Counter;
 }
+
+enum class MenuEntryKind
+{
+    MoveMenu,
+    PowerMenu,
+    CounterMenu,
+    RevealMenu,
+    RelatedViewMenu,
+    RelatedTokenAction,
+    DirectAction
+};
+
+struct MenuEntry
+{
+    MenuEntryKind kind;
+    CardActionRef ref;
+};
 } // namespace
 
 CardMenu::CardMenu(PlayerGraphicsItem *_player, CardItem *_card, bool _shortcutsActive)
@@ -87,10 +104,6 @@ CardMenu::CardMenu(PlayerGraphicsItem *_player, CardItem *_card, bool _shortcuts
         }
         context.related = RelatedCardEntry::resolve(card->getCard());
 
-        auto &cardCounters = SettingsCache::instance().cardCounters();
-        for (int i = 0; i < CARD_ACTION_COUNTER_COUNT; ++i) {
-            context.counterNames.append(cardCounters.displayName(i));
-        }
         for (const auto &playerInfo : playersInfo) {
             context.revealTargets.append({.name = playerInfo.first, .playerId = playerInfo.second});
         }
@@ -113,7 +126,7 @@ void CardMenu::removePlayer(PlayerLogic *playerToRemove)
 QAction *CardMenu::actionFor(const CardActionRef &ref)
 {
     auto *action = new QAction(this);
-    action->setText(CardActions::label(ref, context, CardActionLabelStyle::Menu));
+    action->setText(ref.label(context, CardActionLabelStyle::Menu));
     const bool isCounterAction = ref.id == CardActionId::AddCounter || ref.id == CardActionId::RemoveCounter ||
                                  ref.id == CardActionId::SetCounter;
     if (isCounterAction && ref.variant >= 0 && ref.variant < CARD_ACTION_COUNTER_COUNT) {
@@ -128,7 +141,7 @@ QAction *CardMenu::actionFor(const CardActionRef &ref)
     const bool relatedTokenAction =
         ref.id == CardActionId::CreateRelatedToken || ref.id == CardActionId::CreateAllRelatedTokens;
     if (shortcutsActive || !relatedTokenAction) {
-        const QString shortcut = CardActions::shortcutKey(ref);
+        const QString shortcut = ref.shortcutKey();
         if (!shortcut.isEmpty()) {
             action->setShortcuts(SettingsCache::instance().shortcuts().getShortcut(shortcut));
         }
@@ -197,26 +210,41 @@ void CardMenu::buildMenu()
     QList<CardActionRef> counterRefs;
     QList<CardActionRef> revealRefs;
     QList<CardActionRef> relatedViewRefs;
+    QList<MenuEntry> plan;
     for (const CardActionRef &ref : refs) {
         if (isMoveAction(ref)) {
+            if (moveRefs.isEmpty()) {
+                plan.append({.kind = MenuEntryKind::MoveMenu, .ref = {}});
+            }
             moveRefs.append(ref);
         } else if (isPowerAction(ref)) {
+            if (powerRefs.isEmpty()) {
+                plan.append({.kind = MenuEntryKind::PowerMenu, .ref = {}});
+            }
             powerRefs.append(ref);
         } else if (CardActions::section(ref.id) == CardActionSection::Counter) {
+            if (counterRefs.isEmpty()) {
+                plan.append({.kind = MenuEntryKind::CounterMenu, .ref = {}});
+            }
             counterRefs.append(ref);
         } else if (CardActions::section(ref.id) == CardActionSection::Reveal) {
+            if (revealRefs.isEmpty()) {
+                plan.append({.kind = MenuEntryKind::RevealMenu, .ref = {}});
+            }
             revealRefs.append(ref);
         } else if (ref.id == CardActionId::ViewRelatedCard) {
+            if (relatedViewRefs.isEmpty()) {
+                plan.append({.kind = MenuEntryKind::RelatedViewMenu, .ref = {}});
+            }
             relatedViewRefs.append(ref);
+        } else if (ref.id == CardActionId::CreateRelatedToken || ref.id == CardActionId::CreateAllRelatedTokens) {
+            plan.append({.kind = MenuEntryKind::RelatedTokenAction, .ref = ref});
+        } else {
+            plan.append({.kind = MenuEntryKind::DirectAction, .ref = ref});
         }
     }
 
     bool hasItems = false;
-    bool moveAdded = false;
-    bool powerAdded = false;
-    bool countersAdded = false;
-    bool revealAdded = false;
-    bool relatedViewAdded = false;
     bool relatedTokensStarted = false;
     CardActionSection lastDirectSection = CardActionSection::Battle;
     bool hasDirectSection = false;
@@ -227,80 +255,63 @@ void CardMenu::buildMenu()
         }
     };
 
-    for (const CardActionRef &ref : refs) {
-        if (isMoveAction(ref)) {
-            if (!moveAdded) {
+    for (const MenuEntry &entry : plan) {
+        switch (entry.kind) {
+            case MenuEntryKind::MoveMenu:
                 // Clone opens the Move block directly above the Move menu.
                 if (!hasDirectSection || lastDirectSection != CardActionSection::Move) {
                     addSeparatorIfNeeded();
                 }
                 addMoveMenu(moveRefs);
-                moveAdded = true;
                 hasItems = true;
                 lastDirectSection = CardActionSection::Move;
                 hasDirectSection = true;
-            }
-            continue;
-        }
-        if (isPowerAction(ref)) {
-            if (!powerAdded) {
+                break;
+            case MenuEntryKind::PowerMenu:
                 addSeparatorIfNeeded();
                 addPowerMenu(powerRefs);
-                powerAdded = true;
                 hasItems = true;
                 lastDirectSection = CardActionSection::PT;
                 hasDirectSection = true;
-            }
-            continue;
-        }
-        if (CardActions::section(ref.id) == CardActionSection::Counter) {
-            if (!countersAdded) {
+                break;
+            case MenuEntryKind::CounterMenu:
                 addSeparatorIfNeeded();
                 addCounterMenu(counterRefs);
-                countersAdded = true;
                 hasItems = true;
-            }
-            continue;
-        }
-        if (CardActions::section(ref.id) == CardActionSection::Reveal) {
-            if (!revealAdded) {
+                break;
+            case MenuEntryKind::RevealMenu:
                 // Reveal sits directly under Play in the hand/custom-zone layout.
                 if (!hasDirectSection || lastDirectSection != CardActionSection::Battle) {
                     addSeparatorIfNeeded();
                 }
                 addRevealMenu(revealRefs);
-                revealAdded = true;
                 hasItems = true;
-            }
-            continue;
-        }
-        if (ref.id == CardActionId::ViewRelatedCard) {
-            if (!relatedViewAdded) {
+                break;
+            case MenuEntryKind::RelatedViewMenu:
                 addSeparatorIfNeeded();
                 addRelatedViewMenu(relatedViewRefs);
-                relatedViewAdded = true;
                 hasItems = true;
-            }
-            continue;
-        }
-        if (ref.id == CardActionId::CreateRelatedToken || ref.id == CardActionId::CreateAllRelatedTokens) {
-            if (!relatedTokensStarted) {
-                addSeparatorIfNeeded();
-                relatedTokensStarted = true;
+                break;
+            case MenuEntryKind::RelatedTokenAction:
+                if (!relatedTokensStarted) {
+                    addSeparatorIfNeeded();
+                    relatedTokensStarted = true;
+                    hasItems = true;
+                }
+                addAction(actionFor(entry.ref));
+                break;
+            case MenuEntryKind::DirectAction: {
+                const CardActionSection section = CardActions::section(entry.ref.id);
+                if (!hasDirectSection || section != lastDirectSection) {
+                    addSeparatorIfNeeded();
+                }
+                lastDirectSection = section;
+                hasDirectSection = true;
+                addAction(actionFor(entry.ref));
                 hasItems = true;
+                break;
             }
-            addAction(actionFor(ref));
-            continue;
         }
-
-        const CardActionSection section = CardActions::section(ref.id);
-        if (!hasDirectSection || section != lastDirectSection) {
-            addSeparatorIfNeeded();
-        }
-        lastDirectSection = section;
-        hasDirectSection = true;
-        addAction(actionFor(ref));
-        hasItems = true;
     }
 }
 
