@@ -21,7 +21,6 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLayout>
-#include <QLocale>
 #include <QMessageBox>
 #include <QObject>
 #include <QProcess>
@@ -46,6 +45,16 @@
 // have Cockatrice run it rather than the official installer, without the release channel having to
 // host an installer for that build. It is a drop-in and is run with the same arguments.
 static const QString UPDATE_INSTALLER_OVERRIDE = "Cockatrice-Update-Override.exe";
+
+/// Minimum height of the release notes area, restored after a download releases it.
+static constexpr int NOTES_MINIMUM_HEIGHT = 240;
+
+/// The unattended install hint only describes the Windows NSIS installer, so other builds never show it.
+#ifdef Q_OS_WIN
+static constexpr bool INSTALL_HINT_APPLIES = true;
+#else
+static constexpr bool INSTALL_HINT_APPLIES = false;
+#endif
 
 QString ClientUpdateWidget::localizedChannelName()
 {
@@ -103,13 +112,16 @@ ClientUpdateWidget::ClientUpdateWidget(QWidget *parent) : QWidget(parent)
 
     headerIcon = new QLabel(this);
     headerIcon->setObjectName("updateHeaderIcon");
+    checkForUpdatesPixmap = loadThemedIcon(QStringLiteral("icons/sync"), IconTint::primary())
+                                .pixmap(QSize(32, 32), qApp->devicePixelRatio());
     updateAvailablePixmap = loadThemedIcon(QStringLiteral("icons/arrow_to_bottom"), IconTint::primary())
                                 .pixmap(QSize(32, 32), qApp->devicePixelRatio());
     upToDatePixmap = loadThemedIcon(QStringLiteral("icons/ready_start"), AppColor::Positive)
                          .pixmap(QSize(32, 32), qApp->devicePixelRatio());
-    headerIcon->setPixmap(updateAvailablePixmap);
+    updateErrorPixmap = loadThemedIcon(QStringLiteral("icons/clearsearch"), AppColor::NegativeStrong)
+                            .pixmap(QSize(32, 32), qApp->devicePixelRatio());
     headerIcon->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    // Only an offered update or the up-to-date result shows a glyph.
+    // Hidden until a check, an offered update, the up-to-date result or a check error shows a glyph.
     headerIcon->setVisible(false);
 
     titleLabel = new QLabel(this);
@@ -157,7 +169,7 @@ ClientUpdateWidget::ClientUpdateWidget(QWidget *parent) : QWidget(parent)
     notesView = new QTextBrowser(this);
     notesView->setObjectName("updateNotesView");
     notesView->setOpenExternalLinks(true);
-    notesView->setMinimumHeight(180);
+    notesView->setMinimumHeight(NOTES_MINIMUM_HEIGHT);
     notesView->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     progress = new QProgressBar(this);
@@ -168,6 +180,13 @@ ClientUpdateWidget::ClientUpdateWidget(QWidget *parent) : QWidget(parent)
     actionButton->setObjectName("updateDownloadButton");
     stopDownload = new QPushButton(tr("Cancel Download"), this);
     stopDownload->setObjectName("updateCancelDownloadButton");
+
+    installHintLabel = new QLabel(this);
+    installHintLabel->setObjectName("installHintLabel");
+    installHintLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    installHintLabel->setWordWrap(true);
+    installHintLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    installHintLabel->setVisible(false);
 
     buttonBox = new QDialogButtonBox(this);
 
@@ -203,7 +222,11 @@ ClientUpdateWidget::ClientUpdateWidget(QWidget *parent) : QWidget(parent)
     layout->addWidget(notesView, 1);
     layout->addWidget(statusLabel);
     layout->addWidget(progress);
-    layout->addWidget(buttonBox);
+
+    auto *actions = QtUtils::makeLayout<QHBoxLayout>(nullptr, 8);
+    actions->addWidget(installHintLabel, 1);
+    actions->addWidget(buttonBox);
+    layout->addLayout(actions);
 
     // Initialize the checker and downloader class
     uDownloader = new UpdateDownloader(this);
@@ -238,8 +261,9 @@ void ClientUpdateWidget::retranslateUi()
 {
     channelLabel->setText(tr("Update channel:"));
     stopDownload->setText(tr("Cancel Download"));
+    installHintLabel->setText(tr("Installation will complete unattended in the background"));
     if (actionButton->isVisible()) {
-        actionButton->setText(compatible ? tr("Download Update") : tr("Open Download Page"));
+        actionButton->setText(compatible ? tr("Install Update") : tr("Open Download Page"));
     }
 
     const QSignalBlocker blocker(channelBox);
@@ -289,6 +313,7 @@ void ClientUpdateWidget::showRelease(Release *newRelease, bool needToUpdate, boo
         updateNotesLink->setVisible(false);
         notesView->setVisible(false);
         actionButton->setVisible(false);
+        installHintLabel->setVisible(false);
         if (dialogCloseButton != nullptr) {
             dialogCloseButton->setDefault(true);
         }
@@ -299,14 +324,13 @@ void ClientUpdateWidget::showRelease(Release *newRelease, bool needToUpdate, boo
     headerIcon->setPixmap(updateAvailablePixmap);
     headerIcon->setVisible(true);
     titleLabel->setText(tr("Update Available"));
-    versionLabel->setText(tr("%1 (released %2, %3 channel)")
-                              .arg(release->getName(),
-                                   release->getPublishDate().toString(QLocale().dateFormat(QLocale::LongFormat)),
-                                   localizedChannelName()));
+    versionLabel->setText(
+        tr("%1 (released on %2, %3 channel)")
+            .arg(release->getName(), release->getPublishDate().toString(Qt::ISODate), localizedChannelName()));
 
     const QString curated = ReleaseNotes::curated(release->getChangelog());
     // Uncurated notes never fall back to the generated commit list in the body.
-    notesView->setMarkdown(curated.isEmpty() ? tr("There are no release notes for this version.") : curated);
+    notesView->setMarkdown(curated.isEmpty() ? tr("There are no changes highlighted for this version") : curated);
     notesView->setVisible(true);
 
     // The full-notes link stays in the fixed header, so it is readable without scrolling the body.
@@ -317,17 +341,19 @@ void ClientUpdateWidget::showRelease(Release *newRelease, bool needToUpdate, boo
 
     actionButton->setVisible(true);
     if (compatible) {
-        actionButton->setText(tr("Download Update"));
+        actionButton->setText(tr("Install Update"));
         actionButton->setDefault(true);
         if (dialogCloseButton != nullptr) {
             dialogCloseButton->setDefault(false);
         }
+        installHintLabel->setVisible(INSTALL_HINT_APPLIES);
     } else {
         actionButton->setText(tr("Open Download Page"));
         actionButton->setDefault(true);
         if (dialogCloseButton != nullptr) {
             dialogCloseButton->setDefault(false);
         }
+        installHintLabel->setVisible(false);
         setStatus(QSslSocket::supportsSsl()
                       ? tr("Automatic updates are not available for this system. Download the new version from the "
                            "releases page instead.")
@@ -389,13 +415,15 @@ void ClientUpdateWidget::resetForCheck()
     setStatus({});
     compatible = false;
     actionButton->setVisible(false);
+    installHintLabel->setVisible(false);
     if (dialogCloseButton != nullptr) {
         dialogCloseButton->setDefault(true);
     }
 
-    titleLabel->setText(tr("Checking the %1 channel for updates").arg(localizedChannelName()));
+    titleLabel->setText(tr("Checking the %1 channel for updates...").arg(localizedChannelName()));
     versionLabel->setText(tr("Current version: %1").arg(VERSION_STRING));
-    headerIcon->setVisible(false);
+    headerIcon->setPixmap(checkForUpdatesPixmap);
+    headerIcon->setVisible(true);
     updateNotesLink->setVisible(false);
     notesView->setVisible(false);
 
@@ -436,7 +464,8 @@ void ClientUpdateWidget::finishedUpdateCheck(bool needToUpdate, bool isCompatibl
 
     if (newRelease == nullptr) {
         progress->setVisible(false);
-        setStatus(tr("Finished checking for updates."));
+        setStatus(tr("Finished checking for updates"));
+        emit contentShrunk();
         emit checkEnded();
         return;
     }
@@ -478,9 +507,9 @@ void ClientUpdateWidget::cancelDownload()
     emit uDownloader->stopDownload();
     setDownloading(false);
     progress->setVisible(false);
-    setStatus(tr("Download canceled."));
+    setStatus(tr("Download canceled"));
     if (compatible) {
-        actionButton->setText(tr("Download Update"));
+        actionButton->setText(tr("Install Update"));
         actionButton->setVisible(true);
         actionButton->setDefault(true);
     }
@@ -488,6 +517,7 @@ void ClientUpdateWidget::cancelDownload()
 
 void ClientUpdateWidget::setDownloading(bool value)
 {
+    const bool changed = downloading != value;
     downloading = value;
     // Switching channels would leave the running download attached to a release that no
     // longer belongs to the shown channel.
@@ -495,11 +525,18 @@ void ClientUpdateWidget::setDownloading(bool value)
     stopDownload->setVisible(value);
     progress->setVisible(value);
     if (value) {
+        // Shrink the notes area so the progress bar fits in the height the card already has.
+        notesView->setMinimumHeight(0);
         actionButton->setVisible(false);
         actionButton->setDefault(false);
         if (dialogCloseButton != nullptr) {
             dialogCloseButton->setDefault(false);
         }
+    } else {
+        notesView->setMinimumHeight(NOTES_MINIMUM_HEIGHT);
+    }
+    if (changed) {
+        emit downloadingChanged(value);
     }
 }
 
@@ -538,10 +575,12 @@ void ClientUpdateWidget::updateCheckError(const QString &errorString)
     progress->setVisible(false);
     // Keep the headline in step with the status line; a failed check has nothing to download.
     titleLabel->setText(tr("Could not check for updates"));
-    headerIcon->setVisible(false);
+    headerIcon->setPixmap(updateErrorPixmap);
+    headerIcon->setVisible(true);
     updateNotesLink->setVisible(false);
     notesView->setVisible(false);
     actionButton->setVisible(false);
+    installHintLabel->setVisible(false);
     if (dialogCloseButton != nullptr) {
         dialogCloseButton->setDefault(true);
     }
@@ -556,7 +595,7 @@ void ClientUpdateWidget::downloadError(const QString &errorString)
     progress->setVisible(false);
     setStatus(tr("Could not download the update: %1").arg(errorString));
     if (compatible) {
-        actionButton->setText(tr("Download Update"));
+        actionButton->setText(tr("Install Update"));
         actionButton->setVisible(true);
         actionButton->setDefault(true);
     }
