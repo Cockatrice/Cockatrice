@@ -333,6 +333,11 @@ void CardHoverWidget::paintEvent(QPaintEvent *)
     background.setAlpha(qRound(255.0 * opacity / 100.0));
 
     QPainter painter(this);
+    // Clear the previous frame first so the semi-transparent fill does not blend
+    // over stale backing-store pixels (ghost outlines of the last shown page).
+    painter.setCompositionMode(QPainter::CompositionMode_Source);
+    painter.fillRect(rect(), Qt::transparent);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setPen(QPen(pal.color(QPalette::Mid), 1));
     painter.setBrush(background);
@@ -372,7 +377,7 @@ void CardHoverWidget::applyThemeStyle()
     QString sheet = QStringLiteral("QFrame#cardHoverWidget QStackedWidget,"
                                    "QFrame#cardHoverWidget QStackedWidget > QWidget,"
                                    "QFrame#cardHoverWidget QScrollArea,"
-                                   "QFrame#cardHoverWidget QScrollArea > QWidget > QWidget,"
+                                   "QFrame#cardHoverWidget QWidget#cardHoverStackContent,"
                                    "QFrame#cardHoverWidget QScrollArea > QWidget#qt_scrollarea_viewport {"
                                    "  background: transparent;"
                                    "}"
@@ -808,6 +813,7 @@ void CardHoverWidget::createContentStack()
     contentStack = new QStackedWidget(this);
     contentStack->setMinimumWidth(TAB_MIN_WIDTH);
     contentStack->setMaximumWidth(TAB_MAX_WIDTH);
+    connect(contentStack, &QStackedWidget::currentChanged, this, [this]() { update(); });
 
     infoPage = new QWidget(contentStack);
     text = new CardInfoTextWidget(infoPage);
@@ -847,6 +853,7 @@ QWidget *CardHoverWidget::makeStackPage(QVBoxLayout *&layout)
 {
     auto *page = new QWidget(contentStack);
     auto *inner = new QWidget(page);
+    inner->setObjectName(QStringLiteral("cardHoverStackContent"));
     layout = new QVBoxLayout(inner);
     layout->setContentsMargins(4, 4, 4, 4);
     layout->setSpacing(4);
