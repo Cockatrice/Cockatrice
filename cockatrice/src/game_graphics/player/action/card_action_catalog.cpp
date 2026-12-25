@@ -3,9 +3,7 @@
 #include <QCoreApplication>
 #include <QtGlobal>
 
-namespace CardActions
-{
-ActionInfo cardActionInfo(CardActionId id)
+ActionInfo ActionInfo::fromId(CardActionId id)
 {
     switch (id) {
         case CardActionId::Tap:
@@ -423,6 +421,8 @@ ActionInfo cardActionInfo(CardActionId id)
     return {};
 }
 
+namespace CardActions
+{
 const char *translationContext(CardActionTranslationContext context)
 {
     switch (context) {
@@ -438,17 +438,17 @@ const char *translationContext(CardActionTranslationContext context)
 
 CardActionSection section(CardActionId id)
 {
-    return cardActionInfo(id).section;
+    return ActionInfo::fromId(id).section;
 }
 
 CardActionPage page(CardActionId id)
 {
-    return cardActionInfo(id).page;
+    return ActionInfo::fromId(id).page;
 }
 
 bool isCheckable(CardActionId id)
 {
-    return cardActionInfo(id).checkable;
+    return ActionInfo::fromId(id).checkable;
 }
 
 bool isPanelAction(CardActionId id)
@@ -485,12 +485,12 @@ bool opensDialog(CardActionId id)
 
 QString iconKey(CardActionId id)
 {
-    return QLatin1String(cardActionInfo(id).icon);
+    return QLatin1String(ActionInfo::fromId(id).icon);
 }
 
 CardActionTint tint(CardActionId id)
 {
-    return cardActionInfo(id).tint;
+    return ActionInfo::fromId(id).tint;
 }
 
 const QList<CardActionId> &allIds()

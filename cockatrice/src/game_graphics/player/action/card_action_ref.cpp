@@ -243,13 +243,13 @@ QString CardActionRef::shortcutKey() const
         const QString word = counterColorWords().value(variant);
         return word.isEmpty() ? QString() : counterPrefix + word;
     }
-    const QString key = QLatin1String(CardActions::cardActionInfo(id).shortcut);
+    const QString key = QLatin1String(ActionInfo::fromId(id).shortcut);
     return key.isEmpty() ? QString() : QStringLiteral("Player/") + key;
 }
 
 QString CardActionRef::label(const CardActionContext &context, CardActionLabelStyle style) const
 {
-    const ActionInfo info = CardActions::cardActionInfo(id);
+    const ActionInfo info = ActionInfo::fromId(id);
 
     switch (id) {
         case CardActionId::RevealToPlayer:

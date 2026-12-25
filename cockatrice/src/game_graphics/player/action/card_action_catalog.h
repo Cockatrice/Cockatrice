@@ -120,14 +120,14 @@ struct ActionInfo
     CardActionPage page;
     const char *shortcut;
     bool checkable;
+
+    /** @brief The catalog row for @p id. */
+    static ActionInfo fromId(CardActionId id);
 };
 
 /** @brief Catalog helpers shared by every surface. */
 namespace CardActions
 {
-/** @brief The catalog row for @p id. */
-ActionInfo cardActionInfo(CardActionId id);
-
 /** @brief Translation domain name for @p context. */
 const char *translationContext(CardActionTranslationContext context);
 
