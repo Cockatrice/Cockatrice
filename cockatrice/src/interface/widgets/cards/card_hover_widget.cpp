@@ -5,6 +5,7 @@
 #include "../../../game_graphics/board/card_item.h"
 #include "../../../game_graphics/card_dimensions.h"
 #include "../../../game_graphics/game_scene.h"
+#include "../../../game_graphics/player/action/card_action_executor.h"
 #include "../../../game_graphics/player/player_graphics_item.h"
 #include "../../theme_icon.h"
 #include "card_info_picture_widget.h"
@@ -46,6 +47,7 @@
 #include <libcockatrice/game/zones/card_zone_logic.h>
 #include <libcockatrice/game/zones/view_zone_logic.h>
 #include <libcockatrice/settings/cards_display_settings.h>
+#include <libcockatrice/utility/card_ref.h>
 #include <libcockatrice/utility/qt_utils.h>
 #include <libcockatrice/utility/zone_names.h>
 
@@ -308,15 +310,15 @@ void CardHoverWidget::applyThemeStyle()
                                    "  border-radius: 10px;"
                                    "}"
                                    "QScrollArea { background: transparent; border: none; }"
-                                   "QToolButton#cardHoverNavBtn {"
+                                   "QToolButton[cardHoverNav=\"true\"] {"
                                    "  background: transparent; color: %4;"
                                    "  border: 1px solid transparent; border-radius: 8px;"
                                    "  padding: 7px 4px; font-size: 11px;"
                                    "}"
-                                   "QToolButton#cardHoverNavBtn:hover {"
+                                   "QToolButton[cardHoverNav=\"true\"]:hover {"
                                    "  background: %3; border-color: %2;"
                                    "}"
-                                   "QToolButton#cardHoverNavBtn:checked {"
+                                   "QToolButton[cardHoverNav=\"true\"]:checked {"
                                    "  background: %5; color: %6; border-color: %5;"
                                    "}"
                                    "QLabel#cardHoverName {"
@@ -624,11 +626,16 @@ void CardHoverWidget::createNavBar()
     navGroup = new QButtonGroup(sideBar);
     navGroup->setExclusive(true);
 
-    navInfoBtn = createNavButton(tr("Info"), categoryTabIcon(QStringLiteral("icons/info")), PAGE_INFO);
-    navMainBtn = createNavButton(tr("Main"), categoryTabIcon(QStringLiteral("icons/settings")), PAGE_MAIN);
-    navMoveBtn = createNavButton(tr("Move"), categoryTabIcon(QStringLiteral("icons/swap")), PAGE_MOVE);
-    navCounterBtn = createNavButton(tr("Counters"), categoryTabIcon(QStringLiteral("icons/increment")), PAGE_COUNTER);
-    navTokenBtn = createNavButton(tr("Tokens"), categoryTabIcon(QStringLiteral("icons/dragon")), PAGE_TOKEN);
+    navInfoBtn = createNavButton(tr("Info"), categoryTabIcon(QStringLiteral("icons/info")), PAGE_INFO,
+                                 QStringLiteral("cardHoverNavInfoBtn"));
+    navMainBtn = createNavButton(tr("Main"), categoryTabIcon(QStringLiteral("icons/settings")), PAGE_MAIN,
+                                 QStringLiteral("cardHoverNavMainBtn"));
+    navMoveBtn = createNavButton(tr("Move"), categoryTabIcon(QStringLiteral("icons/swap")), PAGE_MOVE,
+                                 QStringLiteral("cardHoverNavMoveBtn"));
+    navCounterBtn = createNavButton(tr("Counters"), categoryTabIcon(QStringLiteral("icons/increment")), PAGE_COUNTER,
+                                    QStringLiteral("cardHoverNavCounterBtn"));
+    navTokenBtn = createNavButton(tr("Tokens"), categoryTabIcon(QStringLiteral("icons/dragon")), PAGE_TOKEN,
+                                  QStringLiteral("cardHoverNavTokenBtn"));
 
     connect(navGroup, &QButtonGroup::idClicked, this, [this](int id) { contentStack->setCurrentIndex(id); });
 
@@ -645,10 +652,12 @@ void CardHoverWidget::createNavBar()
     sideBar->setLayout(barLayout);
 }
 
-QToolButton *CardHoverWidget::createNavButton(const QString &title, const QIcon &icon, int pageIndex)
+QToolButton *
+CardHoverWidget::createNavButton(const QString &title, const QIcon &icon, int pageIndex, const QString &objectName)
 {
     auto *btn = new QToolButton(sideBar);
-    btn->setObjectName("cardHoverNavBtn");
+    btn->setObjectName(objectName);
+    btn->setProperty("cardHoverNav", true);
     btn->setText(title);
     btn->setToolTip(title);
     btn->setIcon(icon);
@@ -924,7 +933,7 @@ void CardHoverWidget::onCardDestroyed()
     hideAnimated();
 }
 
-// ---------- Grouped action builders (mirror CardMenu per zone) ----------
+// ---------- Catalog-driven action builders (same list as CardMenu) ----------
 
 bool CardHoverWidget::canModifyCurrentCard() const
 {
@@ -954,376 +963,292 @@ void CardHoverWidget::rebuildActionsForZone()
         return;
     }
 
-    auto *card = currentCard.data();
-    QList<CardState *> cardList{card->getState()};
-
-    const bool canModify = canModifyCurrentCard();
-
-    QString zoneName = card->getZone() ? card->getZone()->getName() : QString();
-
-    buildMainTab(cardList, zoneName, canModify);
-    buildMoveTab(cardList, zoneName, canModify);
-    buildCounterTab(cardList, zoneName, canModify);
-    buildTokenTab(card, canModify);
+    const CardActionContext context = actionContext();
+    buildMainTab(context);
+    buildMoveTab(context);
+    buildCounterTab(context);
+    buildTokenTab(context);
 }
 
-void CardHoverWidget::buildMainTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify)
+CardActionContext CardHoverWidget::actionContext() const
+{
+    CardActionContext context;
+    if (!currentCard || !currentPlayer) {
+        return context;
+    }
+
+    CardItem *card = currentCard.data();
+    CardZoneLogic *zone = card->getZone();
+    context.zone = CardActions::zoneKindForName(zone ? zone->getName() : QString());
+    context.canModify = canModifyCurrentCard();
+    if (auto *view = qobject_cast<ZoneViewZoneLogic *>(zone)) {
+        context.isViewZone = true;
+        if (view->getRevealZone() && !view->getWriteableRevealZone()) {
+            context.isReveal = true;
+        }
+    }
+    context.faceDown = card->getFaceDown();
+    context.attachedTo = card->getAttachedTo() != nullptr;
+    context.counters = card->getCounters();
+
+    auto *game = currentPlayer->getLogic()->getGame();
+    if (game && game->getPlayerManager()) {
+        for (auto *other : game->getPlayerManager()->getPlayers().values()) {
+            if (other == currentPlayer->getLogic()) {
+                continue;
+            }
+            context.revealTargets.append(
+                {.name = other->getPlayerInfo().getName(), .playerId = other->getPlayerInfo().id});
+        }
+    }
+
+    context.related = RelatedCardEntry::resolve(card->getCard());
+    return context;
+}
+
+QList<CardState *> CardHoverWidget::actionTargets() const
+{
+    if (!currentCard || !currentCard->getState()) {
+        return {};
+    }
+    // Selection semantics are decided by the menu/shortcut work, not the panel.
+    return {currentCard->getState()};
+}
+
+QIcon CardHoverWidget::iconForAction(CardActionId id) const
+{
+    const QString key = CardActions::iconKey(id);
+    if (key.isEmpty()) {
+        return {};
+    }
+
+    AppColor::Role role = AppColor::Informational;
+    switch (CardActions::tint(id)) {
+        case CardActionTint::Neutral:
+            role = AppColor::Icon;
+            break;
+        case CardActionTint::Positive:
+            role = AppColor::Positive;
+            break;
+        case CardActionTint::Negative:
+            role = AppColor::Negative;
+            break;
+        case CardActionTint::Informational:
+            role = AppColor::Informational;
+            break;
+        case CardActionTint::Hidden:
+            role = AppColor::Hidden;
+            break;
+        case CardActionTint::Marked:
+            role = AppColor::Marked;
+            break;
+        case CardActionTint::Movement:
+            role = AppColor::Movement;
+            break;
+    }
+    return semanticActionIcon(key, role);
+}
+
+void CardHoverWidget::performAction(const CardActionRef &ref)
+{
+    if (!currentCard || !currentPlayer) {
+        return;
+    }
+
+    CardItem *card = currentCard.data();
+    const CardActionContext context = actionContext();
+
+    if (ref.id == CardActionId::ViewRelatedCard) {
+        const RelatedCardEntry entry = context.related.value(ref.variant);
+        if (entry.relationIndex < 0) {
+            return;
+        }
+        ExactCard relatedCard = CardDatabaseManager::query()->getCard(
+            CardRef{.name = entry.relation.name, .providerId = card->getCard().getPrinting().getUuid()});
+        if (!relatedCard.isEmpty()) {
+            text->setCard(relatedCard);
+            showPage(PAGE_INFO);
+        }
+        return;
+    }
+
+    const QList<CardState *> targets = actionTargets();
+    PlayerGraphicsItem *player = currentPlayer.data();
+    if (CardActions::opensDialog(ref.id)) {
+        runModalAction(
+            [ref, context, player, card, targets]() { CardActions::perform(ref, context, player, card, targets); });
+    } else {
+        CardActions::perform(ref, context, player, card, targets);
+    }
+}
+
+static QList<CardActionRef> actionsForPage(const QList<CardActionRef> &refs, CardActionPage page)
+{
+    QList<CardActionRef> pageRefs;
+    for (const CardActionRef &ref : refs) {
+        if (CardActions::page(ref.id) == page && CardActions::isPanelAction(ref.id)) {
+            pageRefs.append(ref);
+        }
+    }
+    return pageRefs;
+}
+
+void CardHoverWidget::buildMainTab(const CardActionContext &context)
 {
     auto *layout = mainPageLayout;
-    auto *card = currentCard.data();
-    auto *player = currentPlayer.data();
-    auto *actions = player->getLogic()->getPlayerActions();
-    auto *gameScene = player->getGameScene();
-    auto invoke = [actions, cardList](CardMenuActionType type) {
-        return [actions, cardList, type]() { actions->cardMenuAction(cardList, type); };
-    };
-    auto attach = [card]() { card->drawAttachArrow(); };
-    auto drawArrow = [card]() { card->drawArrow(Qt::red); };
+    const QList<CardActionRef> pageRefs = actionsForPage(CardActionRef::actionsFor(context), CardActionPage::Main);
 
-    if (!canModify) {
-        ButtonGrid grid(layout);
-        grid.addSection(createSectionHeader(tr("Revealed"), mainPage));
-        grid.addButton(createGridButton(
-            tr("Hide"), semanticActionIcon(QStringLiteral("icons/arrow_left"), AppColor::Informational),
-            [actions, cardList]() { actions->actHide(cardList); }, mainPage));
-        grid.addButton(createGridButton(tr("Clone"),
-                                        semanticActionIcon(QStringLiteral("icons/increment"), AppColor::Positive),
-                                        invoke(cmClone), mainPage));
-        grid.addSection(createSectionHeader(tr("Select"), mainPage));
-        grid.addButton(createGridButton(
-            tr("Select All"), semanticActionIcon(QStringLiteral("icons/search"), AppColor::Informational),
-            [gameScene, card]() { gameScene->selectAllInZone(card); }, mainPage));
-        grid.addButton(createGridButton(
-            tr("Select Column"), semanticActionIcon(QStringLiteral("icons/filter"), AppColor::Informational),
-            [gameScene, card]() { gameScene->selectSameColumn(card); }, mainPage));
+    if (pageRefs.isEmpty()) {
+        layout->addWidget(createNoteLabel(tr("No card actions here — see the Move tab."), mainPage));
         layout->addStretch(1);
         return;
     }
 
-    if (zoneName == ZoneNames::TABLE) {
-        ButtonGrid grid(layout);
-        grid.addSection(createSectionHeader(tr("Battlefield"), mainPage));
-        grid.addButton(createGridButton(tr("Tap / Untap"),
-                                        semanticActionIcon(QStringLiteral("icons/sync"), AppColor::Informational),
-                                        invoke(cmTap), mainPage));
-        auto *doesntUntap = createGridButton(
-            tr("Skip untapping"), semanticActionIcon(QStringLiteral("icons/lock"), AppColor::Informational),
-            [actions, cardList]() { actions->cardMenuAction(cardList, cmDoesntUntap); }, mainPage);
-        doesntUntap->setCheckable(true);
-        doesntUntap->setChecked(card->getDoesntUntap());
-        grid.addButton(doesntUntap);
-        grid.addButton(createGridButton(tr("Clone"),
-                                        semanticActionIcon(QStringLiteral("icons/increment"), AppColor::Positive),
-                                        invoke(cmClone), mainPage));
-        grid.addButton(createGridButton(tr("Attach to card..."),
-                                        semanticActionIcon(QStringLiteral("icons/pin"), AppColor::Positive), attach,
-                                        mainPage));
-        grid.addButton(createGridButton(tr("Draw arrow..."),
-                                        semanticActionIcon(QStringLiteral("icons/share"), AppColor::Marked), drawArrow,
-                                        mainPage));
-        grid.addButton(createGridButton(
-            tr("Set annotation..."), semanticActionIcon(QStringLiteral("icons/pencil"), AppColor::Marked),
-            [this, actions, cardList]() {
-                runModalAction([actions, cardList]() { actions->actRequestSetAnnotationDialog(cardList); });
-            },
-            mainPage));
-        grid.addButton(createGridButton(tr("Turn Over"),
-                                        semanticActionIcon(QStringLiteral("icons/swap"), AppColor::Hidden),
-                                        invoke(cmFlip), mainPage));
-        if (card->getFaceDown()) {
-            grid.addButton(createGridButton(tr("Peek at card face"),
-                                            semanticActionIcon(QStringLiteral("icons/view"), AppColor::Hidden),
-                                            invoke(cmPeek), mainPage));
+    const QString title = context.isReveal                      ? tr("Revealed")
+                          : context.zone == CardZoneKind::Table ? tr("Battlefield")
+                                                                : tr("Zone");
+
+    ButtonGrid grid(layout);
+    grid.addSection(createSectionHeader(title, mainPage));
+
+    bool selectHeaderAdded = false;
+    for (const CardActionRef &ref : pageRefs) {
+        if (!selectHeaderAdded && CardActions::section(ref.id) == CardActionSection::Select) {
+            grid.addSection(createSectionHeader(tr("Select"), mainPage));
+            selectHeaderAdded = true;
         }
-        if (card->getAttachedTo()) {
-            grid.addButton(createGridButton(
-                tr("Unattach"), semanticActionIcon(QStringLiteral("icons/arrow_undo"), AppColor::Negative),
-                [actions, cardList]() { actions->actUnattach(cardList); }, mainPage));
+        auto *button = createGridButton(
+            ref.label(context, CardActionLabelStyle::Button), iconForAction(ref.id),
+            [this, ref] { performAction(ref); }, mainPage);
+        if (CardActions::isCheckable(ref.id) && currentCard) {
+            button->setCheckable(true);
+            button->setChecked(currentCard->getDoesntUntap());
         }
-        grid.addButton(createGridButton(
-            tr("Reduce life"), semanticActionIcon(QStringLiteral("icons/arrow_down"), AppColor::Negative),
-            [actions, cardList]() { actions->actReduceLifeByPower(cardList); }, mainPage));
-        grid.addSection(createSectionHeader(tr("Select"), mainPage));
-        grid.addButton(createGridButton(
-            tr("Select All"), semanticActionIcon(QStringLiteral("icons/search"), AppColor::Informational),
-            [gameScene, card]() { gameScene->selectAllInZone(card); }, mainPage));
-        grid.addButton(createGridButton(
-            tr("Select Row"), semanticActionIcon(QStringLiteral("icons/filter"), AppColor::Informational),
-            [gameScene, card]() { gameScene->selectSameRow(card); }, mainPage));
-    } else if (!zoneName.isEmpty()) {
-        ButtonGrid grid(layout);
-        grid.addSection(createSectionHeader(tr("Zone"), mainPage));
-        grid.addButton(createGridButton(
-            tr("Play"), semanticActionIcon(QStringLiteral("icons/arrow_right"), AppColor::Positive),
-            [actions, cardList]() { actions->actPlay(cardList); }, mainPage));
-        grid.addButton(createGridButton(
-            tr("Play Face Down"), semanticActionIcon(QStringLiteral("icons/arrow_right"), AppColor::Hidden),
-            [actions, cardList]() { actions->actPlayFacedown(cardList); }, mainPage));
-        grid.addButton(createGridButton(tr("Clone"),
-                                        semanticActionIcon(QStringLiteral("icons/increment"), AppColor::Positive),
-                                        invoke(cmClone), mainPage));
-        if (zoneName == ZoneNames::STACK || zoneName == ZoneNames::HAND || zoneName == ZoneNames::GRAVE ||
-            zoneName == ZoneNames::EXILE) {
-            grid.addButton(createGridButton(tr("Attach to card..."),
-                                            semanticActionIcon(QStringLiteral("icons/pin"), AppColor::Positive), attach,
-                                            mainPage));
-            grid.addButton(createGridButton(tr("Draw arrow..."),
-                                            semanticActionIcon(QStringLiteral("icons/share"), AppColor::Marked),
-                                            drawArrow, mainPage));
-        }
-        grid.addSection(createSectionHeader(tr("Select"), mainPage));
-        grid.addButton(createGridButton(
-            tr("Select All"), semanticActionIcon(QStringLiteral("icons/search"), AppColor::Informational),
-            [gameScene, card]() { gameScene->selectAllInZone(card); }, mainPage));
-        if (qobject_cast<ZoneViewZoneLogic *>(card->getZone())) {
-            grid.addButton(createGridButton(
-                tr("Select Column"), semanticActionIcon(QStringLiteral("icons/filter"), AppColor::Informational),
-                [gameScene, card]() { gameScene->selectSameColumn(card); }, mainPage));
-        }
-    } else {
-        layout->addWidget(createNoteLabel(tr("No card actions here — see the Move tab."), mainPage));
+        grid.addButton(button);
     }
 
     layout->addStretch(1);
 }
 
-void CardHoverWidget::buildMoveTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify)
+void CardHoverWidget::buildMoveTab(const CardActionContext &context)
 {
     auto *layout = movePageLayout;
-    if (!canModify) {
+    const QList<CardActionRef> pageRefs = actionsForPage(CardActionRef::actionsFor(context), CardActionPage::Move);
+
+    if (pageRefs.isEmpty()) {
         layout->addWidget(createNoteLabel(tr("Read-only."), movePage));
         layout->addStretch(1);
         return;
     }
 
-    auto *player = currentPlayer.data();
-    auto *actions = player->getLogic()->getPlayerActions();
-    auto invoke = [actions, cardList](CardMenuActionType type) {
-        return [actions, cardList, type]() { actions->cardMenuAction(cardList, type); };
-    };
-
     ButtonGrid grid(layout);
-    grid.addSection(createSectionHeader(tr("Move to"), movePage));
-    grid.addButton(createGridButton(tr("Top of library"),
-                                    semanticActionIcon(QStringLiteral("icons/arrow_to_top"), AppColor::Movement),
-                                    invoke(cmMoveToTopLibrary), movePage));
-    grid.addButton(createGridButton(
-        tr("X from top..."), semanticActionIcon(QStringLiteral("icons/search"), AppColor::Movement),
-        [actions]() { actions->actRequestMoveCardXCardsFromTopDialog(); }, movePage, tr("X from top of library...")));
-    grid.addButton(createGridButton(tr("Bottom of library"),
-                                    semanticActionIcon(QStringLiteral("icons/arrow_to_bottom"), AppColor::Movement),
-                                    invoke(cmMoveToBottomLibrary), movePage));
-    grid.addButton(createGridButton(tr("Table"), semanticActionIcon(QStringLiteral("icons/player"), AppColor::Positive),
-                                    invoke(cmMoveToTable), movePage));
-    grid.addButton(createGridButton(tr("Hand"),
-                                    semanticActionIcon(QStringLiteral("icons/arrow_left"), AppColor::Positive),
-                                    invoke(cmMoveToHand), movePage));
-    grid.addButton(createGridButton(tr("Graveyard"),
-                                    semanticActionIcon(QStringLiteral("icons/arrow_down"), AppColor::Negative),
-                                    invoke(cmMoveToGraveyard), movePage));
-    grid.addButton(createGridButton(tr("Exile"),
-                                    semanticActionIcon(QStringLiteral("icons/arrow_right"), AppColor::Informational),
-                                    invoke(cmMoveToExile), movePage));
-
-    // Reveal actions live on hand / custom zones in CardMenu
-    if (!zoneName.isEmpty() && zoneName != ZoneNames::TABLE && zoneName != ZoneNames::STACK &&
-        zoneName != ZoneNames::GRAVE && zoneName != ZoneNames::EXILE) {
-        auto *game = player->getLogic()->getGame();
-        if (game && game->getPlayerManager()) {
-            grid.addSection(createSectionHeader(tr("Reveal to..."), movePage));
-            grid.addButton(createGridButton(
-                tr("All players"), semanticActionIcon(QStringLiteral("icons/share"), AppColor::Informational),
-                [actions, cardList]() {
-                    auto *fake = new QAction(nullptr);
-                    fake->setData(-1);
-                    actions->actReveal(cardList, fake);
-                    fake->deleteLater();
-                },
-                movePage));
-            const auto players = game->getPlayerManager()->getPlayers().values();
-            for (auto *other : players) {
-                if (other == player->getLogic()) {
-                    continue;
-                }
-                QString name = other->getPlayerInfo().getName();
-                int id = other->getPlayerInfo().id;
-                grid.addButton(createGridButton(
-                    name, semanticActionIcon(QStringLiteral("icons/player"), AppColor::Informational),
-                    [actions, cardList, id]() {
-                        auto *fake = new QAction(nullptr);
-                        fake->setData(id);
-                        actions->actReveal(cardList, fake);
-                        fake->deleteLater();
-                    },
-                    movePage));
-            }
-        }
-    }
-
-    layout->addStretch(1);
-}
-
-void CardHoverWidget::buildCounterTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify)
-{
-    auto *layout = counterPageLayout;
-    auto *actions = currentPlayer->getLogic()->getPlayerActions();
-
-    if (!canModify) {
-        layout->addWidget(createNoteLabel(tr("Read-only."), counterPage));
-        layout->addStretch(1);
-        return;
-    }
-    if (zoneName != ZoneNames::TABLE) {
-        layout->addWidget(createNoteLabel(
-            tr("Counters live on battlefield cards. PT and counters can be changed there."), counterPage));
-        layout->addStretch(1);
-        return;
-    }
-
-    layout->addWidget(createSectionHeader(tr("Power / Toughness"), counterPage));
-    layout->addWidget(createSmallButton(
-        tr("Set power and toughness..."),
-        [this, actions, cardList]() {
-            runModalAction([actions, cardList]() { actions->actRequestSetPTDialog(cardList); });
-        },
-        counterPage));
-    layout->addWidget(createSmallButton(
-        tr("Reset power and toughness"), [actions, cardList]() { actions->actResetPT(cardList); }, counterPage));
-
-    // One group per counter: color dot plus live value in the header, its actions in
-    // a compact row beneath it. Rebuilt on every card change, so values never go stale.
-    const QMap<int, int> counters = currentCard ? currentCard->getCounters() : QMap<int, int>{};
-    for (int i = 0; i < 6; ++i) {
-        const QString counterName = SettingsCache::instance().cardCounters().displayName(i);
-        const QString dot = QStringLiteral("<font color=\"%1\">\u25cf</font> ")
-                                .arg(SettingsCache::instance().cardCounters().color(i).name());
-        const int value = counters.value(i, 0);
-        layout->addWidget(createSectionHeader(dot + tr("%1 \u00d7 %2").arg(counterName).arg(value), counterPage));
-
-        auto *row = new QHBoxLayout();
-        row->setSpacing(4);
-        row->addWidget(createSmallButton(
-            tr("Add"), [actions, cardList, i]() { actions->actAddCardCounter(cardList, i); }, counterPage));
-        if (value > 0) {
-            row->addWidget(createSmallButton(
-                tr("Remove"), [actions, cardList, i]() { actions->actRemoveCardCounter(cardList, i); }, counterPage));
-        }
-        row->addWidget(createSmallButton(
-            tr("Set..."),
-            [this, actions, cardList, i]() {
-                runModalAction([actions, cardList, i]() { actions->actRequestSetCardCounterDialog(cardList, i); });
-            },
-            counterPage));
-        layout->addLayout(row);
-    }
-
-    layout->addStretch(1);
-}
-
-void CardHoverWidget::buildTokenTab(CardItem *card, bool canModify)
-{
-    auto *layout = tokenPageLayout;
-    if (!card || !currentPlayer) {
-        layout->addStretch(1);
-        return;
-    }
-    auto *actions = currentPlayer->getLogic()->getPlayerActions();
-    ExactCard exactCard = card->getCard();
-
-    bool anyToken = false;
-    if (canModify && !exactCard.isEmpty()) {
-        QList<CardRelation> relatedCards = exactCard.getInfo().getAllRelatedCards();
-        bool hasMulti = relatedCards.size() > 1;
-        int known = 0;
-        for (const CardRelation &relation : relatedCards) {
-            ExactCard related =
-                CardDatabaseManager::query()->getCardFromSameSet(relation.name, exactCard.getPrinting());
-            if (!related) {
-                related = CardDatabaseManager::query()->getCard({relation.name});
-            }
-            if (!related) {
+    const auto addSection = [&](CardActionSection section, const QString &header) {
+        bool headerAdded = false;
+        for (const CardActionRef &ref : pageRefs) {
+            if (CardActions::section(ref.id) != section) {
                 continue;
             }
-            if (known == 0) {
-                layout->addWidget(createSectionHeader(tr("Tokens"), tokenPage));
+            if (!headerAdded) {
+                grid.addSection(createSectionHeader(header, movePage));
+                headerAdded = true;
             }
-            ++known;
-            QString relatedName = related.getInfo().getPowTough().isEmpty()
-                                      ? related.getName()
-                                      : related.getInfo().getPowTough() + " " + related.getName();
-            CardRelation captured = relation;
-            CardItem *source = card;
-            layout->addWidget(createSmallButton(
-                tr("Token: ") + relatedName,
-                [this, actions, source, captured]() {
-                    runModalAction([actions, source, captured]() {
-                        actions->actRequestCreateRelatedFromRelationDialog(source->getState(), captured);
-                    });
-                },
-                tokenPage));
+            const QString tooltip = ref.id == CardActionId::MoveToXFromTop ? tr("X from top of library...") : QString();
+            grid.addButton(createGridButton(
+                ref.label(context, CardActionLabelStyle::Button), iconForAction(ref.id),
+                [this, ref] { performAction(ref); }, movePage, tooltip));
         }
-        if (hasMulti && known > 0) {
-            layout->addWidget(createSmallButton(
-                tr("All tokens"),
-                [this, actions, card]() {
-                    runModalAction([actions, card]() { actions->actCreateAllRelatedCards(card->getState()); });
-                },
-                tokenPage));
-        }
-        anyToken = known > 0;
+    };
+    addSection(CardActionSection::Move, tr("Move to"));
+    addSection(CardActionSection::Reveal, tr("Reveal to..."));
+
+    layout->addStretch(1);
+}
+
+void CardHoverWidget::buildCounterTab(const CardActionContext &context)
+{
+    auto *layout = counterPageLayout;
+    const QList<CardActionRef> pageRefs = actionsForPage(CardActionRef::actionsFor(context), CardActionPage::Counter);
+
+    if (pageRefs.isEmpty()) {
+        layout->addWidget(createNoteLabel(
+            context.canModify ? tr("Counters live on battlefield cards. PT and counters can be changed there.")
+                              : tr("Read-only."),
+            counterPage));
+        layout->addStretch(1);
+        return;
     }
 
-    // Save the tab index before adding related-view buttons so the header only shows when useful
-    int beforeRelated = layout->count();
-    addRelatedViewButtons(layout);
-    bool anyRelated = layout->count() != beforeRelated;
+    bool powerHeaderAdded = false;
+    int counterVariant = -1;
+    QHBoxLayout *counterRow = nullptr;
+    for (const CardActionRef &ref : pageRefs) {
+        if (CardActions::section(ref.id) == CardActionSection::PT) {
+            if (!powerHeaderAdded) {
+                layout->addWidget(createSectionHeader(tr("Power / Toughness"), counterPage));
+                powerHeaderAdded = true;
+            }
+            layout->addWidget(createSmallButton(
+                ref.label(context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); }, counterPage));
+            continue;
+        }
 
-    if (!anyToken && !anyRelated) {
+        if (ref.variant != counterVariant) {
+            counterVariant = ref.variant;
+            const QString name = SettingsCache::instance().cardCounters().displayName(counterVariant);
+            const QString dot = QStringLiteral("<font color=\"%1\">\u25cf</font> ")
+                                    .arg(SettingsCache::instance().cardCounters().color(counterVariant).name());
+            const int value = context.counters.value(counterVariant, 0);
+            layout->addWidget(createSectionHeader(dot + tr("%1 \u00d7 %2").arg(name).arg(value), counterPage));
+            counterRow = new QHBoxLayout();
+            counterRow->setSpacing(4);
+            layout->addLayout(counterRow);
+        }
+        if (counterRow == nullptr) {
+            continue;
+        }
+        counterRow->addWidget(createSmallButton(
+            ref.label(context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); }, counterPage));
+    }
+
+    layout->addStretch(1);
+}
+
+void CardHoverWidget::buildTokenTab(const CardActionContext &context)
+{
+    auto *layout = tokenPageLayout;
+    const QList<CardActionRef> pageRefs = actionsForPage(CardActionRef::actionsFor(context), CardActionPage::Token);
+
+    QList<CardActionRef> tokenRefs;
+    QList<CardActionRef> viewRefs;
+    for (const CardActionRef &ref : pageRefs) {
+        if (ref.id == CardActionId::ViewRelatedCard) {
+            viewRefs.append(ref);
+        } else {
+            tokenRefs.append(ref);
+        }
+    }
+
+    if (!tokenRefs.isEmpty()) {
+        layout->addWidget(createSectionHeader(tr("Tokens"), tokenPage));
+        for (const CardActionRef &ref : tokenRefs) {
+            layout->addWidget(createSmallButton(
+                ref.label(context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); }, tokenPage));
+        }
+    }
+
+    if (!viewRefs.isEmpty()) {
+        layout->addWidget(createSectionHeader(tr("Related cards"), tokenPage));
+        for (const CardActionRef &ref : viewRefs) {
+            layout->addWidget(createSmallButton(
+                ref.label(context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); }, tokenPage));
+        }
+    }
+
+    if (tokenRefs.isEmpty() && viewRefs.isEmpty()) {
         layout->addWidget(createNoteLabel(tr("No tokens or related cards."), tokenPage));
     }
 
     layout->addStretch(1);
-}
-
-void CardHoverWidget::addRelatedViewButtons(QVBoxLayout *layout)
-{
-    if (!currentCard) {
-        return;
-    }
-    ExactCard exactCard = currentCard->getCard();
-    if (exactCard.isEmpty()) {
-        return;
-    }
-    QList<CardRelation> relatedCards = exactCard.getInfo().getAllRelatedCards();
-    bool anyKnown = false;
-    for (const CardRelation &relation : relatedCards) {
-        if (CardDatabaseManager::query()->getCardInfo(relation.name)) {
-            anyKnown = true;
-            break;
-        }
-    }
-    if (!anyKnown) {
-        return;
-    }
-    QWidget *page = layout == tokenPageLayout ? tokenPage : contentStack;
-
-    layout->addWidget(createSectionHeader(tr("Related cards"), page));
-    for (const CardRelation &relation : relatedCards) {
-        QString name = relation.name;
-        if (!CardDatabaseManager::query()->getCardInfo(name)) {
-            continue;
-        }
-        layout->addWidget(createSmallButton(
-            name,
-            [this, name, exactCard]() {
-                ExactCard related = CardDatabaseManager::query()->getCard({name, exactCard.getPrinting().getUuid()});
-                if (!related.isEmpty()) {
-                    text->setCard(related);
-                    showPage(PAGE_INFO);
-                }
-            },
-            page));
-    }
 }
 
 // ---------- Layout helper ----------

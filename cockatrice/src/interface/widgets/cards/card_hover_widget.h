@@ -10,8 +10,12 @@
 #ifndef CARDHOVERWIDGET_H
 #define CARDHOVERWIDGET_H
 
+#include "../../../game_graphics/player/action/card_action_context.h"
+#include "../../../game_graphics/player/action/card_action_ref.h"
+
 #include <QCursor>
 #include <QFrame>
+#include <QIcon>
 #include <QPoint>
 #include <QPointer>
 #include <QRect>
@@ -308,7 +312,7 @@ private:
     QRect computeExpandedGeometry(bool fromFlyoutTransition, QRect *outPictureGlobal);
     /** @brief Pins the action pane to the compact fly-out width and direction. */
     void applyCompactContentWidth();
-    QToolButton *createNavButton(const QString &title, const QIcon &icon, int pageIndex);
+    QToolButton *createNavButton(const QString &title, const QIcon &icon, int pageIndex, const QString &objectName);
     void createContentStack();
     QWidget *makeStackPage(QVBoxLayout *&layout);
     void showPage(int index);
@@ -333,11 +337,18 @@ private:
     void rebuildActionsForZone();
     /** @brief Whether the local player may edit the current card (own card, judge, writable zone). */
     bool canModifyCurrentCard() const;
-    void buildMainTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify);
-    void buildMoveTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify);
-    void buildCounterTab(const QList<CardState *> &cardList, const QString &zoneName, bool canModify);
-    void buildTokenTab(CardItem *card, bool canModify);
-    void addRelatedViewButtons(QVBoxLayout *layout);
+    /** @brief The catalog inputs for the hovered card; the menu builds the same context. */
+    CardActionContext actionContext() const;
+    /** @brief Cards an action applies to: the hovered card only; selection is a separate policy. */
+    QList<CardState *> actionTargets() const;
+    /** @brief Runs a catalog action for the panel, deferring modal dialogs behind the popup. */
+    void performAction(const CardActionRef &ref);
+    /** @brief Theme icon for a catalog action, or a null icon when the catalog draws it itself. */
+    QIcon iconForAction(CardActionId id) const;
+    void buildMainTab(const CardActionContext &context);
+    void buildMoveTab(const CardActionContext &context);
+    void buildCounterTab(const CardActionContext &context);
+    void buildTokenTab(const CardActionContext &context);
     void updatePTDisplay();
     void positionOverlays();
     /** @brief Shows/hides the P/T control rows; the value pill stays at the bottom. */

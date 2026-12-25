@@ -817,6 +817,8 @@ if(WITH_ORACLE OR WITH_CLIENT)
   set(SETTINGS_LIBS libcockatrice_network libcockatrice_settings)
   set(SETTINGS_INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/cockatrice/src)
 
+  add_subdirectory(card_actions)
+
   cockatrice_add_test(
     NAME
     loader_local_matching_test
