@@ -333,6 +333,11 @@ void CardHoverWidget::paintEvent(QPaintEvent *)
     background.setAlpha(qRound(255.0 * opacity / 100.0));
 
     QPainter painter(this);
+    // Clear the previous frame first so the semi-transparent fill does not blend
+    // over stale backing-store pixels (ghost outlines of the last shown page).
+    painter.setCompositionMode(QPainter::CompositionMode_Source);
+    painter.fillRect(rect(), Qt::transparent);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setPen(QPen(pal.color(QPalette::Mid), 1));
     painter.setBrush(background);
@@ -372,7 +377,8 @@ void CardHoverWidget::applyThemeStyle()
     QString sheet = QStringLiteral("QFrame#cardHoverWidget QStackedWidget,"
                                    "QFrame#cardHoverWidget QStackedWidget > QWidget,"
                                    "QFrame#cardHoverWidget QScrollArea,"
-                                   "QFrame#cardHoverWidget QScrollArea > QWidget > QWidget,"
+                                   "QFrame#cardHoverWidget QWidget#cardHoverStackContent,"
+                                   "QFrame#cardHoverWidget QWidget#cardHoverText,"
                                    "QFrame#cardHoverWidget QScrollArea > QWidget#qt_scrollarea_viewport {"
                                    "  background: transparent;"
                                    "}"
@@ -803,10 +809,15 @@ void CardHoverWidget::showPage(int index)
 void CardHoverWidget::createContentStack()
 {
     contentStack = new QStackedWidget(this);
+    // Keep the stack and its pages non-opaque so Qt does not occlude the panel's
+    // paintEvent clear; autoFillBackground would leave the previous page's pixels behind.
+    contentStack->setAutoFillBackground(false);
     contentStack->setMinimumWidth(TAB_MIN_WIDTH);
     contentStack->setMaximumWidth(TAB_MAX_WIDTH);
+    connect(contentStack, &QStackedWidget::currentChanged, this, [this]() { update(); });
 
     infoPage = new QWidget(contentStack);
+    infoPage->setAutoFillBackground(false);
     text = new CardInfoTextWidget(infoPage);
     text->setObjectName("cardHoverText");
     connect(text, &CardInfoTextWidget::linkActivated, this, [this](const QString &cardName) {
@@ -817,7 +828,12 @@ void CardHoverWidget::createContentStack()
     });
 
     auto *infoScroll = new QScrollArea(infoPage);
+    infoScroll->setAutoFillBackground(false);
+    infoScroll->viewport()->setAutoFillBackground(false);
     infoScroll->setWidget(text);
+    // QScrollArea turns on autoFillBackground for its widget; keep the info pane
+    // transparent so the panel's painted opacity shows through.
+    text->setAutoFillBackground(false);
     infoScroll->setWidgetResizable(true);
     infoScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     infoScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
@@ -843,7 +859,9 @@ void CardHoverWidget::createContentStack()
 QWidget *CardHoverWidget::makeStackPage(QVBoxLayout *&layout)
 {
     auto *page = new QWidget(contentStack);
+    page->setAutoFillBackground(false);
     auto *inner = new QWidget(page);
+    inner->setObjectName(QStringLiteral("cardHoverStackContent"));
     layout = new QVBoxLayout(inner);
     layout->setContentsMargins(4, 4, 4, 4);
     layout->setSpacing(4);
@@ -851,6 +869,8 @@ QWidget *CardHoverWidget::makeStackPage(QVBoxLayout *&layout)
     inner->setLayout(layout);
 
     auto *scroll = new QScrollArea(page);
+    scroll->setAutoFillBackground(false);
+    scroll->viewport()->setAutoFillBackground(false);
     scroll->setWidget(inner);
     scroll->setWidgetResizable(true);
     // QScrollArea turns on autoFillBackground for its widget; keep the action

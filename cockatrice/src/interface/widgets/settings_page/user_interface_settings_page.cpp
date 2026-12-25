@@ -10,7 +10,6 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QSignalBlocker>
-#include <QSizePolicy>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <QWidget>
@@ -226,33 +225,30 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     connect(&hoverPanelDelayBox, qOverload<int>(&QSpinBox::valueChanged), &SettingsCache::instance().cardsDisplay(),
             &CardsDisplaySettings::setHoverPanelDelayMs);
 
-    // Keep the selectors and delay boxes at their natural width: the sliders share
-    // column 1 and expand to fill it, which would otherwise stretch these controls
-    // across the full settings page.
-    for (QWidget *control :
-         {static_cast<QWidget *>(&hoverFirstTriggerSelector), static_cast<QWidget *>(&hoverSecondTriggerSelector),
-          static_cast<QWidget *>(&hoverZoomDelayBox), static_cast<QWidget *>(&hoverPanelDelayBox)}) {
-        control->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
-    }
-
     auto *hoverPanelGrid = new QGridLayout;
     hoverPanelGrid->addWidget(&hoverFirstTriggerLabel, 0, 0);
     hoverPanelGrid->addWidget(&hoverFirstTriggerSelector, 0, 1);
     hoverPanelGrid->addWidget(&hoverFirstOpensFlyoutCheckBox, 1, 0, 1, 2);
     hoverPanelGrid->addWidget(&hoverSecondTriggerLabel, 2, 0);
     hoverPanelGrid->addWidget(&hoverSecondTriggerSelector, 2, 1);
-    hoverPanelGrid->addWidget(&hoverPanelOpacityLabel, 3, 0);
-    hoverPanelGrid->addWidget(&hoverPanelOpacitySlider, 3, 1);
-    hoverPanelGrid->addWidget(&hoverPanelOpacityValueLabel, 3, 2);
-    hoverPanelGrid->addWidget(&hoverPanelButtonOpacityBoostLabel, 4, 0);
-    hoverPanelGrid->addWidget(&hoverPanelButtonOpacityBoostSlider, 4, 1);
-    hoverPanelGrid->addWidget(&hoverPanelButtonOpacityBoostValueLabel, 4, 2);
-    hoverPanelGrid->addWidget(&hoverZoomDelayLabel, 5, 0);
-    hoverPanelGrid->addWidget(&hoverZoomDelayBox, 5, 1);
-    hoverPanelGrid->addWidget(&hoverPanelDelayLabel, 6, 0);
-    hoverPanelGrid->addWidget(&hoverPanelDelayBox, 6, 1);
+    hoverPanelGrid->addWidget(&hoverZoomDelayLabel, 3, 0);
+    hoverPanelGrid->addWidget(&hoverZoomDelayBox, 3, 1);
+    hoverPanelGrid->addWidget(&hoverPanelDelayLabel, 4, 0);
+    hoverPanelGrid->addWidget(&hoverPanelDelayBox, 4, 1);
     hoverWheelNoteLabel.setWordWrap(true);
-    hoverPanelGrid->addWidget(&hoverWheelNoteLabel, 7, 0, 1, 2);
+    hoverPanelGrid->addWidget(&hoverWheelNoteLabel, 5, 0, 1, 2);
+
+    auto *hoverPanelOpacityGrid = new QGridLayout;
+    hoverPanelOpacityGrid->addWidget(&hoverPanelOpacityLabel, 0, 0);
+    hoverPanelOpacityGrid->addWidget(&hoverPanelOpacitySlider, 0, 1);
+    hoverPanelOpacityGrid->addWidget(&hoverPanelOpacityValueLabel, 0, 2);
+    hoverPanelOpacityGrid->addWidget(&hoverPanelButtonOpacityBoostLabel, 1, 0);
+    hoverPanelOpacityGrid->addWidget(&hoverPanelButtonOpacityBoostSlider, 1, 1);
+    hoverPanelOpacityGrid->addWidget(&hoverPanelButtonOpacityBoostValueLabel, 1, 2);
+
+    auto *hoverPanelLayout = new QGridLayout;
+    hoverPanelLayout->addLayout(hoverPanelGrid, 0, 0);
+    hoverPanelLayout->addLayout(hoverPanelOpacityGrid, 1, 0);
     connect(&hoverFirstTriggerSelector, &QComboBox::currentIndexChanged, this,
             &UserInterfaceSettingsPage::updateHoverPanelUiState);
     connect(&hoverSecondTriggerSelector, &QComboBox::currentIndexChanged, this,
@@ -264,7 +260,7 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     hoverPanelGroupBox = new QGroupBox;
     // The catalog entry names this object. The settings dialog adds its "New" badge.
     hoverPanelGroupBox->setObjectName(QStringLiteral("hover-panel"));
-    hoverPanelGroupBox->setLayout(hoverPanelGrid);
+    hoverPanelGroupBox->setLayout(hoverPanelLayout);
 
     // deck editor settings
     openDeckInNewTabCheckBox.setChecked(SettingsCache::instance().deckEditor().getOpenDeckInNewTab());
