@@ -188,11 +188,11 @@ void UserInfoHeaderWidget::setUserData(const ServerInfo_User &_user,
     cardArt = _cardArt;
     params = _params;
 
+    // Look the card up through params, like the art itself: the buddy/ignore
+    // list copies of a user never carry card_art_params.
     attribution.clear();
-    if (user.has_card_art_params()) {
-        const ExactCard card =
-            CardDatabaseManager::query()->getCard({QString::fromStdString(user.card_art_params().card_name()),
-                                                   QString::fromStdString(user.card_art_params().card_provider_id())});
+    if (!params.cardName.isEmpty()) {
+        const ExactCard card = CardDatabaseManager::query()->getCard({params.cardName, params.cardProviderId});
         if (card) {
             attribution = buildArtAttribution(card);
         }
