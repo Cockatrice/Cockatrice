@@ -837,10 +837,14 @@ void GameScene::updateHoveredCard(CardItem *newCard)
         restoreHoverLift();
     }
 
+    const bool panelUp = cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing();
+    CardItem *panelCard = panelUp && cardHoverWidget->hasCard() ? cardHoverWidget->getCardItem() : nullptr;
+    const bool cursorOverPanel = panelUp && cardHoverWidget->isMouseOverWidget();
+
     // Hovering alone never starts anything anymore: the trigger (dwell, click, wheel,
     // shortcut) resolves first, then the zoom follows. This keeps the feature calm.
-    bool wasHoveringCard = (hoverZoomedCard != nullptr);
-    if (hoverZoomedCard && (newCard != hoverZoomedCard)) {
+    // An open panel owns its zoom while the cursor travels over other cards to reach it.
+    if (hoverZoomedCard && (newCard != hoverZoomedCard) && !(panelUp && panelCard == hoverZoomedCard)) {
         if (expandRevealCard == hoverZoomedCard) {
             // The board-card zoom was interrupted before the panel could swap in
             // around it: drop the reveal and fold back to the compact fly-out so the
@@ -872,7 +876,25 @@ void GameScene::updateHoveredCard(CardItem *newCard)
     const bool secondOnHover = secondTrigger == CardsDisplaySettings::HoverPanelTriggerHover;
 
     if (newCard) {
-        // Cancel any pending grace timer (mouse is back on a card)
+        if (panelUp && panelCard && newCard != panelCard) {
+            // The open panel is sticky while the cursor crosses other cards (including
+            // stacked cards) on its way to the panel. Keep the old panel alive, suppress
+            // hover starts for the new card, and let the grace timer dismiss it once the
+            // cursor stops moving or reaches the panel (which cancels the timer).
+            if (hoverRepeatContactArmed && cardHoverWidget->isFlyout()) {
+                hoverFlyoutLeftCard = true;
+            }
+            hoverPopupTarget = nullptr;
+            hoverPanelTarget = nullptr;
+            hoverActivateTimer->stop();
+            hoverPanelTimer->stop();
+            if (!cursorOverPanel) {
+                hoverGracePending = true;
+                hoverGraceTimer->start();
+            }
+            return;
+        }
+        // Cancel any pending grace timer (mouse is back on the panel's card)
         hoverGracePending = false;
         hoverGraceTimer->stop();
 
@@ -914,12 +936,6 @@ void GameScene::updateHoveredCard(CardItem *newCard)
             cardHoverWidget->refreshDisplay();
             return;
         }
-        if (cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing()) {
-            // A different card is hovered while the panel is up: close the old panel
-            // first, then fall through to first contact so the new card follows the
-            // normal dwell instead of the old panel trailing the cursor.
-            hideCardHoverPopup();
-        }
         if (!firstOnHover && !secondOnHover) {
             // Mouse contact alone drives neither stage in this config.
             return;
@@ -933,7 +949,6 @@ void GameScene::updateHoveredCard(CardItem *newCard)
         // The cursor genuinely left the card: a hover first stage (fly-out or zoom-only)
         // can now be advanced to the full panel by re-entering it (repeat contact), but
         // only after this leave.
-        const bool panelUp = cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing();
         if (hoverRepeatContactArmed) {
             if (panelUp && cardHoverWidget->isFlyout()) {
                 hoverFlyoutLeftCard = true;
@@ -947,7 +962,7 @@ void GameScene::updateHoveredCard(CardItem *newCard)
         hoverPanelTarget = nullptr;
         hoverActivateTimer->stop();
         hoverPanelTimer->stop();
-        if (wasHoveringCard && panelUp && !cardHoverWidget->isMouseOverWidget() && !hoverGracePending) {
+        if (panelUp && !cursorOverPanel) {
             hoverGracePending = true;
             hoverGraceTimer->start();
         }
@@ -1320,10 +1335,28 @@ void GameScene::onHoverPanelTimeout()
 void GameScene::onHoverGraceTimeout()
 {
     hoverGracePending = false;
-    if (cardHoverWidget && cardHoverWidget->isVisible() && cardHoverWidget->isMouseOverWidget()) {
+    if (!cardHoverWidget || !cardHoverWidget->isVisible()) {
+        return;
+    }
+    if (cardHoverWidget->isMouseOverWidget()) {
+        return;
+    }
+    auto *view = views().isEmpty() ? nullptr : views().first();
+    QWidget *viewport = view ? view->viewport() : nullptr;
+    if (!view || !viewport) {
+        return;
+    }
+    const QPointF cursorScene = view->mapToScene(viewport->mapFromGlobal(QCursor::pos()));
+    CardItem *under = pickCardAt(cursorScene);
+    if (under && cardHoverWidget->hasCard() && under == cardHoverWidget->getCardItem()) {
         return;
     }
     hideCardHoverPopup();
+    // The old panel is gone; let whatever card the cursor now rests on begin its normal
+    // hover dwell so crossing a stack does not leave the new card unresponsive.
+    if (under) {
+        updateHoveredCard(under);
+    }
 }
 
 void GameScene::summonHoverPanel()
@@ -1424,7 +1457,8 @@ void GameScene::onHoverWidgetEntered()
 
 void GameScene::onHoverWidgetLeft()
 {
-    if (!hoverZoomedCard && cardHoverWidget && cardHoverWidget->isVisible() && !hoverGracePending) {
+    if (cardHoverWidget && cardHoverWidget->isVisible() && !cardHoverWidget->isClosing() &&
+        !cardHoverWidget->isMouseOverWidget() && !hoverGracePending) {
         hoverGracePending = true;
         hoverGraceTimer->start();
     }
