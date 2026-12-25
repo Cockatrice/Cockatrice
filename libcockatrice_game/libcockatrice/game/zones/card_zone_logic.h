@@ -102,6 +102,8 @@ public:
         return isShufflable;
     }
     void clearContents();
+    /** @brief Removes the cards from all views of this zone, which hold their own copies of the zone's cards. */
+    void clearViews();
 
 public slots:
     void moveAllToZone();

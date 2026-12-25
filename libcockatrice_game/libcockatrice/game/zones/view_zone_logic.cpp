@@ -145,6 +145,10 @@ void ZoneViewZoneLogic::updateCardIds(CardAction action)
 
 void ZoneViewZoneLogic::removeCard(int position, bool toNewZone)
 {
+    if (cards.isEmpty()) {
+        return;
+    }
+
     if (isReversed) {
         position -= cards.first()->getId();
         if (position < 0 || position >= cards.size()) {
@@ -185,6 +189,7 @@ void ZoneViewZoneLogic::clearCards()
     }
     cards.clear();
     emit cardCountChanged();
+    emit reorganizeCards();
 }
 
 void ZoneViewZoneLogic::setWriteableRevealZone(bool _writeableRevealZone)
