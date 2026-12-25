@@ -3,8 +3,8 @@
  * @ingroup GameMenusCards
  * @brief The one dispatcher that turns a catalog action into a player command.
  *
- * Context menus and the hover panel both call performCardAction(); only the
- * targets and any surface-specific wrapping differ.
+ * Context menus and the hover panel both call CardActions::performCardAction();
+ * only the targets and any surface-specific wrapping differ.
  */
 
 #ifndef COCKATRICE_CARD_ACTION_EXECUTOR_H
@@ -18,7 +18,7 @@ class CardItem;
 class CardState;
 class PlayerGraphicsItem;
 
-namespace card_actions
+namespace CardActions
 {
 /**
  * @brief Runs @p ref against @p targets for @p card and @p player.
@@ -31,6 +31,6 @@ void performCardAction(const CardActionRef &ref,
                        PlayerGraphicsItem *player,
                        CardItem *card,
                        const QList<CardState *> &targets);
-} // namespace card_actions
+} // namespace CardActions
 
 #endif // COCKATRICE_CARD_ACTION_EXECUTOR_H

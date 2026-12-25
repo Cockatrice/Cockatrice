@@ -27,8 +27,6 @@
 #include <libcockatrice/game/zones/card_zone_logic.h>
 #include <libcockatrice/game/zones/view_zone_logic.h>
 
-using namespace card_actions;
-
 namespace
 {
 /** @brief Creates a circular icon filled with the specified colour. */
@@ -51,12 +49,13 @@ quint64 actionKey(const CardActionRef &ref)
 
 bool isMoveAction(const CardActionRef &ref)
 {
-    return cardActionSection(ref.id) == CardActionSection::Move && cardActionPage(ref.id) == CardActionPage::Move;
+    return CardActions::section(ref.id) == CardActionSection::Move && CardActions::page(ref.id) == CardActionPage::Move;
 }
 
 bool isPowerAction(const CardActionRef &ref)
 {
-    return cardActionSection(ref.id) == CardActionSection::Power && cardActionPage(ref.id) == CardActionPage::Counter;
+    return CardActions::section(ref.id) == CardActionSection::Power &&
+           CardActions::page(ref.id) == CardActionPage::Counter;
 }
 } // namespace
 
@@ -76,7 +75,7 @@ CardMenu::CardMenu(PlayerGraphicsItem *_player, CardItem *_card, bool _shortcuts
             &CardMenu::removePlayer);
 
     if (card != nullptr) {
-        context.zone = cardZoneKindForName(card->getZone() ? card->getZone()->getName() : QString());
+        context.zone = CardActions::zoneKindForName(card->getZone() ? card->getZone()->getName() : QString());
         context.canModify = player->getLogic()->isControllable();
         context.faceDown = card->getFaceDown();
         context.attachedTo = card->getAttachedTo() != nullptr;
@@ -91,7 +90,7 @@ CardMenu::CardMenu(PlayerGraphicsItem *_player, CardItem *_card, bool _shortcuts
                 }
             }
         }
-        context.related = resolveRelatedCards(card->getCard());
+        context.related = RelatedCardEntry::resolve(card->getCard());
 
         auto &cardCounters = SettingsCache::instance().cardCounters();
         for (int i = 0; i < CARD_ACTION_COUNTER_COUNT; ++i) {
@@ -124,13 +123,13 @@ QAction *CardMenu::actionFor(const CardActionRef &ref)
     }
 
     auto *action = new QAction(this);
-    action->setText(cardActionLabel(ref, context, CardActionLabelStyle::Menu));
+    action->setText(CardActions::label(ref, context, CardActionLabelStyle::Menu));
     if ((ref.id == CardActionId::AddCounter || ref.id == CardActionId::RemoveCounter ||
          ref.id == CardActionId::SetCounter) &&
         ref.variant >= 0 && ref.variant < CARD_ACTION_COUNTER_COUNT) {
         action->setIcon(createCircleIcon(SettingsCache::instance().cardCounters().color(ref.variant)));
     }
-    if (cardActionIsCheckable(ref.id) && card != nullptr) {
+    if (CardActions::isCheckable(ref.id) && card != nullptr) {
         action->setCheckable(true);
         action->setChecked(card->getDoesntUntap());
     }
@@ -139,7 +138,7 @@ QAction *CardMenu::actionFor(const CardActionRef &ref)
     const bool relatedTokenAction =
         ref.id == CardActionId::CreateRelatedToken || ref.id == CardActionId::CreateAllRelatedTokens;
     if (shortcutsActive || !relatedTokenAction) {
-        const QString shortcut = cardActionShortcutKey(ref);
+        const QString shortcut = CardActions::shortcutKey(ref);
         if (!shortcut.isEmpty()) {
             action->setShortcuts(SettingsCache::instance().shortcuts().getShortcut(shortcut));
         }
@@ -202,7 +201,7 @@ void CardMenu::buildMenu()
         return;
     }
 
-    const QList<CardActionRef> refs = cardActionsFor(context);
+    const QList<CardActionRef> refs = CardActionRef::actionsFor(context);
 
     QList<CardActionRef> moveRefs;
     QList<CardActionRef> powerRefs;
@@ -214,9 +213,9 @@ void CardMenu::buildMenu()
             moveRefs.append(ref);
         } else if (isPowerAction(ref)) {
             powerRefs.append(ref);
-        } else if (cardActionSection(ref.id) == CardActionSection::Counter) {
+        } else if (CardActions::section(ref.id) == CardActionSection::Counter) {
             counterRefs.append(ref);
-        } else if (cardActionSection(ref.id) == CardActionSection::Reveal) {
+        } else if (CardActions::section(ref.id) == CardActionSection::Reveal) {
             revealRefs.append(ref);
         } else if (ref.id == CardActionId::ViewRelatedCard) {
             relatedViewRefs.append(ref);
@@ -265,7 +264,7 @@ void CardMenu::buildMenu()
             }
             continue;
         }
-        if (cardActionSection(ref.id) == CardActionSection::Counter) {
+        if (CardActions::section(ref.id) == CardActionSection::Counter) {
             if (!countersAdded) {
                 addSeparatorIfNeeded();
                 addCounterMenu(counterRefs);
@@ -274,7 +273,7 @@ void CardMenu::buildMenu()
             }
             continue;
         }
-        if (cardActionSection(ref.id) == CardActionSection::Reveal) {
+        if (CardActions::section(ref.id) == CardActionSection::Reveal) {
             if (!revealAdded) {
                 // Reveal sits directly under Play in the hand/custom-zone layout.
                 if (!hasDirectSection || lastDirectSection != CardActionSection::Battle) {
@@ -305,7 +304,7 @@ void CardMenu::buildMenu()
             continue;
         }
 
-        const CardActionSection section = cardActionSection(ref.id);
+        const CardActionSection section = CardActions::section(ref.id);
         if (!hasDirectSection || section != lastDirectSection) {
             addSeparatorIfNeeded();
         }
@@ -329,5 +328,5 @@ void CardMenu::performAction(const CardActionRef &ref)
 
     GameScene *gameScene = player->getGameScene();
     const QList<CardState *> selection = gameScene ? gameScene->selectedCardStates() : QList<CardState *>{};
-    performCardAction(ref, context, player, card, selection);
+    CardActions::performCardAction(ref, context, player, card, selection);
 }

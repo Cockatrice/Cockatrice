@@ -20,7 +20,7 @@ class MoveMenu : public QMenu
     Q_OBJECT
 
 public:
-    MoveMenu(PlayerGraphicsItem *player, QWidget *parent, const QList<card_actions::CardActionRef> &refs);
+    MoveMenu(PlayerGraphicsItem *player, QWidget *parent, const QList<CardActionRef> &refs);
 
 private:
     PlayerGraphicsItem *player;
