@@ -20,7 +20,7 @@ class PtMenu : public QMenu
     Q_OBJECT
 
 public:
-    PtMenu(PlayerGraphicsItem *player, QWidget *parent, const QList<card_actions::CardActionRef> &refs);
+    PtMenu(PlayerGraphicsItem *player, QWidget *parent, const QList<CardActionRef> &refs);
 
 private:
     PlayerGraphicsItem *player;

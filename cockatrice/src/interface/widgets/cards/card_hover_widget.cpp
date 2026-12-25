@@ -56,8 +56,6 @@
 #include <objc/runtime.h>
 #endif
 
-using namespace card_actions;
-
 namespace
 {
 #ifdef Q_OS_MACOS
@@ -981,7 +979,7 @@ CardActionContext CardHoverWidget::actionContext() const
 
     CardItem *card = currentCard.data();
     CardZoneLogic *zone = card->getZone();
-    context.zone = cardZoneKindForName(zone ? zone->getName() : QString());
+    context.zone = CardActions::zoneKindForName(zone ? zone->getName() : QString());
     context.canModify = canModifyCurrentCard();
     if (auto *view = qobject_cast<ZoneViewZoneLogic *>(zone)) {
         context.isViewZone = true;
@@ -1009,7 +1007,7 @@ CardActionContext CardHoverWidget::actionContext() const
         }
     }
 
-    context.related = resolveRelatedCards(card->getCard());
+    context.related = RelatedCardEntry::resolve(card->getCard());
     return context;
 }
 
@@ -1024,13 +1022,13 @@ QList<CardState *> CardHoverWidget::actionTargets() const
 
 QIcon CardHoverWidget::iconForAction(CardActionId id) const
 {
-    const QString key = cardActionIconKey(id);
+    const QString key = CardActions::iconKey(id);
     if (key.isEmpty()) {
         return {};
     }
 
     AppColor::Role role = AppColor::Informational;
-    switch (cardActionTint(id)) {
+    switch (CardActions::tint(id)) {
         case CardActionTint::Neutral:
             role = AppColor::Icon;
             break;
@@ -1081,11 +1079,12 @@ void CardHoverWidget::performAction(const CardActionRef &ref)
 
     const QList<CardState *> targets = actionTargets();
     PlayerGraphicsItem *player = currentPlayer.data();
-    if (cardActionOpensDialog(ref.id)) {
-        runModalAction(
-            [ref, context, player, card, targets]() { performCardAction(ref, context, player, card, targets); });
+    if (CardActions::opensDialog(ref.id)) {
+        runModalAction([ref, context, player, card, targets]() {
+            CardActions::performCardAction(ref, context, player, card, targets);
+        });
     } else {
-        performCardAction(ref, context, player, card, targets);
+        CardActions::performCardAction(ref, context, player, card, targets);
     }
 }
 
@@ -1093,7 +1092,7 @@ static QList<CardActionRef> actionsForPage(const QList<CardActionRef> &refs, Car
 {
     QList<CardActionRef> pageRefs;
     for (const CardActionRef &ref : refs) {
-        if (cardActionPage(ref.id) == page && cardActionIsPanelAction(ref.id)) {
+        if (CardActions::page(ref.id) == page && CardActions::isPanelAction(ref.id)) {
             pageRefs.append(ref);
         }
     }
@@ -1103,7 +1102,7 @@ static QList<CardActionRef> actionsForPage(const QList<CardActionRef> &refs, Car
 void CardHoverWidget::buildMainTab(const CardActionContext &context)
 {
     auto *layout = mainPageLayout;
-    const QList<CardActionRef> pageRefs = actionsForPage(cardActionsFor(context), CardActionPage::Main);
+    const QList<CardActionRef> pageRefs = actionsForPage(CardActionRef::actionsFor(context), CardActionPage::Main);
 
     if (pageRefs.isEmpty()) {
         layout->addWidget(createNoteLabel(tr("No card actions here — see the Move tab."), mainPage));
@@ -1120,14 +1119,14 @@ void CardHoverWidget::buildMainTab(const CardActionContext &context)
 
     bool selectHeaderAdded = false;
     for (const CardActionRef &ref : pageRefs) {
-        if (!selectHeaderAdded && cardActionSection(ref.id) == CardActionSection::Select) {
+        if (!selectHeaderAdded && CardActions::section(ref.id) == CardActionSection::Select) {
             grid.addSection(createSectionHeader(tr("Select"), mainPage));
             selectHeaderAdded = true;
         }
         auto *button = createGridButton(
-            cardActionLabel(ref, context, CardActionLabelStyle::Button), iconForAction(ref.id),
+            CardActions::label(ref, context, CardActionLabelStyle::Button), iconForAction(ref.id),
             [this, ref] { performAction(ref); }, mainPage);
-        if (cardActionIsCheckable(ref.id) && currentCard) {
+        if (CardActions::isCheckable(ref.id) && currentCard) {
             button->setCheckable(true);
             button->setChecked(currentCard->getDoesntUntap());
         }
@@ -1140,7 +1139,7 @@ void CardHoverWidget::buildMainTab(const CardActionContext &context)
 void CardHoverWidget::buildMoveTab(const CardActionContext &context)
 {
     auto *layout = movePageLayout;
-    const QList<CardActionRef> pageRefs = actionsForPage(cardActionsFor(context), CardActionPage::Move);
+    const QList<CardActionRef> pageRefs = actionsForPage(CardActionRef::actionsFor(context), CardActionPage::Move);
 
     if (pageRefs.isEmpty()) {
         layout->addWidget(createNoteLabel(tr("Read-only."), movePage));
@@ -1152,7 +1151,7 @@ void CardHoverWidget::buildMoveTab(const CardActionContext &context)
     const auto addSection = [&](CardActionSection section, const QString &header) {
         bool headerAdded = false;
         for (const CardActionRef &ref : pageRefs) {
-            if (cardActionSection(ref.id) != section) {
+            if (CardActions::section(ref.id) != section) {
                 continue;
             }
             if (!headerAdded) {
@@ -1161,7 +1160,7 @@ void CardHoverWidget::buildMoveTab(const CardActionContext &context)
             }
             const QString tooltip = ref.id == CardActionId::MoveToXFromTop ? tr("X from top of library...") : QString();
             grid.addButton(createGridButton(
-                cardActionLabel(ref, context, CardActionLabelStyle::Button), iconForAction(ref.id),
+                CardActions::label(ref, context, CardActionLabelStyle::Button), iconForAction(ref.id),
                 [this, ref] { performAction(ref); }, movePage, tooltip));
         }
     };
@@ -1174,7 +1173,7 @@ void CardHoverWidget::buildMoveTab(const CardActionContext &context)
 void CardHoverWidget::buildCounterTab(const CardActionContext &context)
 {
     auto *layout = counterPageLayout;
-    const QList<CardActionRef> pageRefs = actionsForPage(cardActionsFor(context), CardActionPage::Counter);
+    const QList<CardActionRef> pageRefs = actionsForPage(CardActionRef::actionsFor(context), CardActionPage::Counter);
 
     if (pageRefs.isEmpty()) {
         layout->addWidget(createNoteLabel(
@@ -1189,13 +1188,13 @@ void CardHoverWidget::buildCounterTab(const CardActionContext &context)
     int counterVariant = -1;
     QHBoxLayout *counterRow = nullptr;
     for (const CardActionRef &ref : pageRefs) {
-        if (cardActionSection(ref.id) == CardActionSection::Power) {
+        if (CardActions::section(ref.id) == CardActionSection::Power) {
             if (!powerHeaderAdded) {
                 layout->addWidget(createSectionHeader(tr("Power / Toughness"), counterPage));
                 powerHeaderAdded = true;
             }
             layout->addWidget(createSmallButton(
-                cardActionLabel(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
+                CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
                 counterPage));
             continue;
         }
@@ -1215,7 +1214,7 @@ void CardHoverWidget::buildCounterTab(const CardActionContext &context)
             continue;
         }
         counterRow->addWidget(createSmallButton(
-            cardActionLabel(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
+            CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
             counterPage));
     }
 
@@ -1225,7 +1224,7 @@ void CardHoverWidget::buildCounterTab(const CardActionContext &context)
 void CardHoverWidget::buildTokenTab(const CardActionContext &context)
 {
     auto *layout = tokenPageLayout;
-    const QList<CardActionRef> pageRefs = actionsForPage(cardActionsFor(context), CardActionPage::Token);
+    const QList<CardActionRef> pageRefs = actionsForPage(CardActionRef::actionsFor(context), CardActionPage::Token);
 
     QList<CardActionRef> tokenRefs;
     QList<CardActionRef> viewRefs;
@@ -1241,7 +1240,7 @@ void CardHoverWidget::buildTokenTab(const CardActionContext &context)
         layout->addWidget(createSectionHeader(tr("Tokens"), tokenPage));
         for (const CardActionRef &ref : tokenRefs) {
             layout->addWidget(createSmallButton(
-                cardActionLabel(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
+                CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
                 tokenPage));
         }
     }
@@ -1250,7 +1249,7 @@ void CardHoverWidget::buildTokenTab(const CardActionContext &context)
         layout->addWidget(createSectionHeader(tr("Related cards"), tokenPage));
         for (const CardActionRef &ref : viewRefs) {
             layout->addWidget(createSmallButton(
-                cardActionLabel(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
+                CardActions::label(ref, context, CardActionLabelStyle::Button), [this, ref] { performAction(ref); },
                 tokenPage));
         }
     }

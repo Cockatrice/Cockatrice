@@ -10,7 +10,7 @@
 #include <libcockatrice/game/player/player_actions.h>
 #include <libcockatrice/game/player/player_logic.h>
 
-namespace card_actions
+namespace CardActions
 {
 void performCardAction(const CardActionRef &ref,
                        const CardActionContext &context,
@@ -176,4 +176,4 @@ void performCardAction(const CardActionRef &ref,
             break;
     }
 }
-} // namespace card_actions
+} // namespace CardActions

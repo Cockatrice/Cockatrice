@@ -8,8 +8,6 @@
 
 #include <QAction>
 
-using namespace card_actions;
-
 namespace
 {
 bool endsBlock(CardActionId id)
@@ -28,15 +26,15 @@ PtMenu::PtMenu(PlayerGraphicsItem *_player, QWidget *parent, const QList<CardAct
         if (hasPrevious && endsBlock(previous)) {
             addSeparator();
         }
-        QAction *action = addAction(cardActionLabel(ref, CardActionContext(), CardActionLabelStyle::Menu));
-        const QString shortcut = cardActionShortcutKey(ref);
+        QAction *action = addAction(CardActions::label(ref, CardActionContext(), CardActionLabelStyle::Menu));
+        const QString shortcut = CardActions::shortcutKey(ref);
         if (!shortcut.isEmpty()) {
             action->setShortcuts(SettingsCache::instance().shortcuts().getShortcut(shortcut));
         }
         connect(action, &QAction::triggered, this, [this, ref] {
             GameScene *gameScene = player->getGameScene();
             const QList<CardState *> selection = gameScene ? gameScene->selectedCardStates() : QList<CardState *>{};
-            performCardAction(ref, CardActionContext(), player, nullptr, selection);
+            CardActions::performCardAction(ref, CardActionContext(), player, nullptr, selection);
         });
         previous = ref.id;
         hasPrevious = true;

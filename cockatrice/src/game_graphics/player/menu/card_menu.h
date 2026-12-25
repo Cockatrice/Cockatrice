@@ -35,19 +35,19 @@ public:
 
 private:
     void buildMenu();
-    void addMoveMenu(const QList<card_actions::CardActionRef> &refs);
-    void addPowerMenu(const QList<card_actions::CardActionRef> &refs);
-    void addCounterMenu(const QList<card_actions::CardActionRef> &refs);
-    void addRevealMenu(const QList<card_actions::CardActionRef> &refs);
-    void addRelatedViewMenu(const QList<card_actions::CardActionRef> &refs);
-    QAction *actionFor(const card_actions::CardActionRef &ref);
-    void performAction(const card_actions::CardActionRef &ref);
+    void addMoveMenu(const QList<CardActionRef> &refs);
+    void addPowerMenu(const QList<CardActionRef> &refs);
+    void addCounterMenu(const QList<CardActionRef> &refs);
+    void addRevealMenu(const QList<CardActionRef> &refs);
+    void addRelatedViewMenu(const QList<CardActionRef> &refs);
+    QAction *actionFor(const CardActionRef &ref);
+    void performAction(const CardActionRef &ref);
 
     PlayerGraphicsItem *player;
     CardItem *card;
     QList<QPair<QString, int>> playersInfo;
     bool shortcutsActive;
-    card_actions::CardActionContext context;
+    CardActionContext context;
     QHash<quint64, QAction *> actions;
 };
 
