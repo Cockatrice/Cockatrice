@@ -15,7 +15,7 @@ struct ActionInfo
 {
     const char *context;
     const char *text;
-    const char *shortText; // nullptr: Button uses text without a separate short form
+    const char *shortText = nullptr; // nullptr: Button uses text without a separate short form
     const char *icon;
     CardActionTint tint;
     CardActionSection section;
@@ -143,7 +143,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = nullptr,
                     .icon = "icons/pencil",
                     .tint = CardActionTint::Marked,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Main,
                     .shortcut = "aSetAnnotation",
                     .checkable = false};
@@ -283,7 +283,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Counter,
                     .shortcut = "aIncP",
                     .checkable = false};
@@ -293,7 +293,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = nullptr,
                     .icon = "icons/decrement",
                     .tint = CardActionTint::Negative,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Counter,
                     .shortcut = "aDecP",
                     .checkable = false};
@@ -303,7 +303,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Counter,
                     .shortcut = "aIncT",
                     .checkable = false};
@@ -313,7 +313,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = nullptr,
                     .icon = "icons/decrement",
                     .tint = CardActionTint::Negative,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Counter,
                     .shortcut = "aDecT",
                     .checkable = false};
@@ -323,7 +323,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = nullptr,
                     .icon = "icons/increment",
                     .tint = CardActionTint::Positive,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Counter,
                     .shortcut = "aIncPT",
                     .checkable = false};
@@ -333,7 +333,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = nullptr,
                     .icon = "icons/decrement",
                     .tint = CardActionTint::Negative,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Counter,
                     .shortcut = "aDecPT",
                     .checkable = false};
@@ -343,7 +343,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = nullptr,
                     .icon = "icons/swap",
                     .tint = CardActionTint::Movement,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Counter,
                     .shortcut = "aFlowP",
                     .checkable = false};
@@ -353,7 +353,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = nullptr,
                     .icon = "icons/swap",
                     .tint = CardActionTint::Movement,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Counter,
                     .shortcut = "aFlowT",
                     .checkable = false};
@@ -363,7 +363,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = QT_TRANSLATE_NOOP("PtMenu", "Set power and toughness..."),
                     .icon = "icons/pencil",
                     .tint = CardActionTint::Marked,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Counter,
                     .shortcut = "aSetPT",
                     .checkable = false};
@@ -373,7 +373,7 @@ ActionInfo cardActionInfo(CardActionId id)
                     .shortText = QT_TRANSLATE_NOOP("PtMenu", "Reset power and toughness"),
                     .icon = "icons/reload",
                     .tint = CardActionTint::Informational,
-                    .section = CardActionSection::Power,
+                    .section = CardActionSection::PT,
                     .page = CardActionPage::Counter,
                     .shortcut = "aResetPT",
                     .checkable = false};
@@ -534,29 +534,6 @@ QString relationTokenLabel(const CardRelation &relation, const QString &displayN
 }
 } // namespace
 
-namespace CardActions
-{
-CardZoneKind zoneKindForName(const QString &zoneName)
-{
-    if (zoneName.isEmpty()) {
-        return CardZoneKind::NoZone;
-    }
-    if (zoneName == QLatin1String(ZoneNames::TABLE)) {
-        return CardZoneKind::Table;
-    }
-    if (zoneName == QLatin1String(ZoneNames::STACK)) {
-        return CardZoneKind::Stack;
-    }
-    if (zoneName == QLatin1String(ZoneNames::GRAVE) || zoneName == QLatin1String(ZoneNames::EXILE)) {
-        return CardZoneKind::GraveOrExile;
-    }
-    if (zoneName == QLatin1String(ZoneNames::HAND)) {
-        return CardZoneKind::Hand;
-    }
-    return CardZoneKind::OtherZone;
-}
-} // namespace CardActions
-
 QList<RelatedCardEntry> RelatedCardEntry::resolve(const ExactCard &card)
 {
     QList<RelatedCardEntry> resolved;
@@ -586,7 +563,7 @@ QList<CardActionRef> CardActionRef::actionsFor(const CardActionContext &context)
     QList<CardActionRef> refs;
 
     // A read-only reveal window offers inspection only, whatever the role says.
-    if (context.revealed) {
+    if (context.isReveal) {
         refs.append({CardActionId::Hide});
         refs.append({CardActionId::Clone});
         refs.append({CardActionId::SelectAll});
@@ -705,6 +682,26 @@ QList<CardActionRef> CardActionRef::actionsFor(const CardActionContext &context)
 
 namespace CardActions
 {
+CardZoneKind zoneKindForName(const QString &zoneName)
+{
+    if (zoneName.isEmpty()) {
+        return CardZoneKind::NoZone;
+    }
+    if (zoneName == QLatin1String(ZoneNames::TABLE)) {
+        return CardZoneKind::Table;
+    }
+    if (zoneName == QLatin1String(ZoneNames::STACK)) {
+        return CardZoneKind::Stack;
+    }
+    if (zoneName == QLatin1String(ZoneNames::GRAVE) || zoneName == QLatin1String(ZoneNames::EXILE)) {
+        return CardZoneKind::GraveOrExile;
+    }
+    if (zoneName == QLatin1String(ZoneNames::HAND)) {
+        return CardZoneKind::Hand;
+    }
+    return CardZoneKind::OtherZone;
+}
+
 CardActionSection section(CardActionId id)
 {
     return cardActionInfo(id).section;
@@ -754,24 +751,23 @@ bool opensDialog(CardActionId id)
 
 QString shortcutKey(const CardActionRef &ref)
 {
+    QString counterPrefix;
     switch (ref.id) {
-        case CardActionId::AddCounter: {
-            const QStringList &words = counterColorWords();
-            return words.value(ref.variant).isEmpty() ? QString()
-                                                      : QStringLiteral("Player/aCC") + words.value(ref.variant);
-        }
-        case CardActionId::RemoveCounter: {
-            const QStringList &words = counterColorWords();
-            return words.value(ref.variant).isEmpty() ? QString()
-                                                      : QStringLiteral("Player/aRC") + words.value(ref.variant);
-        }
-        case CardActionId::SetCounter: {
-            const QStringList &words = counterColorWords();
-            return words.value(ref.variant).isEmpty() ? QString()
-                                                      : QStringLiteral("Player/aSC") + words.value(ref.variant);
-        }
+        case CardActionId::AddCounter:
+            counterPrefix = QStringLiteral("Player/aCC");
+            break;
+        case CardActionId::RemoveCounter:
+            counterPrefix = QStringLiteral("Player/aRC");
+            break;
+        case CardActionId::SetCounter:
+            counterPrefix = QStringLiteral("Player/aSC");
+            break;
         default:
             break;
+    }
+    if (!counterPrefix.isEmpty()) {
+        const QString word = counterColorWords().value(ref.variant);
+        return word.isEmpty() ? QString() : counterPrefix + word;
     }
     const QString key = QLatin1String(cardActionInfo(ref.id).shortcut);
     return key.isEmpty() ? QString() : QStringLiteral("Player/") + key;

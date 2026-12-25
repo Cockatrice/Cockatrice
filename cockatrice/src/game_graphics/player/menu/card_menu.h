@@ -9,7 +9,6 @@
 
 #include "card_action_catalog.h"
 
-#include <QHash>
 #include <QList>
 #include <QMenu>
 #include <QPair>
@@ -48,7 +47,6 @@ private:
     QList<QPair<QString, int>> playersInfo;
     bool shortcutsActive;
     CardActionContext context;
-    QHash<quint64, QAction *> actions;
 };
 
 #endif // COCKATRICE_CARD_MENU_H

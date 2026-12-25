@@ -984,7 +984,7 @@ CardActionContext CardHoverWidget::actionContext() const
     if (auto *view = qobject_cast<ZoneViewZoneLogic *>(zone)) {
         context.isViewZone = true;
         if (view->getRevealZone() && !view->getWriteableRevealZone()) {
-            context.revealed = true;
+            context.isReveal = true;
         }
     }
     context.faceDown = card->getFaceDown();
@@ -1080,11 +1080,10 @@ void CardHoverWidget::performAction(const CardActionRef &ref)
     const QList<CardState *> targets = actionTargets();
     PlayerGraphicsItem *player = currentPlayer.data();
     if (CardActions::opensDialog(ref.id)) {
-        runModalAction([ref, context, player, card, targets]() {
-            CardActions::performCardAction(ref, context, player, card, targets);
-        });
+        runModalAction(
+            [ref, context, player, card, targets]() { CardActions::perform(ref, context, player, card, targets); });
     } else {
-        CardActions::performCardAction(ref, context, player, card, targets);
+        CardActions::perform(ref, context, player, card, targets);
     }
 }
 
@@ -1110,7 +1109,7 @@ void CardHoverWidget::buildMainTab(const CardActionContext &context)
         return;
     }
 
-    const QString title = context.revealed                      ? tr("Revealed")
+    const QString title = context.isReveal                      ? tr("Revealed")
                           : context.zone == CardZoneKind::Table ? tr("Battlefield")
                                                                 : tr("Zone");
 
@@ -1188,7 +1187,7 @@ void CardHoverWidget::buildCounterTab(const CardActionContext &context)
     int counterVariant = -1;
     QHBoxLayout *counterRow = nullptr;
     for (const CardActionRef &ref : pageRefs) {
-        if (CardActions::section(ref.id) == CardActionSection::Power) {
+        if (CardActions::section(ref.id) == CardActionSection::PT) {
             if (!powerHeaderAdded) {
                 layout->addWidget(createSectionHeader(tr("Power / Toughness"), counterPage));
                 powerHeaderAdded = true;

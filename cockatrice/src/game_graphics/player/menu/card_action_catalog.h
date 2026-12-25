@@ -77,7 +77,7 @@ enum class CardActionSection
     Move,
     Reveal,
     Attach,
-    Power,
+    PT,
     Life,
     Select,
     Counter,
@@ -105,11 +105,11 @@ enum class CardActionTint
     Movement
 };
 
-/** @brief Label flavour: the menu shows full wording; a panel button uses shortText when present. */
+/** @brief Label flavour of a catalog action. */
 enum class CardActionLabelStyle
 {
-    Menu,
-    Button
+    Menu,  ///< Full wording.
+    Button ///< Prefers shortText when present.
 };
 
 /** @brief Which of a card's zones it sits in. The view/reveal flags refine these. */
@@ -121,20 +121,6 @@ enum class CardZoneKind
     GraveOrExile,
     Hand,
     OtherZone
-};
-
-struct CardActionContext;
-
-/** @brief A catalog entry. variant is an index: counter colour, player id, related-card index, or -1. */
-struct CardActionRef
-{
-    CardActionId id;
-    int variant = -1;
-
-    /** @brief The ordered action list for a card, or empty when nothing applies. */
-    static QList<CardActionRef> actionsFor(const CardActionContext &context);
-
-    bool operator==(const CardActionRef &) const = default;
 };
 
 /** @brief A relation the card can create or reveal, resolved against the card database. */
@@ -176,7 +162,7 @@ struct CardActionContext
     /** @brief The card is in a writeable reveal view: actions work but the zone is not the table. */
     bool isViewZone = false;
     /** @brief A read-only reveal view: only Hide and inspect actions make sense. */
-    bool revealed = false;
+    bool isReveal = false;
     bool canModify = false;
     bool faceDown = false;
     bool attachedTo = false;
@@ -185,6 +171,19 @@ struct CardActionContext
     QStringList counterNames;
     QList<RevealTarget> revealTargets;
     QList<RelatedCardEntry> related;
+};
+
+/** @brief A catalog entry. */
+struct CardActionRef
+{
+    CardActionId id;
+    /** @brief Index: counter colour, player id, related-card index, or -1. */
+    int variant = -1;
+
+    /** @brief The ordered action list for a card, or empty when nothing applies. */
+    static QList<CardActionRef> actionsFor(const CardActionContext &context);
+
+    bool operator==(const CardActionRef &) const = default;
 };
 
 /** @brief Catalog helpers shared by every surface. */
@@ -199,7 +198,7 @@ CardActionSection section(CardActionId id);
 /** @brief The hover-panel page that owns @p id. */
 CardActionPage page(CardActionId id);
 
-/** @brief True when @p id has a toggle state (currently "skip untapping"). */
+/** @brief True when @p id has a toggle state (e.g. "skip untapping"). */
 bool isCheckable(CardActionId id);
 
 /**
@@ -232,7 +231,7 @@ CardActionTint tint(CardActionId id);
 /** @brief Menu wording uses full text; Button wording prefers shortText when present. */
 QString label(const CardActionRef &ref, const CardActionContext &context, CardActionLabelStyle style);
 
-/** @brief Every id the catalog knows, for the completeness test. */
+/** @brief Every id the catalog knows. */
 const QList<CardActionId> &allIds();
 } // namespace CardActions
 

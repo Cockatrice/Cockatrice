@@ -117,7 +117,7 @@ TEST(CardActionCatalog, RevealedCardHidesButNeverMoves)
 {
     CardActionContext context = baseContext(CardZoneKind::OtherZone);
     context.canModify = false;
-    context.revealed = true;
+    context.isReveal = true;
 
     EXPECT_EQ(idsOf(CardActionRef::actionsFor(context)),
               (QList<CardActionId>{CardActionId::Hide, CardActionId::Clone, CardActionId::SelectAll,
@@ -310,7 +310,7 @@ TEST(CardActionCatalog, EveryIdAppearsInSomeZoneAndHasWording)
         }
     }
     CardActionContext revealed = baseContext(CardZoneKind::OtherZone);
-    revealed.revealed = true;
+    revealed.isReveal = true;
     for (CardActionId id : collectIds(revealed)) {
         exposed.insert(id);
     }

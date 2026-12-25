@@ -42,11 +42,6 @@ QIcon createCircleIcon(const QColor &color)
     return QIcon(pixmap);
 }
 
-quint64 actionKey(const CardActionRef &ref)
-{
-    return (static_cast<quint64>(static_cast<int>(ref.id)) << 32) | static_cast<quint32>(ref.variant);
-}
-
 bool isMoveAction(const CardActionRef &ref)
 {
     return CardActions::section(ref.id) == CardActionSection::Move && CardActions::page(ref.id) == CardActionPage::Move;
@@ -54,7 +49,7 @@ bool isMoveAction(const CardActionRef &ref)
 
 bool isPowerAction(const CardActionRef &ref)
 {
-    return CardActions::section(ref.id) == CardActionSection::Power &&
+    return CardActions::section(ref.id) == CardActionSection::PT &&
            CardActions::page(ref.id) == CardActionPage::Counter;
 }
 } // namespace
@@ -86,7 +81,7 @@ CardMenu::CardMenu(PlayerGraphicsItem *_player, CardItem *_card, bool _shortcuts
                 if (view->getWriteableRevealZone()) {
                     context.canModify = true;
                 } else {
-                    context.revealed = true;
+                    context.isReveal = true;
                 }
             }
         }
@@ -117,16 +112,11 @@ void CardMenu::removePlayer(PlayerLogic *playerToRemove)
 
 QAction *CardMenu::actionFor(const CardActionRef &ref)
 {
-    const quint64 key = actionKey(ref);
-    if (QAction *existing = actions.value(key)) {
-        return existing;
-    }
-
     auto *action = new QAction(this);
     action->setText(CardActions::label(ref, context, CardActionLabelStyle::Menu));
-    if ((ref.id == CardActionId::AddCounter || ref.id == CardActionId::RemoveCounter ||
-         ref.id == CardActionId::SetCounter) &&
-        ref.variant >= 0 && ref.variant < CARD_ACTION_COUNTER_COUNT) {
+    const bool isCounterAction = ref.id == CardActionId::AddCounter || ref.id == CardActionId::RemoveCounter ||
+                                 ref.id == CardActionId::SetCounter;
+    if (isCounterAction && ref.variant >= 0 && ref.variant < CARD_ACTION_COUNTER_COUNT) {
         action->setIcon(createCircleIcon(SettingsCache::instance().cardCounters().color(ref.variant)));
     }
     if (CardActions::isCheckable(ref.id) && card != nullptr) {
@@ -144,7 +134,6 @@ QAction *CardMenu::actionFor(const CardActionRef &ref)
         }
     }
     connect(action, &QAction::triggered, this, [this, ref] { performAction(ref); });
-    actions.insert(key, action);
     return action;
 }
 
@@ -259,7 +248,7 @@ void CardMenu::buildMenu()
                 addPowerMenu(powerRefs);
                 powerAdded = true;
                 hasItems = true;
-                lastDirectSection = CardActionSection::Power;
+                lastDirectSection = CardActionSection::PT;
                 hasDirectSection = true;
             }
             continue;
@@ -328,5 +317,5 @@ void CardMenu::performAction(const CardActionRef &ref)
 
     GameScene *gameScene = player->getGameScene();
     const QList<CardState *> selection = gameScene ? gameScene->selectedCardStates() : QList<CardState *>{};
-    CardActions::performCardAction(ref, context, player, card, selection);
+    CardActions::perform(ref, context, player, card, selection);
 }

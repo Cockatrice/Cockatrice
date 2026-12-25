@@ -12,11 +12,11 @@
 
 namespace CardActions
 {
-void performCardAction(const CardActionRef &ref,
-                       const CardActionContext &context,
-                       PlayerGraphicsItem *player,
-                       CardItem *card,
-                       const QList<CardState *> &targets)
+void perform(const CardActionRef &ref,
+             const CardActionContext &context,
+             PlayerGraphicsItem *player,
+             CardItem *card,
+             const QList<CardState *> &targets)
 {
     if (!player || !player->getLogic()) {
         return;
