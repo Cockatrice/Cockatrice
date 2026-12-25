@@ -263,12 +263,12 @@ QString CardActionRef::label(const CardActionContext &context, CardActionLabelSt
         case CardActionId::RemoveCounter:
         case CardActionId::SetCounter: {
             if (style == CardActionLabelStyle::Button) {
-                return QCoreApplication::translate(CardActions::translationContext(info.context), info.shortText);
+                return QCoreApplication::translate(info.translationContext, info.shortText);
             }
             const QString name = variant >= 0 && variant < CARD_ACTION_COUNTER_COUNT
                                      ? SettingsCache::instance().cardCounters().displayName(variant)
                                      : QString();
-            return QCoreApplication::translate(CardActions::translationContext(info.context), info.text).arg(name);
+            return QCoreApplication::translate(info.translationContext, info.text).arg(name);
         }
         case CardActionId::CreateRelatedToken: {
             if (variant < 0 || variant >= context.related.size()) {
@@ -295,5 +295,5 @@ QString CardActionRef::label(const CardActionContext &context, CardActionLabelSt
     }
 
     const char *source = style == CardActionLabelStyle::Button && info.shortText ? info.shortText : info.text;
-    return QCoreApplication::translate(CardActions::translationContext(info.context), source);
+    return QCoreApplication::translate(info.translationContext, source);
 }

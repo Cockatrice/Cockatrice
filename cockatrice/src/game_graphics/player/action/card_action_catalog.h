@@ -100,26 +100,18 @@ enum class CardActionTint
     Movement
 };
 
-/** @brief Translation domain of a catalog row's wording. */
-enum class CardActionTranslationContext
-{
-    CardMenu,
-    MoveMenu,
-    PtMenu
-};
-
 /** @brief One catalog row: wording, icon, block, panel page, shortcut and toggle flag. */
 struct ActionInfo
 {
-    CardActionTranslationContext context;
-    const char *text;
-    const char *shortText = nullptr; // nullptr: Button uses text without a separate short form
-    const char *icon;
-    CardActionTint tint;
-    CardActionSection section;
-    CardActionPage page;
-    const char *shortcut;
-    bool checkable;
+    const char *translationContext;  ///< Translation domain for text and shortText, e.g. "CardMenu".
+    const char *text;                ///< Full label, translated with translationContext.
+    const char *shortText = nullptr; ///< Button label; nullptr means the button uses text.
+    const char *icon;                ///< Resource icon prefix such as "icons/sync", or empty for self-drawn icons.
+    CardActionTint tint;             ///< Theme role for the icon.
+    CardActionSection section;       ///< Menu block, used for separators.
+    CardActionPage page;             ///< Hover-panel page that owns the action.
+    const char *shortcut;            ///< Shortcut key suffix after "Player/"; empty for none.
+    bool checkable;                  ///< Whether the action has a toggle state.
 
     /** @brief The catalog row for @p id. */
     static ActionInfo fromId(CardActionId id);
@@ -128,9 +120,6 @@ struct ActionInfo
 /** @brief Catalog helpers shared by every surface. */
 namespace CardActions
 {
-/** @brief Translation domain name for @p context. */
-const char *translationContext(CardActionTranslationContext context);
-
 /** @brief The menu block that separates @p id from actions in other blocks. */
 CardActionSection section(CardActionId id);
 
