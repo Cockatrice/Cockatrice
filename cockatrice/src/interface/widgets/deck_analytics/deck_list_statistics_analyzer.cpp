@@ -9,8 +9,10 @@
 #include <QChar>
 #include <QRegularExpression>
 #include <QRegularExpressionMatch>
+#include <QRegularExpressionMatchIterator>
 #include <QSharedPointer>
 #include <QStringLiteral>
+#include <algorithm>
 #include <initializer_list>
 #include <libcockatrice/card/database/card_database_manager.h>
 #include <utility>
@@ -138,15 +140,22 @@ QHash<QString, int> DeckListStatisticsAnalyzer::determineManaProduction(const QS
             manaCounts[color]++;
         }
     }
-    if (text.contains("{t}: add {c}") || text.contains("add one colorless mana")) {
+    if (text.contains("add one colorless mana")) {
         manaCounts["C"]++;
     }
 
-    // Optimized regex for specific mana symbols
-    static const QRegularExpression specificColorRegex(R"(\{T\}:\s*Add\s*\{([WUBRG])\})");
-    QRegularExpressionMatch match = specificColorRegex.match(rulesText);
-    if (match.hasMatch()) {
-        manaCounts[match.captured(1)]++;
+    // Abilities adding specific mana symbols, e.g. "{C}{C}", "{R} or {W}" or "{W}, {U}, or {B}"
+    static const QRegularExpression specificManaRegex(R"(\{T\}:\s*Add\s*((?:\{[WUBRGC]\}|[,\s]|or\b)+))",
+                                                      QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression separatorRegex(R"(,|\bOR\b)");
+    QRegularExpressionMatchIterator matches = specificManaRegex.globalMatch(rulesText);
+    while (matches.hasNext()) {
+        // Only one of the alternatives is produced at a time, so use the highest amount instead of the sum
+        for (const QString &alternative : matches.next().captured(1).toUpper().split(separatorRegex)) {
+            for (auto it = manaCounts.begin(); it != manaCounts.end(); ++it) {
+                it.value() = std::max(it.value(), static_cast<int>(alternative.count("{" + it.key() + "}")));
+            }
+        }
     }
 
     return manaCounts;
