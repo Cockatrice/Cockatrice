@@ -1,10 +1,12 @@
 #include "general_settings_page.h"
 
+#include "../../../client/presence/discord_presence_identity.h"
 #include "../../../client/settings/cache_settings.h"
 #include "../dialogs/path_safety_warning.h"
 #include "../interface/card_picture_loader/card_picture_loader.h"
 #include "../main.h"
 #include "../server/user/user_info_connection.h"
+#include "presence_settings_group.h"
 #include "update/client/release_channel.h"
 
 #include <QByteArray>
@@ -161,6 +163,10 @@ GeneralSettingsPage::GeneralSettingsPage()
 
     crashReportingGroupBox = new QGroupBox;
     crashReportingGroupBox->setLayout(crashReportingGrid);
+
+    // Discord Rich Presence: the same "what does this client tell the outside
+    // world" territory as crash reporting, so it sits next to it.
+    presenceGroupBox = new PresenceSettingsGroup(settings.discordPresence(), compiledDiscordApplicationId());
 
     // card database settings
     startupCardUpdateCheckBehaviorSelector.addItem(""); // these will be set in retranslateUI
@@ -423,6 +429,7 @@ GeneralSettingsPage::GeneralSettingsPage()
     mainLayout->addWidget(languageGroupBox);
     mainLayout->addWidget(versionGroupBox);
     mainLayout->addWidget(crashReportingGroupBox);
+    mainLayout->addWidget(presenceGroupBox);
     mainLayout->addWidget(cardDatabaseGroupBox);
     mainLayout->addWidget(startupGroupBox);
     mainLayout->addWidget(pathsGroupBox);
@@ -654,6 +661,8 @@ void GeneralSettingsPage::retranslateUi()
     crashReportingBox.setItemText(static_cast<int>(PersonalSettings::CrashReportingMode::AlwaysSend),
                                   tr("Always send"));
     crashReportingBox.setItemText(static_cast<int>(PersonalSettings::CrashReportingMode::NeverSend), tr("Never send"));
+
+    presenceGroupBox->retranslateUi();
 
     // We can't change the strings after they're put into the QComboBox, so this is our workaround
     int oldIndex = updateReleaseChannelBox.currentIndex();
