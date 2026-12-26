@@ -387,8 +387,13 @@ private:
     bool canModifyCurrentCard() const;
     /** @brief The catalog inputs for the hovered card; the menu builds the same context. */
     CardActionContext actionContext() const;
-    /** @brief Cards an action applies to: the hovered card only; selection is a separate policy. */
-    QList<CardState *> actionTargets() const;
+    /**
+     * @brief Resolves which cards a hover-panel action applies to.
+     *
+     * If the hovered card is selected, returns all selected cards, matching
+     * the right-click menu. Otherwise returns only the hovered card.
+     */
+    [[nodiscard]] QList<CardState *> getTargetedCards() const;
     /** @brief Runs a catalog action for the panel, deferring modal dialogs behind the popup. */
     void performAction(const CardActionRef &ref);
     /** @brief Theme icon for a catalog action, or a null icon when the catalog draws it itself. */
