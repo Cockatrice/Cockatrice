@@ -893,6 +893,40 @@ TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomPanelSize_PersistsAsOneSettin
     ASSERT_EQ(reloaded.getHoverZoomPanelSize(), QSize(320, 520));
 }
 
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelOpacity_Default)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getHoverPanelOpacity(), 100);
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelOpacity_SetAndGet)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    s.setHoverPanelOpacity(60);
+    ASSERT_EQ(s.getHoverPanelOpacity(), 60);
+    s.setHoverPanelOpacity(1);
+    ASSERT_EQ(s.getHoverPanelOpacity(), CardsDisplaySettings::HoverPanelOpacityMin);
+    s.setHoverPanelOpacity(999);
+    ASSERT_EQ(s.getHoverPanelOpacity(), CardsDisplaySettings::HoverPanelOpacityMax);
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelButtonOpacityBoost_Default)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getHoverPanelButtonOpacityBoost(), 15);
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelButtonOpacityBoost_SetAndGet)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    s.setHoverPanelButtonOpacityBoost(30);
+    ASSERT_EQ(s.getHoverPanelButtonOpacityBoost(), 30);
+    s.setHoverPanelButtonOpacityBoost(-1);
+    ASSERT_EQ(s.getHoverPanelButtonOpacityBoost(), CardsDisplaySettings::HoverPanelButtonOpacityBoostMin);
+    s.setHoverPanelButtonOpacityBoost(999);
+    ASSERT_EQ(s.getHoverPanelButtonOpacityBoost(), CardsDisplaySettings::HoverPanelButtonOpacityBoostMax);
+}
+
 TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomDelayMs_Default)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
