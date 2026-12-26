@@ -27,6 +27,7 @@
 #include <libcockatrice/settings/debug_settings.h>
 #include <libcockatrice/settings/deck_editor_settings.h>
 #include <libcockatrice/settings/deck_sync_settings.h>
+#include <libcockatrice/settings/discord_presence_settings.h>
 #include <libcockatrice/settings/download_settings.h>
 #include <libcockatrice/settings/feature_intro_settings.h>
 #include <libcockatrice/settings/game_filters_settings.h>
@@ -191,6 +192,7 @@ SettingsCache::SettingsCache()
     interfaceSettings = new InterfaceSettings(settingsPath, this);
     deckEditorSettings = new DeckEditorSettings(settingsPath, this);
     deckSyncSettings = new DeckSyncSettings(settingsPath, this);
+    discordPresenceSettings = new DiscordPresenceSettings(settingsPath, this);
     pathsSettings = new PathsSettings(settingsPath, this);
     visualDeckStorageSettings = new VisualDeckStorageSettings(settingsPath, this);
     appearanceSettings = new AppearanceSettings(settingsPath, this);
@@ -506,6 +508,11 @@ DeckEditorSettings &SettingsCache::deckEditor() const
 DeckSyncSettings &SettingsCache::deckSync() const
 {
     return *deckSyncSettings;
+}
+
+DiscordPresenceSettings &SettingsCache::discordPresence() const
+{
+    return *discordPresenceSettings;
 }
 
 VisualDeckStorageSettings &SettingsCache::visualDeckStorage() const

@@ -9,6 +9,7 @@ set(HEADERS
     libcockatrice/settings/debug_settings.h
     libcockatrice/settings/deck_editor_settings.h
     libcockatrice/settings/deck_sync_settings.h
+    libcockatrice/settings/discord_presence_settings.h
     libcockatrice/settings/download_settings.h
     libcockatrice/settings/feature_intro_settings.h
     libcockatrice/settings/game_filters_settings.h
@@ -42,6 +43,7 @@ add_library(
   libcockatrice/settings/debug_settings.cpp
   libcockatrice/settings/deck_editor_settings.cpp
   libcockatrice/settings/deck_sync_settings.cpp
+  libcockatrice/settings/discord_presence_settings.cpp
   libcockatrice/settings/download_settings.cpp
   libcockatrice/settings/feature_intro_settings.cpp
   libcockatrice/settings/game_filters_settings.cpp
