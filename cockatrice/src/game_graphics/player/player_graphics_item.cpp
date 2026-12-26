@@ -20,6 +20,7 @@
 #include "libcockatrice/utility/card_ref.h"
 #include "menu/player_menu.h"
 #include "player_area.h"
+#include "player_board_layout.h"
 #include "player_dialogs.h"
 #include "player_target.h"
 
@@ -92,9 +93,7 @@ PlayerGraphicsItem::PlayerGraphicsItem(PlayerLogic *_player) : player(_player)
     playerArea = new PlayerArea(this);
 
     playerTarget = new PlayerTarget(player, playerArea);
-    qreal avatarMargin =
-        (counterAreaWidth + CardDimensions::HEIGHT_F + 15 - playerTarget->boundingRect().width()) / 2.0;
-    playerTarget->setPos(QPointF(avatarMargin, avatarMargin));
+    playerTarget->setPos(PlayerBoardLayout::avatarPosition(playerTarget->boundingRect().width()));
 
     initializeZones();
 
@@ -132,25 +131,24 @@ void PlayerGraphicsItem::onPlayerActiveChanged(bool _active)
 void PlayerGraphicsItem::initializeZones()
 {
     deckZoneGraphicsItem = new PileZone(player->getDeckZone(), this);
-    auto base = QPointF(counterAreaWidth + (CardDimensions::HEIGHT_F - CardDimensions::WIDTH_F + 15) / 2.0,
-                        10 + playerTarget->boundingRect().height() + 5 -
-                            (CardDimensions::HEIGHT_F - CardDimensions::WIDTH_F) / 2.0);
-    deckZoneGraphicsItem->setPos(base);
-
-    qreal h = deckZoneGraphicsItem->boundingRect().width() + 5;
 
     sideboardGraphicsItem = new PileZone(player->getSideboardZone(), this);
     player->getSideboardZone()->setGraphicsVisibility(false);
 
     auto *handCounter = new HandCounter(playerArea);
-    handCounter->setPos(base + QPointF(0, h + 10));
-    qreal h2 = handCounter->boundingRect().height();
+
+    const auto piles = PlayerBoardLayout::pilePositions(playerTarget->boundingRect().height(),
+                                                        deckZoneGraphicsItem->boundingRect().width(),
+                                                        handCounter->boundingRect().height());
+
+    deckZoneGraphicsItem->setPos(piles.deckBase);
+    handCounter->setPos(piles.handCounter);
 
     graveyardZoneGraphicsItem = new PileZone(player->getGraveZone(), this);
-    graveyardZoneGraphicsItem->setPos(base + QPointF(0, h + h2 + 10));
+    graveyardZoneGraphicsItem->setPos(piles.graveyard);
 
     rfgZoneGraphicsItem = new PileZone(player->getRfgZone(), this);
-    rfgZoneGraphicsItem->setPos(base + QPointF(0, 2 * h + h2 + 10));
+    rfgZoneGraphicsItem->setPos(piles.exile);
 
     tableZoneGraphicsItem = new TableZone(player->getTableZone(), mirrored, this);
     connect(this, &PlayerGraphicsItem::mirroredChanged, tableZoneGraphicsItem, &TableZone::setMirrored);
@@ -203,8 +201,8 @@ QRectF PlayerGraphicsItem::boundingRect() const
 
 qreal PlayerGraphicsItem::getMinimumWidth() const
 {
-    qreal result = tableZoneGraphicsItem->getMinimumWidth() + CardDimensions::HEIGHT_F + 15 + counterAreaWidth +
-                   stackZoneGraphicsItem->boundingRect().width();
+    qreal result = tableZoneGraphicsItem->getMinimumWidth() + CardDimensions::HEIGHT_F + 15 +
+                   PlayerBoardLayout::counterAreaWidth + stackZoneGraphicsItem->boundingRect().width();
     if (!SettingsCache::instance().userInterface().getHorizontalHand()) {
         result += handZoneGraphicsItem->boundingRect().width();
     }
@@ -271,7 +269,7 @@ QPixmap PlayerGraphicsItem::scaledPlaymatFor(const QRectF &srcRect, const QSizeF
 void PlayerGraphicsItem::processSceneSizeChange(int newPlayerWidth)
 {
     // Extend table (and hand, if horizontal) to accommodate the new player width.
-    qreal tableWidth = newPlayerWidth - CardDimensions::HEIGHT_F - 15 - counterAreaWidth -
+    qreal tableWidth = newPlayerWidth - CardDimensions::HEIGHT_F - 15 - PlayerBoardLayout::counterAreaWidth -
                        stackZoneGraphicsItem->boundingRect().width();
     if (!SettingsCache::instance().userInterface().getHorizontalHand()) {
         tableWidth -= handZoneGraphicsItem->boundingRect().width();
@@ -331,60 +329,53 @@ void PlayerGraphicsItem::onCounterRemoved(int counterId)
 
 void PlayerGraphicsItem::rearrangeCounters()
 {
-    qreal ySize = boundingRect().y() + 80;
-    constexpr qreal padding = 5;
+    QList<AbstractCounter *> shownCounters;
+    QList<QSizeF> counterSizes;
     for (auto *ctr : counterWidgets.values()) {
         if (!ctr->getShownInCounterArea()) {
             continue;
         }
-        QRectF br = ctr->boundingRect();
-        ctr->setPos((counterAreaWidth - br.width()) / 2, ySize);
-        ySize += br.height() + padding;
+        shownCounters.append(ctr);
+        counterSizes.append(ctr->boundingRect().size());
+    }
+
+    const auto positions = PlayerBoardLayout::counterColumnPositions(counterSizes, boundingRect().y() + 80);
+    for (int i = 0; i < shownCounters.size(); ++i) {
+        shownCounters.at(i)->setPos(positions.at(i));
     }
 }
 
 void PlayerGraphicsItem::rearrangeZones()
 {
-    auto base = QPointF(CardDimensions::HEIGHT_F + counterAreaWidth + 15, 0);
-    if (SettingsCache::instance().userInterface().getHorizontalHand()) {
+    const bool horizontalHand = SettingsCache::instance().userInterface().getHorizontalHand();
+    const bool handContentsKnown = player->getHandZone()->contentsKnown();
+
+    const auto zonePos = PlayerBoardLayout::zonePositions(
+        horizontalHand, mirrored, handContentsKnown, stackZoneGraphicsItem->boundingRect().width(),
+        handZoneGraphicsItem->boundingRect().width(), handZoneGraphicsItem->boundingRect().height(),
+        tableZoneGraphicsItem->boundingRect().height());
+    handVisible = zonePos.handVisible;
+
+    if (horizontalHand) {
         if (mirrored) {
-            if (player->getHandZone()->contentsKnown()) {
-                handVisible = true;
-                handZoneGraphicsItem->setPos(base);
-                base += QPointF(0, handZoneGraphicsItem->boundingRect().height());
-            } else {
-                handVisible = false;
+            if (handContentsKnown) {
+                handZoneGraphicsItem->setPos(zonePos.hand);
             }
-
-            stackZoneGraphicsItem->setPos(base);
-            base += QPointF(stackZoneGraphicsItem->boundingRect().width(), 0);
-
-            tableZoneGraphicsItem->setPos(base);
+            stackZoneGraphicsItem->setPos(zonePos.stack);
+            tableZoneGraphicsItem->setPos(zonePos.table);
         } else {
-            stackZoneGraphicsItem->setPos(base);
-
-            tableZoneGraphicsItem->setPos(base.x() + stackZoneGraphicsItem->boundingRect().width(), 0);
-            base += QPointF(0, tableZoneGraphicsItem->boundingRect().height());
-
-            if (player->getHandZone()->contentsKnown()) {
-                handVisible = true;
-                handZoneGraphicsItem->setPos(base);
-            } else {
-                handVisible = false;
+            stackZoneGraphicsItem->setPos(zonePos.stack);
+            tableZoneGraphicsItem->setPos(zonePos.table);
+            if (handContentsKnown) {
+                handZoneGraphicsItem->setPos(zonePos.hand);
             }
         }
         handZoneGraphicsItem->setWidth(tableZoneGraphicsItem->getWidth() +
                                        stackZoneGraphicsItem->boundingRect().width());
     } else {
-        handVisible = true;
-
-        handZoneGraphicsItem->setPos(base);
-        base += QPointF(handZoneGraphicsItem->boundingRect().width(), 0);
-
-        stackZoneGraphicsItem->setPos(base);
-        base += QPointF(stackZoneGraphicsItem->boundingRect().width(), 0);
-
-        tableZoneGraphicsItem->setPos(base);
+        handZoneGraphicsItem->setPos(zonePos.hand);
+        stackZoneGraphicsItem->setPos(zonePos.stack);
+        tableZoneGraphicsItem->setPos(zonePos.table);
     }
     handZoneGraphicsItem->setVisible(handVisible);
     handZoneGraphicsItem->updateOrientation();
@@ -396,7 +387,8 @@ void PlayerGraphicsItem::rearrangeZones()
 void PlayerGraphicsItem::updateBoundingRect()
 {
     prepareGeometryChange();
-    qreal width = CardDimensions::HEIGHT_F + 15 + counterAreaWidth + stackZoneGraphicsItem->boundingRect().width();
+    qreal width = CardDimensions::HEIGHT_F + 15 + PlayerBoardLayout::counterAreaWidth +
+                  stackZoneGraphicsItem->boundingRect().width();
     if (SettingsCache::instance().userInterface().getHorizontalHand()) {
         qreal handHeight = handVisible ? handZoneGraphicsItem->boundingRect().height() : 0;
         bRect = QRectF(0, 0, width + tableZoneGraphicsItem->boundingRect().width(),
@@ -406,7 +398,7 @@ void PlayerGraphicsItem::updateBoundingRect()
             0, 0, width + handZoneGraphicsItem->boundingRect().width() + tableZoneGraphicsItem->boundingRect().width(),
             tableZoneGraphicsItem->boundingRect().height());
     }
-    playerArea->setSize(CardDimensions::HEIGHT_F + counterAreaWidth + 15, bRect.height());
+    playerArea->setSize(CardDimensions::HEIGHT_F + PlayerBoardLayout::counterAreaWidth + 15, bRect.height());
 
     emit sizeChanged();
 }
