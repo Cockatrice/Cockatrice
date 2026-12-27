@@ -2491,25 +2491,30 @@ void CardHoverWidget::showAnimated()
     if (!hasCard()) {
         return;
     }
+    const bool wasClosing = fadeOut->state() == QAbstractAnimation::Running;
     fadeOut->stop();
 
-    // Fresh open. The compact fly-out just appears (no fade). The expanded panel fades
-    // in over the zoomed card. Card switches while visible keep full opacity and just show.
-    const bool wasHidden = !isVisible();
+    // A show is a fresh open when the panel is hidden or when it interrupts an in-flight
+    // fade-out. A fresh open shows the compact fly-out instantly, with no fade, and fades
+    // the expanded panel in over the zoomed card starting from the current opacity, so an
+    // interrupted close resumes without a jump. Switching cards while visible skips the
+    // fade and keeps full opacity.
+    const bool freshOpen = !isVisible() || wasClosing;
     const bool compact = state == State::Flyout;
-    if (wasHidden) {
+    if (freshOpen) {
+        fadeIn->stop();
         if (compact) {
-            fadeIn->stop();
             setWindowOpacity(1.0);
-        } else {
+        } else if (!wasClosing) {
             setWindowOpacity(0.0);
         }
+    } else if (fadeIn->state() != QAbstractAnimation::Running) {
+        setWindowOpacity(1.0);
     }
     show();
     positionOverlays();
 
-    if (wasHidden && !compact) {
-        fadeIn->stop();
+    if (freshOpen && !compact) {
         fadeIn->setStartValue(windowOpacity());
         fadeIn->setEndValue(1.0);
         fadeIn->start();
