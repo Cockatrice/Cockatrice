@@ -36,3 +36,13 @@ QJsonObject DiscordActivity::toJson() const
 
     return activity;
 }
+
+DiscordActivity makePresenceActivity(qint64 connectedAtSeconds)
+{
+    DiscordActivity activity;
+    // The brand name is not translatable: it names the application
+    // Discord shows, not a sentence in the user's language.
+    activity.setDetails(QStringLiteral("Cockatrice"));
+    activity.setStartTimestamp(connectedAtSeconds);
+    return activity;
+}

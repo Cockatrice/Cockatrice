@@ -15,6 +15,7 @@
 class QGroupBox;
 class QLineEdit;
 class QPushButton;
+class PresenceSettingsGroup;
 
 inline Q_LOGGING_CATEGORY(GeneralSettingsPageLog, "general_settings_page");
 
@@ -51,6 +52,7 @@ private:
     QGroupBox *languageGroupBox;
     QGroupBox *versionGroupBox;
     QGroupBox *crashReportingGroupBox;
+    PresenceSettingsGroup *presenceGroupBox;
     QGroupBox *cardDatabaseGroupBox;
     QGroupBox *startupGroupBox;
     QGroupBox *pathsGroupBox;
