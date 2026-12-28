@@ -9,14 +9,14 @@ CardPictureLoader when the chosen widget is shown, emitting signals to refresh t
 
 # How requests are triggered
 
-CardPictureLoader::getPixmap() is called exactly two times in the code base, in CardInfoPictureWidget::loadPixmap(), the
+CardPictureLoader::getPixmap() is called from many places in the code base, including CardInfoPictureWidget, the
 base class
 for all widget based card picture display, and AbstractCardItem::paintPicture(), the base class for all QGraphicsItem
 based card picture
 display. See @ref displaying_cards for more information on the difference between these two display methods.
 
-Because both of these calls are made in the paintEvent() methods of their respective classes, this means that requests
-are issued as soon as but not before the widget is shown on screen.
+Because these calls are made while a card is being painted or displayed, requests are issued when the card needs to be
+shown rather than at startup.
 
 It is also possible to "warm up" the cache by issuing card picture load requests to the CardPictureLoader without using
 a display widget and waiting for it to be shown by calling CardPictureLoader::cacheCardPixmaps() with a list of
