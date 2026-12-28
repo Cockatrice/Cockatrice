@@ -2,7 +2,9 @@
 
 #include "../../../../../client/settings/cache_settings.h"
 #include "../../../../theme_icon.h"
+#include "commander_bracket_details_widget.h"
 #include "commander_bracket_service.h"
+#include "commander_spellbook_bracket_details.h"
 #include "libcockatrice/deck_list/deck_list.h"
 
 #include <QAbstractButton>
@@ -16,6 +18,7 @@
 #include <QList>
 #include <QObject>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QStringLiteral>
 #include <QTimer>
 #include <QToolButton>
@@ -44,8 +47,13 @@ CommanderBracketWidget::CommanderBracketWidget(QWidget *parent) : QWidget(parent
     bracketValueLabel->setObjectName("bracketValueLabel");
 
     bracketInfoButton = new QToolButton(this);
-    bracketInfoButton->setText("?");
+    bracketInfoButton->setObjectName(QStringLiteral("bracketInfoButton"));
+    bracketInfoButton->setText(tr("Why this bracket?"));
     bracketInfoButton->setAutoRaise(true);
+    bracketInfoButton->setCheckable(true);
+    bracketInfoButton->setArrowType(Qt::RightArrow);
+    bracketInfoButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    bracketInfoButton->setFocusPolicy(Qt::StrongFocus);
     bracketInfoButton->setEnabled(false);
 
     bracketRefreshButton = new QToolButton(this);
@@ -53,6 +61,10 @@ CommanderBracketWidget::CommanderBracketWidget(QWidget *parent) : QWidget(parent
     bracketRefreshButton->setAutoRaise(true);
 
     connect(bracketRefreshButton, &QToolButton::clicked, this, &CommanderBracketWidget::requestBracketEstimate);
+    connect(bracketInfoButton, &QToolButton::toggled, this, &CommanderBracketWidget::onDetailsToggled);
+
+    detailsWidget = new CommanderBracketDetailsWidget(this);
+    detailsWidget->setVisible(false);
 
     auto *layout = QtUtils::makeLayout<QGridLayout>(this);
     layout->addWidget(bracketLabel, 0, 0);
@@ -64,6 +76,10 @@ CommanderBracketWidget::CommanderBracketWidget(QWidget *parent) : QWidget(parent
     bracketRow->addStretch();
 
     layout->addLayout(bracketRow, 0, 1);
+    layout->addWidget(detailsWidget, 1, 0, 1, 2);
+
+    setTabOrder(bracketInfoButton, bracketRefreshButton);
+    setTabOrder(bracketRefreshButton, detailsWidget->focusTarget());
 
     connect(&CommanderBracketService::instance(), &CommanderBracketService::estimateFinished, this,
             &CommanderBracketWidget::onEstimateBracketFinished);
@@ -90,6 +106,7 @@ void CommanderBracketWidget::cancelEstimate()
     const quint64 canceledRequest = requestId;
     requestId = 0;
     CommanderBracketService::instance().cancelEstimate(canceledRequest);
+    clearDetails();
     bracketRefreshButton->setEnabled(true);
     if (canceledRequest) {
         bracketValueLabel->setText("-");
@@ -108,6 +125,7 @@ void CommanderBracketWidget::setDeck(const QSharedPointer<DeckList> &_deck)
     bracketValueLabel->setToolTip({});
     bracketInfoButton->setToolTip({});
     bracketInfoButton->setEnabled(false);
+    clearDetails();
     bracketRefreshButton->setEnabled(true);
 
     maybeAutoEstimateBracket();
@@ -200,6 +218,9 @@ bool CommanderBracketWidget::promptCommanderSpellbookIntegration()
 
 void CommanderBracketWidget::updateBracketVisibility(bool visible)
 {
+    if (!visible) {
+        clearDetails();
+    }
     setVisible(visible);
 }
 
@@ -214,6 +235,7 @@ void CommanderBracketWidget::requestBracketEstimate()
 
     autoEstimateTimer->stop();
     hasEstimate = false;
+    clearDetails();
     bracketRefreshButton->setEnabled(false);
     bracketInfoButton->setEnabled(false);
     bracketInfoButton->setToolTip({});
@@ -241,6 +263,7 @@ void CommanderBracketWidget::onEstimateBracketFinished(quint64 id,
 void CommanderBracketWidget::displayEstimate()
 {
     if (!hasEstimate) {
+        clearDetails();
         bracketInfoButton->setToolTip(tr("Why this bracket?"));
         return;
     }
@@ -249,10 +272,7 @@ void CommanderBracketWidget::displayEstimate()
     lastBracketExplanation = explainer.explain(lastEstimate.rawResult);
 
     // Display bracket
-    bracketValueLabel->setText(
-        SettingsCache::instance().deckEditor().getCommanderSpellbookIntegrationUseOfficialBracketNames()
-            ? lastEstimate.officialName
-            : lastEstimate.displayName);
+    bracketValueLabel->setText(displayedBracketName());
 
     // Build tooltip
     QString tooltip;
@@ -264,8 +284,57 @@ void CommanderBracketWidget::displayEstimate()
         tooltip += "<br>";
     }
 
-    bracketInfoButton->setToolTip(tooltip);
-    bracketInfoButton->setEnabled(!tooltip.isEmpty());
+    bracketInfoButton->setToolTip(tooltip.isEmpty() ? tr("Why this bracket?") : tooltip);
+    bracketInfoButton->setEnabled(true);
+
+    if (bracketInfoButton->isChecked()) {
+        populateDetails();
+        detailsWidget->setVisible(true);
+    } else {
+        detailsWidget->clear();
+        detailsWidget->setVisible(false);
+    }
+    bracketInfoButton->setArrowType(bracketInfoButton->isChecked() ? Qt::DownArrow : Qt::RightArrow);
+}
+
+void CommanderBracketWidget::populateDetails()
+{
+    const BracketDetailsModel model =
+        BracketDetailsModel::build(lastEstimate.rawResult, displayedBracketName(), lastEstimate.explanation);
+    detailsWidget->setModel(model);
+}
+
+void CommanderBracketWidget::clearDetails()
+{
+    const QSignalBlocker blocker(bracketInfoButton);
+    bracketInfoButton->setChecked(false);
+    bracketInfoButton->setArrowType(Qt::RightArrow);
+    detailsWidget->clear();
+    detailsWidget->setVisible(false);
+}
+
+QString CommanderBracketWidget::displayedBracketName() const
+{
+    return SettingsCache::instance().deckEditor().getCommanderSpellbookIntegrationUseOfficialBracketNames()
+               ? lastEstimate.officialName
+               : lastEstimate.displayName;
+}
+
+void CommanderBracketWidget::onDetailsToggled(bool expanded)
+{
+    bracketInfoButton->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
+    if (!expanded) {
+        detailsWidget->setVisible(false);
+        return;
+    }
+    if (!hasEstimate) {
+        clearDetails();
+        return;
+    }
+    if (!detailsWidget->hasContent()) {
+        populateDetails();
+    }
+    detailsWidget->setVisible(true);
 }
 
 void CommanderBracketWidget::onEstimateBracketError(quint64 id, QObject *requester, const QString &error)
@@ -276,6 +345,7 @@ void CommanderBracketWidget::onEstimateBracketError(quint64 id, QObject *request
 
     requestId = 0;
     hasEstimate = false;
+    clearDetails();
     bracketValueLabel->setText("-");
     bracketValueLabel->setToolTip(
         QStringLiteral("<qt>%1</qt>").arg(tr("Unable to estimate bracket: %1").arg(error).toHtmlEscaped()));
@@ -341,6 +411,7 @@ void CommanderBracketWidget::maybeAutoEstimateBracket()
 void CommanderBracketWidget::retranslateUi()
 {
     bracketLabel->setText(tr("Bracket:"));
+    bracketInfoButton->setText(tr("Why this bracket?"));
     displayEstimate();
     bracketRefreshButton->setToolTip(tr("Recalculate bracket"));
 }

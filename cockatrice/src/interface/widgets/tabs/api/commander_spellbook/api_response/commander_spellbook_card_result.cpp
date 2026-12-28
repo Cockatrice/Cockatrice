@@ -4,25 +4,29 @@
 
 CommanderSpellbookCardResult CommanderSpellbookCardResult::fromJson(const QJsonObject &json)
 {
-    CommanderSpellbookCardResult result;
+    QString id;
+    const QJsonValue idValue = json.value("id");
+    if (idValue.isString()) {
+        id = idValue.toString();
+    } else if (idValue.isDouble()) {
+        id = QString::number(idValue.toInteger());
+    }
 
-    result.id = json.value("id").toString();
-    result.name = json.value("name").toString();
-    result.oracleId = json.value("oracleId").toString();
-    result.spoiler = json.value("spoiler").toBool();
-    result.typeLine = json.value("typeLine").toString();
-
-    result.imageUriFrontPng = json.value("imageUriFrontPng").toString();
-    result.imageUriFrontLarge = json.value("imageUriFrontLarge").toString();
-    result.imageUriFrontNormal = json.value("imageUriFrontNormal").toString();
-    result.imageUriFrontSmall = json.value("imageUriFrontSmall").toString();
-    result.imageUriFrontArtCrop = json.value("imageUriFrontArtCrop").toString();
-
-    result.imageUriBackPng = json.value("imageUriBackPng").toString();
-    result.imageUriBackLarge = json.value("imageUriBackLarge").toString();
-    result.imageUriBackNormal = json.value("imageUriBackNormal").toString();
-    result.imageUriBackSmall = json.value("imageUriBackSmall").toString();
-    result.imageUriBackArtCrop = json.value("imageUriBackArtCrop").toString();
-
-    return result;
+    return CommanderSpellbookCardResult{
+        .id = id,
+        .name = json.value("name").toString(),
+        .oracleId = json.value("oracleId").toString(),
+        .spoiler = json.value("spoiler").toBool(),
+        .typeLine = json.value("typeLine").toString(),
+        .imageUriFrontPng = json.value("imageUriFrontPng").toString(),
+        .imageUriFrontLarge = json.value("imageUriFrontLarge").toString(),
+        .imageUriFrontNormal = json.value("imageUriFrontNormal").toString(),
+        .imageUriFrontSmall = json.value("imageUriFrontSmall").toString(),
+        .imageUriFrontArtCrop = json.value("imageUriFrontArtCrop").toString(),
+        .imageUriBackPng = json.value("imageUriBackPng").toString(),
+        .imageUriBackLarge = json.value("imageUriBackLarge").toString(),
+        .imageUriBackNormal = json.value("imageUriBackNormal").toString(),
+        .imageUriBackSmall = json.value("imageUriBackSmall").toString(),
+        .imageUriBackArtCrop = json.value("imageUriBackArtCrop").toString(),
+    };
 }

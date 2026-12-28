@@ -1,123 +1,178 @@
 #include "commander_spellbook_bracket_explainer.h"
 
-#include "api_response/commander_spellbook_card_result.h"
+#include "api_response/commander_spellbook_classified_card.h"
+#include "api_response/commander_spellbook_classified_combo.h"
 #include "api_response/commander_spellbook_estimate_bracket_result.h"
-#include "api_response/commander_spellbook_variant_result.h"
 
-static QString cardList(const QList<CommanderSpellbookCardResult> &cards, int max = 5)
+#include <QCoreApplication>
+#include <QList>
+#include <QString>
+#include <QStringList>
+
+namespace
+{
+constexpr int maxListedCardNames = 5;
+
+using CardPointerList = QList<const CommanderSpellbookClassifiedCard *>;
+using ComboPointerList = QList<const CommanderSpellbookClassifiedCombo *>;
+
+template <typename Predicate>
+CardPointerList filterCards(const QList<CommanderSpellbookClassifiedCard> &cards, Predicate predicate)
+{
+    CardPointerList matches;
+    for (const auto &card : cards) {
+        if (predicate(card)) {
+            matches.append(&card);
+        }
+    }
+    return matches;
+}
+
+template <typename Predicate>
+ComboPointerList filterCombos(const QList<CommanderSpellbookClassifiedCombo> &combos, Predicate predicate)
+{
+    ComboPointerList matches;
+    for (const auto &combo : combos) {
+        if (predicate(combo)) {
+            matches.append(&combo);
+        }
+    }
+    return matches;
+}
+
+int totalQuantity(const CardPointerList &cards)
+{
+    int total = 0;
+    for (const auto *card : cards) {
+        total += card->quantity;
+    }
+    return total;
+}
+
+QString cardNames(const CardPointerList &cards)
 {
     QStringList names;
-    for (int i = 0; i < cards.size() && i < max; ++i) {
-        names << cards[i].name;
+    for (int i = 0; i < cards.size() && i < maxListedCardNames; ++i) {
+        names.append(cards.at(i)->card.name);
     }
 
-    if (cards.size() > max) {
-        names << QString("and %1 more").arg(cards.size() - max);
+    if (cards.size() > maxListedCardNames) {
+        names.append(
+            QCoreApplication::translate("CommanderSpellbook", "and %1 more").arg(cards.size() - maxListedCardNames));
     }
 
-    return names.join(", ");
+    return names.join(QStringLiteral(", "));
 }
-
-static QString comboCount(const QList<CommanderSpellbookVariantResult> &variants)
-{
-    return QString::number(variants.size());
-}
+} // namespace
 
 BracketExplanation BracketExplainer::explain(const EstimateBracketResult &r)
 {
     BracketExplanation out;
     out.bracket = r.bracketTag;
 
-    if (!r.gameChangerCards.isEmpty()) {
-        BracketExplanationSection s;
-        s.title = "Game-changing cards";
-
-        s.bulletPoints << QString("Your deck contains %1 game-changing cards, such as %2.")
-                              .arg(r.gameChangerCards.size())
-                              .arg(cardList(r.gameChangerCards));
-
-        out.sections << s;
+    const CardPointerList gameChangerCards =
+        filterCards(r.cards, [](const CommanderSpellbookClassifiedCard &card) { return card.gameChanger; });
+    if (!gameChangerCards.isEmpty()) {
+        out.sections.append(BracketExplanationSection{
+            .title = QCoreApplication::translate("CommanderSpellbook", "Game-changing cards"),
+            .bulletPoints = {QCoreApplication::translate("CommanderSpellbook",
+                                                         "Your deck contains %1 game-changing cards, such as %2.")
+                                 .arg(totalQuantity(gameChangerCards))
+                                 .arg(cardNames(gameChangerCards))},
+        });
     }
 
-    if (!r.extraTurnCards.isEmpty() || !r.extraTurnTemplates.isEmpty() || !r.extraTurnCombos.isEmpty()) {
-
-        BracketExplanationSection s;
-        s.title = "Extra turns";
-
-        if (!r.extraTurnCards.isEmpty()) {
-            s.bulletPoints << QString("The deck contains %1 extra-turn cards (%2).")
-                                  .arg(r.extraTurnCards.size())
-                                  .arg(cardList(r.extraTurnCards));
+    const CardPointerList extraTurnCards =
+        filterCards(r.cards, [](const CommanderSpellbookClassifiedCard &card) { return card.extraTurn; });
+    const ComboPointerList extraTurnCombos =
+        filterCombos(r.combos, [](const CommanderSpellbookClassifiedCombo &combo) { return combo.extraTurn; });
+    if (!extraTurnCards.isEmpty() || !extraTurnCombos.isEmpty()) {
+        QStringList bulletPoints;
+        if (!extraTurnCards.isEmpty()) {
+            bulletPoints << QCoreApplication::translate("CommanderSpellbook",
+                                                        "The deck contains %1 extra-turn cards (%2).")
+                                .arg(totalQuantity(extraTurnCards))
+                                .arg(cardNames(extraTurnCards));
+        }
+        if (!extraTurnCombos.isEmpty()) {
+            bulletPoints << QCoreApplication::translate("CommanderSpellbook",
+                                                        "%1 extra-turn combo variants were identified.")
+                                .arg(extraTurnCombos.size());
         }
 
-        if (!r.extraTurnTemplates.isEmpty()) {
-            s.bulletPoints << QString("%1 extra-turn templates were identified.").arg(comboCount(r.extraTurnTemplates));
-        }
-
-        if (!r.extraTurnCombos.isEmpty()) {
-            s.bulletPoints
-                << QString("%1 extra-turn combo variants were identified.").arg(comboCount(r.extraTurnCombos));
-        }
-
-        out.sections << s;
+        out.sections.append(BracketExplanationSection{
+            .title = QCoreApplication::translate("CommanderSpellbook", "Extra turns"),
+            .bulletPoints = bulletPoints,
+        });
     }
 
-    if (!r.massLandDenialCards.isEmpty() || !r.massLandDenialTemplates.isEmpty() || !r.massLandDenialCombos.isEmpty()) {
-
-        BracketExplanationSection s;
-        s.title = "Mass land denial";
-
-        if (!r.massLandDenialCards.isEmpty()) {
-            s.bulletPoints << QString("The deck contains %1 mass land denial cards (%2).")
-                                  .arg(r.massLandDenialCards.size())
-                                  .arg(cardList(r.massLandDenialCards));
+    const CardPointerList massLandDenialCards =
+        filterCards(r.cards, [](const CommanderSpellbookClassifiedCard &card) { return card.massLandDenial; });
+    const ComboPointerList massLandDenialCombos =
+        filterCombos(r.combos, [](const CommanderSpellbookClassifiedCombo &combo) { return combo.massLandDenial; });
+    if (!massLandDenialCards.isEmpty() || !massLandDenialCombos.isEmpty()) {
+        QStringList bulletPoints;
+        if (!massLandDenialCards.isEmpty()) {
+            bulletPoints << QCoreApplication::translate("CommanderSpellbook",
+                                                        "The deck contains %1 mass land denial cards (%2).")
+                                .arg(totalQuantity(massLandDenialCards))
+                                .arg(cardNames(massLandDenialCards));
+        }
+        if (!massLandDenialCombos.isEmpty()) {
+            bulletPoints << QCoreApplication::translate("CommanderSpellbook",
+                                                        "%1 mass land denial combo variants were identified.")
+                                .arg(massLandDenialCombos.size());
         }
 
-        if (!r.massLandDenialTemplates.isEmpty()) {
-            s.bulletPoints
-                << QString("%1 mass land denial templates were identified.").arg(comboCount(r.massLandDenialTemplates));
-        }
-
-        if (!r.massLandDenialCombos.isEmpty()) {
-            s.bulletPoints << QString("%1 mass land denial combo variants were identified.")
-                                  .arg(comboCount(r.massLandDenialCombos));
-        }
-
-        out.sections << s;
+        out.sections.append(BracketExplanationSection{
+            .title = QCoreApplication::translate("CommanderSpellbook", "Mass land denial"),
+            .bulletPoints = bulletPoints,
+        });
     }
 
-    if (!r.lockCombos.isEmpty() || !r.skipTurnsCombos.isEmpty()) {
-
-        BracketExplanationSection s;
-        s.title = "Lock pieces";
-
-        if (!r.lockCombos.isEmpty()) {
-            s.bulletPoints << QString("%1 lock combo variants were detected.").arg(comboCount(r.lockCombos));
+    const ComboPointerList lockCombos =
+        filterCombos(r.combos, [](const CommanderSpellbookClassifiedCombo &combo) { return combo.lock; });
+    const ComboPointerList skipTurnsCombos =
+        filterCombos(r.combos, [](const CommanderSpellbookClassifiedCombo &combo) { return combo.skipTurns; });
+    if (!lockCombos.isEmpty() || !skipTurnsCombos.isEmpty()) {
+        QStringList bulletPoints;
+        if (!lockCombos.isEmpty()) {
+            bulletPoints << QCoreApplication::translate("CommanderSpellbook", "%1 lock combo variants were detected.")
+                                .arg(lockCombos.size());
+        }
+        if (!skipTurnsCombos.isEmpty()) {
+            bulletPoints << QCoreApplication::translate("CommanderSpellbook",
+                                                        "%1 skip-turn combo variants were detected.")
+                                .arg(skipTurnsCombos.size());
         }
 
-        if (!r.skipTurnsCombos.isEmpty()) {
-            s.bulletPoints << QString("%1 skip-turn combo variants were detected.").arg(comboCount(r.skipTurnsCombos));
-        }
-
-        out.sections << s;
+        out.sections.append(BracketExplanationSection{
+            .title = QCoreApplication::translate("CommanderSpellbook", "Lock pieces"),
+            .bulletPoints = bulletPoints,
+        });
     }
 
-    if (!r.definitelyTwoCardCombos.isEmpty() || !r.arguablyTwoCardCombos.isEmpty()) {
-
-        BracketExplanationSection s;
-        s.title = "Two-card combos";
-
-        if (!r.definitelyTwoCardCombos.isEmpty()) {
-            s.bulletPoints << QString("%1 definite two-card combo variants were identified.")
-                                  .arg(comboCount(r.definitelyTwoCardCombos));
+    const ComboPointerList definitelyTwoCardCombos =
+        filterCombos(r.combos, [](const CommanderSpellbookClassifiedCombo &combo) { return combo.definitelyTwoCard; });
+    const ComboPointerList arguablyTwoCardCombos =
+        filterCombos(r.combos, [](const CommanderSpellbookClassifiedCombo &combo) { return combo.arguablyTwoCard; });
+    if (!definitelyTwoCardCombos.isEmpty() || !arguablyTwoCardCombos.isEmpty()) {
+        QStringList bulletPoints;
+        if (!definitelyTwoCardCombos.isEmpty()) {
+            bulletPoints << QCoreApplication::translate("CommanderSpellbook",
+                                                        "%1 definite two-card combo variants were identified.")
+                                .arg(definitelyTwoCardCombos.size());
+        }
+        if (!arguablyTwoCardCombos.isEmpty()) {
+            bulletPoints << QCoreApplication::translate("CommanderSpellbook",
+                                                        "%1 arguable two-card combo variants were identified.")
+                                .arg(arguablyTwoCardCombos.size());
         }
 
-        if (!r.arguablyTwoCardCombos.isEmpty()) {
-            s.bulletPoints << QString("%1 arguable two-card combo variants were identified.")
-                                  .arg(comboCount(r.arguablyTwoCardCombos));
-        }
-
-        out.sections << s;
+        out.sections.append(BracketExplanationSection{
+            .title = QCoreApplication::translate("CommanderSpellbook", "Two-card combos"),
+            .bulletPoints = bulletPoints,
+        });
     }
 
     return out;

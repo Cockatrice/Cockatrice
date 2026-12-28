@@ -394,12 +394,18 @@ set(cockatrice_SOURCES
     src/interface/widgets/tabs/api/archidekt/display/archidekt_api_response_deck_listings_display_widget.cpp
     src/interface/widgets/tabs/api/archidekt/display/archidekt_deck_preview_image_display_widget.cpp
     src/interface/widgets/tabs/api/commander_spellbook/api_response/card_in_deck_request.cpp
-    src/interface/widgets/tabs/api/commander_spellbook/api_response/commander_spellbook_deck_request.cpp
     src/interface/widgets/tabs/api/commander_spellbook/api_response/commander_spellbook_card_result.cpp
-    src/interface/widgets/tabs/api/commander_spellbook/api_response/commander_spellbook_variant_result.cpp
+    src/interface/widgets/tabs/api/commander_spellbook/api_response/commander_spellbook_classified_card.cpp
+    src/interface/widgets/tabs/api/commander_spellbook/api_response/commander_spellbook_classified_card.h
+    src/interface/widgets/tabs/api/commander_spellbook/api_response/commander_spellbook_classified_combo.cpp
+    src/interface/widgets/tabs/api/commander_spellbook/api_response/commander_spellbook_classified_combo.h
+    src/interface/widgets/tabs/api/commander_spellbook/api_response/commander_spellbook_deck_request.cpp
     src/interface/widgets/tabs/api/commander_spellbook/api_response/commander_spellbook_estimate_bracket_result.cpp
-    src/interface/widgets/tabs/api/commander_spellbook/commander_spellbook_bracket_explainer.cpp
+    src/interface/widgets/tabs/api/commander_spellbook/api_response/commander_spellbook_variant_result.cpp
     src/interface/widgets/tabs/api/commander_spellbook/commander_spellbook_api_accessor.cpp
+    src/interface/widgets/tabs/api/commander_spellbook/commander_spellbook_bracket_details.cpp
+    src/interface/widgets/tabs/api/commander_spellbook/commander_spellbook_bracket_details.h
+    src/interface/widgets/tabs/api/commander_spellbook/commander_spellbook_bracket_explainer.cpp
     src/interface/widgets/tabs/api/edhrec/api_response/archidekt_links/edhrec_api_response_archidekt_links.cpp
     src/interface/widgets/tabs/api/edhrec/api_response/average_deck/edhrec_average_deck_api_response.cpp
     src/interface/widgets/tabs/api/edhrec/api_response/average_deck/edhrec_deck_api_response.cpp
@@ -453,6 +459,8 @@ set(cockatrice_SOURCES
     src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp
     src/interface/key_signals.cpp
     src/interface/logger.cpp
+    src/interface/widgets/tabs/api/commander_spellbook/commander_bracket_details_widget.cpp
+    src/interface/widgets/tabs/api/commander_spellbook/commander_bracket_details_widget.h
     src/interface/widgets/tabs/api/commander_spellbook/commander_bracket_service.cpp
     src/interface/widgets/tabs/api/commander_spellbook/commander_bracket_widget.cpp
     src/interface/widgets/tabs/api/commander_spellbook/handle_commander_brackets.cpp
