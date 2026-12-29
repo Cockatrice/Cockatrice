@@ -111,6 +111,7 @@ MessageLogWidget::getFromStr(CardZoneLogic *zone, QString cardName, int position
         }
     } else if (zoneName == ZoneNames::SIDEBOARD) {
         fromStr = tr("from sideboard");
+        soundEngine->playSound("from_sideboard");
     } else if (zoneName == ZoneNames::STACK) {
         fromStr = tr("from the stack");
     } else {
@@ -264,6 +265,7 @@ void MessageLogWidget::logCreateArrow(PlayerLogic *player,
 
 void MessageLogWidget::logCreateToken(PlayerLogic *player, QString cardName, QString pt, bool faceDown)
 {
+    soundEngine->playSound("create_token");
     if (faceDown) {
         appendHtmlServerMessage(
             tr("%1 creates a face down token.").arg(sanitizeHtml(player->getPlayerInfo().getName())));
@@ -313,6 +315,11 @@ void MessageLogWidget::logMoveCard(PlayerLogic *player,
     if ((startZoneName == ZoneNames::TABLE && targetZoneName == ZoneNames::TABLE && !ownerChanged) ||
         (startZoneName == ZoneNames::HAND && targetZoneName == ZoneNames::HAND) ||
         (startZoneName == ZoneNames::EXILE && targetZoneName == ZoneNames::EXILE)) {
+        if (startZoneName == ZoneNames::HAND && targetZoneName == ZoneNames::HAND) {
+            soundEngine->playSound("move_in_hand");
+        } else if (startZoneName == ZoneNames::TABLE && targetZoneName == ZoneNames::TABLE) {
+            soundEngine->playSound("move_in_table");
+        }
         return;
     }
 
@@ -349,12 +356,14 @@ void MessageLogWidget::logMoveCard(PlayerLogic *player,
             finalStr = tr("%1 puts %2 into play%3.");
         }
     } else if (targetZoneName == ZoneNames::GRAVE) {
+        soundEngine->playSound("put_in_graveyard");
         if (card->getFaceDown()) {
             finalStr = tr("%1 puts %2%3 into their graveyard face down.");
         } else {
             finalStr = tr("%1 puts %2%3 into their graveyard.");
         }
     } else if (targetZoneName == ZoneNames::EXILE) {
+        soundEngine->playSound("exile_card");
         if (card->getFaceDown()) {
             finalStr = tr("%1 exiles %2%3 face down.");
         } else {
@@ -436,6 +445,7 @@ void MessageLogWidget::logDumpZone(PlayerLogic *player, CardZoneLogic *zone, int
 
 void MessageLogWidget::logFlipCard(PlayerLogic *player, QString cardName, bool faceDown)
 {
+    soundEngine->playSound("flip_card");
     if (faceDown) {
         appendHtmlServerMessage(
             tr("%1 turns %2 face-down.").arg(sanitizeHtml(player->getPlayerInfo().getName())).arg(cardLink(cardName)));
@@ -720,6 +730,12 @@ void MessageLogWidget::logSetCardCounter(PlayerLogic *player, QString cardName, 
 void MessageLogWidget::logSetCounter(PlayerLogic *player, QString counterName, int value, int oldValue)
 {
     if (counterName == "life") {
+        if (value > oldValue) {
+            soundEngine->playSound("life_increase");
+        } else if (value < oldValue) {
+
+            soundEngine->playSound("life_decrease");
+        }
         soundEngine->playSound("life_change");
     }
 

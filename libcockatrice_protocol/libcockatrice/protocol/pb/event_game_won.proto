@@ -1,0 +1,9 @@
+syntax = "proto2";
+import "game_event.proto";
+
+message Event_GameWon {
+    extend GameEvent {
+        optional Event_GameWon ext = 1010;
+    }
+    optional sint32 winner_id = 1;
+}
