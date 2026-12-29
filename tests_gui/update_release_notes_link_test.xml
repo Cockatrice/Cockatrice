@@ -16,6 +16,7 @@
     <event widget="MainWindow/updateDialog/clientUpdateCard/updateChannelBox" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/updateDialog/clientUpdateCard/updateChannelInfoLabel" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/updateDialog/clientUpdateCard/updateNotesLink" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateIntermediateNotesLink" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/updateDialog/clientUpdateCard/updateNotesView" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/updateDialog/clientUpdateCard/updateHeaderIcon" command="expectProperty" arguments="visible,true" />
 
