@@ -10,6 +10,7 @@
 #include <QAbstractItemView>
 #include <QAction>
 #include <QApplication>
+#include <QCursor>
 #include <QGraphicsScene>
 #include <QGraphicsView>
 #include <QLoggingCategory>
@@ -136,6 +137,22 @@ bool pqCockatriceEventPlayer::playEvent(QObject *object, const QString &command,
         return run(playFlipCard(object, arguments));
     } else if (command == "cardAction") {
         return run(playCardAction(object, arguments));
+    } else if (command == "rightClickCard") {
+        return run(playRightClickCard(object, arguments));
+    } else if (command == "hoverCard") {
+        return run(playHoverCard(object, arguments));
+    } else if (command == "moveMouse") {
+        return run(playMoveMouse(object, arguments));
+    } else if (command == "warpCursor") {
+        return run(playWarpCursor(object, arguments));
+    } else if (command == "warpMouse") {
+        return run(playWarpMouse(object, arguments));
+    } else if (command == "rightClickWidget") {
+        return run(playRightClickWidget(object));
+    } else if (command == "rememberGeometry") {
+        return run(playRememberGeometry(object));
+    } else if (command == "expectAnchoredEdge") {
+        return run(playExpectAnchoredEdge(object, arguments));
     } else if (command == "moveCard") {
         return run(playMoveCard(object, arguments));
     } else if (command == "drawArrow") {
@@ -328,6 +345,237 @@ bool pqCockatriceEventPlayer::playCardAction(QObject *object, const QString &arg
     }
 
     return invokeCardMenuAction("cardAction", gv, card, parts.mid(2).join(',').trimmed());
+}
+
+bool pqCockatriceEventPlayer::playRightClickCard(QObject *object, const QString &arguments)
+{
+    auto *gv = qobject_cast<QGraphicsView *>(object);
+    if (!gv) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "rightClickCard: target widget is not a QGraphicsView";
+        return false;
+    }
+
+    QStringList parts = arguments.split(',');
+    if (parts.size() < 2) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "rightClickCard: arguments must be 'cardName,zoneName', got:" << arguments;
+        return false;
+    }
+
+    QGraphicsScene *scene = gv->scene();
+    if (!scene) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "rightClickCard: no scene";
+        return false;
+    }
+
+    auto *card = findCardInScene(scene, parts[0].trimmed(), parts[1].trimmed());
+    if (!card) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "rightClickCard: card" << parts[0].trimmed() << "not found in zone" << parts[1].trimmed();
+        return false;
+    }
+
+    const QPoint pos = viewportPoint(gv, card);
+    sendMouseEvent(gv, QEvent::MouseButtonPress, pos, Qt::RightButton, Qt::RightButton);
+    sendMouseEvent(gv, QEvent::MouseButtonRelease, pos, Qt::RightButton, Qt::NoButton);
+    return true;
+}
+
+bool pqCockatriceEventPlayer::playHoverCard(QObject *object, const QString &arguments)
+{
+    auto *gv = qobject_cast<QGraphicsView *>(object);
+    if (!gv) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "hoverCard: target widget is not a QGraphicsView";
+        return false;
+    }
+
+    QStringList parts = arguments.split(',');
+    if (parts.size() < 2) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "hoverCard: arguments must be 'cardName,zoneName', got:" << arguments;
+        return false;
+    }
+
+    QGraphicsScene *scene = gv->scene();
+    if (!scene) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "hoverCard: no scene";
+        return false;
+    }
+
+    auto *card = findCardInScene(scene, parts[0].trimmed(), parts[1].trimmed());
+    if (!card) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "hoverCard: card" << parts[0].trimmed() << "not found in zone" << parts[1].trimmed();
+        return false;
+    }
+
+    sendMouseEvent(gv, QEvent::MouseMove, viewportPoint(gv, card), Qt::NoButton, Qt::NoButton);
+    return true;
+}
+
+bool pqCockatriceEventPlayer::playMoveMouse(QObject *object, const QString &arguments)
+{
+    auto *gv = qobject_cast<QGraphicsView *>(object);
+    if (!gv) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "moveMouse: target widget is not a QGraphicsView";
+        return false;
+    }
+    const QStringList parts = arguments.split(',');
+    bool okX = false;
+    bool okY = false;
+    if (parts.size() < 2) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "moveMouse: arguments must be 'x,y', got:" << arguments;
+        return false;
+    }
+    const int x = parts[0].trimmed().toInt(&okX);
+    const int y = parts[1].trimmed().toInt(&okY);
+    if (!okX || !okY) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "moveMouse: arguments must be integers, got:" << arguments;
+        return false;
+    }
+    sendMouseEvent(gv, QEvent::MouseMove, QPoint(x, y), Qt::NoButton, Qt::NoButton);
+    return true;
+}
+
+void pqCockatriceEventPlayer::warpCursorTo(QGraphicsView *view, const QPoint &pos)
+{
+    // The real pointer is what QCursor::pos() reports, and the dwell timers
+    // re-check that position when they fire (a stale timer must not show a panel
+    // under a cursor that has moved away). Moving it here is what makes the
+    // dwell path reachable from playback.
+    QCursor::setPos(view->viewport()->mapToGlobal(pos));
+    // The warp itself may surface as an asynchronous motion event (X11); the
+    // synthesised move guarantees the scene updates hover synchronously.
+    sendMouseEvent(view, QEvent::MouseMove, pos, Qt::NoButton, Qt::NoButton);
+}
+
+bool pqCockatriceEventPlayer::playWarpCursor(QObject *object, const QString &arguments)
+{
+    auto *gv = qobject_cast<QGraphicsView *>(object);
+    if (!gv) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "warpCursor: target widget is not a QGraphicsView";
+        return false;
+    }
+
+    QStringList parts = arguments.split(',');
+    if (parts.size() < 2) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "warpCursor: arguments must be 'cardName,zoneName', got:" << arguments;
+        return false;
+    }
+
+    QGraphicsScene *scene = gv->scene();
+    if (!scene) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "warpCursor: no scene";
+        return false;
+    }
+
+    auto *card = findCardInScene(scene, parts[0].trimmed(), parts[1].trimmed());
+    if (!card) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "warpCursor: card" << parts[0].trimmed() << "not found in zone" << parts[1].trimmed();
+        return false;
+    }
+
+    warpCursorTo(gv, viewportPoint(gv, card));
+    return true;
+}
+
+bool pqCockatriceEventPlayer::playWarpMouse(QObject *object, const QString &arguments)
+{
+    auto *gv = qobject_cast<QGraphicsView *>(object);
+    if (!gv) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "warpMouse: target widget is not a QGraphicsView";
+        return false;
+    }
+    const QStringList parts = arguments.split(',');
+    bool okX = false;
+    bool okY = false;
+    if (parts.size() < 2) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "warpMouse: arguments must be 'x,y', got:" << arguments;
+        return false;
+    }
+    const int x = parts[0].trimmed().toInt(&okX);
+    const int y = parts[1].trimmed().toInt(&okY);
+    if (!okX || !okY) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "warpMouse: arguments must be integers, got:" << arguments;
+        return false;
+    }
+    warpCursorTo(gv, QPoint(x, y));
+    return true;
+}
+
+bool pqCockatriceEventPlayer::playRightClickWidget(QObject *object)
+{
+    auto *widget = qobject_cast<QWidget *>(object);
+    if (!widget) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "rightClickWidget: target is not a QWidget";
+        return false;
+    }
+    const QPoint pos = widget->rect().center();
+    const QPoint globalPos = widget->mapToGlobal(pos);
+    QMouseEvent press(QEvent::MouseButtonPress, pos, globalPos, Qt::RightButton, Qt::RightButton, Qt::NoModifier);
+    QMouseEvent release(QEvent::MouseButtonRelease, pos, globalPos, Qt::RightButton, Qt::NoButton, Qt::NoModifier);
+    qApp->notify(widget, &press);
+    qApp->notify(widget, &release);
+    return true;
+}
+
+bool pqCockatriceEventPlayer::playRememberGeometry(QObject *object)
+{
+    if (!object) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "rememberGeometry: no target object";
+        return false;
+    }
+    rememberedGeometry = object->property("geometry").toRect();
+    if (!rememberedGeometry.isValid()) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "rememberGeometry: target has no geometry";
+        return false;
+    }
+    return true;
+}
+
+bool pqCockatriceEventPlayer::playExpectAnchoredEdge(QObject *object, const QString &arguments)
+{
+    if (!object) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "expectAnchoredEdge: no target object";
+        return false;
+    }
+    if (!rememberedGeometry.isValid()) {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "expectAnchoredEdge: rememberGeometry was not called first";
+        return false;
+    }
+    const QRect current = object->property("geometry").toRect();
+    const QString edge = arguments.trimmed().toLower();
+    if (edge == "top") {
+        if (current.top() != rememberedGeometry.top()) {
+            qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+                << "expectAnchoredEdge: top edge moved from" << rememberedGeometry.top() << "to" << current.top();
+            return false;
+        }
+    } else if (edge == "bottom") {
+        if (current.bottom() != rememberedGeometry.bottom()) {
+            qCCritical(PQ_COCKATRICE_EVENT_PLAYER) << "expectAnchoredEdge: bottom edge moved from"
+                                                   << rememberedGeometry.bottom() << "to" << current.bottom();
+            return false;
+        }
+    } else if (edge == "left") {
+        if (current.left() != rememberedGeometry.left()) {
+            qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+                << "expectAnchoredEdge: left edge moved from" << rememberedGeometry.left() << "to" << current.left();
+            return false;
+        }
+    } else if (edge == "right") {
+        if (current.right() != rememberedGeometry.right()) {
+            qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+                << "expectAnchoredEdge: right edge moved from" << rememberedGeometry.right() << "to" << current.right();
+            return false;
+        }
+    } else {
+        qCCritical(PQ_COCKATRICE_EVENT_PLAYER)
+            << "expectAnchoredEdge: expected 'top', 'bottom', 'left' or 'right', got:" << arguments;
+        return false;
+    }
+    return true;
 }
 
 bool pqCockatriceEventPlayer::invokeCardMenuAction(const char *command,

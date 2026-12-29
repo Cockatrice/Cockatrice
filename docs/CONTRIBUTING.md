@@ -365,7 +365,7 @@ maintainer can manually trigger a CI run to extract all strings on demand.
 Maintainers can always request the CI to run on demand if it's required.
 
 Go to the `Actions` tab and select our dedicated translation workflow:
-https://github.com/Cockatrice/Cockatrice/actions/workflows/translations.yml
+https://github.com/Cockatrice/Cockatrice/actions/workflows/translations-push.yml
 
 You see a "This workflow has a workflow_dispatch event trigger." hint at the top of
 the list.<br>

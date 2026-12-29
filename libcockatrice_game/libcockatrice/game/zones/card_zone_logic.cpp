@@ -189,6 +189,13 @@ void CardZoneLogic::clearContents()
     emit cardCountChanged();
 }
 
+void CardZoneLogic::clearViews()
+{
+    for (auto *viewLogic : views) {
+        viewLogic->clearCards();
+    }
+}
+
 QString CardZoneLogic::getTranslatedName(bool theirOwn, GrammaticalCase gc) const
 {
     QString ownerName = player->getPlayerInfo().getName();

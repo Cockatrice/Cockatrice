@@ -21,8 +21,9 @@ class QWidget;
 HomeStyledButton::HomeStyledButton(const QString &text, QPair<QColor, QColor> _gradientColors, QWidget *parent)
     : QPushButton(text, parent), gradientColors(_gradientColors)
 {
-    // Keep the font/style-derived height even when the home page has ample space.
-    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    // Take the font/style-derived height when the launcher has room, and compress on a
+    // short window instead of forcing the home page to scroll.
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     setStyleSheet(generateButtonStylesheet(gradientColors));
     applyInterfaceDefaultFont();
     connect(themeManager, &ThemeManager::fontsChanged, this, &HomeStyledButton::applyInterfaceDefaultFont);
@@ -36,6 +37,9 @@ void HomeStyledButton::applyInterfaceDefaultFont()
     buttonFont.setPixelSize(34);
     buttonFont.setWeight(QFont::Bold);
     setFont(buttonFont);
+    // Readable floor for a short window: the text line plus a little breathing room.
+    // Below it the launcher scrolls instead of squeezing the label into the border.
+    setMinimumHeight(QFontMetrics(buttonFont).height() + 8);
 }
 
 void HomeStyledButton::updateStylesheet(const QPair<QColor, QColor> &colors)

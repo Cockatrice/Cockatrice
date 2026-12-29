@@ -117,12 +117,12 @@ void UtilityMenu::retranslateUi()
 {
     if (player->getLogic()->isControllable()) {
         aIncrementAllCardCounters->setText(tr("Increment all card counters"));
-        aUntapAll->setText(tr("&Untap all permanents"));
-        aRollDie->setText(tr("R&oll die..."));
+        aUntapAll->setText(tr("Untap all permanents"));
+        aRollDie->setText(tr("Roll die..."));
         aFlipCoin->setText(tr("Flip coin"));
-        aCreateToken->setText(tr("&Create token..."));
-        aCreateAnotherToken->setText(tr("C&reate another token"));
-        createPredefinedTokenMenu->setTitle(tr("Cr&eate predefined token"));
+        aCreateToken->setText(tr("Create token..."));
+        aCreateAnotherToken->setText(tr("Create another token"));
+        createPredefinedTokenMenu->setTitle(tr("Create predefined token"));
     }
 }
 

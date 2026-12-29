@@ -7,8 +7,8 @@ namespace
 /**
  * @brief The hover zoom and tabbed card panel rework (PR #7700).
  *
- * Both triggers default to `Hover`. The entry belongs to the game surface and
- * lands in the 3.2.0 line.
+ * Both triggers default to right-click. The entry belongs to the game surface
+ * and lands in the 3.2.0 line.
  */
 FeatureIntro hoverCardPanelIntro()
 {
@@ -22,10 +22,10 @@ FeatureIntro hoverCardPanelIntro()
     intro.title = QCoreApplication::translate("FeatureIntro", "Hover zoom and a tabbed card panel");
     intro.body = QCoreApplication::translate(
         "FeatureIntro",
-        "Hover a card in a game to zoom it in place. Pause a moment longer and a tabbed panel opens with its "
-        "details, text and actions. Both triggers can be customized in Settings under User Interface, where "
-        "a wide variety of options is available. Try them out and tell us on Discord which way feels most "
-        "intuitive.");
+        "Right-click a card in a game for a compact fly-out of its details and actions beside it, leaving the card "
+        "as it is on the board. Right-click again to blow it up to the full panel. The triggers can be customized "
+        "in Settings under User Interface, and the panel's corner can be dragged to resize it. Try them out and "
+        "tell us on Discord which way feels most intuitive.");
     intro.acceptLabel = QCoreApplication::translate("FeatureIntro", "Got it");
     intro.declineLabel = QCoreApplication::translate("FeatureIntro", "Use classic");
     intro.declinedOutcome = QCoreApplication::translate("FeatureIntro", "Hover zoom and the card panel are off.");
@@ -54,13 +54,11 @@ FeatureIntro deckBoxStyleIntro()
     intro.introducedIn = QStringLiteral("3.2.0");
     intro.surface = QStringLiteral("deck-storage");
 
-    intro.title = QCoreApplication::translate("FeatureIntro", "Deck boxes in the Visual Deck Storage");
+    intro.title = QCoreApplication::translate("FeatureIntro", "Deck boxes in Visual Deck Storage");
     intro.body = QCoreApplication::translate(
-        "FeatureIntro",
-        "Each deck now sits in a painted box: the deck name and card count on the lid, the banner card in a "
-        "window, and the colour identity as one band under the name. The grid keeps the same size, and the "
-        "box takes keyboard focus like any card. Prefer the old look? Switch Deck preview style to Banner "
-        "under Settings, User Interface.");
+        "FeatureIntro", "Each deck entry is drawn as a deck box. The banner card is nested inside the box, "
+                        "while the deck name, card count, and colour identity strip is on the lid of the box. "
+                        "You can switch Deck preview style back to Banner in the Visual Deck Storage quick settings.");
     intro.acceptLabel = QCoreApplication::translate("FeatureIntro", "Got it");
     intro.declineLabel = QCoreApplication::translate("FeatureIntro", "Use banner");
     intro.declinedOutcome =

@@ -82,17 +82,18 @@ int FlowLayout::heightForWidth(const int width) const
     int totalHeight = 0;
     int rowUsedWidth = 0;
     int rowHeight = 0;
+    bool rowHasItems = false;
 
     for (const QLayoutItem *item : items) {
-        if (!item || item->isEmpty()) {
+        if (item->isEmpty()) {
             continue;
         }
 
         const QSize itemSize = item->sizeHint();
-        // Spacing is only inserted between items, not before the first.
-        const int spaceX = (rowUsedWidth > 0) ? horizontalSpacing() : 0;
+        // A zero-width item still counts when deciding whether to add spacing or wrap.
+        const int spaceX = rowHasItems ? horizontalSpacing() : 0;
 
-        if (rowUsedWidth > 0 && rowUsedWidth + spaceX + itemSize.width() > width) {
+        if (rowHasItems && rowUsedWidth + spaceX + itemSize.width() > width) {
             // This item overflows the current row — commit the row and start a new one.
             totalHeight += rowHeight + verticalSpacing();
             rowUsedWidth = itemSize.width();
@@ -101,6 +102,7 @@ int FlowLayout::heightForWidth(const int width) const
             rowUsedWidth += spaceX + itemSize.width();
             rowHeight = qMax(rowHeight, itemSize.height());
         }
+        rowHasItems = true;
     }
 
     return totalHeight + rowHeight; // Include the final (possibly only) row.
@@ -147,7 +149,7 @@ int FlowLayout::layoutAllRows(const int originX, const int originY, const int av
     int rowHeight = 0;
 
     for (QLayoutItem *item : items) {
-        if (!item || item->isEmpty()) {
+        if (item->isEmpty()) {
             continue;
         }
 
@@ -197,7 +199,7 @@ void FlowLayout::layoutSingleRow(const QList<QLayoutItem *> &rowItems, int x, co
     int spacingTotal = (rowItems.size() - 1) * horizontalSpacing();
 
     for (QLayoutItem *item : rowItems) {
-        if (!item || item->isEmpty()) {
+        if (item->isEmpty()) {
             continue;
         }
 
@@ -218,7 +220,7 @@ void FlowLayout::layoutSingleRow(const QList<QLayoutItem *> &rowItems, int x, co
 
     // ── Pass 2: place items ──────────────────────────────────────────────────
     for (QLayoutItem *item : rowItems) {
-        if (!item || item->isEmpty()) {
+        if (item->isEmpty()) {
             continue;
         }
 
@@ -254,7 +256,7 @@ int FlowLayout::layoutAllColumns(const int originX, const int originY, const int
     int colWidth = 0;
 
     for (QLayoutItem *item : items) {
-        if (!item || item->isEmpty()) {
+        if (item->isEmpty()) {
             continue;
         }
 
@@ -288,8 +290,8 @@ int FlowLayout::layoutAllColumns(const int originX, const int originY, const int
 void FlowLayout::layoutSingleColumn(const QList<QLayoutItem *> &colItems, const int x, int y)
 {
     for (QLayoutItem *item : colItems) {
-        if (!item || item->isEmpty()) {
-            qCDebug(FlowLayoutLog) << "Skipping null or empty item in column.";
+        if (item->isEmpty()) {
+            qCDebug(FlowLayoutLog) << "Skipping empty item in column.";
             continue;
         }
 
@@ -326,7 +328,7 @@ QSize FlowLayout::calculateSizeHintHorizontal() const
     int maxHeight = 0;
 
     for (const QLayoutItem *item : items) {
-        if (!item || item->isEmpty()) {
+        if (item->isEmpty()) {
             continue;
         }
         const QSize s = item->sizeHint();
@@ -348,7 +350,7 @@ QSize FlowLayout::calculateMinimumSizeHorizontal() const
 {
     QSize size(0, 0);
     for (const QLayoutItem *item : items) {
-        if (!item || item->isEmpty()) {
+        if (item->isEmpty()) {
             qCDebug(FlowLayoutLog) << "Skipping empty item.";
             continue;
         }
@@ -366,7 +368,7 @@ QSize FlowLayout::calculateSizeHintVertical() const
     int totalHeight = 0;
 
     for (const QLayoutItem *item : items) {
-        if (!item || item->isEmpty()) {
+        if (item->isEmpty()) {
             qCDebug(FlowLayoutLog) << "Skipping empty item.";
             continue;
         }
@@ -387,7 +389,7 @@ QSize FlowLayout::calculateMinimumSizeVertical() const
 {
     QSize size(0, 0);
     for (const QLayoutItem *item : items) {
-        if (!item || item->isEmpty()) {
+        if (item->isEmpty()) {
             qCDebug(FlowLayoutLog) << "Skipping empty item.";
             continue;
         }

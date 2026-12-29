@@ -6,8 +6,11 @@
 #include <QLayout>
 #include <QMessageBox>
 #include <QObject>
+#include <QPoint>
 #include <QPropertyAnimation>
+#include <QRect>
 #include <QScrollArea>
+#include <QSize>
 #include <QString>
 #include <QUrl>
 #include <QWidget>
@@ -202,6 +205,85 @@ static inline bool confirm(QWidget *parent,
 {
     return QMessageBox::question(parent, title, text, QMessageBox::Yes | QMessageBox::No, defaultButton) ==
            QMessageBox::Yes;
+}
+
+/**
+ * @brief Where a popup ended up after placePopupBeside().
+ */
+struct PopupPlacement
+{
+    /// Top-left corner of the popup, in global coordinates.
+    QPoint pos;
+    /// True when the popup sits to the right of its anchor; false when it flipped left.
+    bool onRight;
+};
+
+/**
+ * @brief How placePopupBeside() aligns the popup vertically to its anchor.
+ */
+enum class PopupVerticalPlacement
+{
+    /// Top edges aligned (plus @p verticalOffset); flips above at the screen bottom.
+    AlignTop,
+    /// Clear of the anchor's bottom edge by the placement gap, like a row-attached
+    /// popup; flips above the anchor at the screen bottom.
+    BelowAnchor
+};
+
+/**
+ * @brief Places a popup of @p popupSize beside @p anchor, keeping it on @p screen.
+ *
+ * Shared card-popup placement helper. The popup goes @p gap to the right of the
+ * anchor and lines up with its top edge (moved down by @p verticalOffset); if it
+ * would run off the screen's right edge, it flips to the left of the anchor.
+ * Vertically it either lines up with the anchor's top edge or, for
+ * PopupVerticalPlacement::BelowAnchor, sits @p gap below its bottom edge. If it
+ * would overflow the screen's bottom edge, it flips above the anchor. As a last
+ * resort the position is clamped to @p screen, so the popup stays fully visible
+ * even when it fits on neither side.
+ *
+ * Passing a zero-size anchor places the popup relative to that point instead of
+ * beside a box. The cursor-driven card zoom uses this so the popup starts @p gap
+ * to the right of the cursor and @p verticalOffset below it (or @p gap below it
+ * for BelowAnchor).
+ *
+ * @param anchor             Anchor rect in global coordinates.
+ * @param popupSize          Size of the popup.
+ * @param screen             Screen area the popup must stay inside, in global coordinates.
+ * @param gap                Space between the anchor and the popup; also used as
+ *                           the vertical gap for BelowAnchor.
+ * @param verticalOffset     Pixels to move the popup down from the anchor's top
+ *                           edge. Used with AlignTop only; pass 0 to align the top
+ *                           edges. The cursor zoom passes @p gap here so the popup
+ *                           starts below the cursor too.
+ * @param verticalPlacement  Vertical alignment policy.
+ * @return The popup's top-left corner and which side of the anchor it is on.
+ */
+inline PopupPlacement placePopupBeside(const QRect &anchor,
+                                       const QSize &popupSize,
+                                       const QRect &screen,
+                                       int gap,
+                                       int verticalOffset = 0,
+                                       PopupVerticalPlacement verticalPlacement = PopupVerticalPlacement::AlignTop)
+{
+    const int screenRight = screen.x() + screen.width();
+    const int screenBottom = screen.y() + screen.height();
+
+    const bool onRight = anchor.x() + anchor.width() + gap + popupSize.width() <= screenRight;
+    int x = onRight ? anchor.x() + anchor.width() + gap : anchor.x() - gap - popupSize.width();
+
+    const int preferredY = verticalPlacement == PopupVerticalPlacement::BelowAnchor ? anchor.y() + anchor.height() + gap
+                                                                                    : anchor.y() + verticalOffset;
+    int y = preferredY;
+    if (y + popupSize.height() > screenBottom) {
+        y = anchor.y() - gap - popupSize.height();
+    }
+
+    // Clamp only after the flips: on a screen too small for either side this keeps
+    // the whole popup visible instead of pushing it off-screen.
+    x = qBound(screen.x(), x, qMax(screen.x(), screenRight - popupSize.width()));
+    y = qBound(screen.y(), y, qMax(screen.y(), screenBottom - popupSize.height()));
+    return PopupPlacement{.pos = QPoint(x, y), .onRight = onRight};
 }
 } // namespace QtUtils
 

@@ -435,10 +435,8 @@ InnerDecklistNode *DeckListModel::createNodeIfNeeded(const QString &name, InnerD
     return newNode;
 }
 
-DecklistModelCardNode *DeckListModel::findCardNode(const QString &cardName,
-                                                   const QString &zoneName,
-                                                   const QString &providerId,
-                                                   const QString &cardNumber) const
+DecklistModelCardNode *
+DeckListModel::findCardNode(const QString &cardName, const QString &zoneName, const PrintingRef &printing) const
 {
     CardInfoPtr info = CardDatabaseManager::query()->getCardInfo(cardName);
     if (!info) {
@@ -450,8 +448,7 @@ DecklistModelCardNode *DeckListModel::findCardNode(const QString &cardName,
     if (auto *zoneNode = dynamic_cast<InnerDecklistNode *>(root->findChild(zoneName))) {
         QString groupCriteria = extractGroupCriteriaValue(info, activeGroupCriteria);
         if (auto *groupNode = DeckListModelCustomZones::findGroupChild(zoneNode, groupCriteria)) {
-            if (auto *card = dynamic_cast<DecklistModelCardNode *>(
-                    groupNode->findCardChildByNameProviderIdAndNumber(cardName, providerId, cardNumber))) {
+            if (auto *card = dynamic_cast<DecklistModelCardNode *>(groupNode->findChild(cardName, printing))) {
                 return card;
             }
         }
@@ -464,8 +461,7 @@ DecklistModelCardNode *DeckListModel::findCardNode(const QString &cardName,
             if (!customZone) {
                 continue;
             }
-            if (auto *card = dynamic_cast<DecklistModelCardNode *>(
-                    customZone->findCardChildByNameProviderIdAndNumber(cardName, providerId, cardNumber))) {
+            if (auto *card = dynamic_cast<DecklistModelCardNode *>(customZone->findChild(cardName, printing))) {
                 return card;
             }
         }
@@ -473,19 +469,15 @@ DecklistModelCardNode *DeckListModel::findCardNode(const QString &cardName,
 
     // 2. Custom zone lookup by name (custom zone names are deck-unique).
     if (auto *customZone = DeckListModelCustomZones::findSubZoneByName(root, zoneName)) {
-        return dynamic_cast<DecklistModelCardNode *>(
-            customZone->findCardChildByNameProviderIdAndNumber(cardName, providerId, cardNumber));
+        return dynamic_cast<DecklistModelCardNode *>(customZone->findChild(cardName, printing));
     }
 
     return nullptr;
 }
 
-QModelIndex DeckListModel::findCard(const QString &cardName,
-                                    const QString &zoneName,
-                                    const QString &providerId,
-                                    const QString &cardNumber) const
+QModelIndex DeckListModel::findCard(const QString &cardName, const QString &zoneName, const PrintingRef &printing) const
 {
-    DecklistModelCardNode *cardNode = findCardNode(cardName, zoneName, providerId, cardNumber);
+    DecklistModelCardNode *cardNode = findCardNode(cardName, zoneName, printing);
     if (!cardNode) {
         return {};
     }
@@ -592,18 +584,15 @@ QModelIndex DeckListModel::addCard(const ExactCard &card, const QString &zoneNam
     }
 
     const QModelIndex parentIndex = nodeToIndex(cardParent);
-    auto *cardNode = dynamic_cast<DecklistModelCardNode *>(cardParent->findCardChildByNameProviderIdAndNumber(
-        card.getName(), printingInfo.getUuid(), printingInfo.getProperty("num")));
-    const auto cardSetName = printingInfo.getSet().isNull() ? "" : printingInfo.getSet()->getCorrectedShortName();
+
+    PrintingRef printing = printingRefOf(printingInfo);
+    auto *cardNode = dynamic_cast<DecklistModelCardNode *>(cardParent->findChild(card.getName(), printing));
 
     bool cardNodeAdded = false;
     if (!cardNode) {
         // Determine the correct index
         int insertRow = findSortedInsertRow(cardParent, cardInfo);
         int deckInsertRow = customZoneNeedsAppend ? -1 : insertRow;
-        PrintingRef printing{.setCode = cardSetName,
-                             .collectorNumber = printingInfo.getProperty("num"),
-                             .providerId = printingInfo.getProperty("uuid")};
 
         auto *decklistCard = deckList->addCard(cardInfo->getName(), zoneName, deckInsertRow, printing);
 
@@ -614,9 +603,9 @@ QModelIndex DeckListModel::addCard(const ExactCard &card, const QString &zoneNam
         cardNodeAdded = true;
     } else {
         cardNode->setNumber(cardNode->getNumber() + 1);
-        cardNode->setCardSetShortName(cardSetName);
-        cardNode->setCardCollectorNumber(printingInfo.getProperty("num"));
-        cardNode->setCardProviderId(printingInfo.getProperty("uuid"));
+        cardNode->setCardSetShortName(printing.setCode);
+        cardNode->setCardCollectorNumber(printing.collectorNumber);
+        cardNode->setCardProviderId(printing.providerId);
         // Emit dataChanged for the amount column since we modified it
         QModelIndex cardIndex = nodeToIndex(cardNode);
         QModelIndex amountIndex = cardIndex.sibling(cardIndex.row(), DeckListModelColumns::CARD_AMOUNT);
@@ -895,6 +884,14 @@ QStringList DeckListModel::getCustomZoneNames(const QString &boardZoneName) cons
         zoneNames.append(customZone->getName());
     }
     return zoneNames;
+}
+
+PrintingRef DeckListModel::printingRefOf(const PrintingInfo &printingInfo)
+{
+    const auto cardSetName = printingInfo.getSet().isNull() ? "" : printingInfo.getSet()->getCorrectedShortName();
+    return {.setCode = cardSetName,
+            .collectorNumber = printingInfo.getProperty("num"),
+            .providerId = printingInfo.getProperty("uuid")};
 }
 
 static std::optional<int> maxAllowedForLegality(const FormatRules &format, const QString &legality)

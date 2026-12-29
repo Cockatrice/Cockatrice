@@ -8,6 +8,7 @@
 #include "draw_probability_config_dialog.h"
 #include "libcockatrice/card/database/card_database_querier.h"
 #include "libcockatrice/deck_list/tree/deck_list_card_node.h"
+#include "libcockatrice/deck_list/tree/inner_deck_list_node.h"
 
 #include <QAbstractItemView>
 #include <QChar>
@@ -187,7 +188,7 @@ void DrawProbabilityWidget::updateFilterOptions()
     QMap<QString, int> categoryCounts;
     int totalDeckCards = 0;
 
-    const auto nodes = analyzer->getModel()->getCardNodes();
+    const auto nodes = analyzer->getModel()->getCardNodesForZone(DECK_ZONE_MAIN);
     for (auto *node : nodes) {
         CardInfoPtr info = CardDatabaseManager::query()->getCardInfo(node->getName());
         if (!info) {

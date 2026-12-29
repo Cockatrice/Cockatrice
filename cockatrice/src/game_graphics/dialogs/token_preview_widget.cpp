@@ -17,8 +17,8 @@
 
 namespace
 {
-// P/T pill, matching the #7700 hover panel. Its sizes are given for a 270 px picture
-// (CardHoverWidget::CARD_IMAGE_WIDTH) and scale with the preview.
+// P/T pill, matching the #7700 hover panel. Its sizes are given for the hover panel's
+// default 270 px picture and scale with the preview.
 constexpr qreal PILL_REFERENCE_WIDTH = 270.0;
 constexpr qreal PILL_MIN_WIDTH = 48.0;
 constexpr qreal PILL_MIN_HEIGHT = 22.0;

@@ -10,7 +10,7 @@ URLs, stale local images, or a corrupted cache.
 
 Picture handling bugs are fixed on a regular basis, so the first thing to try is updating your client.
 
-Use the update check in 'Help → Check for Updates' (or look for the update prompt shown on startup).
+Use the update check in 'Help → Check for Client Updates' (or look for the update prompt shown on startup).
 
 If a fix has not yet made it into the latest stable release, it may already be available in the beta release. The beta
 ships very frequently and usually receives a follow-up fix within a day or two if something breaks.

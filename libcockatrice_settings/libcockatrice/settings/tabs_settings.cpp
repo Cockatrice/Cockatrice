@@ -37,6 +37,21 @@ bool TabsSettings::getTabVisualDeckStorageOpen() const
     return getValue("visualDeckStorage", QString(), QString(), true).toBool();
 }
 
+bool TabsSettings::getTabVisualDatabaseDisplayOpen() const
+{
+    return getValue("visualDatabaseDisplay", QString(), QString(), true).toBool();
+}
+
+bool TabsSettings::getTabEdhRecOpen() const
+{
+    return getValue("edhrec", QString(), QString(), false).toBool();
+}
+
+bool TabsSettings::getTabArchidektOpen() const
+{
+    return getValue("archidekt", QString(), QString(), false).toBool();
+}
+
 bool TabsSettings::getTabServerOpen() const
 {
     return getValue("server", QString(), QString(), true).toBool();
@@ -121,6 +136,21 @@ bool TabsSettings::getTabCardArtRulesOpen() const
 void TabsSettings::setTabVisualDeckStorageOpen(bool value)
 {
     setValue(value, "visualDeckStorage");
+}
+
+void TabsSettings::setTabVisualDatabaseDisplayOpen(bool value)
+{
+    setValue(value, "visualDatabaseDisplay");
+}
+
+void TabsSettings::setTabEdhRecOpen(bool value)
+{
+    setValue(value, "edhrec");
+}
+
+void TabsSettings::setTabArchidektOpen(bool value)
+{
+    setValue(value, "archidekt");
 }
 
 void TabsSettings::setTabServerOpen(bool value)

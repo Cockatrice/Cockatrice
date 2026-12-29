@@ -50,6 +50,11 @@ public:
         return {};
     }
 
+    /**
+     * @brief Map a persisted settings id to its background source.
+     *
+     * An unrecognized or empty id falls back to `Theme`.
+     */
     static Type fromId(const QString &id)
     {
         for (const auto &e : all()) {

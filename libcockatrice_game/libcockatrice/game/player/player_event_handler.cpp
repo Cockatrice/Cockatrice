@@ -563,32 +563,33 @@ void PlayerEventHandler::eventRevealCards(const Event_RevealCards &event, EventP
             cardItem->setCardRef({cardName, providerId});
             emit logRevealCards(player, zone, card->id(), cardName, player, true, 1);
         }
-    } else {
-        bool showZoneView = true;
-        QString cardName;
-        auto cardId = event.card_id_size() == 0 ? -1 : event.card_id(0);
-        if (cardList.size() == 1) {
-            cardName = QString::fromStdString(cardList.first()->name());
-
-            // Handle case of revealing top card of library in-place
-            if (cardId == 0 && dynamic_cast<PileZoneLogic *>(zone)) {
-                auto card = zone->getCards().first();
-                QString providerId = QString::fromStdString(cardList.first()->provider_id());
-                card->setCardRef({cardName, providerId});
-
-                emit zone->updateGraphics();
-                showZoneView = false;
-            }
-        }
-
-        if (!options.testFlag(SKIP_REVEAL_WINDOW) && showZoneView && !cardList.isEmpty()) {
-            emit player->requestRevealedZoneView(player, zone, cardList, event.grant_write_access());
-        }
-
-        emit logRevealCards(player, zone, cardId, cardName, otherPlayer, false,
-                            event.has_number_of_cards() ? event.number_of_cards() : cardList.size(),
-                            event.grant_write_access());
+        return;
     }
+
+    QString cardName;
+    auto cardId = event.card_id_size() == 0 ? -1 : event.card_id(0);
+    bool showZoneView = true;
+    if (cardList.size() == 1) {
+        cardName = QString::fromStdString(cardList.first()->name());
+
+        // Handle case of revealing top card of library in-place
+        if (cardId == 0 && dynamic_cast<PileZoneLogic *>(zone)) {
+            auto card = zone->getCards().first();
+            QString providerId = QString::fromStdString(cardList.first()->provider_id());
+            card->setCardRef({cardName, providerId});
+
+            emit zone->updateGraphics();
+            showZoneView = false;
+        }
+    }
+
+    if (!options.testFlag(SKIP_REVEAL_WINDOW) && showZoneView && !cardList.isEmpty()) {
+        emit player->requestRevealedZoneView(player, zone, cardList, event.grant_write_access());
+    }
+
+    emit logRevealCards(player, zone, cardId, cardName, otherPlayer, false,
+                        event.has_number_of_cards() ? event.number_of_cards() : cardList.size(),
+                        event.grant_write_access());
 }
 
 void PlayerEventHandler::eventChangeZoneProperties(const Event_ChangeZoneProperties &event)

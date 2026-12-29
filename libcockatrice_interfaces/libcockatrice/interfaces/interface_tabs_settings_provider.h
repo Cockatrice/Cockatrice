@@ -13,6 +13,9 @@ public:
     [[nodiscard]] virtual QString getStartupServerPort() const = 0;
     [[nodiscard]] virtual QString getStartupRoomName() const = 0;
     [[nodiscard]] virtual bool getTabVisualDeckStorageOpen() const = 0;
+    [[nodiscard]] virtual bool getTabVisualDatabaseDisplayOpen() const = 0;
+    [[nodiscard]] virtual bool getTabEdhRecOpen() const = 0;
+    [[nodiscard]] virtual bool getTabArchidektOpen() const = 0;
     [[nodiscard]] virtual bool getTabServerOpen() const = 0;
     [[nodiscard]] virtual bool getTabAccountOpen() const = 0;
     [[nodiscard]] virtual bool getTabDeckStorageOpen() const = 0;

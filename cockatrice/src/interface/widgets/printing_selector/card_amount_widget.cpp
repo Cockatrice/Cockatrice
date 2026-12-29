@@ -201,8 +201,7 @@ static QModelIndex addAndReplacePrintings(DeckListModel *model,
     }
 
     // Set Index and Focus as if the user had just clicked the new card and modify the deckEditor saveState
-    return model->findCard(rootCard.getName(), zone, rootCard.getPrinting().getUuid(),
-                           rootCard.getPrinting().getProperty("num"));
+    return model->findCard(rootCard.getName(), zone, DeckListModel::printingRefOf(rootCard.getPrinting()));
 }
 
 /**
@@ -312,8 +311,8 @@ void CardAmountWidget::decrementCardHelper(const QString &zone)
                          .arg(rootCard.getPrinting().getUuid());
 
     deckStateManager->modifyDeck(reason, [this, &zone](auto model) {
-        QModelIndex idx = model->findCard(rootCard.getName(), zone, rootCard.getPrinting().getUuid(),
-                                          rootCard.getPrinting().getProperty("num"));
+        QModelIndex idx =
+            model->findCard(rootCard.getName(), zone, DeckListModel::printingRefOf(rootCard.getPrinting()));
         return model->offsetCountAtIndex(idx, -1);
     });
 }

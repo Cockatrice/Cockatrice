@@ -92,7 +92,7 @@ TEST_F(FeatureIntroServiceTest, EntryConfiguredSinceQueueingIsSkipped)
 {
     FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
-    cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
+    cards->setHoverFirstTrigger(Trigger::HoverPanelTriggerWheel);
 
     EXPECT_TRUE(service.pendingFor(QStringLiteral("game")).isEmpty());
     const auto state = settings->getState(HOVER_ID);
@@ -118,39 +118,39 @@ TEST_F(FeatureIntroServiceTest, DeclineWritesClassicAndUndoRestoresBothTriggers)
 {
     FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
-    cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerHover);
-    cards->setHoverPanelTrigger(Trigger::HoverPanelTriggerRightClick);
+    cards->setHoverFirstTrigger(Trigger::HoverPanelTriggerHover);
+    cards->setHoverSecondTrigger(Trigger::HoverPanelTriggerRightClick);
 
     const FeatureIntroAction undo = service.decide(HOVER_ID, FeatureIntroDecision::Declined);
     ASSERT_TRUE(undo);
-    EXPECT_EQ(cards->getHoverZoomTrigger(), Trigger::HoverPanelTriggerOff);
-    EXPECT_EQ(cards->getHoverPanelTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards->getHoverFirstTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards->getHoverSecondTrigger(), Trigger::HoverPanelTriggerOff);
     EXPECT_EQ(service.decisionFor(HOVER_ID), FeatureIntroDecision::Declined);
 
     undo();
-    EXPECT_EQ(cards->getHoverZoomTrigger(), Trigger::HoverPanelTriggerHover);
-    EXPECT_EQ(cards->getHoverPanelTrigger(), Trigger::HoverPanelTriggerRightClick);
+    EXPECT_EQ(cards->getHoverFirstTrigger(), Trigger::HoverPanelTriggerHover);
+    EXPECT_EQ(cards->getHoverSecondTrigger(), Trigger::HoverPanelTriggerRightClick);
 }
 
 TEST_F(FeatureIntroServiceTest, AcceptAfterDeclineRestoresTheDeclinedValues)
 {
     FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
-    cards->setHoverZoomTrigger(Trigger::HoverPanelTriggerRightClick);
-    cards->setHoverPanelTrigger(Trigger::HoverPanelTriggerOff);
+    cards->setHoverFirstTrigger(Trigger::HoverPanelTriggerRightClick);
+    cards->setHoverSecondTrigger(Trigger::HoverPanelTriggerOff);
 
     service.decide(HOVER_ID, FeatureIntroDecision::Declined);
     const FeatureIntroAction redoDecline = service.decide(HOVER_ID, FeatureIntroDecision::Accepted);
 
     // Accept restores what the decline replaced, not just the shipped default.
-    EXPECT_EQ(cards->getHoverZoomTrigger(), Trigger::HoverPanelTriggerRightClick);
-    EXPECT_EQ(cards->getHoverPanelTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards->getHoverFirstTrigger(), Trigger::HoverPanelTriggerRightClick);
+    EXPECT_EQ(cards->getHoverSecondTrigger(), Trigger::HoverPanelTriggerOff);
     EXPECT_EQ(service.decisionFor(HOVER_ID), FeatureIntroDecision::Accepted);
 
     ASSERT_TRUE(redoDecline);
     redoDecline();
-    EXPECT_EQ(cards->getHoverZoomTrigger(), Trigger::HoverPanelTriggerOff);
-    EXPECT_EQ(cards->getHoverPanelTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards->getHoverFirstTrigger(), Trigger::HoverPanelTriggerOff);
+    EXPECT_EQ(cards->getHoverSecondTrigger(), Trigger::HoverPanelTriggerOff);
 }
 
 TEST_F(FeatureIntroServiceTest, DeckBoxEntryAppliesOnlyOnTheDeckStorageSurface)

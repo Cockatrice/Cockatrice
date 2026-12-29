@@ -40,7 +40,7 @@ jobs:
           dot -V
 
       - name: "Install Doxygen"
-        uses: ssciwr/doxygen-install@fa3e94d34131d3990b6b8ba939ab982964aa3758 # v2.0.3
+        uses: ssciwr/doxygen-install@fd93124e8e362a6d3d5729760a200a5478a6b0e1 # v2.0.4
         with:
           version: "1.18.0"    # https://www.doxygen.nl/manual/changelog.html
 

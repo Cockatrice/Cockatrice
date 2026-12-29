@@ -9,6 +9,8 @@
 #include <QObject>
 #include <QString>
 #include <QtGlobal>
+#include <libcockatrice/network/client/abstract/reconnect_policy.h>
+#include <libcockatrice/utility/monotonic_clock.h>
 #include <qtmetamacros.h>
 
 class RemoteClient;
@@ -17,6 +19,7 @@ class DlgConnect;
 class Event_ConnectionClosed;
 class Event_ServerShutdown;
 class QThread;
+class QTimer;
 class QWidget;
 template <typename T> class QList;
 
@@ -30,6 +33,17 @@ class ConnectionController : public QObject
     Q_OBJECT
 
 public:
+    /** @brief Where the reconnect run is: silent retry, recovered, or given up. */
+    enum class ReconnectState
+    {
+        Idle,
+        Reconnecting,
+        Recovered,
+        Exhausted,
+        Cancelled,
+    };
+    Q_ENUM(ReconnectState)
+
     explicit ConnectionController(QWidget *dialogParent, QObject *parent = nullptr);
     ~ConnectionController() override;
 
@@ -50,6 +64,9 @@ public:
                                bool savePassword = false);
     void disconnectFromServer();
 
+    /** @brief Abandon an active retry run and tear the session down once. */
+    void cancelReconnect();
+
     void refreshWindowTitle()
     {
         updateWindowTitle();
@@ -69,6 +86,14 @@ signals:
     // meaning of the parameters.
     void pingStatsUpdated(const LatencyTracker::Stats &stats, const QList<int> &samplesMs);
 
+    // Emitted on entry, after every attempt and on every terminal transition, so
+    // the reconnect banner can render without polling the controller.
+    void reconnectStateChanged(ReconnectState state, int attempt, int nextDelayMs);
+
+    // A retry run re-authenticated; tabs were never torn down and need a refresh,
+    // not a restart.
+    void reconnected();
+
 private slots:
     // Slots wired directly to RemoteClient signals
     void onStatusChanged(ClientStatus status);
@@ -86,6 +111,18 @@ private slots:
     void onSocketError(const QString &errorStr, QAbstractSocket::SocketError errorCode);
     void onServerTimeout();
 
+    /** @brief Fires either at the next retry attempt or at the run's wall-clock deadline. */
+    void onRetryTimer();
+
+    /**
+     * @brief Yields the retry run to a connect or disconnect it did not initiate.
+     *
+     * The user's request wins, so the run must stop instead of reconnecting over
+     * it.
+     */
+    void onTransportConnectRequested();
+    void onTransportDisconnectRequested();
+
     // Forgot-password flow
     void onForgotPasswordSuccess();
     void onForgotPasswordError(int responseCode);
@@ -100,8 +137,30 @@ private slots:
     void onPasswordChangeError(int responseCode);
 
 private:
+    /** @brief In-memory last target; never persisted and never the plaintext password. */
+    struct ReconnectTarget
+    {
+        QString host;
+        quint16 port{0};
+        QString userName;
+        QString storedVerifier;
+    };
+
     void wireClientSignals();
     void updateWindowTitle();
+
+    // Reconnect state machine, owner of retryTimer and the single policy clock.
+    void startReconnect();
+    void attemptReconnect();
+    void scheduleRetry();
+    void exhaustReconnect();
+    void abortReconnect();
+    void onReconnectSucceeded();
+    void finalizeDisconnect();
+    void finishDisconnect();
+    void disconnectTransport();
+    void resetReconnectRun();
+    [[nodiscard]] bool canReconnect() const;
 
     /** Parse the server's pipe-delimited username-rule string into HTML. */
     static QString extractInvalidUsernameMessage(QString &in);
@@ -119,6 +178,19 @@ private:
     // Captured from the connect dialog when a connection is initiated
     QString pendingSaveName;
     bool pendingSavePassword{false};
+
+    SystemMonotonicClock monotonicClock;
+    ReconnectPolicy reconnectPolicy{monotonicClock};
+    QTimer *retryTimer{nullptr};
+    ReconnectTarget reconnectTarget;
+    ReconnectState reconnectState{ReconnectState::Idle};
+    int reconnectAttempts{0};
+    bool attemptInFlight{false};
+    bool tabsStarted{false};
+    bool disconnectHandled{false};
+    bool finalizePending{false};
+    /** @brief Set around the controller's own transport calls so their signals are not read as user intent. */
+    bool internalTransportRequest{false};
 };
 
 #endif // COCKATRICE_REMOTE_CONNECTION_CONTROLLER_H

@@ -45,49 +45,6 @@
 #include <libcockatrice/utility/qt_utils.h>
 #include <qnamespace.h>
 
-namespace
-{
-/**
- * @brief Places the preview beside the highlighted action inside the given screen.
- *
- * Side-aware: hugs the side of the action that has room, aligned with its row, then
- * clamps every edge so the preview always lands fully on-screen on first show.
- */
-QPoint
-previewPositionNear(const QRect &actionRect, const QSize &labelSize, const QRect &screenGeometry, int previewOffset)
-{
-    const bool rightFits = actionRect.right() + previewOffset + labelSize.width() <= screenGeometry.right();
-    const bool leftFits = actionRect.left() - previewOffset - labelSize.width() >= screenGeometry.left();
-
-    int x;
-    if (rightFits) {
-        x = actionRect.right() + previewOffset;
-    } else if (leftFits) {
-        x = actionRect.left() - previewOffset - labelSize.width();
-    } else {
-        x = actionRect.left();
-    }
-    x = qMax(screenGeometry.left(), x);
-    x = qMin(screenGeometry.right() - labelSize.width() + 1, x);
-
-    const bool belowFits = actionRect.bottom() + previewOffset + labelSize.height() <= screenGeometry.bottom();
-    const bool aboveFits = actionRect.top() - previewOffset - labelSize.height() >= screenGeometry.top();
-
-    int y;
-    if (belowFits) {
-        y = actionRect.bottom() + previewOffset;
-    } else if (aboveFits) {
-        y = actionRect.top() - previewOffset - labelSize.height();
-    } else {
-        y = actionRect.top();
-    }
-    y = qMax(screenGeometry.top(), y);
-    y = qMin(screenGeometry.bottom() - labelSize.height() + 1, y);
-
-    return {x, y};
-}
-} // namespace
-
 /**
  * @brief Constructs a PrintingSelectorCardOverlayWidget for displaying a card overlay.
  *
@@ -624,7 +581,9 @@ void PrintingSelectorCardOverlayWidget::refreshPreview()
     }
     const QRect &screenGeometry = screen->geometry();
 
-    cardOverridePreviewLabel->move(previewPositionNear(actionRect, labelSize, screenGeometry, previewOffset));
+    const auto placement = QtUtils::placePopupBeside(actionRect, labelSize, screenGeometry, previewOffset, 0,
+                                                     QtUtils::PopupVerticalPlacement::BelowAnchor);
+    cardOverridePreviewLabel->move(placement.pos);
     cardOverridePreviewLabel->show();
 }
 

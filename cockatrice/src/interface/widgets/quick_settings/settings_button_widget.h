@@ -30,6 +30,8 @@ public:
     void removeSettingsWidget(QWidget *toRemove) const;
     void setButtonIcon(const QIcon &icon);
     void setButtonText(const QString &buttonText);
+    /** @brief Sets the tooltip and accessible name of the icon button. */
+    void setButtonDescription(const QString &description);
     void setCompact(bool compact);
     bool isCompact() const
     {
@@ -38,6 +40,12 @@ public:
 
 protected:
     void mousePressEvent(QMouseEvent *event) override;
+
+    /** @brief The icon button, so a subclass can match its host's button style and size. */
+    [[nodiscard]] QToolButton *getButton() const
+    {
+        return button;
+    }
 
 private slots:
     void togglePopup();

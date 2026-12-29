@@ -51,6 +51,11 @@ RoomSelector::RoomSelector(AbstractClient *_client, QWidget *parent) : QGroupBox
 
     connect(client, &AbstractClient::listRoomsEventReceived, this, &RoomSelector::processListRoomsEvent);
     connect(roomList, &QTreeWidget::activated, this, &RoomSelector::joinClicked);
+    refreshRoomList();
+}
+
+void RoomSelector::refreshRoomList()
+{
     client->sendCommand(client->prepareSessionCommand(Command_ListRooms()));
 }
 
@@ -179,6 +184,11 @@ TabServer::TabServer(TabSupervisor *_tabSupervisor, AbstractClient *_client) : T
 void TabServer::retranslateUi()
 {
     roomSelector->retranslateUi();
+}
+
+void TabServer::refreshRoomList()
+{
+    roomSelector->refreshRoomList();
 }
 
 void TabServer::processServerMessageEvent(const Event_ServerMessage &event)

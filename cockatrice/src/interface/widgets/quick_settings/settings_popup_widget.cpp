@@ -51,8 +51,8 @@ void SettingsPopupWidget::adjustSizeToFitScreen()
     containerWidget->adjustSize();
     int contentHeight = containerWidget->sizeHint().height();
 
-    // If content height exceeds maxHeight, we need to scroll
-    if (contentHeight > maxHeight) {
+    // If content height exceeds maxHeight, we need to scroll, unless the content scrolls itself
+    if (contentScrollable && contentHeight > maxHeight) {
         // Create a scroll area and add the container widget to it if not already created
         if (!scrollArea) {
             scrollArea = QtUtils::makeScrollArea(this, Qt::ScrollBarAlwaysOn);

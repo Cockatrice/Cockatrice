@@ -14,6 +14,7 @@
 #include <interface/widgets/deck_editor/deck_state_manager.h>
 #include <libcockatrice/card/database/card_database_manager.h>
 #include <libcockatrice/card/printing/exact_card.h>
+#include <libcockatrice/deck_list/deck_list_history_manager.h>
 #include <libcockatrice/deck_list/tree/inner_deck_list_node.h>
 
 namespace
@@ -49,6 +50,18 @@ static void containsExactly(const DeckStateManager &manager,
 static CardInfoPtr makeToken(QString name)
 {
     return CardInfo::newInstance(name, "", true, {}, {}, {}, {}, {});
+}
+
+/** @brief Return the card node with the given name in the given zone, or nullptr. */
+static const DecklistCardNode *
+cardNodeInZone(const DeckStateManager &manager, const QString &zone, const QString &cardName)
+{
+    for (const DecklistCardNode *card : manager.getDeckList().getCardNodes({zone})) {
+        if (card->getName() == cardName) {
+            return card;
+        }
+    }
+    return nullptr;
 }
 
 // =====================================================================================================================
@@ -157,6 +170,119 @@ TEST(DeckStateManager, DecrementTokenMainboard)
     // If the main zone is empty they can be removed from the token zone.
     manager.decrementCard(ExactCard(makeToken("Beast")), DECK_ZONE_MAIN);
     ASSERT_EQ(manager.getDeckList().getZoneNodes().size(), 0);
+}
+
+// =====================================================================================================================
+// moveCardToZone / moveCardsToZone
+// =====================================================================================================================
+
+TEST(DeckStateManager, MoveCardsToZone)
+{
+    DeckStateManager manager;
+    manager.addCard(ExactCard(CardInfo::newInstance("Lightning Bolt")), DECK_ZONE_MAIN);
+    manager.addCard(ExactCard(CardInfo::newInstance("Grizzly Bears")), DECK_ZONE_MAIN);
+    manager.addCard(ExactCard(CardInfo::newInstance("Lightning Bolt")), DECK_ZONE_MAIN);
+
+    // Look the cards up after the last insert: adding a row can re-sort its siblings.
+    const QModelIndex bolt = manager.getModel()->findCard("Lightning Bolt", DECK_ZONE_MAIN);
+    const QModelIndex bears = manager.getModel()->findCard("Grizzly Bears", DECK_ZONE_MAIN);
+    ASSERT_TRUE(bolt.isValid());
+    ASSERT_TRUE(bears.isValid());
+
+    const int undoSteps = manager.getHistoryManager()->getUndoStack().size();
+    ASSERT_TRUE(manager.moveCardsToZone({bolt, bears}, DECK_ZONE_SIDE));
+
+    // The whole batch is one history step.
+    EXPECT_EQ(manager.getHistoryManager()->getUndoStack().size(), undoSteps + 1);
+    EXPECT_TRUE(manager.getDeckList().getCardNodes({DECK_ZONE_MAIN}).isEmpty());
+
+    const auto *movedBolt = cardNodeInZone(manager, DECK_ZONE_SIDE, "Lightning Bolt");
+    const auto *movedBears = cardNodeInZone(manager, DECK_ZONE_SIDE, "Grizzly Bears");
+    ASSERT_NE(movedBolt, nullptr);
+    ASSERT_NE(movedBears, nullptr);
+    EXPECT_EQ(movedBolt->getNumber(), 2);
+    EXPECT_EQ(movedBears->getNumber(), 1);
+
+    // One undo restores every card in the batch.
+    manager.undo();
+    EXPECT_TRUE(manager.getDeckList().getCardNodes({DECK_ZONE_SIDE}).isEmpty());
+    const auto *restoredBolt = cardNodeInZone(manager, DECK_ZONE_MAIN, "Lightning Bolt");
+    const auto *restoredBears = cardNodeInZone(manager, DECK_ZONE_MAIN, "Grizzly Bears");
+    ASSERT_NE(restoredBolt, nullptr);
+    ASSERT_NE(restoredBears, nullptr);
+    EXPECT_EQ(restoredBolt->getNumber(), 2);
+    EXPECT_EQ(restoredBears->getNumber(), 1);
+}
+
+TEST(DeckStateManager, MoveCardsToZoneSkipsCardsAlreadyInTarget)
+{
+    DeckStateManager manager;
+    manager.addCard(ExactCard(CardInfo::newInstance("Lightning Bolt")), DECK_ZONE_MAIN);
+    manager.addCard(ExactCard(CardInfo::newInstance("Grizzly Bears")), DECK_ZONE_SIDE);
+
+    const QModelIndex bolt = manager.getModel()->findCard("Lightning Bolt", DECK_ZONE_MAIN);
+    const QModelIndex bears = manager.getModel()->findCard("Grizzly Bears", DECK_ZONE_SIDE);
+    ASSERT_TRUE(bolt.isValid());
+    ASSERT_TRUE(bears.isValid());
+
+    // A card already in the target zone does not make the action available by itself...
+    EXPECT_FALSE(manager.canMoveCardsToZone({bears}, DECK_ZONE_SIDE));
+    // ...but it is ignored rather than blocking a mixed selection.
+    EXPECT_TRUE(manager.canMoveCardsToZone({bolt, bears}, DECK_ZONE_SIDE));
+
+    const int undoSteps = manager.getHistoryManager()->getUndoStack().size();
+    ASSERT_TRUE(manager.moveCardsToZone({bolt, bears}, DECK_ZONE_SIDE));
+    EXPECT_EQ(manager.getHistoryManager()->getUndoStack().size(), undoSteps + 1);
+
+    EXPECT_TRUE(manager.getDeckList().getCardNodes({DECK_ZONE_MAIN}).isEmpty());
+    const auto *movedBolt = cardNodeInZone(manager, DECK_ZONE_SIDE, "Lightning Bolt");
+    const auto *untouchedBears = cardNodeInZone(manager, DECK_ZONE_SIDE, "Grizzly Bears");
+    ASSERT_NE(movedBolt, nullptr);
+    ASSERT_NE(untouchedBears, nullptr);
+    EXPECT_EQ(movedBolt->getNumber(), 1);
+    EXPECT_EQ(untouchedBears->getNumber(), 1);
+}
+
+TEST(DeckStateManager, MoveCardsToZoneSkipsTokensAndNonCardRows)
+{
+    DeckStateManager manager;
+    manager.addCard(ExactCard(CardInfo::newInstance("Lightning Bolt")), DECK_ZONE_MAIN);
+    manager.addCard(ExactCard(makeToken("Beast")), DECK_ZONE_TOKENS);
+
+    const QModelIndex bolt = manager.getModel()->findCard("Lightning Bolt", DECK_ZONE_MAIN);
+    const QModelIndex token = manager.getModel()->findCard("Beast", DECK_ZONE_TOKENS);
+    // A board row is not a card and must be ignored.
+    const QModelIndex boardRow = manager.getModel()->index(0, 0, {});
+    ASSERT_TRUE(bolt.isValid());
+    ASSERT_TRUE(token.isValid());
+    ASSERT_TRUE(boardRow.isValid());
+
+    EXPECT_FALSE(manager.canMoveCardsToZone({token}, DECK_ZONE_SIDE));
+    EXPECT_TRUE(manager.canMoveCardsToZone({boardRow, bolt, token}, DECK_ZONE_SIDE));
+
+    ASSERT_TRUE(manager.moveCardsToZone({boardRow, bolt, token}, DECK_ZONE_SIDE));
+
+    EXPECT_TRUE(manager.getDeckList().getCardNodes({DECK_ZONE_MAIN}).isEmpty());
+    const auto *movedBolt = cardNodeInZone(manager, DECK_ZONE_SIDE, "Lightning Bolt");
+    const auto *stillToken = cardNodeInZone(manager, DECK_ZONE_TOKENS, "Beast");
+    ASSERT_NE(movedBolt, nullptr);
+    ASSERT_NE(stillToken, nullptr);
+    EXPECT_EQ(movedBolt->getNumber(), 1);
+    EXPECT_EQ(stillToken->getNumber(), 1);
+}
+
+TEST(DeckStateManager, MoveCardToZoneSingleCard)
+{
+    DeckStateManager manager;
+    const QModelIndex bolt = manager.addCard(ExactCard(CardInfo::newInstance("Lightning Bolt")), DECK_ZONE_MAIN);
+    ASSERT_TRUE(bolt.isValid());
+
+    ASSERT_TRUE(manager.moveCardToZone(bolt, DECK_ZONE_SIDE));
+
+    EXPECT_TRUE(manager.getDeckList().getCardNodes({DECK_ZONE_MAIN}).isEmpty());
+    const auto *movedBolt = cardNodeInZone(manager, DECK_ZONE_SIDE, "Lightning Bolt");
+    ASSERT_NE(movedBolt, nullptr);
+    EXPECT_EQ(movedBolt->getNumber(), 1);
 }
 } // namespace
 

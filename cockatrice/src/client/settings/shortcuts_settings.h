@@ -45,6 +45,7 @@ public:
         Hand,
         Chat_room,
         Game_window,
+        Hover_Panel,
         Load_deck,
         Replays,
         Tabs
@@ -87,6 +88,8 @@ public:
                 return QApplication::translate("shortcutsTab", "Chat Room");
             case Game_window:
                 return QApplication::translate("shortcutsTab", "Game Window");
+            case Hover_Panel:
+                return QApplication::translate("shortcutsTab", "Hover Panel");
             case Load_deck:
                 return QApplication::translate("shortcutsTab", "Load Deck from Clipboard");
             case Replays:
@@ -578,6 +581,21 @@ private:
         {"Player/aShowHoverPanel", ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Show Hover Panel for Card"),
                                                parseSequenceString(""),
                                                ShortcutGroup::Playing_Area)},
+        {"Player/aHoverPanelInfo", ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Info Page"),
+                                               parseSequenceString("1"),
+                                               ShortcutGroup::Hover_Panel)},
+        {"Player/aHoverPanelMain", ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Main Page"),
+                                               parseSequenceString("2"),
+                                               ShortcutGroup::Hover_Panel)},
+        {"Player/aHoverPanelMove", ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Move Page"),
+                                               parseSequenceString("3"),
+                                               ShortcutGroup::Hover_Panel)},
+        {"Player/aHoverPanelCounters", ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Counters Page"),
+                                                   parseSequenceString("4"),
+                                                   ShortcutGroup::Hover_Panel)},
+        {"Player/aHoverPanelTokens", ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Tokens Page"),
+                                                 parseSequenceString("5"),
+                                                 ShortcutGroup::Hover_Panel)},
         {"Player/aMoveToBottomLibrary", ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Bottom of Library"),
                                                     parseSequenceString("Ctrl+B"),
                                                     ShortcutGroup::Move_selected)},

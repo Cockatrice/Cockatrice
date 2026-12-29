@@ -145,6 +145,16 @@ protected:
     QString userName, password, email, country, realName, token;
     bool serverSupportsPasswordHash;
     bool serverSupportsChallengeResponse;
+    /**
+     * @brief Move the client to another stage of the connection flow.
+     *
+     * A call with the status the client already has is a silent no-op, so a
+     * caller cannot rely on `statusChanged` firing once per call.
+     *
+     * `statusChanged` is emitted while the status mutex is held. A slot connected
+     * directly must not call `getStatus()`, which would lock the same
+     * non-recursive mutex a second time.
+     */
     void setStatus(ClientStatus _status);
     int getNewCmdId()
     {

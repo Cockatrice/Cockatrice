@@ -1,0 +1,6 @@
+[Fonts]
+InterfaceDefault = "Fira Sans, 12"
+ChatLog = "Fira Sans, 12"
+CardText = "Fira Sans, 12"
+DeckList = "Fira Sans, 12"
+CardTextMinSize = 1

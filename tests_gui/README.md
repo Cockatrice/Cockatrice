@@ -103,6 +103,14 @@ A test is an `<events>` list. Widgets are named by their path from the main wind
 | `clickCard`      | `card,zone`                       | double click the card found in that zone (plays it from hand)                   |
 | `flipCard`       | `card,zone`                       | right-click → *Turn Over*                                                       |
 | `cardAction`     | `card,zone,label`                 | right-click → first menu entry whose label contains `label` (submenus included) |
+| `rightClickCard` | `card,zone`                       | right-click the card without expecting a context menu (fires the hover triggers) |
+| `hoverCard`      | `card,zone`                       | moves the mouse over the card (no button) to exercise hover motion               |
+| `moveMouse`      | `x,y`                             | moves the mouse to a viewport position (no button)                               |
+| `warpCursor`     | `card,zone`                       | warps the real cursor onto the card, then sends the move — for `QCursor::pos()` dwell timers |
+| `warpMouse`      | `x,y`                             | warps the real cursor to a viewport position and sends the move (e.g. off the card) |
+| `rightClickWidget` | —                               | right-clicks the addressed widget at its centre (e.g. the hover panel)           |
+| `rememberGeometry` | —                               | records the widget's geometry for a later `expectAnchoredEdge`                    |
+| `expectAnchoredEdge` | `top`, `bottom`, `left` or `right` | fails playback unless the remembered edge is unchanged                          |
 | `moveCard`       | `card,srcZone,dstZone`            | drags the card onto the destination zone                                        |
 | `drawArrow`      | `srcCard,srcZone,dstCard,dstZone` | right-drag an arrow between two cards                                           |
 | `createToken`    | `name,color,pt`                   | creates a token as the active local player                                      |
@@ -110,6 +118,7 @@ A test is an `<events>` list. Widgets are named by their path from the main wind
 | `typeText`       | `text`                            | types text one key event at a time                                              |
 | `expectProperty` | `property,value`                  | fails playback unless the widget property matches                               |
 | `screenshot`     | `path`                            | saves an image of the addressed widget; `$VAR` expands from the environment     |
+| `screenshotWithPopups` | `path`                      | like `screenshot`, plus visible overlay windows descending from it (hover panel) |
 | `dumpTree`       | `path`                            | writes the addressed widget's subtree with the paths tests address              |
 | `resize`         | `WIDTHxHEIGHT`                    | resizes the addressed widget's window                                           |
 | `selectRow`      | `row[/row…][,column]`             | selects a row of an item view through its selection model                       |

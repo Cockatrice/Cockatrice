@@ -23,6 +23,16 @@ public:
     void addSettingsWidget(QWidget *toAdd) const;
     void removeSettingsWidget(QWidget *toRemove) const;
     void adjustSizeToFitScreen();
+    /**
+     * @brief Whether oversized content gets a scroll area around it.
+     *
+     * Off for a widget that already scrolls its own body, so it keeps one scrollbar and its
+     * layout instead of being cut into a viewport.
+     */
+    void setContentScrollable(bool scrollable)
+    {
+        contentScrollable = scrollable;
+    }
 
 signals:
     void aboutToClose();
@@ -37,6 +47,7 @@ protected:
     QVBoxLayout *containerLayout;
     QScrollArea *scrollArea = nullptr;
     QWidget *containerWidget;
+    bool contentScrollable = true;
 };
 
 #endif // SETTINGSPOPUP_H

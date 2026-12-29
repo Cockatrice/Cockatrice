@@ -138,7 +138,7 @@ void PlayerMenu::retranslateUi()
     }
 
     if (countersMenu) {
-        countersMenu->setTitle(tr("&Counters"));
+        countersMenu->setTitle(tr("Counters"));
     }
 
     emit retranslateRequested();

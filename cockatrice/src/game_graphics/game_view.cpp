@@ -12,6 +12,8 @@
 #include <QFont>
 #include <QGraphicsScene>
 #include <QGridLayout>
+#include <QKeyEvent>
+#include <QKeySequence>
 #include <QLabel>
 #include <QMargins>
 #include <QPainter>
@@ -142,6 +144,27 @@ void GameView::applyDeckOverlayFonts()
     // rebuildTallyLabels() to re-measure it instead of reusing cachedTallyRows.
     cachedTallyRows.clear();
     updateTotalSelectionCount();
+}
+
+bool GameView::event(QEvent *event)
+{
+    // The hover panel is a tooltip window: it never takes keyboard focus, so keys land
+    // on the view. Offer them to the open panel before the game's shortcut map runs —
+    // accepting the ShortcutOverride is what keeps the panel's Clone (Ctrl+J) from
+    // firing the menu action on the selection instead of on the card the panel shows.
+    if (event->type() == QEvent::ShortcutOverride || event->type() == QEvent::KeyPress) {
+        auto *keyEvent = static_cast<QKeyEvent *>(event);
+        auto *gameScene = qobject_cast<GameScene *>(scene());
+        const QKeySequence pressed(keyEvent->keyCombination());
+        if (gameScene && gameScene->hoverPanelHandlesShortcut(pressed)) {
+            if (event->type() == QEvent::KeyPress && !keyEvent->isAutoRepeat()) {
+                gameScene->activateHoverPanelShortcut(pressed);
+            }
+            event->accept();
+            return true;
+        }
+    }
+    return QGraphicsView::event(event);
 }
 
 void GameView::resizeEvent(QResizeEvent *event)

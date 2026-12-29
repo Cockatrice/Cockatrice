@@ -257,12 +257,26 @@ TEST_F(SettingsDefaultsTest, Tabs_AllTabsOpen_Default)
 {
     TabsSettings s(settingsPath, nullptr);
     ASSERT_EQ(s.getTabVisualDeckStorageOpen(), true);
+    ASSERT_EQ(s.getTabVisualDatabaseDisplayOpen(), true);
+    ASSERT_EQ(s.getTabEdhRecOpen(), false);
+    ASSERT_EQ(s.getTabArchidektOpen(), false);
     ASSERT_EQ(s.getTabServerOpen(), true);
     ASSERT_EQ(s.getTabAccountOpen(), true);
     ASSERT_EQ(s.getTabDeckStorageOpen(), true);
     ASSERT_EQ(s.getTabReplaysOpen(), true);
     ASSERT_EQ(s.getTabAdminOpen(), true);
     ASSERT_EQ(s.getTabLogOpen(), true);
+}
+
+TEST_F(SettingsDefaultsTest, Tabs_BrowseTabs_SetAndGet)
+{
+    TabsSettings s(settingsPath, nullptr);
+    s.setTabVisualDatabaseDisplayOpen(false);
+    s.setTabEdhRecOpen(true);
+    s.setTabArchidektOpen(true);
+    ASSERT_EQ(s.getTabVisualDatabaseDisplayOpen(), false);
+    ASSERT_EQ(s.getTabEdhRecOpen(), true);
+    ASSERT_EQ(s.getTabArchidektOpen(), true);
 }
 
 TEST_F(SettingsDefaultsTest, Tabs_ModerationOpen_Default)
@@ -771,47 +785,148 @@ TEST_F(SettingsDefaultsTest, CardsDisplay_ArrowDrawAnimation_Default)
     ASSERT_EQ(s.getArrowDrawAnimation(), true);
 }
 
-TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelTrigger_Default)
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverFirstTrigger_Default)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
-    ASSERT_EQ(s.getHoverPanelTrigger(), CardsDisplaySettings::HoverPanelTriggerHover);
+    ASSERT_EQ(s.getHoverFirstTrigger(), CardsDisplaySettings::HoverPanelTriggerRightClick);
 }
 
-TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelTrigger_SetAndGet)
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverFirstTrigger_SetAndGet)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
-    s.setHoverPanelTrigger(2);
-    ASSERT_EQ(s.getHoverPanelTrigger(), 2);
-    s.setHoverPanelTrigger(0);
-    ASSERT_EQ(s.getHoverPanelTrigger(), 0);
+    s.setHoverFirstTrigger(2);
+    ASSERT_EQ(s.getHoverFirstTrigger(), 2);
+    s.setHoverFirstTrigger(0);
+    ASSERT_EQ(s.getHoverFirstTrigger(), 0);
 }
 
-TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomTrigger_Default)
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverSecondTrigger_Default)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
-    ASSERT_EQ(s.getHoverZoomTrigger(), CardsDisplaySettings::HoverPanelTriggerHover);
+    ASSERT_EQ(s.getHoverSecondTrigger(), CardsDisplaySettings::HoverPanelTriggerRightClick);
 }
 
-TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomTrigger_SetAndGet)
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverSecondTrigger_SetAndGet)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
-    s.setHoverZoomTrigger(1);
-    ASSERT_EQ(s.getHoverZoomTrigger(), 1);
+    s.setHoverSecondTrigger(3);
+    ASSERT_EQ(s.getHoverSecondTrigger(), 3);
 }
 
-TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelDoubleConfirm_Default)
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverFirstOpensFlyout_DefaultAndSet)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
-    ASSERT_EQ(s.getHoverPanelDoubleConfirm(), false);
+    ASSERT_EQ(s.getHoverFirstOpensFlyout(), true);
+    s.setHoverFirstOpensFlyout(false);
+    ASSERT_EQ(s.getHoverFirstOpensFlyout(), false);
 }
 
-TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelDoubleConfirm_SetAndGet)
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverTriggers_IgnoreLegacyKeys)
+{
+    {
+        QSettings raw(settingsPath + "cards_display.ini", QSettings::IniFormat);
+        raw.beginGroup(QStringLiteral("cards"));
+        raw.setValue(QStringLiteral("hoverZoomTrigger"), 2);
+        raw.setValue(QStringLiteral("hoverPanelTrigger"), 0);
+        raw.setValue(QStringLiteral("hoverPanelDoubleConfirm"), false);
+        raw.endGroup();
+        raw.sync();
+    }
+
+    CardsDisplaySettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getHoverFirstTrigger(), CardsDisplaySettings::HoverPanelTriggerRightClick);
+    ASSERT_EQ(s.getHoverSecondTrigger(), CardsDisplaySettings::HoverPanelTriggerRightClick);
+    ASSERT_TRUE(s.getHoverFirstOpensFlyout());
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelFlyoutSize_Default)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
-    s.setHoverPanelDoubleConfirm(true);
-    ASSERT_EQ(s.getHoverPanelDoubleConfirm(), true);
-    s.setHoverPanelDoubleConfirm(false);
-    ASSERT_EQ(s.getHoverPanelDoubleConfirm(), false);
+    ASSERT_EQ(s.getHoverPanelFlyoutSize(), QSize(380, 376));
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelFlyoutSize_SetAndGet)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    s.setHoverPanelFlyoutSize(QSize(480, 520));
+    ASSERT_EQ(s.getHoverPanelFlyoutSize(), QSize(480, 520));
+    // Out-of-range writes clamp to the drag-resize bounds on both axes.
+    s.setHoverPanelFlyoutSize(QSize(999, 1));
+    ASSERT_EQ(s.getHoverPanelFlyoutSize(),
+              QSize(CardsDisplaySettings::HoverPanelFlyoutWidthMax, CardsDisplaySettings::HoverPanelFlyoutHeightMin));
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelFlyoutSize_PersistsAsOneSetting)
+{
+    {
+        CardsDisplaySettings s(settingsPath, nullptr);
+        s.setHoverPanelFlyoutSize(QSize(480, 520));
+        s.sync();
+    }
+    CardsDisplaySettings reloaded(settingsPath, nullptr);
+    ASSERT_EQ(reloaded.getHoverPanelFlyoutSize(), QSize(480, 520));
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomPanelSize_Default)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getHoverZoomPanelSize(), QSize(270, 399));
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomPanelSize_SetAndGet)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    s.setHoverZoomPanelSize(QSize(320, 520));
+    ASSERT_EQ(s.getHoverZoomPanelSize(), QSize(320, 520));
+    // Out-of-range writes clamp to the drag-resize bounds on both axes.
+    s.setHoverZoomPanelSize(QSize(1, 9999));
+    ASSERT_EQ(s.getHoverZoomPanelSize(),
+              QSize(CardsDisplaySettings::HoverZoomCardWidthMin, CardsDisplaySettings::HoverZoomPanelHeightMax));
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomPanelSize_PersistsAsOneSetting)
+{
+    {
+        CardsDisplaySettings s(settingsPath, nullptr);
+        s.setHoverZoomPanelSize(QSize(320, 520));
+        s.sync();
+    }
+    CardsDisplaySettings reloaded(settingsPath, nullptr);
+    ASSERT_EQ(reloaded.getHoverZoomPanelSize(), QSize(320, 520));
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelOpacity_Default)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getHoverPanelOpacity(), 100);
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelOpacity_SetAndGet)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    s.setHoverPanelOpacity(60);
+    ASSERT_EQ(s.getHoverPanelOpacity(), 60);
+    s.setHoverPanelOpacity(1);
+    ASSERT_EQ(s.getHoverPanelOpacity(), CardsDisplaySettings::HoverPanelOpacityMin);
+    s.setHoverPanelOpacity(999);
+    ASSERT_EQ(s.getHoverPanelOpacity(), CardsDisplaySettings::HoverPanelOpacityMax);
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelButtonOpacityBoost_Default)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getHoverPanelButtonOpacityBoost(), 15);
+}
+
+TEST_F(SettingsDefaultsTest, CardsDisplay_HoverPanelButtonOpacityBoost_SetAndGet)
+{
+    CardsDisplaySettings s(settingsPath, nullptr);
+    s.setHoverPanelButtonOpacityBoost(30);
+    ASSERT_EQ(s.getHoverPanelButtonOpacityBoost(), 30);
+    s.setHoverPanelButtonOpacityBoost(-1);
+    ASSERT_EQ(s.getHoverPanelButtonOpacityBoost(), CardsDisplaySettings::HoverPanelButtonOpacityBoostMin);
+    s.setHoverPanelButtonOpacityBoost(999);
+    ASSERT_EQ(s.getHoverPanelButtonOpacityBoost(), CardsDisplaySettings::HoverPanelButtonOpacityBoostMax);
 }
 
 TEST_F(SettingsDefaultsTest, CardsDisplay_HoverZoomDelayMs_Default)
@@ -1063,9 +1178,9 @@ TEST_F(SettingsDefaultsTest, Feedback_InstallId_SignalCarriesValue)
 TEST_F(SettingsDefaultsTest, SettingsManager_ContainsValue_OnlyAfterWrite)
 {
     CardsDisplaySettings s(settingsPath, nullptr);
-    ASSERT_FALSE(s.containsValue("hoverZoomTrigger"));
-    s.setHoverZoomTrigger(CardsDisplaySettings::HoverPanelTriggerOff);
-    ASSERT_TRUE(s.containsValue("hoverZoomTrigger"));
+    ASSERT_FALSE(s.containsValue("hoverFirstTrigger"));
+    s.setHoverFirstTrigger(CardsDisplaySettings::HoverPanelTriggerOff);
+    ASSERT_TRUE(s.containsValue("hoverFirstTrigger"));
 }
 
 } // namespace

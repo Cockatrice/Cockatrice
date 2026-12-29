@@ -42,7 +42,7 @@ public:
 
     void setAndEnableCreateAnotherTokenAction(QString text)
     {
-        aCreateAnotherToken->setText(tr("C&reate another %1 token").arg(text));
+        aCreateAnotherToken->setText(tr("Create another %1 token").arg(text));
         aCreateAnotherToken->setEnabled(true);
     }
 

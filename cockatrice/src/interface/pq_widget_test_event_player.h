@@ -20,6 +20,11 @@ class QModelIndex;
  *       grabs the addressed widget and saves it as an image. Parent directories
  *       are created, and $NAME / ${NAME} in the path expand from the
  *       environment, so the runner decides where captures land
+ *   screenshotWithPopups "<path>"
+ *       like screenshot, plus every visible top-level window that descends from
+ *       the addressed widget (the hover panel is a Qt::ToolTip window parented
+ *       under the game view), composited at its on-screen position, so the
+ *       capture shows what the user sees
  *   dumpTree "<path>"
  *       writes the addressed widget's subtree with the paths QtTesting
  *       addresses it by, for writing a test
@@ -50,7 +55,7 @@ public:
     bool playEvent(QObject *object, const QString &command, const QString &arguments, bool &error) override;
 
 private:
-    bool playScreenshot(QObject *object, const QString &arguments);
+    bool playScreenshot(QObject *object, const QString &arguments, bool withPopups);
     bool playDumpTree(QObject *object, const QString &arguments);
     bool playResize(QObject *object, const QString &arguments);
     bool playSelectRow(QObject *object, const QString &arguments);
