@@ -285,7 +285,7 @@ void DlgFeedbackReport::retranslateUi()
 
 void DlgFeedbackReport::refreshIdentity()
 {
-    installIdLabel->setText(tr("Install ID %1").arg(identity.display()));
+    installIdLabel->setText(tr("Install ID: %1").arg(identity.display()));
     const bool loggedIn = !confirmedUserName.isEmpty();
     includeUserNameCheck->setVisible(loggedIn);
     includeUserNameCheck->setText(tr("Send my username (%1) instead of the random ID").arg(confirmedUserName));
