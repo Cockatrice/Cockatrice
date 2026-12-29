@@ -1,5 +1,7 @@
 #include "crash_reporter.h"
 
+#include "sentry_dsn.h"
+
 #if COCKATRICE_WITH_CRASH_REPORTING
 #include <sentry.h>
 #endif
@@ -156,38 +158,14 @@ sentry_value_t scrubEventBeforeSend(sentry_value_t event, sentry_hint_t *hint, v
 } // namespace
 #endif
 
-namespace
-{
-
-/**
- * @brief DSN matcher shared by isDsnWellFormed() and describeDsn().
- *
- * Kept unanchored on purpose, mirroring the MATCHES in cmake/CrashReporting.cmake (CMake searches
- * rather than anchoring), so the client never rejects a DSN the build itself baked in. Compiled once
- * because QRegularExpression construction is not free and both helpers are called per pending
- * envelope.
- */
-const QRegularExpression &dsnPattern()
-{
-    static const QRegularExpression pattern(QStringLiteral("(https?)://([^@]+)@([^/]+)/([0-9]+)"));
-    return pattern;
-}
-
-} // namespace
-
 bool CrashReporter::isDsnWellFormed(const QString &dsn)
 {
-    return dsnPattern().match(dsn).hasMatch();
+    return SentryDsn::parse(dsn).valid;
 }
 
 QString CrashReporter::describeDsn(const QString &dsn)
 {
-    const QRegularExpressionMatch match = dsnPattern().match(dsn);
-    if (!match.hasMatch()) {
-        return QString();
-    }
-    // Host and project id only: the key in group 2 must never reach a log line.
-    return QStringLiteral("%1 (project %2)").arg(match.captured(3), match.captured(4));
+    return SentryDsn::parse(dsn).describe();
 }
 
 QString CrashReporter::describeOriginMismatch(const QString &envelopePath, const QString &currentDsn)

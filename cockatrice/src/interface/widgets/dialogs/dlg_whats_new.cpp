@@ -98,7 +98,8 @@ QString DlgWhatsNew::stateText(const FeatureIntro &intro) const
         case FeatureIntroDecision::Pending:
             return tr("You have not tried this yet.");
         case FeatureIntroDecision::Accepted:
-            return tr("You are using it.");
+            return intro.shape == FeatureIntroShape::Announcement ? tr("You know where to find it.")
+                                                                  : tr("You are using it.");
         case FeatureIntroDecision::Declined:
             return intro.declinedOutcome.isEmpty() ? tr("You are using the classic behavior.") : intro.declinedOutcome;
         case FeatureIntroDecision::Dismissed:
@@ -204,7 +205,8 @@ void DlgWhatsNew::addEntry(QVBoxLayout *layout, const FeatureIntro &intro)
         actions->addWidget(accept);
     }
 
-    if (decision == FeatureIntroDecision::Pending || decision == FeatureIntroDecision::Accepted) {
+    if (!intro.declineLabel.isEmpty() &&
+        (decision == FeatureIntroDecision::Pending || decision == FeatureIntroDecision::Accepted)) {
         auto *decline = new QPushButton(intro.declineLabel, card);
         decline->setObjectName(QStringLiteral("whatsNewEntryDecline"));
         decline->setAutoDefault(false);
@@ -217,20 +219,22 @@ void DlgWhatsNew::addEntry(QVBoxLayout *layout, const FeatureIntro &intro)
 
     actions->addStretch(1);
 
-    auto *settings = new QPushButton(tr("Settings…"), card);
-    settings->setObjectName(QStringLiteral("whatsNewEntrySettings"));
-    settings->setAutoDefault(false);
-    settings->setCursor(Qt::PointingHandCursor);
-    const QString pageKey = intro.settingsPage;
-    const QString query = intro.settingsQuery;
-    connect(settings, &QPushButton::clicked, this, [this, pageKey, query] {
-        // The settings dialog is behind this modal one, so close it after the
-        // (direct) request lands: otherwise the page changes out of sight and the
-        // button looks inert.
-        emit settingsRequested(pageKey, query);
-        accept();
-    });
-    actions->addWidget(settings);
+    if (!intro.settingsPage.isEmpty()) {
+        auto *settings = new QPushButton(tr("Settings…"), card);
+        settings->setObjectName(QStringLiteral("whatsNewEntrySettings"));
+        settings->setAutoDefault(false);
+        settings->setCursor(Qt::PointingHandCursor);
+        const QString pageKey = intro.settingsPage;
+        const QString query = intro.settingsQuery;
+        connect(settings, &QPushButton::clicked, this, [this, pageKey, query] {
+            // The settings dialog is behind this modal one, so close it after the
+            // (direct) request lands: otherwise the page changes out of sight and the
+            // button looks inert.
+            emit settingsRequested(pageKey, query);
+            accept();
+        });
+        actions->addWidget(settings);
+    }
 
     cardLayout->addLayout(actions);
     layout->addWidget(card);

@@ -13,6 +13,17 @@ using PreviewStyle = VisualDeckStorageSettings::DeckPreviewStyle;
 
 const QString HOVER_ID = QStringLiteral("cards-hover-panel");
 const QString DECK_BOX_ID = QStringLiteral("visual-deck-storage-deck-box");
+const QString FEEDBACK_ID = QStringLiteral("send-feedback");
+
+bool containsId(const QList<FeatureIntro> &entries, const QString &id)
+{
+    for (const FeatureIntro &entry : entries) {
+        if (entry.id == id) {
+            return true;
+        }
+    }
+    return false;
+}
 
 class FeatureIntroServiceTest : public ::testing::Test
 {
@@ -67,9 +78,18 @@ TEST_F(FeatureIntroServiceTest, PendingEntryAppliesOnlyOnItsSurface)
     FeatureIntroService service(*settings, *cards, *visualDeckStorage);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
 
-    EXPECT_EQ(service.pendingFor(QStringLiteral("game")).size(), 1);
-    EXPECT_TRUE(service.pendingFor(QStringLiteral("server")).isEmpty());
-    EXPECT_TRUE(service.pendingFor(QStringLiteral("deck-editor")).isEmpty());
+    const QList<FeatureIntro> game = service.pendingFor(QStringLiteral("game"));
+    EXPECT_TRUE(containsId(game, HOVER_ID));
+    EXPECT_TRUE(containsId(game, FEEDBACK_ID));
+    EXPECT_FALSE(containsId(game, DECK_BOX_ID));
+
+    const QList<FeatureIntro> server = service.pendingFor(QStringLiteral("server"));
+    EXPECT_FALSE(containsId(server, HOVER_ID));
+    EXPECT_TRUE(containsId(server, FEEDBACK_ID));
+
+    const QList<FeatureIntro> deckEditor = service.pendingFor(QStringLiteral("deck-editor"));
+    EXPECT_FALSE(containsId(deckEditor, HOVER_ID));
+    EXPECT_TRUE(containsId(deckEditor, FEEDBACK_ID));
 }
 
 TEST_F(FeatureIntroServiceTest, GlobalSwitchOffHidesTheEntryButKeepsItPending)
@@ -94,7 +114,9 @@ TEST_F(FeatureIntroServiceTest, EntryConfiguredSinceQueueingIsSkipped)
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     cards->setHoverFirstTrigger(Trigger::HoverPanelTriggerWheel);
 
-    EXPECT_TRUE(service.pendingFor(QStringLiteral("game")).isEmpty());
+    const QList<FeatureIntro> game = service.pendingFor(QStringLiteral("game"));
+    EXPECT_FALSE(containsId(game, HOVER_ID));
+    EXPECT_TRUE(containsId(game, FEEDBACK_ID));
     const auto state = settings->getState(HOVER_ID);
     ASSERT_TRUE(state);
     EXPECT_EQ(state->decision, FeatureIntroDecision::Skipped);
@@ -159,9 +181,13 @@ TEST_F(FeatureIntroServiceTest, DeckBoxEntryAppliesOnlyOnTheDeckStorageSurface)
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
 
     const QList<FeatureIntro> deckStorage = service.pendingFor(QStringLiteral("deck-storage"));
-    ASSERT_EQ(deckStorage.size(), 1);
-    EXPECT_EQ(deckStorage.first().id, DECK_BOX_ID);
-    EXPECT_TRUE(service.pendingFor(QStringLiteral("server")).isEmpty());
+    EXPECT_TRUE(containsId(deckStorage, DECK_BOX_ID));
+    EXPECT_TRUE(containsId(deckStorage, FEEDBACK_ID));
+    EXPECT_FALSE(containsId(deckStorage, HOVER_ID));
+
+    const QList<FeatureIntro> server = service.pendingFor(QStringLiteral("server"));
+    EXPECT_FALSE(containsId(server, DECK_BOX_ID));
+    EXPECT_TRUE(containsId(server, FEEDBACK_ID));
 }
 
 TEST_F(FeatureIntroServiceTest, DeckBoxEntryConfiguredSinceQueueingIsSkipped)
@@ -170,7 +196,9 @@ TEST_F(FeatureIntroServiceTest, DeckBoxEntryConfiguredSinceQueueingIsSkipped)
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     visualDeckStorage->setVisualDeckStorageDeckPreviewStyle(PreviewStyle::DeckPreviewStyleBanner);
 
-    EXPECT_TRUE(service.pendingFor(QStringLiteral("deck-storage")).isEmpty());
+    const QList<FeatureIntro> deckStorage = service.pendingFor(QStringLiteral("deck-storage"));
+    EXPECT_FALSE(containsId(deckStorage, DECK_BOX_ID));
+    EXPECT_TRUE(containsId(deckStorage, FEEDBACK_ID));
     const auto state = settings->getState(DECK_BOX_ID);
     ASSERT_TRUE(state);
     EXPECT_EQ(state->decision, FeatureIntroDecision::Skipped);

@@ -72,11 +72,32 @@ FeatureIntro deckBoxStyleIntro()
     intro.settingsGroup = QStringLiteral("deck-editor");
     return intro;
 }
+
+/**
+ * @brief The anonymous feedback entry in the Help menu (PR #8038).
+ *
+ * An announcement with no screen of its own: the Help menu action is reachable
+ * from every surface, and lands in the 3.2.0 line.
+ */
+FeatureIntro sendFeedbackIntro()
+{
+    FeatureIntro intro;
+    intro.id = QLatin1String(FeatureIntroIds::SendFeedback);
+    intro.revision = 1;
+    intro.shape = FeatureIntroShape::Announcement;
+    intro.introducedIn = QStringLiteral("3.2.0");
+
+    intro.title = QCoreApplication::translate("FeatureIntro", "Send feedback from the Help menu");
+    intro.body =
+        QCoreApplication::translate("FeatureIntro", "You can send anonymous feedback through the Help menu now.");
+    intro.acceptLabel = QCoreApplication::translate("FeatureIntro", "Got it");
+    return intro;
+}
 } // namespace
 
 const QList<FeatureIntro> &FeatureIntro::catalog()
 {
-    static const QList<FeatureIntro> entries = {hoverCardPanelIntro(), deckBoxStyleIntro()};
+    static const QList<FeatureIntro> entries = {hoverCardPanelIntro(), deckBoxStyleIntro(), sendFeedbackIntro()};
     return entries;
 }
 

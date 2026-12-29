@@ -24,10 +24,24 @@ TEST(FeatureIntroCatalog, EveryEntryCarriesItsCopy)
         EXPECT_FALSE(intro.title.isEmpty()) << intro.id.toStdString();
         EXPECT_FALSE(intro.body.isEmpty()) << intro.id.toStdString();
         EXPECT_FALSE(intro.acceptLabel.isEmpty()) << intro.id.toStdString();
-        EXPECT_FALSE(intro.declineLabel.isEmpty()) << intro.id.toStdString();
-        EXPECT_FALSE(intro.badgeTooltip.isEmpty()) << intro.id.toStdString();
-        EXPECT_FALSE(intro.settingsPage.isEmpty()) << intro.id.toStdString();
-        EXPECT_FALSE(intro.settingsQuery.isEmpty()) << intro.id.toStdString();
+
+        switch (intro.shape) {
+            case FeatureIntroShape::OptIn:
+            case FeatureIntroShape::Rework:
+                EXPECT_FALSE(intro.declineLabel.isEmpty()) << intro.id.toStdString();
+                EXPECT_FALSE(intro.badgeTooltip.isEmpty()) << intro.id.toStdString();
+                EXPECT_FALSE(intro.settingsPage.isEmpty()) << intro.id.toStdString();
+                EXPECT_FALSE(intro.settingsQuery.isEmpty()) << intro.id.toStdString();
+                break;
+            case FeatureIntroShape::Announcement:
+                EXPECT_TRUE(intro.declineLabel.isEmpty()) << intro.id.toStdString();
+                EXPECT_TRUE(intro.declinedOutcome.isEmpty()) << intro.id.toStdString();
+                EXPECT_TRUE(intro.badgeTooltip.isEmpty()) << intro.id.toStdString();
+                EXPECT_TRUE(intro.settingsPage.isEmpty()) << intro.id.toStdString();
+                EXPECT_TRUE(intro.settingsQuery.isEmpty()) << intro.id.toStdString();
+                EXPECT_TRUE(intro.settingsGroup.isEmpty()) << intro.id.toStdString();
+                break;
+        }
     }
 }
 
@@ -70,6 +84,15 @@ TEST(FeatureIntroCatalog, DeckBoxEntryMatchesTheShippedRollout)
     ASSERT_EQ(intro->surface, QStringLiteral("deck-storage"));
     // Data-driven badge: the dialog finds this group by object name on the page.
     ASSERT_EQ(intro->settingsGroup, QStringLiteral("deck-editor"));
+}
+
+TEST(FeatureIntroCatalog, SendFeedbackEntryMatchesTheShippedRollout)
+{
+    const FeatureIntro *intro = FeatureIntro::find(QStringLiteral("send-feedback"));
+    ASSERT_NE(intro, nullptr);
+    ASSERT_EQ(intro->shape, FeatureIntroShape::Announcement);
+    ASSERT_EQ(intro->introducedIn, QStringLiteral("3.2.0"));
+    ASSERT_TRUE(intro->surface.isEmpty());
 }
 
 TEST(FeatureIntroCatalog, BadgeGroupOnlyExistsOnAKnownPage)

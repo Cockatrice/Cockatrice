@@ -35,6 +35,7 @@ class DeckEditorSettings;
 class DeckSyncSettings;
 class DownloadSettings;
 class FeatureIntroSettings;
+class FeedbackSettings;
 class GameFiltersSettings;
 class GameSettings;
 class InterfaceSettings;
@@ -90,6 +91,7 @@ private:
     NetworkSettings *networkSettings = nullptr;
     CommanderBracketSettings *commanderBracketSettings = nullptr;
     FeatureIntroSettings *featureIntroSettings = nullptr;
+    FeedbackSettings *feedbackSettings = nullptr;
 
     QString themeName;
 
@@ -172,6 +174,10 @@ public:
     [[nodiscard]] FeatureIntroSettings &featureIntros() const
     {
         return *featureIntroSettings;
+    }
+    [[nodiscard]] FeedbackSettings &feedback() const
+    {
+        return *feedbackSettings;
     }
 
     [[nodiscard]] bool getIsPortableBuild() const

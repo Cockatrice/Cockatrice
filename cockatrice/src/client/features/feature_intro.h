@@ -21,9 +21,11 @@
  */
 enum class FeatureIntroShape
 {
-    OptIn,  ///< The feature ships off. The invitation offers to turn it on.
-    Rework, ///< The feature ships on in place of the old behavior. The invitation
-            ///< explains it and offers the classic path back.
+    OptIn,        ///< The feature ships off. The invitation offers to turn it on.
+    Rework,       ///< The feature ships on in place of the old behavior. The invitation
+                  ///< explains it and offers the classic path back.
+    Announcement, ///< The feature ships on with no setting and nothing to decline.
+                  ///< The invitation only says where the feature lives.
 };
 
 namespace FeatureIntroIds
@@ -31,6 +33,7 @@ namespace FeatureIntroIds
 /** @brief Settings keys. These must never change. */
 inline constexpr auto HoverCardPanel = "cards-hover-panel";
 inline constexpr auto DeckBoxStyle = "visual-deck-storage-deck-box";
+inline constexpr auto SendFeedback = "send-feedback";
 } // namespace FeatureIntroIds
 
 struct FeatureIntro
@@ -71,35 +74,40 @@ struct FeatureIntro
      */
     QString body;
     /**
-     * @brief Keeps the new behavior (`Rework`) or turns it on (`OptIn`).
+     * @brief Keeps the new behavior (`Rework`), turns it on (`OptIn`), or
+     * acknowledges the notice (`Announcement`).
      */
     QString acceptLabel;
     /**
      * @brief Keeps the classic behavior (`Rework`) or leaves the feature off (`OptIn`).
+     * Empty for `Announcement`, which has nothing to decline.
      */
     QString declineLabel;
     /**
      * @brief Shown in place of the invitation once the user switched to the classic
-     * behavior, above the undo. Empty for shapes whose decline changes nothing.
+     * behavior, above the undo. Set for `Rework` only.
      */
     QString declinedOutcome;
     /**
-     * @brief Shown on the "New" badge that marks the owning settings group.
+     * @brief Shown on the "New" badge that marks the owning settings group. Empty for
+     * `Announcement`.
      */
     QString badgeTooltip;
     /**
      * @brief Stable key of the settings page holding the feature's controls, e.g.
-     * `user-interface`. `DlgSettings::openSetting` maps it to the page.
+     * `user-interface`. `DlgSettings::openSetting` maps it to the page. Empty for
+     * `Announcement`.
      */
     QString settingsPage;
     /**
      * @brief Search query that lands on the feature's settings group, translated in the
-     * context that owns the group title so both lookups agree.
+     * context that owns the group title so both lookups agree. Empty for `Announcement`.
      */
     QString settingsQuery;
     /// Object name of the settings group that hosts the "New" badge, or empty when
-    /// the entry has no badge. The group must live on `settingsPage` and use a grid
-    /// layout: the settings dialog finds it by this name and adds the badge itself.
+    /// the entry has no badge (every `Announcement` entry has none). The group must
+    /// live on `settingsPage` and use a grid layout: the settings dialog finds it by
+    /// this name and adds the badge itself.
     QString settingsGroup;
 
     /**

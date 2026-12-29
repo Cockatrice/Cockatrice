@@ -40,7 +40,7 @@
 
     <event widget="MainWindow/tabSupervisor/tabCornerWidget" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/corner-tree.txt" />
     <event widget="MainWindow/tabSupervisor/tabCornerWidget/featureIntroButton" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/tabSupervisor/tabCornerWidget/featureIntroButton" command="expectProperty" arguments="toolTip,New feature: Hover zoom and a tabbed card panel" />
+    <event widget="MainWindow/tabSupervisor/tabCornerWidget/featureIntroButton" command="expectProperty" arguments="toolTip,2 new features apply here" />
     <event widget="MainWindow/tabSupervisor/tabCornerWidget" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/feature-intro-glyph.png" />
 
     <!-- The glyph opens the index filtered to this surface -->

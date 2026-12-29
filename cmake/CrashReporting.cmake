@@ -18,6 +18,13 @@ set(COCKATRICE_SENTRY_DSN
 # Sentry only detects a release as semver when it is named <package>@<version>
 # (Release.package stays NULL otherwise).
 set(COCKATRICE_SENTRY_RELEASE_NAME "cockatrice@${PROJECT_VERSION}")
+# Feedback has its own project so reports never mix with crash events. Empty reuses
+# COCKATRICE_SENTRY_DSN (the event then says feedback.transport=shared); when both are empty
+# the client writes the report to the temp dir instead of sending it.
+set(COCKATRICE_SENTRY_FEEDBACK_DSN
+    ""
+    CACHE STRING "Sentry DSN for the separate feedback project; empty reuses COCKATRICE_SENTRY_DSN"
+)
 # Pinned stable release; tag verified at https://github.com/getsentry/sentry-native/tags.
 set(COCKATRICE_SENTRY_TAG
     "0.17.6"
@@ -41,6 +48,8 @@ function(cockatrice_target_enable_crash_reporting _target)
   # Sentry release. PROJECT_VERSION matches what the installer reports in its own log, so client
   # and installer events group under one release.
   target_compile_definitions(${_target} PRIVATE "COCKATRICE_SENTRY_RELEASE=\"${COCKATRICE_SENTRY_RELEASE_NAME}\"")
+  # Separate feedback project; main() also prefers COCKATRICE_SENTRY_FEEDBACK_DSN from the environment.
+  target_compile_definitions(${_target} PRIVATE "COCKATRICE_SENTRY_FEEDBACK_DSN=\"${COCKATRICE_SENTRY_FEEDBACK_DSN}\"")
 endfunction()
 
 if(WITH_CRASH_REPORTING AND WITH_CLIENT)
