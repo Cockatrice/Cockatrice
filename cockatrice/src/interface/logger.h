@@ -44,6 +44,12 @@ public:
     QString getClientOperatingSystem();
     QString getSystemArchitecture();
     QString getSystemLocale();
+    /**
+     * @brief Returns the install mode (portable or standard) as a log-ready line.
+     *
+     * Probes portable.dat beside the executable rather than asking SettingsCache,
+     * because the logger is constructed before settings are available.
+     */
     QString getClientInstallInfo();
     QList<QString> getLogBuffer()
     {
