@@ -45,6 +45,8 @@ signals:
 public:
     explicit RoomSelector(AbstractClient *_client, QWidget *parent = nullptr);
     void retranslateUi();
+    /** @brief Ask the server for the room list again, e.g. after a reconnect. */
+    void refreshRoomList();
 };
 
 class TabServer : public Tab
@@ -76,6 +78,7 @@ private:
 public:
     TabServer(TabSupervisor *_tabSupervisor, AbstractClient *_client);
     void joinRoom(int id, bool setCurrent);
+    void refreshRoomList();
     void retranslateUi() override;
     [[nodiscard]] QString getTabText() const override
     {

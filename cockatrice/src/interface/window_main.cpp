@@ -214,6 +214,35 @@ void MainWindow::statusChanged(ClientStatus _status)
     }
 }
 
+void MainWindow::onReconnectStateChanged(ConnectionController::ReconnectState state)
+{
+    switch (state) {
+        case ConnectionController::ReconnectState::Reconnecting:
+            if (lastReconnectState != ConnectionController::ReconnectState::Reconnecting) {
+                // The run starts while the pre-drop tab layout is still intact, so
+                // this is the last moment the visible room is the one to rejoin.
+                reconnectRoomId = tabSupervisor->getCurrentRoomId();
+            }
+            break;
+        case ConnectionController::ReconnectState::Recovered:
+            break;
+        case ConnectionController::ReconnectState::Exhausted:
+        case ConnectionController::ReconnectState::Cancelled:
+        case ConnectionController::ReconnectState::Idle:
+            reconnectRoomId = -1;
+            break;
+    }
+
+    lastReconnectState = state;
+}
+
+void MainWindow::onReconnected()
+{
+    const int roomId = reconnectRoomId;
+    reconnectRoomId = -1;
+    tabSupervisor->onReconnected(roomId);
+}
+
 // Actions
 
 void MainWindow::actConnect()
@@ -860,6 +889,10 @@ MainWindow::MainWindow(QWidget *parent)
     tabSupervisor->initStartupTabs();
 
     setCentralWidget(tabSupervisor);
+
+    connect(connectionController, &ConnectionController::reconnectStateChanged, this,
+            &MainWindow::onReconnectStateChanged);
+    connect(connectionController, &ConnectionController::reconnected, this, &MainWindow::onReconnected);
 
     settingsButton = createCornerToolButton(tabSupervisor);
     connect(settingsButton, &QToolButton::clicked, this, &MainWindow::actSettings);

@@ -95,6 +95,8 @@ public slots:
 private slots:
     void updateTabMenu(const QList<QMenu *> &newMenuList);
     void statusChanged(ClientStatus _status);
+    void onReconnectStateChanged(ConnectionController::ReconnectState state);
+    void onReconnected();
     void localGameEnded();
     void pixmapCacheSizeChanged(int newSizeInMBs);
     void actDisconnect();
@@ -238,6 +240,9 @@ private:
 #endif
 
     TabSupervisor *tabSupervisor;
+    /** @brief Room to rejoin after a successful reconnect, captured when the run starts. */
+    int reconnectRoomId = -1;
+    ConnectionController::ReconnectState lastReconnectState{ConnectionController::ReconnectState::Idle};
     IntentUrlParser *urlParser;
     WndSets *wndSets;
     ConnectionController *connectionController;
