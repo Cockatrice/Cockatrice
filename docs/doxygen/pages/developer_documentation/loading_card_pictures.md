@@ -9,7 +9,7 @@ CardPictureLoader when the chosen widget is shown, emitting signals to refresh t
 
 # How requests are triggered
 
-CardPictureLoader::getPixmap() is called from many places in the code base, including CardInfoPictureWidget, the
+CardPictureLoader::getPixmap() is called from several places in the code base, including CardInfoPictureWidget, the
 base class
 for all widget based card picture display, and AbstractCardItem::paintPicture(), the base class for all QGraphicsItem
 based card picture
