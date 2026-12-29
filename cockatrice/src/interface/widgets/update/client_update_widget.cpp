@@ -104,20 +104,26 @@ struct ClientUpdateWidget::TestRelease : public Release
                                     "- Canned note 24 for the update dialog layout capture.\n"
                                     "<!-- app-notes:end -->\n"));
 
+        struct CannedIntermediateRelease : Release
+        {
+            CannedIntermediateRelease(int patch, int day)
+            {
+                setName(QStringLiteral("v9.9.%1-test").arg(patch));
+                setTagName(QStringLiteral("2029-12-0%1-Release-9.9.%2").arg(day).arg(patch));
+                setPublishDate(QDate(2029, 12, day));
+                setDescriptionUrl(
+                    QStringLiteral("https://github.com/Cockatrice/Cockatrice/releases/tag/v9.9.%1-test").arg(patch));
+                setChangelog(QStringLiteral("<!-- app-notes:start -->\n### Earlier test release 9.9.%1\n\n"
+                                            "- Canned earlier note for the update dialog layout capture.\n"
+                                            "<!-- app-notes:end -->\n")
+                                 .arg(patch));
+            }
+        };
+
         QList<Release> intermediate;
         int day = 2;
         for (const int patch : {8, 7}) {
-            Release release;
-            release.setName(QStringLiteral("v9.9.%1-test").arg(patch));
-            release.setTagName(QStringLiteral("2029-12-0%1-Release-9.9.%2").arg(day).arg(patch));
-            release.setPublishDate(QDate(2029, 12, day));
-            release.setDescriptionUrl(
-                QStringLiteral("https://github.com/Cockatrice/Cockatrice/releases/tag/v9.9.%1-test").arg(patch));
-            release.setChangelog(QStringLiteral("<!-- app-notes:start -->\n### Earlier test release 9.9.%1\n\n"
-                                                "- Canned earlier note for the update dialog layout capture.\n"
-                                                "<!-- app-notes:end -->\n")
-                                     .arg(patch));
-            intermediate.append(release);
+            intermediate.append(CannedIntermediateRelease(patch, day));
             --day;
         }
         setIntermediateReleases(intermediate);

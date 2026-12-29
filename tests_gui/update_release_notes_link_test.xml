@@ -4,9 +4,10 @@
 
         The Help-menu test actions open a canned release so both terminal states
         are deterministic: the live check always reports an update on a master
-        build. The first dialog asserts that the full-notes link sits in the
-        fixed header above the scrollable notes; the second asserts the compact
-        up-to-date layout with the positive checkmark.
+        build. The first dialog asserts that the full-notes link and the skipped
+        releases link sit in the fixed header above the scrollable notes, and
+        toggles between the latest and intermediate notes; the second asserts
+        the compact up-to-date layout with the positive checkmark.
     -->
     <event widget="MainWindow/menubar" command="activate" arguments="helpMenu" />
     <event widget="MainWindow/menubar/helpMenu" command="activate" arguments="Test: Update Available" />
@@ -21,6 +22,19 @@
     <event widget="MainWindow/updateDialog/clientUpdateCard/updateHeaderIcon" command="expectProperty" arguments="visible,true" />
 
     <event widget="MainWindow/updateDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/update-available-link.png" />
+
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateIntermediateNotesLink" command="mousePress" arguments="1,1,0,20,10" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateIntermediateNotesLink" command="mouseRelease" arguments="1,0,0,20,10" />
+    <event widget="MainWindow" command="pause" arguments="300" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateNotesLink" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateIntermediateNotesLink" command="expectProperty" arguments="text,&lt;a href=&quot;toggle&quot;&gt;Back to the latest release&lt;/a&gt;" />
+    <event widget="MainWindow/updateDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/update-available-intermediate.png" />
+
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateIntermediateNotesLink" command="mousePress" arguments="1,1,0,20,10" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateIntermediateNotesLink" command="mouseRelease" arguments="1,0,0,20,10" />
+    <event widget="MainWindow" command="pause" arguments="300" />
+    <event widget="MainWindow/updateDialog/clientUpdateCard/updateNotesLink" command="expectProperty" arguments="visible,true" />
+
     <event widget="MainWindow/updateDialog" command="key" arguments="16777216" />
     <event widget="MainWindow" command="pause" arguments="300" />
 
