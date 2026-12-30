@@ -440,6 +440,25 @@ static QString themesPathForSettings(const QString &settingsPath)
     return QDir::cleanPath(QDir(settingsPath).absoluteFilePath("../themes"));
 }
 
+static QString stripTomlInlineComment(QString value)
+{
+    for (int i = 1; i < value.size(); ++i) {
+        if ((value[i] == '#' || value[i] == ';') && value[i - 1].isSpace()) {
+            return value.left(i).trimmed();
+        }
+    }
+    return value;
+}
+
+static QString unquoteTomlValue(const QString &value)
+{
+    if (value.size() >= 2 &&
+        ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith('\'') && value.endsWith('\'')))) {
+        return value.mid(1, value.size() - 2).trimmed();
+    }
+    return value;
+}
+
 static bool fontsTomlHasExplicitCardTextMax(const QString &filePath)
 {
     QFile f(filePath);
@@ -466,17 +485,7 @@ static bool fontsTomlHasExplicitCardTextMax(const QString &filePath)
             continue;
         }
         QString key = line.left(eq).trimmed();
-        QString value = line.mid(eq + 1).trimmed();
-        for (int i = 1; i < value.size(); ++i) {
-            if ((value[i] == '#' || value[i] == ';') && value[i - 1].isSpace()) {
-                value = value.left(i).trimmed();
-                break;
-            }
-        }
-        if (value.size() >= 2 &&
-            ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith('\'') && value.endsWith('\'')))) {
-            value = value.mid(1, value.size() - 2).trimmed();
-        }
+        QString value = unquoteTomlValue(stripTomlInlineComment(line.mid(eq + 1).trimmed()));
         if (key.startsWith("AppFont::")) {
             key = key.mid(QStringLiteral("AppFont::").size());
         }
@@ -490,11 +499,7 @@ static bool fontsTomlHasExplicitCardTextMax(const QString &filePath)
         if (comma < 0) {
             continue;
         }
-        QString family = value.left(comma).trimmed();
-        if (family.size() >= 2 &&
-            ((family.startsWith('"') && family.endsWith('"')) || (family.startsWith('\'') && family.endsWith('\'')))) {
-            family = family.mid(1, family.size() - 2).trimmed();
-        }
+        QString family = unquoteTomlValue(value.left(comma).trimmed());
         bool ok = false;
         int pointSize = value.mid(comma + 1).trimmed().toInt(&ok);
         if (!ok || family.isEmpty() || pointSize <= 0) {
