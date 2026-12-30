@@ -130,6 +130,8 @@ private:
     QList<TabGame *> replayTabs;
     /** @brief Room whose automatic rejoin is in flight after a reconnect, or -1. */
     int pendingRejoinRoomId = -1;
+    /** @brief True when the user was looking at the room tab, not a game tab, before the reconnect. */
+    bool pendingRejoinFocusRoom = false;
     QMap<QString, TabMessage *> messageTabs;
     QMap<QString, TabPublicDecks *> publicDecksTabs;
     QList<AbstractTabDeckEditor *> deckEditorTabs;
@@ -139,7 +141,7 @@ private:
         *aTabVisualDatabaseDisplay, *aTabServer, *aTabAccount, *aTabDeckStorage, *aTabReplays, *aTabAdmin,
         *aTabCardArtRules, *aTabLog, *aTabReport, *aTabModeration, *aTabDeveloper;
 
-    int myAddTab(Tab *tab, QAction *manager = nullptr);
+    int myAddTab(Tab *tab, QAction *manager = nullptr, int insertIndex = -1);
     void addCloseButtonToTab(Tab *tab, int tabIndex, QAction *manager);
     static QString sanitizeTabName(QString dirty);
     static QString sanitizeHtml(QString dirty);
