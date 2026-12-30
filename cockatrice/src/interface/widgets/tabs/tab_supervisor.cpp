@@ -464,16 +464,18 @@ void TabSupervisor::initStartupTabs()
  * @param tab The Tab to add
  * @param manager The menu action that corresponds to this tab, if this is a single-instance managed tab. Pass in
  * nullptr if this is not a managed tab.
+ * @param insertIndex Index to insert the tab at, or -1 to append it.
  * @return The index of the added tab in the tab widget's tab menu
  */
-int TabSupervisor::myAddTab(Tab *tab, QAction *manager)
+int TabSupervisor::myAddTab(Tab *tab, QAction *manager, int insertIndex)
 {
     connect(tab, &TabGame::userEvent, this, &TabSupervisor::tabUserEvent);
     connect(tab, &TabGame::tabTextChanged, this, &TabSupervisor::updateTabText);
     connect(tab, &TabGame::cockatriceLinkActivated, this, &TabSupervisor::cockatriceLinkActivated);
 
     QString tabText = tab->getTabText();
-    int idx = addTab(tab, sanitizeTabName(tabText));
+    int idx = insertIndex >= 0 ? insertTab(insertIndex, tab, sanitizeTabName(tabText))
+                               : addTab(tab, sanitizeTabName(tabText));
     setTabToolTip(idx, sanitizeHtml(tabText));
 
     addCloseButtonToTab(tab, idx, manager);
@@ -808,6 +810,8 @@ void TabSupervisor::onReconnected(int roomId)
     // keeps registered players as persistent participants, re-sending a
     // resuming Event_GameJoined plus the full game state in the login response.
     // gameJoined() rebuilds the tab from that authoritative state.
+    const bool focusRoom = qobject_cast<TabRoom *>(currentWidget()) != nullptr;
+
     const QList<TabGame *> games = gameTabs.values();
     for (TabGame *tab : games) {
         tab->close();
@@ -834,6 +838,7 @@ void TabSupervisor::onReconnected(int roomId)
     // setCurrent stays false so a room that no longer exists reports failure
     // without a modal box; onRoomRejoinFailed selects TabServer instead.
     pendingRejoinRoomId = roomId;
+    pendingRejoinFocusRoom = focusRoom;
     tabServer->joinRoom(roomId, false);
 }
 
@@ -843,9 +848,15 @@ void TabSupervisor::onRoomJoinedAfterReconnect(const ServerInfo_Room &info, bool
         return;
     }
 
+    const bool focusRoom = pendingRejoinFocusRoom;
     pendingRejoinRoomId = -1;
+    pendingRejoinFocusRoom = false;
     if (auto *room = roomTabs.value(info.room_id(), nullptr)) {
-        setCurrentWidget(room);
+        // A game resumed from the login response may already be current; only
+        // bring the room forward if the user was looking at the room pre-drop.
+        if (focusRoom) {
+            setCurrentWidget(room);
+        }
     }
 }
 
@@ -855,8 +866,10 @@ void TabSupervisor::onRoomRejoinFailed(int roomId)
         return;
     }
 
+    const bool focusRoom = pendingRejoinFocusRoom;
     pendingRejoinRoomId = -1;
-    if (tabServer) {
+    pendingRejoinFocusRoom = false;
+    if (focusRoom && tabServer) {
         setCurrentWidget(tabServer);
     }
 }
@@ -1204,7 +1217,18 @@ void TabSupervisor::addRoomTab(const ServerInfo_Room &info, bool setCurrent)
     connect(tab, &TabRoom::roomClosing, this, &TabSupervisor::roomLeft);
     connect(tab, &TabRoom::openMessageDialog, this, &TabSupervisor::addMessageTab);
     connect(tab, &TabRoom::cockatriceLinkActivated, this, &TabSupervisor::cockatriceLinkActivated);
-    myAddTab(tab);
+    int insertIndex = -1;
+    if (info.room_id() == pendingRejoinRoomId) {
+        // Resumed games are rebuilt from the login response before the rejoin
+        // answer arrives; keep the room tab ahead of them like a normal join.
+        for (int i = 0; i < count(); ++i) {
+            if (qobject_cast<TabGame *>(widget(i))) {
+                insertIndex = i;
+                break;
+            }
+        }
+    }
+    myAddTab(tab, nullptr, insertIndex);
     roomTabs.insert(info.room_id(), tab);
     if (setCurrent) {
         setCurrentWidget(tab);
