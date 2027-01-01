@@ -1,0 +1,190 @@
+<events>
+    <!--
+        Customize Theme — Decision 7 custom-image import states.
+
+        Fixture: tests_gui/fixtures/theme_customizer_import_test/ points HOME
+        at the per-test temp root and provides the picker inputs there:
+        notes.txt (unsupported extension), corrupt.png (unreadable raster),
+        broken.svg (invalid SVG), valid256.png (valid 256x256 raster matching
+        the zone recommendation) and valid.svg (valid scalable image).
+
+        Covers: file picker open/cancel, extension/readability rejection copy,
+        PNG import (overlay write, Changed/overridden state, pane close,
+        dimension line, Reset removes the custom file), and SVG import
+        (Scalable, no dimension warning). Reset also prunes the session-created
+        Fabric user directory once it is empty, so the overlay badge returns to
+        "Bundled copy"; the later SVG import recreates the directory and the
+        badge returns to "Your copy". Post-modal focus (`setFocus()` in the
+        dialog at theme_customizer_dialog.cpp:1803 etc.) is not observable
+        under the offscreen platform because the customizer is no longer the
+        active window after the modal picker closes; see the test report.
+    -->
+    <event widget="MainWindow" command="resize" arguments="1280x800" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Bundled copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,bundled" />
+
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="selectItem" arguments="Zone backgrounds" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/handzone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="expectProperty" arguments="text,Use custom &amp;image…" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="expectProperty" arguments="accessibleName,Use custom image…" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="expectProperty" arguments="accessibleDescription,Use custom image…" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelRowCount" arguments="3" type="check" />
+
+    <!-- File picker opens modal to the customizer with the image filter. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="activate" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog" command="expectProperty" arguments="windowTitle,Use custom image" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog" command="expectProperty" arguments="fileMode,ExistingFile" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog" command="expectProperty" arguments="acceptMode,AcceptOpen" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileTypeCombo" command="expectProperty" arguments="currentText,Images (*.png *.jpg *.jpeg *.svg)" />
+
+    <!-- Cancel leaves the dialog and open pane untouched. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="checked,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelRowCount" arguments="3" type="check" />
+
+    <!-- Unsupported extension: warning, no write, pane stays open. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="activate" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileNameEdit" command="set_string" arguments="notes.txt" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileNameEdit" command="key" arguments="16777220" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="expectProperty" arguments="windowTitle,Import failed" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="expectProperty" arguments="text,Unsupported image format. Use PNG, JPEG or SVG." />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0/qt_msgbox_buttonbox/1QPushButton0" command="expectProperty" arguments="text,OK" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-warning-extension.png" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="expectProperty" arguments="enabled,true" />
+
+    <!-- Corrupt raster with a supported extension: unreadable warning. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="activate" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileNameEdit" command="set_string" arguments="corrupt.png" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileNameEdit" command="key" arguments="16777220" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="expectProperty" arguments="windowTitle,Import failed" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="expectProperty" arguments="text,Could not read the selected image." />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-warning-corrupt.png" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,true" />
+
+    <!-- Invalid SVG: same unreadable warning. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="activate" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileNameEdit" command="set_string" arguments="broken.svg" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileNameEdit" command="key" arguments="16777220" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="expectProperty" arguments="windowTitle,Import failed" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="expectProperty" arguments="text,Could not read the selected image." />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-warning-svg.png" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,true" />
+
+    <!-- Valid 256x256 PNG import into Hand zone: success state. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="activate" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileNameEdit" command="set_string" arguments="valid256.png" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileNameEdit" command="key" arguments="16777220" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="checked,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerResetSlotButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerResetAllButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionTitle" command="expectProperty" arguments="text,Hand zone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Current 256 × 256" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="text," />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Your copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,user" />
+
+    <!-- Overridden row means the slot card paints the Changed badge. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerOnlyOverriddenCheck" command="set_boolean" arguments="true" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="1" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelItemData" arguments="0.0,Hand zone" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerOnlyOverriddenCheck" command="set_boolean" arguments="false" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="4" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="selectItem" arguments="Hand zone" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+    <event widget="MainWindow/themeCustomizerDialog" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-tree.txt" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-png.png" />
+
+    <!-- Reset removes the custom override and restores the bundled artwork. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerResetSlotButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="600" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerResetSlotButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerResetAllButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Current 256 × 256" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,false" />
+    <!-- A reset in this session counts as a change (addendum 8.2). -->
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,true" />
+    <!-- The session-created Fabric user dir was pruned when Reset emptied it. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Bundled copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerOverlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-reset.png" />
+
+    <!-- Valid SVG import into Table zone: Scalable, no warning. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="selectItem" arguments="Table zone" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/tablezone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="activate" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileNameEdit" command="set_string" arguments="valid.svg" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerImageFileDialog/fileNameEdit" command="key" arguments="16777220" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="checked,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerResetSlotButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerResetAllButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Scalable" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="text," />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,false" />
+    <!-- The SVG write recreated the Fabric user dir, so the badge is user again. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Your copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,user" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerOverlayState,user" />
+
+    <!-- Table zone is the single overridden slot and paints Changed. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerOnlyOverriddenCheck" command="set_boolean" arguments="true" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="1" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelItemData" arguments="0.0,Table zone" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerOnlyOverriddenCheck" command="set_boolean" arguments="false" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="selectItem" arguments="Table zone" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-svg.png" />
+
+    <!-- Leave the dialog open with changes so the temp-root files stay inspectable. -->
+</events>

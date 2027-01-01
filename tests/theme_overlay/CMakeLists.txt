@@ -1,0 +1,10 @@
+cockatrice_add_test(
+  NAME
+  theme_overlay_test
+  SOURCES
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/interface/theme_asset_catalogue.cpp
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/interface/theme_overlay.cpp
+  theme_overlay_test.cpp
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
+)

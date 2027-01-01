@@ -114,6 +114,26 @@ run_one() {
         fixture_env=(HOME="$root/home" XDG_DATA_HOME="$root/data" XDG_CONFIG_HOME="$root/config"
             XDG_CACHE_HOME="$root/cache" XDG_RUNTIME_DIR="$root/runtime" USER=cockatrice-test
             USERNAME=cockatrice-test)
+
+        # Optional fixture.env adds environment variables for this test only.
+        # Each non-comment line is KEY=VALUE; @TEST_ROOT@ expands to the fresh
+        # temp root. It is metadata, not part of the data home.
+        local env_file="$fixture/fixture.env"
+        rm -f "$root/data/fixture.env"
+        if [ -f "$env_file" ]; then
+            while IFS= read -r line || [ -n "$line" ]; do
+                case "$line" in
+                    '' | '#'*) continue ;;
+                esac
+                local key="${line%%=*}"
+                local value="${line#*=}"
+                if [ -z "$key" ] || [ "$key" = "$line" ]; then
+                    continue
+                fi
+                value="${value//@TEST_ROOT@/$root}"
+                fixture_env+=("$key=$value")
+            done < "$env_file"
+        fi
     fi
 
     local -a cmd=()

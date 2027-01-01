@@ -69,6 +69,13 @@ A fixture that points the card database somewhere other than the default also ne
 `newVersionNotification=false`, `startupCardUpdateCheckPromptForUpdate=false`)
 silences the startup update check but is not required for playback.
 
+A fixture can also include a `fixture.env` file at its root (removed from the
+copied data home) with `KEY=VALUE` lines for extra environment variables;
+`@TEST_ROOT@` expands to the fresh temp root. For example
+`theme_customizer_error_test` points `TMPDIR` at a regular file inside the root
+so `QTemporaryDir` fails and the customizer's session-start error state is
+rendered.
+
 The test file's header comment names the fixture it relies on; keep the two in step.
 
 ## Caveats

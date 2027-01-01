@@ -1,0 +1,112 @@
+<events>
+    <!--
+        Customize Theme — Save failed: active theme changed before creation.
+
+        Decision 8 re-validates at Create time that the active theme is still
+        the source theme captured when the name dialog opened. This replay
+        opens Settings -> Appearance while the modal name dialog is up (the
+        customizer itself is modeless), switches the active theme Fabric →
+        Leather, closes Settings, and clicks Create. The synchronous warning
+        "Save failed" / "The active theme changed before the new theme was
+        created." appears; after dismissing it the name dialog is rejected,
+        the customizer stays open on Leather, and no new theme directory is
+        created.
+
+        Switching to Leather calls applyRetargetState(), which restores the
+        old Fabric session before retargeting: external temp-root checks
+        confirm no leaked themes/Fabric/zones/handzone* overlay file and no
+        session-created themes/Fabric directory; the visible badge stays
+        "Bundled copy" (overlayState bundled) on Leather. Retargeting back to
+        Fabric then asserts the same bundled badge and no changes, which would
+        fail if the earlier switch had leaked the Fabric overlay.
+
+        Fixture: tests_gui/fixtures/theme_customizer_save_active_theme_changed_test/
+        (prepared install with Fabric active and no user themes).
+    -->
+    <event widget="MainWindow" command="resize" arguments="1280x800" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+
+    <!-- Port Leather handzone so Save is enabled. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="selectItem" arguments="Zone backgrounds" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="clickRow" arguments="0" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="enabled,true" />
+
+    <!-- Open Save name dialog. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="activate" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="expectProperty" arguments="text,Fabric Custom" />
+
+    <!-- Settings -> Appearance -> Leather while the name dialog is open. -->
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/1QComboBox0" command="activated" arguments="Leather" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/settingsDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="600" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="windowTitle,Customize Theme — Leather" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="expectProperty" arguments="visible,true" />
+
+    <!-- Create re-validates the active theme and shows the synchronous warning. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="activate" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/1QMessageBox0" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/1QMessageBox0" command="expectProperty" arguments="windowTitle,Save failed" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/1QMessageBox0" command="expectProperty" arguments="text,The active theme changed before the new theme was created." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/1QMessageBox0/qt_msgbox_buttonbox/1QPushButton0" command="expectProperty" arguments="text,OK" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/1QMessageBox0" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-save-failed-active-tree.txt" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/1QMessageBox0" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-save-failed-active.png" />
+    <event widget="MainWindow" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-save-failed-active-context.png" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/1QMessageBox0" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+
+    <!-- The name dialog is gone, the customizer stays open on Leather, no error line. -->
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerBusy,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasError,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerOverlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Bundled copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-save-failed-active-after.png" />
+
+    <!-- Retarget back to Fabric: if the earlier switch had leaked the Fabric
+         session's overlay file, Fabric would show Your copy / changes here. -->
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/1QComboBox0" command="activated" arguments="Fabric" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/settingsDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="600" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="windowTitle,Customize Theme — Fabric" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerBusy,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasError,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerOverlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Bundled copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,bundled" />
+
+    <event widget="MainWindow/themeCustomizerDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+</events>

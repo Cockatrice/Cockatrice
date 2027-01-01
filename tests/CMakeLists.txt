@@ -788,6 +788,8 @@ add_subdirectory(loading_from_clipboard)
 add_subdirectory(model_contract)
 add_subdirectory(movecard_tests)
 add_subdirectory(oracle)
+add_subdirectory(theme_asset_catalogue)
+add_subdirectory(theme_overlay)
 
 # Client settings sources shared by tests that compile settings-backed code.
 # libcockatrice_settings itself only exists when a client/UI-capable target is built.

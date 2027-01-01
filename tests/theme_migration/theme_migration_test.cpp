@@ -1,14 +1,20 @@
+#include "client/settings/cache_settings.h"
 #include "interface/theme_manager.h"
 
+#include <QApplication>
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QIODevice>
+#include <QScopeGuard>
+#include <QStandardPaths>
 #include <QString>
 #include <QStringLiteral>
 #include <QTemporaryDir>
 #include <gtest/gtest.h>
+#include <libcockatrice/settings/paths_settings.h>
 #include <string>
 
 // Owned by main.cpp in the real application; pixel_map_generator.cpp references
@@ -42,6 +48,48 @@ QByteArray readThemeFile(const QString &themesPath, const QString &theme, const 
     }
     return file.readAll();
 }
+
+void ensureTestApplication()
+{
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    if (QCoreApplication::instance() != nullptr) {
+        return;
+    }
+    static int argc = 1;
+    static char name[] = "theme_asset_path_test";
+    static char *argv[] = {name, nullptr};
+    // Leaked on purpose, following the other theme tests in this binary.
+    static QApplication *app = new QApplication(argc, argv);
+    Q_UNUSED(app);
+}
+
+class ThemeAssetPathTest : public ::testing::Test
+{
+protected:
+    QTemporaryDir tmp;
+    QString savedThemesPath;
+    QString savedThemeName;
+    QStringList savedSearchPaths;
+    ThemeManager *manager = nullptr;
+
+    void SetUp() override
+    {
+        ASSERT_TRUE(tmp.isValid());
+        ensureTestApplication();
+        savedThemesPath = SettingsCache::instance().paths().getThemesPath();
+        savedThemeName = SettingsCache::instance().getThemeName();
+        savedSearchPaths = QDir::searchPaths(QStringLiteral("theme"));
+    }
+
+    void TearDown() override
+    {
+        delete manager;
+        manager = nullptr;
+        QDir::setSearchPaths(QStringLiteral("theme"), savedSearchPaths);
+        SettingsCache::instance().paths().setThemesPath(savedThemesPath);
+        SettingsCache::instance().setThemeName(savedThemeName);
+    }
+};
 
 class ThemeMigrationTest : public ::testing::Test
 {
@@ -364,6 +412,98 @@ TEST_F(ThemeMigrationTest, StyleSheetIsEmptyWhenNeitherDirectoryHasOne)
     const QString systemDir = QDir(systemThemesPath).absoluteFilePath("Leather");
 
     EXPECT_TRUE(ThemeManager::themeStyleSheetPath(userDir, systemDir, false).isEmpty());
+}
+
+TEST_F(ThemeAssetPathTest, UserPlainFileBeatsLowerPrioritySchemeVariants)
+{
+    const QString themesRoot = QDir(tmp.path()).absoluteFilePath(QStringLiteral("themes"));
+    const QString themeName = QStringLiteral("AssetPathTest-%1").arg(QCoreApplication::applicationPid());
+    writeThemeFile(themesRoot, themeName, QStringLiteral("theme.cfg"), "[Appearance]\nColorScheme = Light\n");
+    SettingsCache::instance().paths().setThemesPath(themesRoot);
+    SettingsCache::instance().setThemeName(themeName);
+    manager = new ThemeManager;
+
+    ASSERT_EQ(manager->getCurrentThemePath(), QDir(themesRoot).absoluteFilePath(themeName));
+
+    writeThemeFile(tmp.path(), QStringLiteral("user"), QStringLiteral("backgrounds/home.png"), "custom-home");
+    writeThemeFile(tmp.path(), QStringLiteral("bundled"), QStringLiteral("backgrounds/home-light.jpg"),
+                   "bundled-home-light");
+    writeThemeFile(tmp.path(), QStringLiteral("bundled"), QStringLiteral("backgrounds/home-dark.jpg"),
+                   "bundled-home-dark");
+    writeThemeFile(tmp.path(), QStringLiteral("user"), QStringLiteral("zones/handzone.jpg"), "custom-hand");
+    writeThemeFile(tmp.path(), QStringLiteral("bundled"), QStringLiteral("zones/handzone.png"), "bundled-hand");
+    writeThemeFile(tmp.path(), QStringLiteral("bundled"), QStringLiteral("zones/handzone-light.png"),
+                   "bundled-hand-light");
+    writeThemeFile(tmp.path(), QStringLiteral("user"), QStringLiteral("zones/tablezone.png"), "user-table");
+    writeThemeFile(tmp.path(), QStringLiteral("user"), QStringLiteral("zones/tablezone-dark.svg"), "user-table-dark");
+    writeThemeFile(tmp.path(), QStringLiteral("bundled"), QStringLiteral("zones/tablezone-dark.png"),
+                   "bundled-table-dark");
+
+    const QString userDir = QDir(tmp.path()).absoluteFilePath(QStringLiteral("user"));
+    const QString bundledDir = QDir(tmp.path()).absoluteFilePath(QStringLiteral("bundled"));
+    QDir::setSearchPaths(QStringLiteral("theme"), {userDir, bundledDir});
+
+    // Light scheme: user plain files shadow bundled scheme variants.
+    EXPECT_EQ(manager->assetPath(QStringLiteral("backgrounds/home")), QStringLiteral("backgrounds/home.png"));
+    EXPECT_EQ(manager->assetPath(QStringLiteral("zones/handzone")), QStringLiteral("zones/handzone.jpg"));
+    EXPECT_EQ(manager->assetPath(QStringLiteral("zones/tablezone")), QStringLiteral("zones/tablezone.png"));
+    EXPECT_EQ(manager->schemeVariantPath(QStringLiteral("backgrounds/home")),
+              QStringLiteral("backgrounds/home-light.jpg"));
+
+    // Dark scheme: same directory priority, and a user variant beats a bundled
+    // variant regardless of format order.
+    writeThemeFile(themesRoot, themeName, QStringLiteral("theme.cfg"), "[Appearance]\nColorScheme = Dark\n");
+    EXPECT_EQ(manager->assetPath(QStringLiteral("backgrounds/home")), QStringLiteral("backgrounds/home.png"));
+    EXPECT_EQ(manager->assetPath(QStringLiteral("zones/handzone")), QStringLiteral("zones/handzone.jpg"));
+    EXPECT_EQ(manager->assetPath(QStringLiteral("zones/tablezone")), QStringLiteral("zones/tablezone-dark.svg"));
+    EXPECT_EQ(manager->schemeVariantPath(QStringLiteral("backgrounds/home")),
+              QStringLiteral("backgrounds/home-dark.jpg"));
+}
+
+TEST(ThemeDirsForTest, ReturnsExistingUserThenBundledDirectories)
+{
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QStandardPaths::setTestModeEnabled(true);
+    QTemporaryDir home;
+    ASSERT_TRUE(home.isValid());
+    qputenv("HOME", home.path().toLocal8Bit());
+
+    static int argc = 1;
+    static char name[] = "theme_dirs_for_test";
+    static char *argv[] = {name, nullptr};
+    // Leaked on purpose: a function-local static QApplication is destroyed before Qt's
+    // own library statics at exit, and the network module's destructors then run
+    // against a torn-down QObject layer (SEGV under AddressSanitizer).
+    static QApplication *app = nullptr;
+    if (QCoreApplication::instance() == nullptr) {
+        app = new QApplication(argc, argv);
+        QCoreApplication::setOrganizationName(QStringLiteral("CockatriceTest"));
+        QCoreApplication::setApplicationName(
+            QStringLiteral("theme-dirs-for-test-%1").arg(QCoreApplication::applicationPid()));
+    }
+    Q_UNUSED(app);
+
+    QTemporaryDir userThemesRoot;
+    ASSERT_TRUE(userThemesRoot.isValid());
+    SettingsCache::instance().paths().setThemesPath(userThemesRoot.path());
+
+    const QString themeName = QStringLiteral("theme-dirs-for-test-%1").arg(QCoreApplication::applicationPid());
+    const QString userDir = QDir(userThemesRoot.path()).absoluteFilePath(themeName);
+    const QString bundledDir = QDir(ThemeManager::bundledThemesBasePath()).absoluteFilePath(themeName);
+    ASSERT_FALSE(QFileInfo::exists(bundledDir));
+    ASSERT_TRUE(QDir().mkpath(bundledDir));
+    const auto cleanupBundled = qScopeGuard([&bundledDir] { QDir(bundledDir).removeRecursively(); });
+
+    // Only the bundled directory exists.
+    EXPECT_EQ(ThemeManager::themeDirsFor(themeName), QStringList({bundledDir}));
+
+    // Add the user directory: it comes first.
+    ASSERT_TRUE(QDir().mkpath(userDir));
+    EXPECT_EQ(ThemeManager::themeDirsFor(themeName), QStringList({userDir, bundledDir}));
+
+    // Neither exists.
+    EXPECT_TRUE(
+        ThemeManager::themeDirsFor(QStringLiteral("missing-%1").arg(QCoreApplication::applicationPid())).isEmpty());
 }
 
 // Every test brings its own main(): GTest is not guaranteed to be found on the build machines, and

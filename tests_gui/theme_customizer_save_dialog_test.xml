@@ -1,0 +1,133 @@
+<events>
+    <!--
+        Customize Theme — Save as new theme dialog validation.
+
+        Fixture: tests_gui/fixtures/theme_customizer_save_dialog_test/ (base
+        prepared install; Fabric active). Ports Leather's handzone artwork to
+        create a change, then opens Save as new theme and checks the prefill,
+        destination subtitle, initial focus, empty / illegal-character /
+        too-long / collision validation errors with Create disabled, the
+        name-edit -> Create -> Cancel tab cycle, and Escape cancelling without
+        writing anything. The final Escape closes the customizer and restores
+        its session; an external temp-root check confirms the session-created
+        source Fabric user dir is absent afterwards. Reopening Customize Theme
+        on Fabric asserts the badge is back to "Bundled copy" with no changes.
+    -->
+    <event widget="MainWindow" command="resize" arguments="1280x800" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+
+    <!-- Make a change so Save becomes enabled. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerSaveDestinationLabel" command="expectProperty" arguments="text,Saves to a new theme: Fabric Custom" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="selectItem" arguments="Zone backgrounds" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="clickRow" arguments="0" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="enabled,true" />
+
+    <!-- Save as new theme dialog: prefill, subtitle, initial state. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="activate" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="expectProperty" arguments="windowTitle,Save as new theme" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/1QLabel0" command="expectProperty" arguments="text,Theme name" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="expectProperty" arguments="text,Fabric Custom" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeDestinationLabel" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeSourceNoteLabel" command="expectProperty" arguments="text,Your current theme stays unchanged." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="text," />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="hasError,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="expectProperty" arguments="text,&amp;Create" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCancelButton" command="expectProperty" arguments="text,Cancel" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="expectProperty" arguments="focus,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-save-dialog-tree.txt" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-save-dialog-valid.png" />
+
+    <!-- Illegal characters. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="set_string" arguments="a/b" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="text,Theme names cannot contain slashes, colons, or any of * ? &quot; &lt; &gt; |, and cannot start or end with a space or dot." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="toolTip,Theme names cannot contain slashes, colons, or any of * ? &quot; &lt; &gt; |, and cannot start or end with a space or dot." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="accessibleDescription,Theme names cannot contain slashes, colons, or any of * ? &quot; &lt; &gt; |, and cannot start or end with a space or dot." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="hasError,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-save-dialog-invalid.png" />
+
+    <!-- Enter while invalid must not accept/close the dialog. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="key" arguments="16777220" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="hasError,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="expectProperty" arguments="focus,true" />
+
+    <!-- Empty name. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="set_string" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="text,Enter a name for the new theme." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="hasError,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="expectProperty" arguments="enabled,false" />
+
+    <!-- Too long (65 characters). -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="set_string" arguments="01234567890123456789012345678901234567890123456789012345678901234" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="text,Theme names can be at most 64 characters." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="expectProperty" arguments="enabled,false" />
+
+    <!-- Collision with existing bundled theme name. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="set_string" arguments="Fabric" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="text,A theme named “Fabric” already exists." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="hasError,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-save-dialog-collision.png" />
+
+    <!-- Tab focus cycle on a valid name: name edit -> Create -> Cancel -> name edit. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="set_string" arguments="Fabric Custom" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeErrorLabel" command="expectProperty" arguments="text," />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="key" arguments="16777217" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="expectProperty" arguments="focus,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="key" arguments="16777217" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCancelButton" command="expectProperty" arguments="focus,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCancelButton" command="key" arguments="16777217" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="expectProperty" arguments="focus,true" />
+
+    <!-- Escape cancels the name dialog without writing. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-save-dialog-canceled.png" />
+
+    <!-- Close the modeless customizer cleanly via Escape (restores the session;
+         external check: the session-created Fabric user dir is pruned). -->
+    <event widget="MainWindow/themeCustomizerDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+
+    <!-- Reopen Customize Theme on Fabric: the canceled session's user dir was
+         pruned, so the badge is back to Bundled copy and no change remains. -->
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/1QComboBox0" command="expectProperty" arguments="currentText,Fabric" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerTitleLabel" command="expectProperty" arguments="text,Customize Theme — Fabric" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Bundled copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerOverlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+</events>

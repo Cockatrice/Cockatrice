@@ -17,6 +17,7 @@
 #include <QObject>
 #include <QPalette>
 #include <QString>
+#include <QStringList>
 #include <QStringView>
 #include <array>
 #include <qtmetamacros.h>
@@ -77,6 +78,13 @@ public:
     // read-only system themes fall back to the user themes directory, creating
     // it if needed, so customisations never get lost on upgrade.
     static QString writableThemeDir(const QString &themeName);
+    // Base directory holding the shipped (read-only) theme folders, next to
+    // the application binary.
+    static QString bundledThemesBasePath();
+    // Existing search directories for a theme, in lookup order: the user theme
+    // directory then the bundled one, each included only when it exists. Does
+    // not create any directory.
+    static QStringList themeDirsFor(const QString &themeName);
     // Carries a user profile's customised "Default" theme directory over to the
     // "System" directory the theme was renamed to, so zone graphics,
     // stylesheets, palettes and theme.cfg survive the rename. Renames the
@@ -132,11 +140,14 @@ public:
     static bool saveFontConfig(const QString &themeDirPath, const FontConfig &cfg);
     // Resolve prefix to a scheme-qualified "theme:" path. Existence is probed
     // internally across the formats themes may ship (.png/.jpg/.svg), so
-    // callers load the returned path directly. Prefers "<prefix>-<dark|light>"
-    // when a file exists at that stem, otherwise the plain "<prefix>" as the
-    // super fallback. The resolved scheme covers explicit light/dark as well
-    // as OS-resolved "system". Returns the path with its file extension when a
-    // match is found; unqualified assets keep working unchanged.
+    // callers load the returned path directly. Searches the theme search path
+    // in directory-priority order; within one directory it prefers
+    // "<prefix>-<dark|light>" when a file exists at that stem, otherwise the
+    // plain "<prefix>" as the super fallback, so a higher-priority plain file
+    // beats a lower-priority scheme variant. The resolved scheme covers
+    // explicit light/dark as well as OS-resolved "system". Returns the path
+    // with its file extension when a match is found; unqualified assets keep
+    // working unchanged.
     QString assetPath(QStringView prefix) const;
     // Like assetPath, but resolves only the scheme-qualified variant
     // ("<prefix>-<dark|light>.<ext>") and returns an empty string when no
