@@ -310,38 +310,38 @@
 <context>
     <name>OracleImporter</name>
     <message>
-        <location filename="src/oracleimporter.cpp" line="845"/>
+        <location filename="src/oracleimporter.cpp" line="851"/>
         <source>No set has been selected for import.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/oracleimporter.cpp" line="861"/>
+        <location filename="src/oracleimporter.cpp" line="867"/>
         <source>Dummy set containing tokens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/oracleimporter.cpp" line="868"/>
-        <location filename="src/oracleimporter.cpp" line="909"/>
+        <location filename="src/oracleimporter.cpp" line="874"/>
+        <location filename="src/oracleimporter.cpp" line="915"/>
         <source>The card database import was cancelled.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/oracleimporter.cpp" line="880"/>
+        <location filename="src/oracleimporter.cpp" line="886"/>
         <source>The source data for set %1 is unavailable. Load the sets file again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/oracleimporter.cpp" line="888"/>
+        <location filename="src/oracleimporter.cpp" line="894"/>
         <source>Could not import set %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/oracleimporter.cpp" line="891"/>
+        <location filename="src/oracleimporter.cpp" line="897"/>
         <source>Set %1 does not contain a card list.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/oracleimporter.cpp" line="912"/>
+        <location filename="src/oracleimporter.cpp" line="918"/>
         <source>No cards were imported. The existing card database has been kept.</source>
         <translation type="unfinished"></translation>
     </message>
