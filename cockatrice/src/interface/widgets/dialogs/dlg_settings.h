@@ -36,6 +36,7 @@ public:
     static constexpr SettingsPage AppearancePage = SettingsView::AppearancePage;
     static constexpr SettingsPage UserInterfacePage = SettingsView::UserInterfacePage;
     static constexpr SettingsPage DeckEditorPage = SettingsView::DeckEditorPage;
+    static constexpr SettingsPage VisualDeckStoragePage = SettingsView::VisualDeckStoragePage;
     static constexpr SettingsPage CardSourcesPage = SettingsView::CardSourcesPage;
     static constexpr SettingsPage PictureCachePage = SettingsView::PictureCachePage;
     static constexpr SettingsPage ChatPage = SettingsView::ChatPage;

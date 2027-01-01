@@ -49,6 +49,7 @@ public:
         AppearancePage,
         UserInterfacePage,
         DeckEditorPage,
+        VisualDeckStoragePage,
         CardSourcesPage,
         PictureCachePage,
         ChatPage,

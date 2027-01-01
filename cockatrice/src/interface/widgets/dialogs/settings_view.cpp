@@ -21,6 +21,7 @@
 #include "../settings_page/sound_settings_page.h"
 #include "../settings_page/storage_settings_page.h"
 #include "../settings_page/user_interface_settings_page.h"
+#include "../settings_page/visual_deck_storage_settings_page.h"
 
 #include <QAbstractAnimation>
 #include <QAbstractItemView>
@@ -90,10 +91,15 @@ static QScrollArea *makeScrollable(QWidget *widget)
  */
 static QStringList pageIconResources()
 {
-    return {QStringLiteral("theme:config/general"),   QStringLiteral("theme:config/appearance"),
-            QStringLiteral("theme:config/interface"), QStringLiteral("theme:config/deckeditor"),
-            QStringLiteral("theme:icons/scroll"),     QStringLiteral("theme:config/storage"),
-            QStringLiteral("theme:config/messages"),  QStringLiteral("theme:config/sound"),
+    return {QStringLiteral("theme:config/general"),
+            QStringLiteral("theme:config/appearance"),
+            QStringLiteral("theme:config/interface"),
+            QStringLiteral("theme:config/deckeditor"),
+            QStringLiteral("theme:config/visualdeckstorage"),
+            QStringLiteral("theme:config/cardsources"),
+            QStringLiteral("theme:config/storage"),
+            QStringLiteral("theme:config/messages"),
+            QStringLiteral("theme:config/sound"),
             QStringLiteral("theme:config/shorcuts")};
 }
 
@@ -158,6 +164,7 @@ void SettingsView::setupUi()
     auto *appearancePage = new AppearanceSettingsPage;
     auto *userInterfacePage = new UserInterfaceSettingsPage;
     auto *deckEditorPage = new DeckEditorSettingsPage;
+    auto *visualDeckStoragePage = new VisualDeckStorageSettingsPage;
     auto *cardSourcesPage = new CardSourcesSettingsPage;
     auto *pictureCachePage = new StorageSettingsPage;
     auto *chatPage = new MessagesSettingsPage;
@@ -168,6 +175,7 @@ void SettingsView::setupUi()
     pages.append(appearancePage);
     pages.append(userInterfacePage);
     pages.append(deckEditorPage);
+    pages.append(visualDeckStoragePage);
     pages.append(cardSourcesPage);
     pages.append(pictureCachePage);
     pages.append(chatPage);
@@ -178,6 +186,7 @@ void SettingsView::setupUi()
     pagesWidget->addWidget(makeScrollable(appearancePage));
     pagesWidget->addWidget(makeScrollable(userInterfacePage));
     pagesWidget->addWidget(makeScrollable(deckEditorPage));
+    pagesWidget->addWidget(makeScrollable(visualDeckStoragePage));
     pagesWidget->addWidget(makeScrollable(cardSourcesPage));
     pagesWidget->addWidget(makeScrollable(pictureCachePage));
     pagesWidget->addWidget(makeScrollable(chatPage));
@@ -299,7 +308,7 @@ void SettingsView::setupNavTree()
     // Groups of SettingsPage values, in navigation order
     static const QList<QList<SettingsPage>> groupedPages = {
         {GeneralPage, AppearancePage, UserInterfacePage},
-        {DeckEditorPage, CardSourcesPage, PictureCachePage},
+        {DeckEditorPage, VisualDeckStoragePage, CardSourcesPage, PictureCachePage},
         {ChatPage, SoundPage},
         {ShortcutsPage},
     };
@@ -821,6 +830,7 @@ QStringList SettingsView::translatedPageNames()
             QCoreApplication::translate("DlgSettings", "Appearance"),
             QCoreApplication::translate("DlgSettings", "User Interface"),
             QCoreApplication::translate("DlgSettings", "Deck Editor"),
+            QCoreApplication::translate("DlgSettings", "Visual Deck Storage"),
             QCoreApplication::translate("DlgSettings", "Card Sources"),
             QCoreApplication::translate("DlgSettings", "Picture Cache"),
             QCoreApplication::translate("DlgSettings", "Chat"),
