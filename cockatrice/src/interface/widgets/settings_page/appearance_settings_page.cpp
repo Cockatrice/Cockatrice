@@ -16,7 +16,6 @@
 #include "settings_ui_helpers.h"
 
 #include <QAbstractButton>
-#include <QApplication>
 #include <QColor>
 #include <QDebug>
 #include <QDir>
@@ -249,21 +248,6 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     stylingGroupBox = new QGroupBox;
     stylingGroupBox->setLayout(stylingTabGrid);
 
-    // Menu settings
-    showShortcutsCheckBox.setChecked(settings.userInterface().getShowShortcuts());
-    connect(&showShortcutsCheckBox, &QCheckBox::QT_STATE_CHANGED, this, &AppearanceSettingsPage::showShortcutsChanged);
-
-    showGameSelectorFilterToolbarCheckBox.setChecked(settings.userInterface().getShowGameSelectorFilterToolbar());
-    connect(&showGameSelectorFilterToolbarCheckBox, &QCheckBox::QT_STATE_CHANGED, &settings.userInterface(),
-            &InterfaceSettings::setShowGameSelectorFilterToolbar);
-
-    auto *menuGrid = new QGridLayout;
-    menuGrid->addWidget(&showShortcutsCheckBox, 0, 0);
-    menuGrid->addWidget(&showGameSelectorFilterToolbarCheckBox, 1, 0);
-
-    menuGroupBox = new QGroupBox;
-    menuGroupBox->setLayout(menuGrid);
-
     // Printings settings
     overrideAllCardArtWithPersonalPreferenceCheckBox.setChecked(
         settings.cardsDisplay().getOverrideAllCardArtWithPersonalPreference());
@@ -374,54 +358,16 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     cardCountersGroupBox = new QGroupBox;
     cardCountersGroupBox->setLayout(cardCountersLayout);
 
-    // Hand layout
-    horizontalHandCheckBox.setChecked(settings.userInterface().getHorizontalHand());
-    connect(&horizontalHandCheckBox, &QCheckBox::QT_STATE_CHANGED, &settings.userInterface(),
-            &InterfaceSettings::setHorizontalHand);
-
-    leftJustifiedHandCheckBox.setChecked(settings.userInterface().getLeftJustified());
-    connect(&leftJustifiedHandCheckBox, &QCheckBox::QT_STATE_CHANGED, &settings.userInterface(),
-            &InterfaceSettings::setLeftJustified);
-
-    auto *handGrid = new QGridLayout;
-    handGrid->addWidget(&horizontalHandCheckBox, 0, 0, 1, 2);
-    handGrid->addWidget(&leftJustifiedHandCheckBox, 1, 0, 1, 2);
-
-    handGroupBox = new QGroupBox;
-    handGroupBox->setLayout(handGrid);
-
-    // table grid layout
-    invertVerticalCoordinateCheckBox.setChecked(settings.userInterface().getInvertVerticalCoordinate());
-    connect(&invertVerticalCoordinateCheckBox, &QCheckBox::QT_STATE_CHANGED, &settings.userInterface(),
-            &InterfaceSettings::setInvertVerticalCoordinate);
-
-    minPlayersForMultiColumnLayoutEdit.setMinimum(2);
-    minPlayersForMultiColumnLayoutEdit.setValue(settings.userInterface().getMinPlayersForMultiColumnLayout());
-    connect(&minPlayersForMultiColumnLayoutEdit, qOverload<int>(&QSpinBox::valueChanged), &settings.userInterface(),
-            &InterfaceSettings::setMinPlayersForMultiColumnLayout);
-    minPlayersForMultiColumnLayoutLabel.setBuddy(&minPlayersForMultiColumnLayoutEdit);
-
-    auto *tableGrid = new QGridLayout;
-    tableGrid->addWidget(&invertVerticalCoordinateCheckBox, 0, 0, 1, 2);
-    tableGrid->addWidget(&minPlayersForMultiColumnLayoutLabel, 1, 0, 1, 1);
-    tableGrid->addWidget(&minPlayersForMultiColumnLayoutEdit, 1, 1, 1, 1);
-
-    tableGroupBox = new QGroupBox;
-    tableGroupBox->setLayout(tableGrid);
-
     // putting it all together
     auto *mainLayout = new QVBoxLayout;
     mainLayout->addWidget(themeGroupBox);
     mainLayout->addWidget(homeTabGroupBox);
     mainLayout->addWidget(playmatGroupBox);
     mainLayout->addWidget(stylingGroupBox);
-    mainLayout->addWidget(menuGroupBox);
     mainLayout->addWidget(printingsGroupBox);
     mainLayout->addWidget(cardsGroupBox);
     mainLayout->addWidget(cardLayoutGroupBox);
     mainLayout->addWidget(cardCountersGroupBox);
-    mainLayout->addWidget(handGroupBox);
-    mainLayout->addWidget(tableGroupBox);
     mainLayout->addStretch();
 
     setLayout(mainLayout);
@@ -554,12 +500,6 @@ void AppearanceSettingsPage::styleComboChanged(int index)
     updateStyleWarning();
 }
 
-void AppearanceSettingsPage::showShortcutsChanged(QT_STATE_CHANGED_T value)
-{
-    SettingsCache::instance().userInterface().setShowShortcuts(value);
-    qApp->setAttribute(Qt::AA_DontShowShortcutsInContextMenus, value == 0); // 0 = unchecked
-}
-
 void AppearanceSettingsPage::overrideAllCardArtWithPersonalPreferenceToggled(QT_STATE_CHANGED_T value)
 {
     bool enable = static_cast<bool>(value);
@@ -661,10 +601,6 @@ void AppearanceSettingsPage::retranslateUi()
     stylingGroupBox->setTitle(tr("Styling settings"));
     styleUserListCheckBox.setText(tr("Style user list"));
 
-    menuGroupBox->setTitle(tr("Menu settings"));
-    showShortcutsCheckBox.setText(tr("Show keyboard shortcuts in right-click menus"));
-    showGameSelectorFilterToolbarCheckBox.setText(tr("Show game filter toolbar above list in room tab"));
-
     printingsGroupBox->setTitle(tr("Card printings"));
     overrideAllCardArtWithPersonalPreferenceCheckBox.setText(tr("Always use my preferred set for all card art"));
     overrideAllCardArtWithPersonalPreferenceCheckBox.setToolTip(
@@ -707,12 +643,4 @@ void AppearanceSettingsPage::retranslateUi()
             colorButton->setToolTip(tr("Click to pick the color for %1").arg(counterName));
         }
     }
-
-    handGroupBox->setTitle(tr("Hand layout"));
-    horizontalHandCheckBox.setText(tr("Display hand horizontally (requires more space)"));
-    leftJustifiedHandCheckBox.setText(tr("Enable left justification"));
-
-    tableGroupBox->setTitle(tr("Table grid layout"));
-    invertVerticalCoordinateCheckBox.setText(tr("Invert vertical coordinate"));
-    minPlayersForMultiColumnLayoutLabel.setText(tr("Minimum player count for multi-column layout:"));
 }
