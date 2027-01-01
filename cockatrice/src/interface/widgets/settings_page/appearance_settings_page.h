@@ -13,7 +13,9 @@
 #include <libcockatrice/utility/macros.h>
 #include <qtmetamacros.h>
 
+class ColorButton;
 class QGroupBox;
+class QToolButton;
 
 class AppearanceSettingsPage : public AbstractSettingsPage
 {
@@ -41,6 +43,7 @@ private:
     QLabel styleComboLabel;
     QComboBox styleCombo;
     QLabel styleWarningLabel;
+    QToolButton *styleWarningInfoButton = nullptr;
     QPushButton editPaletteButton;
     QString previousStyle;
 
@@ -81,6 +84,7 @@ private:
     QSpinBox cardViewExpandedRowsMaxBox;
 
     QList<QLabel *> cardCounterNames;
+    QList<ColorButton *> cardCounterColorButtons;
 
     QCheckBox horizontalHandCheckBox;
     QCheckBox leftJustifiedHandCheckBox;

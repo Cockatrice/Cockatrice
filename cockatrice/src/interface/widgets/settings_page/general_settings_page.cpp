@@ -5,6 +5,7 @@
 #include "../interface/card_picture_loader/card_picture_loader.h"
 #include "../main.h"
 #include "../server/user/user_info_connection.h"
+#include "settings_ui_helpers.h"
 #include "update/client/release_channel.h"
 
 #include <QByteArray>
@@ -291,38 +292,38 @@ GeneralSettingsPage::GeneralSettingsPage()
     // paths settings
     deckPathEdit = new QLineEdit(settings.paths().getDeckPath());
     deckPathEdit->setReadOnly(true);
-    auto *deckPathButton = new QPushButton("...");
+    deckPathButton = new QPushButton("...");
     connect(deckPathButton, &QPushButton::clicked, this, &GeneralSettingsPage::deckPathButtonClicked);
 
     filtersPathEdit = new QLineEdit(settings.paths().getFiltersPath());
     filtersPathEdit->setReadOnly(true);
-    auto *filtersPathButton = new QPushButton("...");
+    filtersPathButton = new QPushButton("...");
     connect(filtersPathButton, &QPushButton::clicked, this, &GeneralSettingsPage::filtersPathButtonClicked);
 
     replaysPathEdit = new QLineEdit(settings.paths().getReplaysPath());
     replaysPathEdit->setReadOnly(true);
-    auto *replaysPathButton = new QPushButton("...");
+    replaysPathButton = new QPushButton("...");
     connect(replaysPathButton, &QPushButton::clicked, this, &GeneralSettingsPage::replaysPathButtonClicked);
 
     picsPathEdit = new QLineEdit(settings.paths().getPicsPath());
     picsPathEdit->setReadOnly(true);
-    auto *picsPathButton = new QPushButton("...");
+    picsPathButton = new QPushButton("...");
     connect(picsPathButton, &QPushButton::clicked, this, &GeneralSettingsPage::picsPathButtonClicked);
 
     cardDatabasePathEdit = new QLineEdit(settings.getCardDatabasePath());
     cardDatabasePathEdit->setReadOnly(true);
-    auto *cardDatabasePathButton = new QPushButton("...");
+    cardDatabasePathButton = new QPushButton("...");
     connect(cardDatabasePathButton, &QPushButton::clicked, this, &GeneralSettingsPage::cardDatabasePathButtonClicked);
 
     customCardDatabasePathEdit = new QLineEdit(settings.getCustomCardDatabasePath());
     customCardDatabasePathEdit->setReadOnly(true);
-    auto *customCardDatabasePathButton = new QPushButton("...");
+    customCardDatabasePathButton = new QPushButton("...");
     connect(customCardDatabasePathButton, &QPushButton::clicked, this,
             &GeneralSettingsPage::customCardDatabaseButtonClicked);
 
     tokenDatabasePathEdit = new QLineEdit(settings.getTokenDatabasePath());
     tokenDatabasePathEdit->setReadOnly(true);
-    auto *tokenDatabasePathButton = new QPushButton("...");
+    tokenDatabasePathButton = new QPushButton("...");
     connect(tokenDatabasePathButton, &QPushButton::clicked, this, &GeneralSettingsPage::tokenDatabasePathButtonClicked);
 
     // Required init here to avoid crashing on Portable builds
@@ -723,4 +724,37 @@ void GeneralSettingsPage::retranslateUi()
     syncIntervalEdit.setSuffix(" " + tr("min"));
     historyLimitLabel.setText(tr("Kept versions per deck:"));
     resetAllPathsButton->setText(tr("Reset all paths"));
+
+    associateSettingsLabel(&languageLabel, &languageBox);
+    associateSettingsLabel(&cardLanguageLabel, &cardLanguageBox);
+    associateSettingsLabel(&cardSearchLanguageLabel, &cardSearchLanguageBox);
+    associateSettingsLabel(&updateReleaseChannelLabel, &updateReleaseChannelBox);
+    associateSettingsLabel(&crashReportingLabel, &crashReportingBox);
+    associateSettingsLabel(&startupCardUpdateCheckBehaviorLabel, &startupCardUpdateCheckBehaviorSelector);
+    associateSettingsLabel(&cardUpdateCheckIntervalLabel, &cardUpdateCheckIntervalSpinBox);
+    associateSettingsLabel(&startupTabLabel, &startupTabSelector);
+    associateSettingsLabel(&startupServerLabel, &startupServerSelector);
+    associateSettingsLabel(&startupRoomLabel, startupRoomNameEdit);
+    associateSettingsLabel(&deckPathLabel, deckPathEdit);
+    associateSettingsLabel(&filtersPathLabel, filtersPathEdit);
+    associateSettingsLabel(&replaysPathLabel, replaysPathEdit);
+    associateSettingsLabel(&picsPathLabel, picsPathEdit);
+    associateSettingsLabel(&cardDatabasePathLabel, cardDatabasePathEdit);
+    associateSettingsLabel(&customCardDatabasePathLabel, customCardDatabasePathEdit);
+    associateSettingsLabel(&tokenDatabasePathLabel, tokenDatabasePathEdit);
+    associateSettingsLabel(&conflictDefaultLabel, &conflictDefaultSelector);
+    associateSettingsLabel(&syncIntervalLabel, &syncIntervalEdit);
+    associateSettingsLabel(&historyLimitLabel, &historyLimitEdit);
+
+    const auto setPathButtonName = [](QPushButton *button, const QString &name) {
+        button->setAccessibleName(name);
+        button->setToolTip(name);
+    };
+    setPathButtonName(deckPathButton, tr("Choose decks directory"));
+    setPathButtonName(filtersPathButton, tr("Choose filters directory"));
+    setPathButtonName(replaysPathButton, tr("Choose replays directory"));
+    setPathButtonName(picsPathButton, tr("Choose pictures directory"));
+    setPathButtonName(cardDatabasePathButton, tr("Choose card database file"));
+    setPathButtonName(customCardDatabasePathButton, tr("Choose custom card database directory"));
+    setPathButtonName(tokenDatabasePathButton, tr("Choose token database file"));
 }

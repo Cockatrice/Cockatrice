@@ -11,7 +11,12 @@ class ColorButton : public QToolButton
 {
     Q_OBJECT
 public:
-    explicit ColorButton(QWidget *parent = nullptr);
+    /**
+     * @param parent     Parent widget.
+     * @param allowAlpha When true the color dialog offers alpha and the swatch
+     *                   previews transparency; when false the stored color is opaque.
+     */
+    explicit ColorButton(QWidget *parent = nullptr, bool allowAlpha = true);
 
     QColor getColor() const
     {
@@ -28,6 +33,7 @@ private slots:
 private:
     void updateSwatch();
     QColor color;
+    bool allowAlpha;
 };
 
 #endif // COCKATRICE_COLOR_BUTTON_H

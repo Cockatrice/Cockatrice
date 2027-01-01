@@ -10,9 +10,11 @@
 #include <qtmetamacros.h>
 
 class QAction;
+class QColor;
 class QGroupBox;
 class QLineEdit;
 class QListWidget;
+class ColorButton;
 
 class MessagesSettingsPage : public AbstractSettingsPage
 {
@@ -25,10 +27,10 @@ private slots:
     void actAdd();
     void actEdit();
     void actRemove();
-    void updateColor(const QString &value);
-    void updateHighlightColor(const QString &value);
-    void updateChannelUnreadColor(const QString &value);
-    void updateChannelMentionColor(const QString &value);
+    void updateColor(const QColor &color);
+    void updateHighlightColor(const QColor &color);
+    void updateChannelUnreadColor(const QColor &color);
+    void updateChannelMentionColor(const QColor &color);
     void updateTextColor(QT_STATE_CHANGED_T value);
     void updateTextHighlightColor(QT_STATE_CHANGED_T value);
 
@@ -53,10 +55,10 @@ private:
     QGroupBox *highlightGroupBox;
     QGroupBox *channelGroupBox;
     QGroupBox *messageGroupBox;
-    QLineEdit *mentionColor;
-    QLineEdit *highlightColor;
-    QLineEdit *channelUnreadColor;
-    QLineEdit *channelMentionColor;
+    ColorButton *mentionColor;
+    ColorButton *highlightColor;
+    ColorButton *channelUnreadColor;
+    ColorButton *channelMentionColor;
     QLineEdit *customAlertString;
     QLabel channelUnreadColorLabel;
     QLabel channelMentionColorLabel;
@@ -66,10 +68,6 @@ private:
     QLabel explainMessagesLabel;
 
     void storeSettings();
-    void updateMentionPreview();
-    void updateHighlightPreview();
-    void updateChannelUnreadPreview();
-    void updateChannelMentionPreview();
 };
 
 #endif // COCKATRICE_MESSAGES_SETTINGS_PAGE_H

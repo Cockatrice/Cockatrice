@@ -4,6 +4,7 @@
 #include "../../card_picture_loader/card_picture_loader_cache_method.h"
 #include "../../card_picture_loader/card_picture_loader_local_schemes.h"
 #include "../interface/card_picture_loader/card_picture_loader.h"
+#include "settings_ui_helpers.h"
 
 #include <QComboBox>
 #include <QDir>
@@ -30,6 +31,9 @@ StorageSettingsPage::StorageSettingsPage()
     networkCacheExplainerLabel.setWordWrap(true);
     imageBackupExplainerLabel.setWordWrap(true);
     pixmapCacheExplainerLabel.setWordWrap(true);
+    networkCacheInfoButton = createSettingsInfoButton();
+    imageBackupInfoButton = createSettingsInfoButton();
+    pixmapCacheInfoButton = createSettingsInfoButton();
 
     connect(&clearDownloadedPicsButton, &QPushButton::clicked, this,
             &StorageSettingsPage::clearDownloadedPicsButtonClicked);
@@ -134,17 +138,29 @@ StorageSettingsPage::StorageSettingsPage()
     pixmapCacheLayout->addWidget(&pixmapCacheLabel);
     pixmapCacheLayout->addWidget(&pixmapCacheEdit);
 
-    lpNetworkCacheGrid->addWidget(&networkCacheExplainerLabel, 0, 0);
+    auto *networkCacheExplainerLayout = new QHBoxLayout;
+    networkCacheExplainerLayout->addWidget(&networkCacheExplainerLabel);
+    networkCacheExplainerLayout->addWidget(networkCacheInfoButton);
+    networkCacheExplainerLayout->addStretch();
+    lpNetworkCacheGrid->addLayout(networkCacheExplainerLayout, 0, 0);
     lpNetworkCacheGrid->addLayout(networkCacheLayout, 1, 0);
     lpNetworkCacheGrid->addLayout(networkRedirectCacheLayout, 2, 0);
 
     // Image Backup Layout
-    lpImageBackupGrid->addWidget(&imageBackupExplainerLabel, 0, 0, 1, 2);
+    auto *imageBackupExplainerLayout = new QHBoxLayout;
+    imageBackupExplainerLayout->addWidget(&imageBackupExplainerLabel);
+    imageBackupExplainerLayout->addWidget(imageBackupInfoButton);
+    imageBackupExplainerLayout->addStretch();
+    lpImageBackupGrid->addLayout(imageBackupExplainerLayout, 0, 0, 1, 2);
     lpImageBackupGrid->addWidget(&localCardImageStorageNamingSchemeLabel, 1, 0);
     lpImageBackupGrid->addWidget(localCardImageStorageNamingSchemeComboBox, 1, 1);
     lpImageBackupGrid->addWidget(&clearBackupsButton, 2, 0);
 
-    lpPixmapCacheGrid->addWidget(&pixmapCacheExplainerLabel, 0, 0);
+    auto *pixmapCacheExplainerLayout = new QHBoxLayout;
+    pixmapCacheExplainerLayout->addWidget(&pixmapCacheExplainerLabel);
+    pixmapCacheExplainerLayout->addWidget(pixmapCacheInfoButton);
+    pixmapCacheExplainerLayout->addStretch();
+    lpPixmapCacheGrid->addLayout(pixmapCacheExplainerLayout, 0, 0);
     lpPixmapCacheGrid->addLayout(pixmapCacheLayout, 1, 0);
 
     connect(&pixmapCacheEdit, qOverload<int>(&QSpinBox::valueChanged), &SettingsCache::instance().cacheStorage(),
@@ -226,12 +242,16 @@ void StorageSettingsPage::retranslateUi()
 {
     cardPictureLoaderCacheMethodLabel.setText(tr("Card Picture Loader Caching Method:"));
 
-    networkCacheExplainerLabel.setText(
+    networkCacheExplainerLabel.setText(tr("Downloaded images are cached here and cleaned up automatically."));
+    updateSettingsInfoButton(
+        networkCacheInfoButton, tr("About the network cache"),
         tr("The network cache is the preferred way of storing images. Downloaded images "
            "are stored here until the size of the cache exceeds the configured size. Cockatrice automatically monitors "
            "this cache and deletes the least recently seen card images to ensure the cache does not exceed the "
            "configured size."));
-    imageBackupExplainerLabel.setText(
+    imageBackupExplainerLabel.setText(tr("Saves downloaded images to a folder; Cockatrice never clears it for you."));
+    updateSettingsInfoButton(
+        imageBackupInfoButton, tr("About saved image files"),
         tr("Writing card images directly to a folder on your hard drive is another way "
            "of storing images. This does not change how Cockatrice accesses or downloads "
            "images. Cockatrice will NOT automatically monitor and clear this folder, so if you enable this option, it "
@@ -240,6 +260,9 @@ void StorageSettingsPage::retranslateUi()
            "manually delete the file, as opposed to using the network cache, which automatically rotates and thus "
            "correct errors after a while."));
     pixmapCacheExplainerLabel.setText(
+        tr("Keeps recently shown images in memory so they display without loading again."));
+    updateSettingsInfoButton(
+        pixmapCacheInfoButton, tr("About the in-memory picture cache"),
         tr("This is the in-memory picture cache used by the application at runtime. It determines how much memory "
            "(RAM) Cockatrice can use before it has to fetch card images from the hard disk again. Increasing this will "
            "allow more card images to be displayed at once but shouldn't be necessary. Clearing this will make "
@@ -256,11 +279,19 @@ void StorageSettingsPage::retranslateUi()
 
     networkCacheLabel.setText(tr("Network Cache Size:"));
     networkCacheEdit.setToolTip(tr("On-disk cache for downloaded pictures"));
-    networkRedirectCacheTtlLabel.setText(tr("Redirect Cache TTL:"));
-    networkRedirectCacheTtlEdit.setToolTip(tr("How long cached redirects for urls are valid for."));
+    networkRedirectCacheTtlLabel.setText(tr("Cache download redirects for:"));
+    networkRedirectCacheTtlEdit.setToolTip(
+        tr("How long cached download redirect URLs stay valid (TTL, time to live) before Cockatrice looks them up "
+           "again."));
     pixmapCacheLabel.setText(tr("Picture Cache Size:"));
     pixmapCacheEdit.setToolTip(tr("In-memory cache for pictures not currently on screen"));
     localCardImageStorageNamingSchemeLabel.setText(tr("Naming scheme:"));
 
     networkRedirectCacheTtlEdit.setSuffix(" " + tr("Day(s)"));
+
+    associateSettingsLabel(&cardPictureLoaderCacheMethodLabel, cardPictureLoaderCacheMethodComboBox);
+    associateSettingsLabel(&networkCacheLabel, &networkCacheEdit);
+    associateSettingsLabel(&networkRedirectCacheTtlLabel, &networkRedirectCacheTtlEdit);
+    associateSettingsLabel(&pixmapCacheLabel, &pixmapCacheEdit);
+    associateSettingsLabel(&localCardImageStorageNamingSchemeLabel, localCardImageStorageNamingSchemeComboBox);
 }

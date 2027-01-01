@@ -17,7 +17,7 @@
 
 class QWidget;
 
-ColorButton::ColorButton(QWidget *parent) : QToolButton(parent)
+ColorButton::ColorButton(QWidget *parent, bool allowAlpha) : QToolButton(parent), allowAlpha(allowAlpha)
 {
     setFixedSize(52, 24);
     setCursor(Qt::PointingHandCursor);
@@ -28,17 +28,24 @@ ColorButton::ColorButton(QWidget *parent) : QToolButton(parent)
 
 void ColorButton::setColor(const QColor &c)
 {
-    if (color == c) {
+    QColor opaque = c;
+    if (!allowAlpha && opaque.isValid()) {
+        opaque.setAlpha(255);
+    }
+    if (color == opaque) {
         return;
     }
-    color = c;
+    color = opaque;
     updateSwatch();
-    emit colorChanged(c);
+    emit colorChanged(color);
 }
 
 void ColorButton::pickColor()
 {
-    QColor chosen = QColorDialog::getColor(color, this, tr("Pick colour"), QColorDialog::ShowAlphaChannel);
+    const QColorDialog::ColorDialogOptions options =
+        allowAlpha ? QColorDialog::ColorDialogOptions(QColorDialog::ShowAlphaChannel)
+                   : QColorDialog::ColorDialogOptions();
+    QColor chosen = QColorDialog::getColor(color, this, tr("Pick colour"), options);
     if (chosen.isValid()) {
         setColor(chosen);
     }
@@ -53,11 +60,13 @@ void ColorButton::updateSwatch()
     painter.setRenderHint(QPainter::Antialiasing);
 
     // Checkerboard for alpha
-    const int cellSize = 4;
-    for (int y = 0; y < height(); y += cellSize) {
-        for (int x = 0; x < width(); x += cellSize) {
-            painter.fillRect(x, y, cellSize, cellSize,
-                             ((x / cellSize + y / cellSize) % 2) ? QColor(180, 180, 180) : Qt::white);
+    if (allowAlpha) {
+        const int cellSize = 4;
+        for (int y = 0; y < height(); y += cellSize) {
+            for (int x = 0; x < width(); x += cellSize) {
+                painter.fillRect(x, y, cellSize, cellSize,
+                                 ((x / cellSize + y / cellSize) % 2) ? QColor(180, 180, 180) : Qt::white);
+            }
         }
     }
 
