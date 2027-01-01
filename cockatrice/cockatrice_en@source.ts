@@ -5,7 +5,8 @@
     <name>AbstractCounter</name>
     <message>
         <location filename="src/game_graphics/board/abstract_counter.cpp" line="97"/>
-        <source>&amp;Set counter...</source>
+        <source>Set counter...</source>
+        <oldsource>&amp;Set counter...</oldsource>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -25,12 +26,12 @@
 <context>
     <name>AbstractDlgDeckTextEdit</name>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="36"/>
+        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="39"/>
         <source>&amp;Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="45"/>
+        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="48"/>
         <source>Parse Set Name and Number (if available)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -187,332 +188,338 @@ Please check that the directory is writable and try again.</source>
 <context>
     <name>AppearanceSettingsPage</name>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="150"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="157"/>
         <source> seconds</source>
         <extracomment>Unit following a number of seconds. Keep the leading space unless your language writes number and unit flush.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="442"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="449"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="442"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="449"/>
         <source>Could not create themes directory at &apos;%1&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="602"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="609"/>
         <source>Theme settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="603"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="610"/>
         <source>Current theme:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="604"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="611"/>
         <source>Open themes folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="617"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="629"/>
         <source>Home tab background source:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="618"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="630"/>
         <source>Home tab background shuffle frequency:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="619"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="631"/>
         <source>Disabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="637"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="649"/>
         <source>Menu settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="638"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="650"/>
         <source>Show keyboard shortcuts in right-click menus</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="639"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="651"/>
         <source>Show game filter toolbar above list in room tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="647"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="659"/>
         <source>Card rendering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="648"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="660"/>
         <source>Display card names on cards having a picture</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="649"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="661"/>
         <source>Auto-Rotate cards with sideways layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="643"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="655"/>
         <source>Override all card art with personal set preference (Pre-ProviderID change behavior)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="61"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="615"/>
         <source>Light</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="62"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="616"/>
         <source>Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="64"/>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="79"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="84"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="617"/>
         <source>System</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="187"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="194"/>
         <source>Show all playmats</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="188"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="195"/>
         <source>Show own playmat only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="189"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="196"/>
         <source>Don&apos;t use playmats</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="200"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="207"/>
         <source>Override deck playmat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="201"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="208"/>
         <source>Fallback if deck has none</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="202"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="209"/>
         <source>Deck only, ignore collection</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="502"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="509"/>
         <source>Broken style</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="504"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="511"/>
         <source>The &quot;%1&quot; style is broken and can break the game view: dragging cards across zones can shrink the board to a tiny grey window that can only be fixed by rejoining the game.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="508"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="515"/>
         <source>It can also render controls such as combo boxes unreadable, especially in dark mode.
 
 Fusion is the recommended style on every platform. Switch to Fusion instead?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="514"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="521"/>
         <source>Use Fusion instead</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="516"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="523"/>
         <source>Use %1 anyway</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="605"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="612"/>
         <source>Active theme palette:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="606"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="613"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="614"/>
+        <source>Active theme palette: light, dark, or follow the system</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="618"/>
         <source>Active theme style:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="607"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="619"/>
         <source>Qt widget style saved to this theme (&quot;System&quot; lets the application decide)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="609"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="621"/>
         <source>Warning: the Windows 11 and Windows Vista styles are broken and can break the game view (dragging cards can shrink the board to a tiny grey window that requires rejoining to fix), and can render controls such as combo boxes unreadable, especially in dark mode. Fusion is the recommended style on every platform: it is Qt&apos;s cross-platform style and the one Cockatrice is developed against.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="614"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="626"/>
         <source>Edit theme palette</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="616"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="628"/>
         <source>Home tab settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="620"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="632"/>
         <source>Display card name of background in bottom right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="621"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="633"/>
         <source>Dim the home tab background</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="623"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="635"/>
         <source>Draw a translucent overlay over the home tab background so buttons and text stand out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="624"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="636"/>
         <source>Home tab button color:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="626"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="638"/>
         <source>Use the theme&apos;s identity accent colors, or extract colors from the background image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="628"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="640"/>
         <source>Playmat settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="629"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="641"/>
         <source>Playmat visibility:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="630"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="642"/>
         <source>Default collection behavior:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="631"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="643"/>
         <source>Default playmat collection:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="632"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="644"/>
         <source>Edit...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="634"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="646"/>
         <source>Styling settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="635"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="647"/>
         <source>Style user list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="641"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="653"/>
         <source>Card printings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="645"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="657"/>
         <source>Bump sets that the deck contains cards from to the top in the printing selector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="650"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="662"/>
         <source>Scale cards on mouse over</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="651"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="663"/>
         <source>Use rounded card corners</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="653"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="665"/>
         <source>Card layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="655"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="667"/>
         <source>Minimum overlap percentage of cards on the stack and in vertical hand</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="656"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="668"/>
         <source>Maximum initial height for card view window:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="657"/>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="659"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="669"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="671"/>
         <source> rows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="658"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="670"/>
         <source>Maximum expanded height for card view window:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="661"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="673"/>
         <source>Card counters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="665"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="677"/>
         <source>Counter %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="668"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="680"/>
         <source>Hand layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="669"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="681"/>
         <source>Display hand horizontally (requires more space)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="670"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="682"/>
         <source>Enable left justification</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="672"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="684"/>
         <source>Table grid layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="673"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="685"/>
         <source>Invert vertical coordinate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="674"/>
+        <location filename="src/interface/widgets/settings_page/appearance_settings_page.cpp" line="686"/>
         <source>Minimum player count for multi-column layout:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -743,23 +750,24 @@ This is only saved for moderators and cannot be seen by the banned person.</sour
 <context>
     <name>BetaReleaseChannel</name>
     <message>
-        <location filename="src/client/network/update/client/release_channel.cpp" line="279"/>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="285"/>
         <source>Beta</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/client/release_channel.cpp" line="305"/>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="290"/>
+        <source>The Beta channel previews new features before they reach stable, but it can still contain bugs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="308"/>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="321"/>
         <source>No reply received from the release update server.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/client/release_channel.cpp" line="314"/>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="331"/>
         <source>Invalid reply received from the release update server.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/client/network/update/client/release_channel.cpp" line="348"/>
-        <source>No reply received from the file update server.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -810,32 +818,32 @@ This is only saved for moderators and cannot be seen by the banned person.</sour
 <context>
     <name>CardDatabaseModel</name>
     <message>
-        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="81"/>
+        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="83"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="83"/>
+        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="85"/>
         <source>Sets</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="85"/>
+        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="87"/>
         <source>Mana cost</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="87"/>
+        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="89"/>
         <source>Card type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="89"/>
+        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="91"/>
         <source>P/T</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="91"/>
+        <location filename="../libcockatrice_models/libcockatrice/models/database/card_database_model.cpp" line="93"/>
         <source>Color(s)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1171,294 +1179,144 @@ This is only saved for moderators and cannot be seen by the banned person.</sour
 <context>
     <name>CardHoverWidget</name>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="299"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="889"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="253"/>
+        <source>%1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="521"/>
         <source>Set annotation...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="390"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="608"/>
         <source>Decrease power</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="395"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="613"/>
         <source>Increase power</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="400"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="618"/>
         <source>Decrease toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="405"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="623"/>
         <source>Increase toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="410"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="628"/>
         <source>Set power/toughness...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="417"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="636"/>
         <source>Reset power/toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="488"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="702"/>
         <source>Info</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="489"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="705"/>
         <source>Main</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="490"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="708"/>
         <source>Move</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="491"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="711"/>
         <source>Counters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="492"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1112"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="714"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1460"/>
         <source>Tokens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="849"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1328"/>
         <source>Revealed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="851"/>
-        <source>Hide</source>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1860"/>
+        <source>Drag to resize the panel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="853"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="879"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="926"/>
-        <source>Clone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="856"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="910"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="938"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1338"/>
         <source>Select</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="858"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="912"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="940"/>
-        <source>Select All</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="861"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="944"/>
-        <source>Select Column</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="869"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1329"/>
         <source>Battlefield</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="870"/>
-        <source>Tap / Untap</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="874"/>
-        <source>Skip untapping</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="882"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="931"/>
-        <source>Attach to card...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="885"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="934"/>
-        <source>Draw arrow...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="894"/>
-        <source>Turn Over</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="898"/>
-        <source>Peek at card face</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="904"/>
-        <source>Unattach</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="908"/>
-        <source>Reduce life</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="915"/>
-        <source>Select Row</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="919"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1330"/>
         <source>Zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="921"/>
-        <source>Play</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="924"/>
-        <source>Play Face Down</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="948"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1323"/>
         <source>No card actions here — see the Move tab.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="958"/>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1036"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1361"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1399"/>
         <source>Read-only.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="970"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1385"/>
         <source>Move to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="971"/>
-        <source>Top of library</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="975"/>
-        <source>X from top...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="976"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1377"/>
         <source>X from top of library...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="977"/>
-        <source>Bottom of library</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="980"/>
-        <source>Table</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="982"/>
-        <source>Hand</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="985"/>
-        <source>Graveyard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="988"/>
-        <source>Exile</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="997"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1386"/>
         <source>Reveal to...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="999"/>
-        <source>All players</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1042"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1398"/>
         <source>Counters live on battlefield cards. PT and counters can be changed there.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1047"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1411"/>
         <source>Power / Toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1049"/>
-        <source>Set power and toughness...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1055"/>
-        <source>Reset power and toughness</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1065"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1427"/>
         <source>%1 × %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1070"/>
-        <source>Add</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1073"/>
-        <source>Remove</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1076"/>
-        <source>Set...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1121"/>
-        <source>Token: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1131"/>
-        <source>All tokens</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1146"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1480"/>
         <source>No tokens or related cards.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1174"/>
+        <location filename="src/interface/widgets/cards/card_hover_widget.cpp" line="1470"/>
         <source>Related cards</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1489,22 +1347,22 @@ This is only saved for moderators and cannot be seen by the banned person.</sour
 <context>
     <name>CardInfoPictureWidget</name>
     <message>
-        <location filename="src/interface/widgets/cards/card_info_picture_widget.cpp" line="416"/>
+        <location filename="src/interface/widgets/cards/card_info_picture_widget.cpp" line="410"/>
         <source>View related cards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_info_picture_widget.cpp" line="461"/>
+        <location filename="src/interface/widgets/cards/card_info_picture_widget.cpp" line="455"/>
         <source>Add card to deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_info_picture_widget.cpp" line="474"/>
+        <location filename="src/interface/widgets/cards/card_info_picture_widget.cpp" line="468"/>
         <source>Mainboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_info_picture_widget.cpp" line="480"/>
+        <location filename="src/interface/widgets/cards/card_info_picture_widget.cpp" line="474"/>
         <source>Sideboard</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1512,22 +1370,22 @@ This is only saved for moderators and cannot be seen by the banned person.</sour
 <context>
     <name>CardInfoTextWidget</name>
     <message>
-        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="99"/>
+        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="105"/>
         <source>Name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="105"/>
+        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="111"/>
         <source>Set:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="107"/>
+        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="113"/>
         <source>Collector Number:</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="126"/>
+        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="132"/>
         <source>and %n more</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -1535,12 +1393,12 @@ This is only saved for moderators and cannot be seen by the banned person.</sour
         </translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="143"/>
+        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="149"/>
         <source>Related cards:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="160"/>
+        <location filename="src/interface/widgets/cards/card_info_text_widget.cpp" line="166"/>
         <source>Unknown card:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1548,150 +1406,169 @@ This is only saved for moderators and cannot be seen by the banned person.</sour
 <context>
     <name>CardMenu</name>
     <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="335"/>
-        <source>Re&amp;veal to...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="468"/>
+        <location filename="src/game_graphics/player/action/card_action_ref.cpp" line="91"/>
         <source>Token: Transform into &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="469"/>
+        <location filename="src/game_graphics/player/action/card_action_ref.cpp" line="92"/>
         <source>Token: Attach to &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="471"/>
+        <location filename="src/game_graphics/player/action/card_action_ref.cpp" line="95"/>
         <source>Token: X %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="473"/>
+        <location filename="src/game_graphics/player/action/card_action_ref.cpp" line="98"/>
         <source>Token: %1x %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="475"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="11"/>
+        <source>Tap / Untap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="20"/>
+        <source>Skip untapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="29"/>
+        <source>Turn Over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="38"/>
+        <source>Peek at card face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="47"/>
+        <source>Clone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="56"/>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="65"/>
+        <source>Play Face Down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="74"/>
+        <source>Hide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="83"/>
+        <source>Attach to card...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="92"/>
+        <source>Unattach</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="101"/>
+        <source>Draw arrow...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="110"/>
+        <source>Set annotation...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="120"/>
+        <source>Reduce life</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="129"/>
+        <source>Select All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="138"/>
+        <source>Select Row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="147"/>
+        <source>Select Column</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="156"/>
+        <source>All players</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="337"/>
+        <source>Add counter (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="338"/>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="347"/>
+        <source>Remove counter (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="348"/>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="357"/>
+        <source>Set counters (%1)...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="358"/>
+        <source>Set...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="367"/>
+        <location filename="src/game_graphics/player/action/card_action_ref.cpp" line="100"/>
         <source>Token: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="529"/>
-        <source>&amp;All players</source>
+        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="165"/>
+        <source>Card counters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="418"/>
+        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="179"/>
+        <source>Reveal to...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="194"/>
         <source>View related cards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="483"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="376"/>
         <source>All tokens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="522"/>
-        <source>&amp;Select All</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="523"/>
-        <source>S&amp;elect Row</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="524"/>
-        <source>S&amp;elect Column</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="526"/>
-        <source>&amp;Play</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="527"/>
-        <source>&amp;Hide</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="528"/>
-        <source>Play &amp;Face Down</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="531"/>
-        <source>&amp;Tap / Untap</source>
-        <extracomment>Turn sideways or back again</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="532"/>
-        <source>Skip &amp;untapping</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="534"/>
-        <source>T&amp;urn Over</source>
-        <extracomment>Turn face up/face down</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="537"/>
-        <source>&amp;Peek at card face</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="538"/>
-        <source>&amp;Clone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="539"/>
-        <source>Attac&amp;h to card...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="540"/>
-        <source>Unattac&amp;h</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="541"/>
-        <source>&amp;Draw arrow...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="542"/>
-        <source>&amp;Set annotation...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="543"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="119"/>
         <source>Reduce life by power</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="545"/>
-        <source>Ca&amp;rd counters</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="550"/>
-        <source>&amp;Add counter (%1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="553"/>
-        <source>&amp;Remove counter (%1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/game_graphics/player/menu/card_menu.cpp" line="556"/>
-        <source>&amp;Set counters (%1)...</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1719,133 +1596,133 @@ This is only saved for moderators and cannot be seen by the banned person.</sour
 <context>
     <name>CardZoneLogic</name>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="196"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="203"/>
         <source>their hand</source>
         <comment>nominative</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="196"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="203"/>
         <source>%1&apos;s hand</source>
         <comment>nominative</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="201"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="208"/>
         <source>their library</source>
         <comment>look at zone</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="202"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="209"/>
         <source>%1&apos;s library</source>
         <comment>look at zone</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="204"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="211"/>
         <source>of their library</source>
         <comment>top cards of zone,</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="205"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="212"/>
         <source>of %1&apos;s library</source>
         <comment>top cards of zone</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="207"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="214"/>
         <source>their library</source>
         <comment>reveal zone</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="208"/>
-        <source>%1&apos;s library</source>
-        <comment>reveal zone</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="210"/>
-        <source>their library</source>
-        <comment>shuffle</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="210"/>
-        <source>%1&apos;s library</source>
-        <comment>shuffle</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="212"/>
-        <source>their library</source>
-        <comment>nominative</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="212"/>
-        <source>%1&apos;s library</source>
-        <comment>nominative</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="215"/>
+        <source>%1&apos;s library</source>
+        <comment>reveal zone</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="217"/>
+        <source>their library</source>
+        <comment>shuffle</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="217"/>
+        <source>%1&apos;s library</source>
+        <comment>shuffle</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="219"/>
+        <source>their library</source>
+        <comment>nominative</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="219"/>
+        <source>%1&apos;s library</source>
+        <comment>nominative</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="222"/>
         <source>their graveyard</source>
         <comment>nominative</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="215"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="222"/>
         <source>%1&apos;s graveyard</source>
         <comment>nominative</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="217"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="224"/>
         <source>their exile</source>
         <comment>nominative</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="217"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="224"/>
         <source>%1&apos;s exile</source>
         <comment>nominative</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="221"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="228"/>
         <source>their sideboard</source>
         <comment>look at zone</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="222"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="229"/>
         <source>%1&apos;s sideboard</source>
         <comment>look at zone</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="224"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="231"/>
         <source>their sideboard</source>
         <comment>nominative</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="225"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="232"/>
         <source>%1&apos;s sideboard</source>
         <comment>nominative</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="230"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="237"/>
         <source>their custom zone &apos;%1&apos;</source>
         <comment>nominative</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="231"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/zones/card_zone_logic.cpp" line="238"/>
         <source>%1&apos;s custom zone &apos;%2&apos;</source>
         <comment>nominative</comment>
         <translation type="unfinished"></translation>
@@ -1866,6 +1743,134 @@ This is only saved for moderators and cannot be seen by the banned person.</sour
     <message>
         <location filename="src/interface/widgets/server/chat_view/chat_view.cpp" line="294"/>
         <source>Join game</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ClientUpdateWidget</name>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="181"/>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="263"/>
+        <source>Cancel Download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="262"/>
+        <source>Update channel:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="264"/>
+        <source>Installation will complete unattended in the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="266"/>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="344"/>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="512"/>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="598"/>
+        <source>Install Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="266"/>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="351"/>
+        <source>Open Download Page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="308"/>
+        <source>Cockatrice is up to date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="309"/>
+        <source>You are running the latest version in the %1 channel (version %2).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="326"/>
+        <source>Update Available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="328"/>
+        <source>%1 (released on %2, %3 channel)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="333"/>
+        <source>There are no changes highlighted for this version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="339"/>
+        <source>Read the complete release notes on GitHub</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="358"/>
+        <source>Automatic updates are not available for this system. Download the new version from the releases page instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="360"/>
+        <source>This build has no SSL support, so updates cannot be downloaded automatically. Download the new version from the releases page instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="423"/>
+        <source>Checking the %1 channel for updates...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="424"/>
+        <source>Current version: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="467"/>
+        <source>Finished checking for updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="497"/>
+        <source>Downloading update: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="510"/>
+        <source>Download canceled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="556"/>
+        <source>Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="557"/>
+        <source>The update installer is already running and waits about a minute for Cockatrice to close. Cockatrice is still busy, so save your work and close it before then. Otherwise the installer gives up and the update is cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="577"/>
+        <source>Could not check for updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="596"/>
+        <source>Could not download the update: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="608"/>
+        <source>Installing...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/update/client_update_widget.cpp" line="672"/>
+        <source>Cockatrice is unable to open the installer. Try to update manually by closing Cockatrice and running the installer. Download location: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1997,60 +2002,60 @@ CommanderSpellbook uses its own bracket naming system based on their own algorit
 <context>
     <name>ConnectionController</name>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="174"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="375"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="453"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="687"/>
         <source>The server has reached its maximum user capacity, please check back later.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="178"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="457"/>
         <source>There are too many concurrent connections from your address.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="182"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="461"/>
         <source>Banned by moderator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="185"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="464"/>
         <source>Expected end time: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="187"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="466"/>
         <source>This ban lasts indefinitely.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="195"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="474"/>
         <source>Scheduled server shutdown.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="199"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="677"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="478"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1032"/>
         <source>Invalid username.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="203"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="482"/>
         <source>You have been logged out due to logging in at another location.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="210"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="489"/>
         <source>Connection closed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="211"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="490"/>
         <source>The server has terminated your connection.
 Reason: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="216"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="495"/>
         <source>The server is going to be restarted in %n minute(s).
 All running games will be lost.
 Reason for shutdown: %1</source>
@@ -2060,248 +2065,248 @@ Reason for shutdown: %1</source>
         </translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="221"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="500"/>
         <source>Scheduled server shutdown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="254"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="566"/>
         <source>Failed Login</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="261"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="573"/>
         <source>The login did not complete.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="263"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="575"/>
         <source>Missing Features:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="268"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="580"/>
         <source>Your client seems to be missing features this server requires for connection.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="269"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="581"/>
         <source>To update your client, go to &apos;Help -&gt; Check for Client Updates&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="278"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="590"/>
         <source>Too many login attempts. Try again after %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="280"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="592"/>
         <source>Too many login attempts. Please try again later.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="284"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="289"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="296"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="309"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="314"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="319"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="327"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="335"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="380"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="441"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="445"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="449"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="454"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="458"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="471"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="478"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="484"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="491"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="498"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="596"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="601"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="608"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="621"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="626"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="631"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="639"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="647"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="692"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="753"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="757"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="761"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="766"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="770"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="783"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="813"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="837"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="846"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="853"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="290"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="602"/>
         <source>Incorrect username or password. Please check your authentication information and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="297"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="609"/>
         <source>There is already an active session using this user name.
 Please close that session first and re-login.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="304"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="436"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="616"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="748"/>
         <source>You are banned until %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="305"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="437"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="617"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="749"/>
         <source>You are banned indefinitely.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="320"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="632"/>
         <source>This server requires user registration. Do you want to register now?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="328"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="640"/>
         <source>This server requires client IDs. Your client is either failing to generate an ID or you are running a modified client.
 Please close and reopen your client to try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="336"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="648"/>
         <source>An internal error has occurred, please close and reopen Cockatrice before trying again.
 If the error persists, ensure you are running the latest version of the software and if needed contact the software developers.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="345"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="657"/>
         <source>Account activation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="346"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="658"/>
         <source>Your account has not been activated yet.
 You need to provide the activation token received in the activation email.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="364"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="676"/>
         <source>Password Change Required</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="374"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="686"/>
         <source>Server Full</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="381"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="693"/>
         <source>Unknown login error: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="382"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="460"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="694"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="772"/>
         <source>
 This usually means that your client version is out of date, and the server sent a reply your client doesn&apos;t understand.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="396"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="401"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="406"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="415"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="427"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="431"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="708"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="713"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="718"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="727"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="739"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="743"/>
         <source>Registration denied</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="397"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="709"/>
         <source>Registration is currently disabled on this server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="402"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="714"/>
         <source>There is already an existing account with the same user name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="407"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="719"/>
         <source>It&apos;s mandatory to specify a valid email address when registering.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="420"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="732"/>
         <source>Too many registration attempts. Try again after %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="422"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="734"/>
         <source>It appears you are attempting to register a new account on this server yet you already have an account registered with the email provided. This server restricts the number of accounts a user can register per address. Please contact the server operator for further assistance or to obtain your credential information.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="431"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="743"/>
         <source>Password too short.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="450"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="762"/>
         <source>Registration failed for a technical problem on the server.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="454"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="766"/>
         <source>The connection to the server has been lost.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="459"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="771"/>
         <source>Unknown registration error: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="471"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="783"/>
         <source>Account activation failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="478"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="813"/>
         <source>Socket error: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="484"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="837"/>
         <source>Server timeout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="492"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="847"/>
         <source>You are trying to connect to an obsolete server. Please downgrade your Cockatrice version or connect to a suitable server.
 Local version is %1, remote version is %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="499"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="854"/>
         <source>Your Cockatrice client is obsolete. Please update your Cockatrice version.
 Local version is %1, remote version is %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="508"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="518"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="863"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="873"/>
         <source>Success</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="508"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="863"/>
         <source>Registration accepted.
 Will now login.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="518"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="873"/>
         <source>Account activation accepted.
 Will now login.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="524"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="879"/>
         <source>Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="525"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="880"/>
         <source>This server supports additional features that your client doesn&apos;t have.
 This is most likely not a problem, but this message might mean there is a new version of Cockatrice available or this server is running a custom or pre-release version.
 
@@ -2309,158 +2314,158 @@ To update your client, go to Help -&gt; Check for Updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="539"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="894"/>
         <source>Password Changed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="540"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="895"/>
         <source>Your password has been changed. Please log in again with your new password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="550"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="905"/>
         <source>The current password is incorrect.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="553"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="908"/>
         <source>The new password is too short.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="556"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="911"/>
         <source>The server does not accept the new password format.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="559"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="914"/>
         <source>The password could not be changed (error %1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="563"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="918"/>
         <source>Password Change Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="571"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="603"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="614"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="926"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="958"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="969"/>
         <source>Reset Password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="572"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="927"/>
         <source>Your password has been reset successfully, you can now log in using the new credentials.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="588"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="943"/>
         <source>Too many password reset attempts from your address. Please wait before requesting a new reset.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="594"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="949"/>
         <source>The server did not accept the reset request. Check the user name, or contact the server operator to reset your password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="598"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="953"/>
         <source>Failed to reset user account password, please contact the server operator to reset your password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="615"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="970"/>
         <source>Activation request received, please check your email for an activation token.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="639"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="994"/>
         <source>Connecting to %1...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="644"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="999"/>
         <source>Registering to %1 as %2...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="648"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1003"/>
         <source>Disconnected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="652"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1007"/>
         <source>Connected, logging in at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="663"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1018"/>
         <source>Requesting forgotten password to %1 as %2...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="681"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1036"/>
         <source>Your username must respect these rules:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="683"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1038"/>
         <source>is %1 - %2 characters long</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="684"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1039"/>
         <source>can %1 contain lowercase characters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="684"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="686"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="689"/>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="696"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1039"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1041"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1044"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1051"/>
         <source>NOT</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="686"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1041"/>
         <source>can %1 contain uppercase characters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="689"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1044"/>
         <source>can %1 contain numeric characters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="692"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1047"/>
         <source>can contain the following punctuation: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="696"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1051"/>
         <source>first character can %1 be a punctuation mark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="703"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1058"/>
         <source>no unacceptable language as specified by these server rules:</source>
         <comment>note that the following lines will not be translated</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="709"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1064"/>
         <source>can not contain any of the following words: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="715"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1070"/>
         <source>can not match any of the following expressions: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="722"/>
+        <location filename="src/client/network/connection_controller/remote_connection_controller.cpp" line="1077"/>
         <source>You may only use A-Z, a-z, 0-9, _, ., and - in your username.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2572,7 +2577,8 @@ To update your client, go to Help -&gt; Check for Updates.</source>
     <name>CustomZoneMenu</name>
     <message>
         <location filename="src/game_graphics/player/menu/custom_zone_menu.cpp" line="25"/>
-        <source>C&amp;ustom Zones</source>
+        <source>Custom Zones</source>
+        <oldsource>C&amp;ustom Zones</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2693,117 +2699,117 @@ To update your client, go to Help -&gt; Check for Updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="857"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="862"/>
         <source>&amp;Rename zone...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="869"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="874"/>
         <source>Change &amp;board</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="872"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="877"/>
         <source>&amp;Delete zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="876"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="881"/>
         <source>Move or remove all cards first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="881"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="886"/>
         <source>Delete zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="881"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="886"/>
         <source>Delete the zone &quot;%1&quot;?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="903"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="908"/>
         <source>Select Printing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="939"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="983"/>
         <source>Move to &amp;zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="962"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1005"/>
         <source>Create new zone and move &amp;here...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1016"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1064"/>
         <source>Create &amp;new zone...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1044"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1092"/>
         <source>Deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1046"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1094"/>
         <source>Deck &amp;name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1047"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1095"/>
         <source>Banner Card/Tags Visibility Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1048"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1096"/>
         <source>Show banner card selection menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1049"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1097"/>
         <source>Show tags selection menu</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1050"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1098"/>
         <source>&amp;Comments:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1051"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1099"/>
         <source>Group by:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1052"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1100"/>
         <source>Format:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1056"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1104"/>
         <source>Hash:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1058"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1106"/>
         <source>&amp;Increment number</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1059"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1107"/>
         <source>&amp;Decrement number</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1060"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1108"/>
         <source>&amp;Remove row</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1061"/>
+        <location filename="src/interface/widgets/deck_editor/deck_editor_deck_dock_widget.cpp" line="1109"/>
         <source>Swap card to/from sideboard</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3186,12 +3192,12 @@ To update your client, go to Help -&gt; Check for Updates.</source>
 <context>
     <name>DeckLoader</name>
     <message>
-        <location filename="src/interface/deck_loader/deck_loader.cpp" line="55"/>
+        <location filename="src/interface/deck_loader/deck_loader.cpp" line="54"/>
         <source>Common deck formats (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/deck_loader/deck_loader.cpp" line="55"/>
+        <location filename="src/interface/deck_loader/deck_loader.cpp" line="54"/>
         <source>All files (*.*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3216,6 +3222,27 @@ To update your client, go to Help -&gt; Check for Updates.</source>
     <message>
         <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_color_identity_filter_widget.cpp" line="58"/>
         <source>Color identity filter mode (AND/OR/NOT conjunctions of filters)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DeckPreviewDeckBoxWidget</name>
+    <message>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_deck_box_widget.cpp" line="360"/>
+        <source>Selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_deck_box_widget.cpp" line="363"/>
+        <source>%n card(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_deck_box_widget.cpp" line="369"/>
+        <source>Color identity: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3293,109 +3320,109 @@ To update your client, go to Help -&gt; Check for Updates.</source>
 <context>
     <name>DeckPreviewWidget</name>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="143"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="177"/>
         <source>Banner Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="466"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="501"/>
         <source>Open in deck editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="472"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="507"/>
         <source>Share deck...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="475"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="510"/>
         <source>Edit Tags</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="482"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="517"/>
         <source>Rename Deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="484"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="519"/>
         <source>Save Deck to Clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="486"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="521"/>
         <source>Annotated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="491"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="526"/>
         <source>Annotated (No set info)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="496"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="531"/>
         <source>Not Annotated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="501"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="536"/>
         <source>Not Annotated (No set info)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="509"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="544"/>
         <source>Rename File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="511"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="546"/>
         <source>Delete File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="526"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="561"/>
         <source>Set Banner Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="549"/>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="572"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="584"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="607"/>
         <source>New name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="549"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="584"/>
         <source>Rename deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="572"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="607"/>
         <source>Rename file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="579"/>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="601"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="614"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="636"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="579"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="614"/>
         <source>Rename failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="593"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="628"/>
         <source>Delete file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="593"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="628"/>
         <source>Are you sure you want to delete the selected file?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="601"/>
+        <location filename="src/interface/widgets/visual_deck_storage/deck_preview/deck_preview_widget.cpp" line="636"/>
         <source>Delete failed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3403,102 +3430,110 @@ To update your client, go to Help -&gt; Check for Updates.</source>
 <context>
     <name>DeckStateManager</name>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="138"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="141"/>
         <source>Rename deck to &quot;%1&quot; from &quot;%2&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="151"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="154"/>
         <source>Updated comments (was %1 chars, now %2 chars)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="164"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="167"/>
         <source>Set banner card to %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="177"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="180"/>
         <source>Set playmat to %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="190"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="193"/>
         <source>Tags changed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="202"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="205"/>
         <source>Set format to %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="220"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="223"/>
         <source>Added (%1): %2 (%3) %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="317"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="319"/>
         <source>Moved to %1 1 × &quot;%2&quot; (%3)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="334"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="336"/>
         <source>Removed &quot;%1&quot; (all copies)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="390"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="463"/>
         <source>Moved %1 × &quot;%2&quot; (%3) to %4</source>
         <translation type="unfinished"></translation>
     </message>
+    <message numerus="yes">
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="470"/>
+        <source>Moved %n card(s) to %1</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="423"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="512"/>
         <source>Created zone &quot;%1&quot; in %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="437"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="526"/>
         <source>Renamed zone &quot;%1&quot; to &quot;%2&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="471"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="560"/>
         <source>Moved zone &quot;%1&quot; to %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="480"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="569"/>
         <source>Deleted zone &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="488"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="577"/>
         <source>Enter a zone name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="496"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="585"/>
         <source>This name is reserved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="507"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="596"/>
         <source>A zone with this name already exists.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="522"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="611"/>
         <source>%1 1 × &quot;%2&quot; (%3)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="523"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="612"/>
         <source>Added</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="523"/>
+        <location filename="src/interface/widgets/deck_editor/deck_state_manager.cpp" line="612"/>
         <source>Removed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3524,6 +3559,119 @@ To update your client, go to Help -&gt; Check for Updates.</source>
         <location filename="src/client/network/interfaces/deck_stats_interface.cpp" line="82"/>
         <source>Could not open your browser. Open this address to see the analyzed deck:
 %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DeckSyncManager</name>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="155"/>
+        <source>Disconnected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="289"/>
+        <source>Not connected to a server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="294"/>
+        <source>Deck folder not found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="321"/>
+        <source>Scanning local decks...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="326"/>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="497"/>
+        <source>Could not read sync state.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="333"/>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="506"/>
+        <source>Sync is disabled for this server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="372"/>
+        <source>Checking for server changes...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="420"/>
+        <source>%1 server changes, syncing...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="427"/>
+        <source>Decks are already in sync.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="467"/>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="1116"/>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="1185"/>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="1290"/>
+        <source>Server connection lost.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="471"/>
+        <source>Could not read server decks.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="521"/>
+        <source>Sync cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="526"/>
+        <source>Comparing %1 local and %2 server decks...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="819"/>
+        <source>The server listed no decks although this collection was synced before. No deletions were applied this run; the decks were kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="1009"/>
+        <source>Could not store the server version of %1 aside, keeping the local deck.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="1044"/>
+        <source>Could not build the merge for %1, keeping the local deck.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="1120"/>
+        <source>Could not create server folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="1138"/>
+        <source>Uploading %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="1264"/>
+        <source>Downloading %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="1378"/>
+        <source>Deleting %1 from server...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/deck_sync/deck_sync_manager.cpp" line="1466"/>
+        <source>Sync complete: %1 uploaded, %2 downloaded, %3 removed, %4 unchanged, %5 skipped.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4013,6 +4161,59 @@ A mock file is written locally for inspection.</source>
     </message>
 </context>
 <context>
+    <name>DlgDeckHistory</name>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_deck_history.cpp" line="75"/>
+        <source>Deck history</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_deck_history.cpp" line="77"/>
+        <source>Stored versions of %1 (newest first). Restoring uploads the version as new content.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_deck_history.cpp" line="78"/>
+        <source>Restore selected version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_deck_history.cpp" line="86"/>
+        <source>Could not load version history.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_deck_history.cpp" line="107"/>
+        <source>Could not load the current deck.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_deck_history.cpp" line="121"/>
+        <source>Version %1 — %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_deck_history.cpp" line="123"/>
+        <source> — %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_deck_history.cpp" line="152"/>
+        <source>%1: %2 %3 → %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_deck_history.cpp" line="168"/>
+        <source>Restore version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_deck_history.cpp" line="169"/>
+        <source>Restore version %1 as the current deck content? This becomes a new version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DlgDefaultTagsEditor</name>
     <message>
         <location filename="src/interface/widgets/dialogs/dlg_default_tags_editor.cpp" line="60"/>
@@ -4114,17 +4315,17 @@ To remove your current avatar, confirm without choosing a new image.</source>
 <context>
     <name>DlgEditDeckInClipboard</name>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="154"/>
+        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="175"/>
         <source>Edit deck in clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="183"/>
+        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="204"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="183"/>
+        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="204"/>
         <source>Invalid deck list.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4288,6 +4489,167 @@ Make sure to enable the &apos;Token&apos; set in the &quot;Manage sets&quot; dia
     <message>
         <location filename="src/interface/widgets/dialogs/dlg_edit_user.cpp" line="67"/>
         <source>Edit user profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DlgFeedbackReport</name>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="44"/>
+        <source>Something is confusing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="46"/>
+        <source>I have an idea</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="49"/>
+        <source>Something is broken</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="247"/>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="438"/>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="447"/>
+        <source>Send feedback</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="252"/>
+        <source>Choose an area…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="263"/>
+        <source>Which area?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="264"/>
+        <source>Name it in a few words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="265"/>
+        <source>What happened? What did you expect?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="267"/>
+        <source>Details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="268"/>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="269"/>
+        <source>Area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="271"/>
+        <source>Include recent log lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="273"/>
+        <source>Anonymous: no account or email is sent. A random ID for this install lets us spot repeated reports.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="274"/>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="275"/>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="404"/>
+        <source>Reset install ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="276"/>
+        <source>Send</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="277"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="280"/>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="478"/>
+        <source>Thanks — report sent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="281"/>
+        <source>Quote this ID if you also post on GitHub or Discord.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="282"/>
+        <source>Copy ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="283"/>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="288"/>
+        <source>Install ID: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="291"/>
+        <source>Send my username (%1) instead of the random ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="405"/>
+        <source>Generate a new random ID for this install?
+
+Reports already sent under the old ID can no longer be linked to this install.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="414"/>
+        <source>Install ID reset.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="439"/>
+        <source>Sending the feedback failed. Save the report locally instead?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="447"/>
+        <source>Could not save the feedback locally.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="472"/>
+        <source>The report could not be sent, so it was saved locally to:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="473"/>
+        <source>No feedback project is configured, so the report was saved locally to:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_feedback_report.cpp" line="491"/>
+        <source>Copied</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4660,17 +5022,17 @@ Make sure to enable the &apos;Token&apos; set in the &quot;Manage sets&quot; dia
 <context>
     <name>DlgLoadDeckFromClipboard</name>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="125"/>
+        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="128"/>
         <source>Load deck from clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="140"/>
+        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="161"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="140"/>
+        <location filename="src/interface/widgets/dialogs/dlg_load_deck_from_clipboard.cpp" line="161"/>
         <source>Invalid deck list.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5366,12 +5728,12 @@ Your email will be used to verify your account.</source>
 <context>
     <name>DlgSettings</name>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="121"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="200"/>
         <source>Unknown Error loading card database</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="141"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="220"/>
         <source>Your card database did not finish loading
 
 Please file a ticket at https://github.com/Cockatrice/Cockatrice/issues with your cards.xml attached
@@ -5380,21 +5742,21 @@ Would you like to change your database location setting?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="147"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="226"/>
         <source>File Error loading your card database.
 
 Would you like to change your database location setting?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="151"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="230"/>
         <source>Your card database was loaded but contains no cards.
 
 Would you like to change your database location setting?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="155"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="234"/>
         <source>Unknown card database load status
 
 Please file a ticket at https://github.com/Cockatrice/Cockatrice/issues
@@ -5403,64 +5765,64 @@ Would you like to change your database location setting?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="163"/>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="173"/>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="183"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="242"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="252"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="262"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="174"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="253"/>
         <source>The path to your deck directory is invalid. Would you like to go back and set the correct path?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="184"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="263"/>
         <source>The path to your card pictures directory is invalid. Would you like to go back and set the correct path?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="196"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="275"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="717"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="742"/>
         <source>Search settings...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="197"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="276"/>
         <source>OK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="726"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="751"/>
         <source>General</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="727"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="752"/>
         <source>Appearance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="728"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="753"/>
         <source>User Interface</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="730"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="755"/>
         <source>Storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="729"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="754"/>
         <source>Card Sources</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="129"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="208"/>
         <source>Your card database is invalid.
 
 Cockatrice may not function correctly with an invalid database
@@ -5471,7 +5833,7 @@ Would you like to change your database location setting?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="135"/>
+        <location filename="src/interface/widgets/dialogs/dlg_settings.cpp" line="214"/>
         <source>Your card database version is too old.
 
 This can cause problems loading card information or images
@@ -5482,17 +5844,17 @@ Would you like to change your database location setting?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="731"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="756"/>
         <source>Chat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="732"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="757"/>
         <source>Sound</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="733"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="758"/>
         <source>Shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5500,24 +5862,24 @@ Would you like to change your database location setting?</source>
 <context>
     <name>DlgShareDeck</name>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="82"/>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="90"/>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="100"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="79"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="87"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="97"/>
         <source>Share deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="64"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="61"/>
         <source>Shared deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="83"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="80"/>
         <source>Failed to create the share link (server response code %1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="91"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="88"/>
         <source>Share link created and copied to the clipboard:
 
 %1
@@ -5526,7 +5888,7 @@ The share expires on %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="100"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="97"/>
         <source>The server did not respond in time. Try again.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5620,6 +5982,118 @@ You can always change this behavior in the &apos;General&apos; settings tab.</so
     </message>
 </context>
 <context>
+    <name>DlgSyncConflict</name>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="111"/>
+        <source>Sync conflict</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="114"/>
+        <source>This deck changed on both sides, but one version could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="116"/>
+        <source>This deck changed both on this device and on the server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="120"/>
+        <source>Keep my deck (%1%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="120"/>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="122"/>
+        <source>, newest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="121"/>
+        <source>Keep the server deck (%1%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="123"/>
+        <source>Keep both (store the server version aside)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="124"/>
+        <source>Use the auto-merge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="124"/>
+        <source>Use the auto-merge (not available)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="129"/>
+        <source>%1: %2 %3 → %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="133"/>
+        <source>Auto-merge proposal: union of both sides (%1 main, %2 side).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="137"/>
+        <source>No base snapshot exists, so the versions cannot be merged automatically.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="139"/>
+        <source>The changes overlap, so they cannot be merged automatically.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="142"/>
+        <source>Remember for the rest of this sync</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_conflict.cpp" line="143"/>
+        <source>Always use this rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DlgSyncOnboarding</name>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_onboarding.cpp" line="37"/>
+        <source>Sync decks to this server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_onboarding.cpp" line="39"/>
+        <source>You have %1 local decks and %2 decks stored on this server. This choice sets how decks sync with this server from now on; you can reset it to two-way sync from the deck storage tab. Only two-way sync keeps checking for changes automatically.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_onboarding.cpp" line="44"/>
+        <source>Merge: keep everything, sync both ways (recommended)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_onboarding.cpp" line="45"/>
+        <source>Upload mine only: push local decks to the server, never download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_onboarding.cpp" line="46"/>
+        <source>Download server only: take the server decks, never upload</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_sync_onboarding.cpp" line="47"/>
+        <source>Keep separate: do not sync with this server</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DlgTipOfTheDay</name>
     <message>
         <location filename="src/interface/widgets/dialogs/dlg_tip_of_the_day.cpp" line="77"/>
@@ -5673,175 +6147,13 @@ You can always change this behavior in the &apos;General&apos; settings tab.</so
 <context>
     <name>DlgUpdate</name>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="52"/>
-        <source>Current release channel</source>
+        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="24"/>
+        <source>Cockatrice Update</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="61"/>
-        <source>Reinstall</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="62"/>
-        <source>Cancel Download</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="63"/>
-        <source>Open Download Page</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="82"/>
-        <source>Check for Client Updates</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="90"/>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="250"/>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="257"/>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="326"/>
-        <source>Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="91"/>
-        <source>Cockatrice was not built with SSL support, therefore you cannot download updates automatically! 
-Please visit the download page to update manually.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="117"/>
-        <source>Downloading update: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="134"/>
-        <source>Checking for updates...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="149"/>
-        <source>Finished checking for updates</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="164"/>
-        <source>No Update Available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="165"/>
-        <source>Cockatrice is up to date!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="166"/>
-        <source>You are already running the latest version available in the chosen release channel.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="167"/>
-        <source>Current version</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="168"/>
-        <source>Selected release channel</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="181"/>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="188"/>
-        <source>Update Available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="175"/>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="189"/>
-        <source>A new version of Cockatrice is available!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="176"/>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="189"/>
-        <source>New version</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="177"/>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="190"/>
-        <source>Released</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="179"/>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="191"/>
-        <source>Changelog</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="179"/>
-        <source>Do you want to update now?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="193"/>
-        <source>Unfortunately, the automatic updater failed to find a compatible download. 
-You may have to manually download the new version.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="196"/>
-        <source>Please check the &lt;a href=&quot;%1&quot;&gt;releases page&lt;/a&gt; on our Github and download the build for your system.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="237"/>
-        <source>Update</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="238"/>
-        <source>The update installer is already running and waits about a minute for Cockatrice to close. Cockatrice is still busy, so save your work and close it before then. Otherwise the installer gives up and the update is cancelled.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="251"/>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="259"/>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="327"/>
-        <source>Update Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="252"/>
-        <source>An error occurred while checking for updates:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="260"/>
-        <source>An error occurred while downloading an update:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="265"/>
-        <source>Installing...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="328"/>
-        <source>Cockatrice is unable to open the installer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="329"/>
-        <source>Try to update manually by closing Cockatrice and running the installer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="330"/>
-        <source>Download location</source>
+        <location filename="src/interface/widgets/dialogs/dlg_update.cpp" line="29"/>
+        <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5860,6 +6172,85 @@ You may have to manually download the new version.</source>
     <message>
         <location filename="src/interface/widgets/dialogs/dlg_view_log.cpp" line="51"/>
         <source>Debug Log</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DlgWhatsNew</name>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="20"/>
+        <source>What&apos;s New</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="25"/>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="121"/>
+        <source>Recent additions to Cockatrice, and the settings that control them. Turn a feature on or off here, or open its settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="45"/>
+        <source>See all changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="99"/>
+        <source>You have not tried this yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="101"/>
+        <source>You know where to find it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="102"/>
+        <source>You are using it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="104"/>
+        <source>You are using the classic behavior.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="106"/>
+        <source>Hidden for now. You can still turn it on whenever you like.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="108"/>
+        <source>This was already part of your install.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="110"/>
+        <source>Already configured in the settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="123"/>
+        <source>Recent additions that apply here, and the settings that control them. Turn a feature on or off here, or open its settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="128"/>
+        <source>No new features to show.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="156"/>
+        <source>New</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="196"/>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/dialogs/dlg_whats_new.cpp" line="223"/>
+        <source>Settings…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5930,67 +6321,67 @@ You may have to manually download the new version.</source>
 <context>
     <name>DrawProbabilityWidget</name>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="117"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="118"/>
         <source>Draw Probability</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="119"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="120"/>
         <source>Probability of drawing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="121"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="122"/>
         <source>Card Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="122"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="123"/>
         <source>Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="123"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="124"/>
         <source>Subtype</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="124"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="125"/>
         <source>Mana Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="126"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="127"/>
         <source>At least</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="127"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="128"/>
         <source>Exactly</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="129"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="130"/>
         <source>card(s) having drawn at least</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="130"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="131"/>
         <source>cards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="132"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="133"/>
         <source>Category</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="132"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="133"/>
         <source>Qty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="132"/>
+        <location filename="src/interface/widgets/deck_analytics/analyzer_modules/draw_probability/draw_probability_widget.cpp" line="133"/>
         <source>Odds (%)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6102,6 +6493,132 @@ You may have to manually download the new version.</source>
     </message>
 </context>
 <context>
+    <name>FeatureIntro</name>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="22"/>
+        <source>Hover zoom and a tabbed card panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="23"/>
+        <source>Right-click a card in a game for a compact fly-out of its details and actions beside it, leaving the card as it is on the board. Right-click again to blow it up to the full panel. The triggers can be customized in Settings under User Interface, and the panel&apos;s corner can be dragged to resize it. Try them out and tell us on Discord which way feels most intuitive.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="29"/>
+        <location filename="src/client/features/feature_intro.cpp" line="62"/>
+        <location filename="src/client/features/feature_intro.cpp" line="93"/>
+        <source>Got it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="30"/>
+        <source>Use classic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="31"/>
+        <source>Hover zoom and the card panel are off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="33"/>
+        <source>New: hover a card in a game to zoom it and open the card panel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="57"/>
+        <source>Deck boxes in Visual Deck Storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="58"/>
+        <source>Each deck entry is drawn as a deck box. The banner card is nested inside the box, while the deck name, card count, and colour identity strip is on the lid of the box. You can switch Deck preview style back to Banner in the Visual Deck Storage quick settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="63"/>
+        <source>Use banner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="65"/>
+        <source>Decks are drawn as banner cards, with the name over the art.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="66"/>
+        <source>New: decks are drawn as boxes. Pick the style under Deck preview style.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="90"/>
+        <source>Send feedback from the Help menu</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/features/feature_intro.cpp" line="92"/>
+        <source>You can send anonymous feedback through the Help menu now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FeatureIntroBadge</name>
+    <message>
+        <location filename="src/interface/widgets/feature_intro/feature_intro_badge.cpp" line="12"/>
+        <source>New</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/feature_intro/feature_intro_badge.cpp" line="27"/>
+        <source>New feature: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FeedbackReport</name>
+    <message>
+        <location filename="src/client/feedback/feedback_report.cpp" line="77"/>
+        <source>Client: %1 (%2, %3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/feedback/feedback_report.cpp" line="78"/>
+        <source>Locale: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/feedback/feedback_report.cpp" line="79"/>
+        <source>Install ID: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/feedback/feedback_report.cpp" line="80"/>
+        <source>Username: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/feedback/feedback_report.cpp" line="81"/>
+        <source>Type: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/feedback/feedback_report.cpp" line="85"/>
+        <source>Area: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/feedback/feedback_report.cpp" line="87"/>
+        <source>Details:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/feedback/feedback_report.cpp" line="91"/>
+        <source>Log excerpt:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FilterBuilder</name>
     <message>
         <location filename="src/filters/filter_builder.cpp" line="40"/>
@@ -6112,22 +6629,22 @@ You may have to manually download the new version.</source>
 <context>
     <name>FilterDisplayWidget</name>
     <message>
-        <location filename="src/interface/widgets/visual_database_display/visual_database_filter_display_widget.cpp" line="73"/>
+        <location filename="src/interface/widgets/visual_database_display/visual_database_filter_display_widget.cpp" line="75"/>
         <source>Confirm Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_database_display/visual_database_filter_display_widget.cpp" line="74"/>
+        <location filename="src/interface/widgets/visual_database_display/visual_database_filter_display_widget.cpp" line="76"/>
         <source>Are you sure you want to delete the filter &apos;%1&apos;?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_database_display/visual_database_filter_display_widget.cpp" line="82"/>
+        <location filename="src/interface/widgets/visual_database_display/visual_database_filter_display_widget.cpp" line="88"/>
         <source>Delete Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_database_display/visual_database_filter_display_widget.cpp" line="82"/>
+        <location filename="src/interface/widgets/visual_database_display/visual_database_filter_display_widget.cpp" line="88"/>
         <source>Failed to delete filter &apos;%1&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6234,22 +6751,22 @@ Have fun!</source>
 <context>
     <name>GameEventHandler</name>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/game_event_handler.cpp" line="617"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/game_event_handler.cpp" line="602"/>
         <source>kicked by game host or moderator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/game_event_handler.cpp" line="620"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/game_event_handler.cpp" line="605"/>
         <source>player left the game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/game_event_handler.cpp" line="623"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/game_event_handler.cpp" line="608"/>
         <source>player disconnected from server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/game_event_handler.cpp" line="627"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/game_event_handler.cpp" line="612"/>
         <source>reason unknown</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6257,193 +6774,193 @@ Have fun!</source>
 <context>
     <name>GameSelector</name>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="401"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="402"/>
         <source>You already host the maximum number of games.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="404"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="405"/>
         <source>The server could not create the game.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="407"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="408"/>
         <source>Could not create the game.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="506"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="509"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="512"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="515"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="518"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="521"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="524"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="527"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="670"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="507"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="510"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="513"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="516"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="519"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="522"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="525"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="528"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="671"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="506"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="507"/>
         <source>Please join the appropriate room first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="509"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="510"/>
         <source>Wrong password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="512"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="513"/>
         <source>Spectators are not allowed in this game.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="515"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="516"/>
         <source>The game is already full.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="518"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="519"/>
         <source>The game does not exist any more.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="521"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="522"/>
         <source>This game is only open to registered users.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="524"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="525"/>
         <source>This game is only open to its creator&apos;s buddies.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="527"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="528"/>
         <source>You are being ignored by the creator of this game.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="568"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="569"/>
         <source>Join Game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="571"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="572"/>
         <source>Spectate Game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="574"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="575"/>
         <source>Game Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="584"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="585"/>
         <source>Cop&amp;y game link</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="596"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="597"/>
         <source>Join Game as Judge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="601"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="602"/>
         <source>Spectate Game as Judge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="639"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="655"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="640"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="656"/>
         <source>Join game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="639"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="640"/>
         <source>The game is full. Join as a spectator instead?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="653"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="654"/>
         <source>Password for game #%1:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="654"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="655"/>
         <source>Password for &quot;%1&quot;:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="670"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="671"/>
         <source>Please join the respective room first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="729"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="730"/>
         <source>&amp;Filter games</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="730"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="731"/>
         <source>C&amp;lear filter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="732"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="736"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="733"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="737"/>
         <source>Host game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="741"/>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="745"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="742"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="746"/>
         <source>Game settings…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="748"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="749"/>
         <source>&amp;Join</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="749"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="750"/>
         <source>Join as judge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="750"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="751"/>
         <source>J&amp;oin as spectator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="751"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="752"/>
         <source>Join as judge spectator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="771"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="772"/>
         <source>Host a game with your last-used settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="772"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="773"/>
         <source>Host a game with your last-used settings (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="785"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="786"/>
         <source>Open the game settings before hosting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="805"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="806"/>
         <source>Games shown: %1 / %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/game_selector.cpp" line="807"/>
+        <location filename="src/interface/widgets/server/game_selector.cpp" line="808"/>
         <source>Games</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6596,305 +7113,365 @@ Have fun!</source>
 <context>
     <name>GeneralSettingsPage</name>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="650"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="725"/>
         <source>Reset all paths</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="329"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="349"/>
         <source>All paths have been reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="79"/>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="572"/>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="577"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="82"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="633"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="638"/>
         <source>English</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="393"/>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="407"/>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="421"/>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="435"/>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="449"/>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="463"/>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="477"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="454"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="468"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="482"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="496"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="510"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="524"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="538"/>
         <source>Choose path</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="531"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="592"/>
         <source>&lt;p&gt;The card database only contains English card data. To see cards in &lt;b&gt;%1&lt;/b&gt;, &lt;b&gt;Oracle&lt;/b&gt; must run once with this language selected and re-import the card database.&lt;/p&gt;&lt;p&gt;The cached database and the downloaded card pictures have been cleared, so a re-import is picked up without stale entries.&lt;/p&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="538"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="599"/>
         <source>&lt;p&gt;The Scryfall URL that resolves card art by translated name was added to the top of your download list. You can remove or reorder it any time.&lt;/p&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="541"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="602"/>
         <source>&lt;p&gt;Run Oracle now?&lt;/p&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="545"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="606"/>
         <source>Card text &amp; images language changed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="570"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="631"/>
         <source>Language settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="573"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="634"/>
         <source>Card text &amp; images language:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="575"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="636"/>
         <source>Foreign card names, text and art apply after you update the card database (Oracle).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="576"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="637"/>
         <source>Language used in card search:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="579"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="640"/>
         <source>Selected card language (untranslated cards still match in English)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="581"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="642"/>
         <source>English and selected card language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="584"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="645"/>
         <source>Version settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="590"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="651"/>
         <source>Crash reporting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="591"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="652"/>
         <source>Send crash reports:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="592"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="653"/>
         <source>Ask every time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="594"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="655"/>
         <source>Always send</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="595"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="656"/>
         <source>Never send</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="605"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="666"/>
         <source>Card database</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="614"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="675"/>
         <source>Notify in the system tray while the card database updates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="621"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="682"/>
         <source>Startup settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="623"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="684"/>
+        <source>Tell me about new features the first time I use them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="685"/>
+        <source>What&apos;s new…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="686"/>
         <source>Startup tab:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="624"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="687"/>
         <source>Home</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="625"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="688"/>
         <source>Visual Deck Storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="626"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="689"/>
         <source>Deck Storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="627"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="690"/>
         <source>Game Replays</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="628"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="691"/>
         <source>Deck Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="629"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="692"/>
         <source>Visual Deck Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="630"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="693"/>
         <source>Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="631"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="694"/>
         <source>Server Room</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="633"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="696"/>
         <source>The tab shown when Cockatrice starts. If the chosen tab is not open yet, it is opened.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="634"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="697"/>
         <source>Server:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="635"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="698"/>
         <source>Room:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="636"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="699"/>
         <source>Room name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="639"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="702"/>
         <source>Paths (editing disabled in portable mode)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="641"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="704"/>
         <source>Paths</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="583"/>
-        <source>How to help with translations</source>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="713"/>
+        <source>Deck sync</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="571"/>
-        <source>Interface language:</source>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="714"/>
+        <source>When a deck changed on both sides:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="643"/>
-        <source>Decks directory:</source>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="715"/>
+        <source>Ask me every time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="716"/>
+        <source>Keep my deck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="718"/>
+        <source>Keep the server deck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="720"/>
+        <source>Keep the newer deck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="721"/>
+        <source>Sync decks automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="722"/>
+        <source>Check every:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="723"/>
+        <source>min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="724"/>
+        <source>Kept versions per deck:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="644"/>
+        <source>How to help with translations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="632"/>
+        <source>Interface language:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="706"/>
+        <source>Decks directory:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="707"/>
         <source>Filters directory:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="645"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="708"/>
         <source>Replays directory:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="646"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="709"/>
         <source>Pictures directory:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="647"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="710"/>
         <source>Card database:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="648"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="711"/>
         <source>Custom database directory:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="649"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="712"/>
         <source>Token database:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="585"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="646"/>
         <source>Update channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="586"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="647"/>
         <source>Check for client updates on startup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="606"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="667"/>
         <source>Check for card database updates on startup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="607"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="668"/>
         <source>Don&apos;t check</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="609"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="670"/>
         <source>Prompt for update</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="611"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="672"/>
         <source>Always update in the background</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="612"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="673"/>
         <source>Check for card database updates every</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="613"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="674"/>
         <source> days</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="587"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="648"/>
         <source>Notify if a feature supported by the server is missing in my client</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="588"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="649"/>
         <source>Automatically run Oracle when running a new version of Cockatrice</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="622"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="683"/>
         <source>Show tips on startup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="619"/>
+        <location filename="src/interface/widgets/settings_page/general_settings_page.cpp" line="680"/>
         <source>Last update check on %1 (%2 days ago)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6903,42 +7480,50 @@ Have fun!</source>
     <name>GraveyardMenu</name>
     <message>
         <location filename="src/game_graphics/player/menu/grave_menu.cpp" line="114"/>
-        <source>&amp;Graveyard</source>
+        <source>Graveyard</source>
+        <oldsource>&amp;Graveyard</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/grave_menu.cpp" line="116"/>
-        <source>&amp;View graveyard</source>
+        <source>View graveyard</source>
+        <oldsource>&amp;View graveyard</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/grave_menu.cpp" line="119"/>
-        <source>&amp;Move graveyard to...</source>
+        <source>Move graveyard to...</source>
+        <oldsource>&amp;Move graveyard to...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/grave_menu.cpp" line="120"/>
-        <source>&amp;Top of library</source>
+        <source>Top of library</source>
+        <oldsource>&amp;Top of library</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/grave_menu.cpp" line="121"/>
-        <source>&amp;Bottom of library</source>
+        <source>Bottom of library</source>
+        <oldsource>&amp;Bottom of library</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/grave_menu.cpp" line="88"/>
-        <source>&amp;All players</source>
+        <source>All players</source>
+        <oldsource>&amp;All players</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/grave_menu.cpp" line="122"/>
-        <source>&amp;Hand</source>
+        <source>Hand</source>
+        <oldsource>&amp;Hand</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/grave_menu.cpp" line="123"/>
-        <source>&amp;Exile</source>
+        <source>Exile</source>
+        <oldsource>&amp;Exile</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6951,12 +7536,14 @@ Have fun!</source>
     <name>HandMenu</name>
     <message>
         <location filename="src/game_graphics/player/menu/hand_menu.cpp" line="136"/>
-        <source>&amp;Hand</source>
+        <source>Hand</source>
+        <oldsource>&amp;Hand</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/hand_menu.cpp" line="139"/>
-        <source>&amp;View hand</source>
+        <source>View hand</source>
+        <oldsource>&amp;View hand</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6981,7 +7568,8 @@ Have fun!</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/hand_menu.cpp" line="146"/>
-        <source>Take &amp;mulligan (Choose hand size)</source>
+        <source>Take mulligan (Choose hand size)</source>
+        <oldsource>Take &amp;mulligan (Choose hand size)</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6996,32 +7584,38 @@ Have fun!</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/hand_menu.cpp" line="150"/>
-        <source>&amp;Move hand to...</source>
+        <source>Move hand to...</source>
+        <oldsource>&amp;Move hand to...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/hand_menu.cpp" line="151"/>
-        <source>&amp;Top of library</source>
+        <source>Top of library</source>
+        <oldsource>&amp;Top of library</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/hand_menu.cpp" line="152"/>
-        <source>&amp;Bottom of library</source>
+        <source>Bottom of library</source>
+        <oldsource>&amp;Bottom of library</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/hand_menu.cpp" line="153"/>
-        <source>&amp;Graveyard</source>
+        <source>Graveyard</source>
+        <oldsource>&amp;Graveyard</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/hand_menu.cpp" line="154"/>
-        <source>&amp;Exile</source>
+        <source>Exile</source>
+        <oldsource>&amp;Exile</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/hand_menu.cpp" line="156"/>
-        <source>&amp;Reveal hand to...</source>
+        <source>Reveal hand to...</source>
+        <oldsource>&amp;Reveal hand to...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7033,7 +7627,8 @@ Have fun!</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/hand_menu.cpp" line="159"/>
-        <source>Reveal r&amp;andom card to...</source>
+        <source>Reveal random card to...</source>
+        <oldsource>Reveal r&amp;andom card to...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7068,52 +7663,52 @@ Have fun!</source>
 <context>
     <name>HomeWidget</name>
     <message>
-        <location filename="src/interface/widgets/general/home_widget.cpp" line="126"/>
+        <location filename="src/interface/widgets/general/home_widget.cpp" line="130"/>
         <source>Create New Deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/general/home_widget.cpp" line="127"/>
+        <location filename="src/interface/widgets/general/home_widget.cpp" line="131"/>
         <source>Browse Decks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/general/home_widget.cpp" line="128"/>
+        <location filename="src/interface/widgets/general/home_widget.cpp" line="132"/>
         <source>Browse Card Database</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/general/home_widget.cpp" line="129"/>
+        <location filename="src/interface/widgets/general/home_widget.cpp" line="133"/>
         <source>Browse EDHRec</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/general/home_widget.cpp" line="130"/>
+        <location filename="src/interface/widgets/general/home_widget.cpp" line="134"/>
         <source>Browse Archidekt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/general/home_widget.cpp" line="131"/>
+        <location filename="src/interface/widgets/general/home_widget.cpp" line="135"/>
         <source>View Replays</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/general/home_widget.cpp" line="133"/>
+        <location filename="src/interface/widgets/general/home_widget.cpp" line="137"/>
         <source>Quit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/general/home_widget.cpp" line="145"/>
+        <location filename="src/interface/widgets/general/home_widget.cpp" line="149"/>
         <source>Connecting...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/general/home_widget.cpp" line="138"/>
+        <location filename="src/interface/widgets/general/home_widget.cpp" line="142"/>
         <source>Connect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/general/home_widget.cpp" line="141"/>
+        <location filename="src/interface/widgets/general/home_widget.cpp" line="145"/>
         <source>Play</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7409,17 +8004,20 @@ Continue?</source>
     <name>LibraryMenu</name>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="225"/>
-        <source>&amp;Library</source>
+        <source>Library</source>
+        <oldsource>&amp;Library</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="228"/>
-        <source>&amp;View library</source>
+        <source>View library</source>
+        <oldsource>&amp;View library</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="229"/>
-        <source>View &amp;top cards of library...</source>
+        <source>View top cards of library...</source>
+        <oldsource>View &amp;top cards of library...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7429,7 +8027,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="231"/>
-        <source>Reveal &amp;library to...</source>
+        <source>Reveal library to...</source>
+        <oldsource>Reveal &amp;library to...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7439,47 +8038,56 @@ Continue?</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="233"/>
-        <source>Reveal &amp;top cards to...</source>
+        <source>Reveal top cards to...</source>
+        <oldsource>Reveal &amp;top cards to...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="234"/>
-        <source>&amp;Top of library...</source>
+        <source>Top of library...</source>
+        <oldsource>&amp;Top of library...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="235"/>
-        <source>&amp;Bottom of library...</source>
+        <source>Bottom of library...</source>
+        <oldsource>&amp;Bottom of library...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="236"/>
-        <source>&amp;Always reveal top card</source>
+        <source>Always reveal top card</source>
+        <oldsource>&amp;Always reveal top card</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="237"/>
-        <source>&amp;Always look at top card</source>
+        <source>Always look at top card</source>
+        <oldsource>&amp;Always look at top card</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="238"/>
-        <source>&amp;Open deck in deck editor</source>
+        <source>Open deck in deck editor</source>
+        <oldsource>&amp;Open deck in deck editor</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="240"/>
-        <source>&amp;Draw card</source>
+        <source>Draw card</source>
+        <oldsource>&amp;Draw card</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="241"/>
-        <source>D&amp;raw cards...</source>
+        <source>Draw cards...</source>
+        <oldsource>D&amp;raw cards...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="242"/>
-        <source>&amp;Undo last draw</source>
+        <source>Undo last draw</source>
+        <oldsource>&amp;Undo last draw</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7489,32 +8097,38 @@ Continue?</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="246"/>
-        <source>&amp;Play top card</source>
+        <source>Play top card</source>
+        <oldsource>&amp;Play top card</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="247"/>
-        <source>Play top card &amp;face down</source>
+        <source>Play top card face down</source>
+        <oldsource>Play top card &amp;face down</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="248"/>
-        <source>Put top card on &amp;bottom</source>
+        <source>Put top card on bottom</source>
+        <oldsource>Put top card on &amp;bottom</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="249"/>
-        <source>Move top card to grave&amp;yard</source>
+        <source>Move top card to graveyard</source>
+        <oldsource>Move top card to grave&amp;yard</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="250"/>
-        <source>Move top card to e&amp;xile</source>
+        <source>Move top card to exile</source>
+        <oldsource>Move top card to e&amp;xile</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="251"/>
-        <source>Move top cards to &amp;graveyard...</source>
+        <source>Move top cards to graveyard...</source>
+        <oldsource>Move top cards to &amp;graveyard...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7524,7 +8138,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="253"/>
-        <source>Move top cards to &amp;exile...</source>
+        <source>Move top cards to exile...</source>
+        <oldsource>Move top cards to &amp;exile...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7534,7 +8149,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="255"/>
-        <source>Put top cards on stack &amp;until...</source>
+        <source>Put top cards on stack until...</source>
+        <oldsource>Put top cards on stack &amp;until...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7544,37 +8160,44 @@ Continue?</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="258"/>
-        <source>&amp;Draw bottom card</source>
+        <source>Draw bottom card</source>
+        <oldsource>&amp;Draw bottom card</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="259"/>
-        <source>D&amp;raw bottom cards...</source>
+        <source>Draw bottom cards...</source>
+        <oldsource>D&amp;raw bottom cards...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="260"/>
-        <source>&amp;Play bottom card</source>
+        <source>Play bottom card</source>
+        <oldsource>&amp;Play bottom card</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="261"/>
-        <source>Play bottom card &amp;face down</source>
+        <source>Play bottom card face down</source>
+        <oldsource>Play bottom card &amp;face down</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="262"/>
-        <source>Move bottom card to grave&amp;yard</source>
+        <source>Move bottom card to graveyard</source>
+        <oldsource>Move bottom card to grave&amp;yard</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="263"/>
-        <source>Move bottom card to e&amp;xile</source>
+        <source>Move bottom card to exile</source>
+        <oldsource>Move bottom card to e&amp;xile</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="264"/>
-        <source>Move bottom cards to &amp;graveyard...</source>
+        <source>Move bottom cards to graveyard...</source>
+        <oldsource>Move bottom cards to &amp;graveyard...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7584,7 +8207,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="266"/>
-        <source>Move bottom cards to &amp;exile...</source>
+        <source>Move bottom cards to exile...</source>
+        <oldsource>Move bottom cards to &amp;exile...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7594,7 +8218,8 @@ Continue?</source>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="268"/>
-        <source>Put bottom card on &amp;top</source>
+        <source>Put bottom card on top</source>
+        <oldsource>Put bottom card on &amp;top</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7605,7 +8230,8 @@ Continue?</source>
     <message>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="277"/>
         <location filename="src/game_graphics/player/menu/library_menu.cpp" line="313"/>
-        <source>&amp;All players</source>
+        <source>All players</source>
+        <oldsource>&amp;All players</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7622,362 +8248,415 @@ Continue?</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="src/interface/window_main.cpp" line="222"/>
-        <location filename="src/interface/window_main.cpp" line="229"/>
+        <location filename="src/interface/window_main.cpp" line="281"/>
+        <location filename="src/interface/window_main.cpp" line="288"/>
         <source>Player %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="242"/>
+        <location filename="src/interface/window_main.cpp" line="301"/>
         <source>Load replay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="305"/>
+        <location filename="src/interface/window_main.cpp" line="472"/>
         <source>About Cockatrice</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="307"/>
+        <location filename="src/interface/window_main.cpp" line="474"/>
         <source>Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="308"/>
+        <location filename="src/interface/window_main.cpp" line="475"/>
         <source>Cockatrice Webpage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="308"/>
+        <location filename="src/interface/window_main.cpp" line="475"/>
         <source>Project Manager:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="309"/>
+        <location filename="src/interface/window_main.cpp" line="476"/>
         <source>Past Project Managers:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="310"/>
+        <location filename="src/interface/window_main.cpp" line="477"/>
         <source>Developers:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="311"/>
+        <location filename="src/interface/window_main.cpp" line="478"/>
         <source>Our Developers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="312"/>
+        <location filename="src/interface/window_main.cpp" line="479"/>
         <source>Help Develop!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="313"/>
+        <location filename="src/interface/window_main.cpp" line="480"/>
         <source>Translators:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="314"/>
+        <location filename="src/interface/window_main.cpp" line="481"/>
         <source>Our Translators</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="315"/>
+        <location filename="src/interface/window_main.cpp" line="482"/>
         <source>Help Translate!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="315"/>
+        <location filename="src/interface/window_main.cpp" line="482"/>
         <source>Support:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="316"/>
+        <location filename="src/interface/window_main.cpp" line="483"/>
         <source>Report an Issue</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="317"/>
+        <location filename="src/interface/window_main.cpp" line="484"/>
         <source>Troubleshooting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="318"/>
+        <location filename="src/interface/window_main.cpp" line="485"/>
         <source>F.A.Q.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1309"/>
+        <location filename="src/interface/window_main.cpp" line="1648"/>
         <source>The card database updater is already open.
 Look for the Oracle window - it may be behind this one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1367"/>
-        <location filename="src/interface/window_main.cpp" line="1506"/>
+        <location filename="src/interface/window_main.cpp" line="1706"/>
+        <location filename="src/interface/window_main.cpp" line="1845"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="384"/>
+        <location filename="src/interface/window_main.cpp" line="639"/>
         <source>&amp;Connect...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="365"/>
-        <location filename="src/interface/window_main.cpp" line="373"/>
+        <location filename="src/interface/window_main.cpp" line="568"/>
+        <location filename="src/interface/window_main.cpp" line="576"/>
         <source>Test File Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="365"/>
-        <location filename="src/interface/window_main.cpp" line="373"/>
+        <location filename="src/interface/window_main.cpp" line="568"/>
+        <location filename="src/interface/window_main.cpp" line="576"/>
         <source>XML Files (*.xml)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="385"/>
+        <location filename="src/interface/window_main.cpp" line="640"/>
         <source>&amp;Disconnect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="386"/>
+        <location filename="src/interface/window_main.cpp" line="641"/>
         <source>Start &amp;local game...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="387"/>
+        <location filename="src/interface/window_main.cpp" line="642"/>
         <source>&amp;Watch replay...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="388"/>
+        <location filename="src/interface/window_main.cpp" line="643"/>
         <source>&amp;Full screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="389"/>
+        <location filename="src/interface/window_main.cpp" line="644"/>
         <source>&amp;Register to server...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="390"/>
+        <location filename="src/interface/window_main.cpp" line="645"/>
         <source>&amp;Restore password...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="391"/>
+        <location filename="src/interface/window_main.cpp" line="646"/>
         <source>&amp;Settings...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="393"/>
-        <location filename="src/interface/window_main.cpp" line="394"/>
+        <location filename="src/interface/window_main.cpp" line="648"/>
+        <location filename="src/interface/window_main.cpp" line="649"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="396"/>
+        <location filename="src/interface/window_main.cpp" line="652"/>
         <source>&amp;Exit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="399"/>
+        <location filename="src/interface/window_main.cpp" line="655"/>
         <source>A&amp;ctions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="401"/>
+        <location filename="src/interface/window_main.cpp" line="657"/>
         <source>&amp;Cockatrice</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="404"/>
+        <location filename="src/interface/window_main.cpp" line="660"/>
         <source>C&amp;ard Database</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="405"/>
+        <location filename="src/interface/window_main.cpp" line="661"/>
         <source>&amp;Manage sets...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="406"/>
+        <location filename="src/interface/window_main.cpp" line="662"/>
         <source>Edit custom &amp;tokens...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="407"/>
+        <location filename="src/interface/window_main.cpp" line="663"/>
         <source>Open custom image folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="408"/>
+        <location filename="src/interface/window_main.cpp" line="664"/>
         <source>Open custom sets folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="409"/>
+        <location filename="src/interface/window_main.cpp" line="665"/>
         <source>Add custom sets/cards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="410"/>
+        <location filename="src/interface/window_main.cpp" line="666"/>
         <source>Reload card database</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="412"/>
+        <location filename="src/interface/window_main.cpp" line="668"/>
         <source>Tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="414"/>
+        <location filename="src/interface/window_main.cpp" line="670"/>
         <source>&amp;Help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="415"/>
+        <location filename="src/interface/window_main.cpp" line="671"/>
         <source>&amp;About Cockatrice</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="416"/>
+        <location filename="src/interface/window_main.cpp" line="672"/>
         <source>&amp;Tip of the Day</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="417"/>
+        <location filename="src/interface/window_main.cpp" line="1978"/>
         <source>Check for Client Updates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="418"/>
+        <location filename="src/interface/window_main.cpp" line="674"/>
         <source>Check for Card Updates...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="419"/>
-        <source>Check for Card Updates (Automatic)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/window_main.cpp" line="420"/>
+        <location filename="src/interface/window_main.cpp" line="676"/>
         <source>Show Status Bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="421"/>
+        <location filename="src/interface/window_main.cpp" line="677"/>
         <source>View &amp;Debug Log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="422"/>
+        <location filename="src/interface/window_main.cpp" line="678"/>
         <source>Open Settings Folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="423"/>
+        <location filename="src/interface/window_main.cpp" line="679"/>
         <source>Re-run Onboarding Wizard...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="425"/>
+        <location filename="src/interface/window_main.cpp" line="681"/>
         <source>&amp;Record Test...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="426"/>
+        <location filename="src/interface/window_main.cpp" line="682"/>
         <source>&amp;Play Test...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="429"/>
+        <location filename="src/interface/window_main.cpp" line="689"/>
         <source>Show/Hide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="889"/>
+        <location filename="src/interface/window_main.cpp" line="1228"/>
         <source>Sign-in cancelled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="936"/>
+        <location filename="src/interface/window_main.cpp" line="1275"/>
         <source>New Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="937"/>
+        <location filename="src/interface/window_main.cpp" line="1276"/>
         <source>Congratulations on updating to Cockatrice %1!
 Oracle will now launch to update your card database.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="941"/>
+        <location filename="src/interface/window_main.cpp" line="1280"/>
         <source>Cockatrice installed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="942"/>
+        <location filename="src/interface/window_main.cpp" line="1281"/>
         <source>Congratulations on installing Cockatrice %1!
 Oracle will now launch to install the initial card database.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1032"/>
+        <location filename="src/interface/window_main.cpp" line="1371"/>
         <source>A card database update is still running: %1.
 Quitting now will cancel it.
 Are you sure you want to quit?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1035"/>
+        <location filename="src/interface/window_main.cpp" line="1374"/>
         <source>Are you sure?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1030"/>
+        <location filename="src/interface/window_main.cpp" line="1369"/>
         <source>A card database update is still running. Quitting now will cancel it.
 Are you sure you want to quit?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1189"/>
+        <location filename="src/interface/window_main.cpp" line="409"/>
+        <source>What&apos;s &amp;New</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="409"/>
+        <source>What&apos;s &amp;New (New Feature Available!)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="411"/>
+        <source>Recent additions to Cockatrice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="413"/>
+        <source>New feature: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="src/interface/window_main.cpp" line="414"/>
+        <source>%n new features apply here</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="673"/>
+        <source>Send Feedback…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="675"/>
+        <source>Run Card Updates in Background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="683"/>
+        <source>Test: Update Available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="684"/>
+        <source>Test: Up To Date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="685"/>
+        <source>Test: Update Checking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="686"/>
+        <source>Test: Update Glyph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="1528"/>
         <source>Card database</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1191"/>
+        <location filename="src/interface/window_main.cpp" line="1530"/>
         <source>Cockatrice is unable to load the card database.
 Do you want to update your card database now?
 If unsure or first time user, choose &quot;Yes&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1195"/>
-        <location filename="src/interface/window_main.cpp" line="1227"/>
+        <location filename="src/interface/window_main.cpp" line="1534"/>
+        <location filename="src/interface/window_main.cpp" line="1566"/>
         <source>Yes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1196"/>
-        <location filename="src/interface/window_main.cpp" line="1229"/>
+        <location filename="src/interface/window_main.cpp" line="1535"/>
+        <location filename="src/interface/window_main.cpp" line="1568"/>
         <source>No</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1197"/>
+        <location filename="src/interface/window_main.cpp" line="1536"/>
         <source>Open settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1219"/>
+        <location filename="src/interface/window_main.cpp" line="1558"/>
         <source>New sets found</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="src/interface/window_main.cpp" line="1221"/>
+        <location filename="src/interface/window_main.cpp" line="1560"/>
         <source>%n new set(s) found in the card database
 Set code(s): %1
 Do you want to enable it/them?</source>
@@ -7987,147 +8666,167 @@ Do you want to enable it/them?</source>
         </translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1228"/>
+        <location filename="src/interface/window_main.cpp" line="1567"/>
         <source>Yes, always enable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1230"/>
+        <location filename="src/interface/window_main.cpp" line="1569"/>
         <source>View sets</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1273"/>
+        <location filename="src/interface/window_main.cpp" line="1612"/>
         <source>Welcome</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1274"/>
+        <location filename="src/interface/window_main.cpp" line="1613"/>
         <source>Hi! It seems like you&apos;re running this version of Cockatrice for the first time.
 All the sets in the card database have been enabled.
 Read more about changing the set order or disabling specific sets and consequent effects in the &quot;Manage Sets&quot; dialog.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1308"/>
+        <location filename="src/interface/window_main.cpp" line="1647"/>
         <source>Information</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1368"/>
+        <location filename="src/interface/window_main.cpp" line="1707"/>
         <source>Unable to run the card database updater: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1387"/>
-        <location filename="src/interface/window_main.cpp" line="1547"/>
+        <location filename="src/interface/window_main.cpp" line="1726"/>
+        <location filename="src/interface/window_main.cpp" line="1886"/>
         <source>Card database update running.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1389"/>
+        <location filename="src/interface/window_main.cpp" line="1728"/>
         <source>Card database update started</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1390"/>
-        <location filename="src/interface/window_main.cpp" line="1550"/>
+        <location filename="src/interface/window_main.cpp" line="1729"/>
+        <location filename="src/interface/window_main.cpp" line="1889"/>
         <source>Cockatrice is updating the card database in the background.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1477"/>
+        <location filename="src/interface/window_main.cpp" line="1816"/>
         <source>Failed to start. The file might be missing, or permissions might be incorrect.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1480"/>
+        <location filename="src/interface/window_main.cpp" line="1819"/>
         <source>The process crashed some time after starting successfully.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1483"/>
+        <location filename="src/interface/window_main.cpp" line="1822"/>
         <source>Timed out. The process took too long to respond. The last waitFor...() function timed out.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1486"/>
+        <location filename="src/interface/window_main.cpp" line="1825"/>
         <source>An error occurred when attempting to write to the process. For example, the process may not be running, or it may have closed its input channel.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1490"/>
+        <location filename="src/interface/window_main.cpp" line="1829"/>
         <source>An error occurred when attempting to read from the process. For example, the process may not be running.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1495"/>
+        <location filename="src/interface/window_main.cpp" line="1834"/>
         <source>Unknown error occurred.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1500"/>
+        <location filename="src/interface/window_main.cpp" line="1839"/>
         <source>Error output:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1506"/>
+        <location filename="src/interface/window_main.cpp" line="1845"/>
         <source>The card database updater exited with an error:
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1521"/>
+        <location filename="src/interface/window_main.cpp" line="1860"/>
         <source>Card database update cancelled.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1549"/>
+        <location filename="src/interface/window_main.cpp" line="1888"/>
         <source>Card database update running</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1560"/>
+        <location filename="src/interface/window_main.cpp" line="1899"/>
         <source>Card database update finished</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1561"/>
+        <location filename="src/interface/window_main.cpp" line="1900"/>
         <source>The card database is up to date.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1561"/>
+        <location filename="src/interface/window_main.cpp" line="1900"/>
         <source>The card database update failed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1628"/>
-        <location filename="src/interface/window_main.cpp" line="1637"/>
-        <location filename="src/interface/window_main.cpp" line="1643"/>
-        <location filename="src/interface/window_main.cpp" line="1671"/>
-        <location filename="src/interface/window_main.cpp" line="1676"/>
+        <location filename="src/interface/window_main.cpp" line="1978"/>
+        <source>Check for Client Updates (Update Available!)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="1980"/>
+        <source>Check the release channel for client updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="1985"/>
+        <source>Client update &apos;%1&apos; is downloaded and the installer is starting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="1990"/>
+        <source>Client update &apos;%1&apos; is available. Open for the release notes or another update channel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/window_main.cpp" line="2044"/>
+        <location filename="src/interface/window_main.cpp" line="2053"/>
+        <location filename="src/interface/window_main.cpp" line="2059"/>
+        <location filename="src/interface/window_main.cpp" line="2087"/>
+        <location filename="src/interface/window_main.cpp" line="2092"/>
         <source>Load sets/cards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1637"/>
+        <location filename="src/interface/window_main.cpp" line="2053"/>
         <source>Selected file cannot be found.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1643"/>
+        <location filename="src/interface/window_main.cpp" line="2059"/>
         <source>You can only import XML databases at this time.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1672"/>
+        <location filename="src/interface/window_main.cpp" line="2088"/>
         <source>The new sets/cards have been added successfully.
 Cockatrice will now reload the card database.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="1676"/>
+        <location filename="src/interface/window_main.cpp" line="2092"/>
         <source>Sets/cards failed to import.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9130,38 +9829,57 @@ Cockatrice will now reload the card database.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/move_menu.cpp" line="77"/>
-        <source>&amp;Top of library in random order</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="174"/>
+        <source>Top of library in random order</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/move_menu.cpp" line="78"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="175"/>
+        <source>Top of library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="184"/>
         <source>X cards from the top of library...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/move_menu.cpp" line="79"/>
-        <source>&amp;Bottom of library in random order</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="185"/>
+        <source>X from top...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/move_menu.cpp" line="80"/>
-        <source>T&amp;able</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="194"/>
+        <source>Bottom of library in random order</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/move_menu.cpp" line="81"/>
-        <source>&amp;Hand</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="195"/>
+        <source>Bottom of library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/move_menu.cpp" line="82"/>
-        <source>&amp;Graveyard</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="204"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="205"/>
+        <source>Table</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/move_menu.cpp" line="83"/>
-        <source>&amp;Exile</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="214"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="215"/>
+        <source>Hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="224"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="225"/>
+        <source>Graveyard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="234"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="235"/>
+        <source>Exile</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9636,18 +10354,18 @@ Cockatrice will now reload the card database.</source>
 <context>
     <name>PlayerActions</name>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="547"/>
-        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="552"/>
-        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="745"/>
-        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="750"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="559"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="564"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="757"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="762"/>
         <source>grave</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="557"/>
-        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="562"/>
-        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="755"/>
-        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="760"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="569"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="574"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="767"/>
+        <location filename="../libcockatrice_game/libcockatrice/game/player/player_actions.cpp" line="772"/>
         <source>exile</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9655,110 +10373,110 @@ Cockatrice will now reload the card database.</source>
 <context>
     <name>PlayerDialogs</name>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="76"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="77"/>
         <source>View top cards of library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="77"/>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="88"/>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="99"/>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="110"/>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="121"/>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="138"/>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="154"/>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="178"/>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="189"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="78"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="90"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="102"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="114"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="126"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="144"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="161"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="187"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="199"/>
         <source>Number of cards: (max. %1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="87"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="89"/>
         <source>View bottom cards of library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="98"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="101"/>
         <source>Shuffle top cards of library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="109"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="113"/>
         <source>Shuffle bottom cards of library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="120"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="125"/>
         <source>Draw hand</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="122"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="127"/>
         <source>0 and lower are in comparison to current hand size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="138"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="144"/>
         <source>Draw cards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="153"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="160"/>
         <source>Move top cards to %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="177"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="186"/>
         <source>Move bottom cards to %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="189"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="199"/>
         <source>Draw bottom cards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="220"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="232"/>
         <source>Create tokens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="220"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="232"/>
         <source>Number:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="254"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="271"/>
         <source>Place card X cards from top of library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="255"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="272"/>
         <source>Which position should this card be placed:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="255"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="272"/>
         <source>(max. %1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="269"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="287"/>
         <source>Change power/toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="269"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="287"/>
         <source>Change stats to:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="286"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="307"/>
         <source>Set annotation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/player_dialogs.cpp" line="287"/>
+        <location filename="src/game_graphics/player/player_dialogs.cpp" line="308"/>
         <source>Please enter the new annotation:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9766,13 +10484,13 @@ Cockatrice will now reload the card database.</source>
 <context>
     <name>PlayerMenu</name>
     <message>
-        <location filename="src/game_graphics/player/menu/player_menu.cpp" line="122"/>
+        <location filename="src/game_graphics/player/menu/player_menu.cpp" line="134"/>
         <source>Player &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/player_menu.cpp" line="129"/>
-        <source>&amp;Counters</source>
+        <location filename="src/game_graphics/player/menu/player_menu.cpp" line="141"/>
+        <source>Counters</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10065,62 +10783,62 @@ This setting means you&apos;ll only see the default printing for each card, inst
 <context>
     <name>PrintingSelectorCardOverlayWidget</name>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="319"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="276"/>
         <source>Preference</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="327"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="284"/>
         <source>Pin Printing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="334"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="291"/>
         <source>Unpin Printing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="343"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="300"/>
         <source>Image Overrides</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="345"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="302"/>
         <source>Load Custom Image...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="346"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="303"/>
         <source>Clear Custom Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="368"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="325"/>
         <source>%1 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="401"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="358"/>
         <source>Show Related cards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="518"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="475"/>
         <source>Select Card Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="519"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="476"/>
         <source>Images (*.png *.jpg *.jpeg *.webp)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="528"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="485"/>
         <source>Load Custom Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="528"/>
+        <location filename="src/interface/widgets/printing_selector/printing_selector_card_overlay_widget.cpp" line="485"/>
         <source>The selected file could not be read as an image.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10191,58 +10909,60 @@ This setting means you&apos;ll only see the default printing for each card, inst
 <context>
     <name>PtMenu</name>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="12"/>
+        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="22"/>
         <source>Power / toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="69"/>
-        <source>&amp;Increase power</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="244"/>
+        <source>Increase power</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="70"/>
-        <source>&amp;Decrease power</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="253"/>
+        <source>Decrease power</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="71"/>
-        <source>I&amp;ncrease toughness</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="262"/>
+        <source>Increase toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="72"/>
-        <source>D&amp;ecrease toughness</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="271"/>
+        <source>Decrease toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="73"/>
-        <source>In&amp;crease power and toughness</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="280"/>
+        <source>Increase power and toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="74"/>
-        <source>Dec&amp;rease power and toughness</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="289"/>
+        <source>Decrease power and toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="75"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="298"/>
         <source>Increase power and decrease toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="76"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="307"/>
         <source>Decrease power and increase toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="77"/>
-        <source>Set &amp;power and toughness...</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="316"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="317"/>
+        <source>Set power and toughness...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/game_graphics/player/menu/pt_menu.cpp" line="78"/>
-        <source>Reset p&amp;ower and toughness</source>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="326"/>
+        <location filename="src/game_graphics/player/action/card_action_catalog.cpp" line="327"/>
+        <source>Reset power and toughness</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10257,37 +10977,37 @@ This setting means you&apos;ll only see the default printing for each card, inst
 <context>
     <name>QMenuBar</name>
     <message>
-        <location filename="src/interface/window_main.cpp" line="515"/>
+        <location filename="src/interface/window_main.cpp" line="794"/>
         <source>Services</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="516"/>
+        <location filename="src/interface/window_main.cpp" line="795"/>
         <source>Hide %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="517"/>
+        <location filename="src/interface/window_main.cpp" line="796"/>
         <source>Hide Others</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="518"/>
+        <location filename="src/interface/window_main.cpp" line="797"/>
         <source>Show All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="519"/>
+        <location filename="src/interface/window_main.cpp" line="798"/>
         <source>Preferences...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="520"/>
+        <location filename="src/interface/window_main.cpp" line="799"/>
         <source>Quit %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="521"/>
+        <location filename="src/interface/window_main.cpp" line="800"/>
         <source>About %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10295,17 +11015,17 @@ This setting means you&apos;ll only see the default printing for each card, inst
 <context>
     <name>QObject</name>
     <message>
-        <location filename="src/interface/window_main.cpp" line="143"/>
+        <location filename="src/interface/window_main.cpp" line="156"/>
         <source>Cockatrice card database (*.xml)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="144"/>
+        <location filename="src/interface/window_main.cpp" line="157"/>
         <source>All files (*.*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="244"/>
+        <location filename="src/interface/window_main.cpp" line="303"/>
         <source>Cockatrice replays (*.cor)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10372,7 +11092,7 @@ Are you sure you would like to disable this feature?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/main.cpp" line="501"/>
+        <location filename="src/main.cpp" line="539"/>
         <source>Open deck</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10432,92 +11152,92 @@ Files stored there can be deleted by an update or by uninstalling Cockatrice, so
 <context>
     <name>QPlatformTheme</name>
     <message>
-        <location filename="src/interface/window_main.cpp" line="524"/>
+        <location filename="src/interface/window_main.cpp" line="803"/>
         <source>OK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="525"/>
+        <location filename="src/interface/window_main.cpp" line="804"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="526"/>
+        <location filename="src/interface/window_main.cpp" line="805"/>
         <source>Save All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="527"/>
+        <location filename="src/interface/window_main.cpp" line="806"/>
         <source>Open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="528"/>
+        <location filename="src/interface/window_main.cpp" line="807"/>
         <source>&amp;Yes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="529"/>
+        <location filename="src/interface/window_main.cpp" line="808"/>
         <source>Yes to &amp;All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="530"/>
+        <location filename="src/interface/window_main.cpp" line="809"/>
         <source>&amp;No</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="531"/>
+        <location filename="src/interface/window_main.cpp" line="810"/>
         <source>N&amp;o to All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="532"/>
+        <location filename="src/interface/window_main.cpp" line="811"/>
         <source>Abort</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="533"/>
+        <location filename="src/interface/window_main.cpp" line="812"/>
         <source>Retry</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="534"/>
+        <location filename="src/interface/window_main.cpp" line="813"/>
         <source>Ignore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="535"/>
+        <location filename="src/interface/window_main.cpp" line="814"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="536"/>
+        <location filename="src/interface/window_main.cpp" line="815"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="537"/>
+        <location filename="src/interface/window_main.cpp" line="816"/>
         <source>Discard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="538"/>
+        <location filename="src/interface/window_main.cpp" line="817"/>
         <source>Help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="539"/>
+        <location filename="src/interface/window_main.cpp" line="818"/>
         <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="540"/>
+        <location filename="src/interface/window_main.cpp" line="819"/>
         <source>Reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/window_main.cpp" line="541"/>
+        <location filename="src/interface/window_main.cpp" line="820"/>
         <source>Restore Defaults</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10579,34 +11299,48 @@ At high intensity it also tints buttons and backgrounds.</source>
     </message>
 </context>
 <context>
+    <name>ReleaseChannel</name>
+    <message>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="250"/>
+        <source>No reply received from the commit update server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="257"/>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="263"/>
+        <source>Invalid reply received from the commit update server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>RemoteClient</name>
     <message>
-        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="55"/>
+        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="56"/>
         <source>The server still uses an old password format for this account, so the saved login on this computer cannot be used. Untick &apos;Save password&apos; in the Connect window and log in with your password.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="61"/>
+        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="62"/>
         <source>This account still uses an old password format. Type your password in the Connect window and log in; the account is upgraded automatically.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="67"/>
+        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="68"/>
         <source>The server asked for password settings that Cockatrice will not accept because they are too weak or too demanding. The login was stopped; only the server&apos;s staff can change this.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="73"/>
+        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="74"/>
         <source>Cockatrice could not prepare your password for this login. Try again; if it keeps happening, the server&apos;s password settings may be too demanding for this version of Cockatrice.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="77"/>
+        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="78"/>
         <source>The saved login for this account cannot be used. Type your password in the Connect window; if &apos;Save password&apos; is ticked, a new saved login is created after you log in.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="81"/>
+        <location filename="../libcockatrice_network/libcockatrice/network/client/remote/remote_client.cpp" line="82"/>
         <source>This server requires your password to log in. Type it in the Connect window and try again.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10685,12 +11419,12 @@ At high intensity it also tints buttons and backgrounds.</source>
 <context>
     <name>RemotePublicDecksModel</name>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/remote_public_decks_model.cpp" line="163"/>
+        <location filename="src/interface/widgets/visual_deck_storage/remote_public_decks_model.cpp" line="160"/>
         <source>The server did not respond in time. Try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/remote_public_decks_model.cpp" line="186"/>
+        <location filename="src/interface/widgets/visual_deck_storage/remote_public_decks_model.cpp" line="183"/>
         <source>Failed to load the user&apos;s public decks (server response code %1).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11482,74 +12216,81 @@ At high intensity it also tints buttons and backgrounds.</source>
     <name>RfgMenu</name>
     <message>
         <location filename="src/game_graphics/player/menu/rfg_menu.cpp" line="71"/>
-        <source>&amp;Exile</source>
+        <source>Exile</source>
+        <oldsource>&amp;Exile</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/rfg_menu.cpp" line="73"/>
-        <source>&amp;View exile</source>
+        <source>View exile</source>
+        <oldsource>&amp;View exile</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/rfg_menu.cpp" line="76"/>
-        <source>&amp;Move exile to...</source>
+        <source>Move exile to...</source>
+        <oldsource>&amp;Move exile to...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/rfg_menu.cpp" line="77"/>
-        <source>&amp;Top of library</source>
+        <source>Top of library</source>
+        <oldsource>&amp;Top of library</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/rfg_menu.cpp" line="78"/>
-        <source>&amp;Bottom of library</source>
+        <source>Bottom of library</source>
+        <oldsource>&amp;Bottom of library</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/rfg_menu.cpp" line="79"/>
-        <source>&amp;Hand</source>
+        <source>Hand</source>
+        <oldsource>&amp;Hand</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/rfg_menu.cpp" line="80"/>
-        <source>&amp;Graveyard</source>
+        <source>Graveyard</source>
+        <oldsource>&amp;Graveyard</oldsource>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>RoomSelector</name>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="59"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="64"/>
         <source>Rooms</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="60"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="65"/>
         <source>Joi&amp;n</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="63"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="68"/>
         <source>Room</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="64"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="69"/>
         <source>Description</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="65"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="70"/>
         <source>Permissions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="66"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="71"/>
         <source>Players</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="67"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="72"/>
         <source>Games</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11558,7 +12299,8 @@ At high intensity it also tints buttons and backgrounds.</source>
     <name>SayMenu</name>
     <message>
         <location filename="src/game_graphics/player/menu/say_menu.cpp" line="23"/>
-        <source>S&amp;ay</source>
+        <source>Say</source>
+        <oldsource>S&amp;ay</oldsource>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11626,22 +12368,22 @@ At high intensity it also tints buttons and backgrounds.</source>
 <context>
     <name>SettingsView</name>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="765"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="790"/>
         <source>Application</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="765"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="790"/>
         <source>Cards &amp; Data</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="765"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="790"/>
         <source>Chat &amp; Sound</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="765"/>
+        <location filename="src/interface/widgets/dialogs/settings_view.cpp" line="790"/>
         <source>Advanced</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11786,12 +12528,14 @@ Please check your shortcut settings!</source>
     <name>SideboardMenu</name>
     <message>
         <location filename="src/game_graphics/player/menu/sideboard_menu.cpp" line="28"/>
-        <source>&amp;Sideboard</source>
+        <source>Sideboard</source>
+        <oldsource>&amp;Sideboard</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/sideboard_menu.cpp" line="29"/>
-        <source>&amp;View sideboard</source>
+        <source>View sideboard</source>
+        <oldsource>&amp;View sideboard</oldsource>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11826,57 +12570,57 @@ Please check your shortcut settings!</source>
 <context>
     <name>SpoilerBackgroundUpdater</name>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="99"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="155"/>
         <source>The spoiler database could not be removed. Check its file permissions and use Reload Card Database to retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="178"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="252"/>
         <source>The spoiler season has ended, but the old spoiler database could not be removed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="187"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="261"/>
         <source>Could not check spoiler availability: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="204"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="278"/>
         <source>Could not download spoilers: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="245"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="318"/>
         <source>Could not reload card data after disabling spoilers. Use Reload Card Database to retry.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="246"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="319"/>
         <source>Could not reload card data after updating spoilers. Use Update Spoilers to retry the reload.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="272"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="346"/>
         <source>Spoiler update failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="280"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="354"/>
         <source>Spoilers have been updated!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="281"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="355"/>
         <source>The card database now includes the downloaded spoilers.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="284"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="358"/>
         <source>Spoiler season has ended</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="285"/>
+        <location filename="src/client/network/update/card_spoiler/spoiler_background_updater.cpp" line="359"/>
         <source>The spoiler database was removed. Please run Oracle to get released cards.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -11925,23 +12669,18 @@ Please check your shortcut settings!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/client/release_channel.cpp" line="195"/>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="184"/>
+        <source>The Default channel follows stable releases: fully tested and recommended for most users.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="200"/>
         <source>No reply received from the release update server.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/client/release_channel.cpp" line="203"/>
+        <location filename="src/client/network/update/client/release_channel.cpp" line="208"/>
         <source>Invalid reply received from the release update server.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/client/network/update/client/release_channel.cpp" line="245"/>
-        <source>No reply received from the tag update server.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/client/network/update/client/release_channel.cpp" line="252"/>
-        <source>Invalid reply received from the tag update server.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -12091,27 +12830,27 @@ Please check your shortcut settings!</source>
 <context>
     <name>T</name>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="31"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="30"/>
         <source>Share deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="36"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="35"/>
         <source>Shared deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="39"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="38"/>
         <source>Share name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="43"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="42"/>
         <source>Create share link</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="44"/>
+        <location filename="src/interface/widgets/dialogs/dlg_share_deck.cpp" line="43"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -12735,7 +13474,7 @@ Please check your shortcut settings!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/api/archidekt/tab_archidekt.h" line="100"/>
+        <location filename="src/interface/widgets/tabs/api/archidekt/tab_archidekt.h" line="99"/>
         <source>Archidekt: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -12972,169 +13711,264 @@ Users who are online keep showing their banner until they log in again.</source>
 <context>
     <name>TabDeckStorage</name>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="262"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="313"/>
         <source>Local file system</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="263"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="314"/>
         <source>Server deck storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="265"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="268"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="316"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="319"/>
         <source>Open in deck editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="266"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="317"/>
         <source>Rename deck or folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="267"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="318"/>
         <source>Upload deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="269"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="320"/>
         <source>Download deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="270"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="271"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="497"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="640"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="321"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="322"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="558"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="888"/>
         <source>New folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="272"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="273"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="323"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="324"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="274"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="325"/>
         <source>Share decks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="275"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="326"/>
         <source>Publish/unpublish deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="276"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="327"/>
         <source>Open decks folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="373"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="328"/>
+        <source>Sync now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="329"/>
+        <source>Reset sync direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="330"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="736"/>
+        <source>Version history</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="434"/>
         <source>Rename local folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="373"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="434"/>
         <source>Rename local file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="376"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="437"/>
         <source>New name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="391"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="422"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="431"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="455"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="474"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="967"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="976"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="452"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="483"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="492"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="516"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="535"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="755"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="772"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1213"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1222"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="391"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="452"/>
         <source>Rename failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="422"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="431"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="455"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="483"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="492"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="516"/>
         <source>Invalid deck file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="440"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="501"/>
         <source>Enter deck name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="440"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="501"/>
         <source>This decklist does not have a name.
 Please enter a name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="446"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="507"/>
         <source>Unnamed deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="474"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="535"/>
         <source>Failed to upload deck to server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="513"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="574"/>
         <source>Delete local file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="513"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="574"/>
         <source>Are you sure you want to delete the selected files?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="678"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="609"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="613"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="616"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="623"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="626"/>
+        <source>Deck sync</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="609"/>
+        <source>Could not read the sync state for this server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="613"/>
+        <source>This server already syncs decks both ways.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="617"/>
+        <source>Switch this server back to two-way deck sync? The next sync merges the local and server decks.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="623"/>
+        <source>Could not save the sync direction.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="627"/>
+        <source>Deck sync is set to two-way. Run Sync now to merge the decks.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="702"/>
+        <source>Sync failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="705"/>
+        <source>Sync complete: %1 uploaded, %2 downloaded, %3 removed, %4 unchanged, %5 skipped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="712"/>
+        <source>%n conflicting deck(s) skipped. Press Sync now to resolve them.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="722"/>
+        <source>Not synced yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="736"/>
+        <source>Select a single server deck to view its history.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="755"/>
+        <source>Restored deck is too large</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="772"/>
+        <source>Failed to restore deck version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="775"/>
+        <source>Version restored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="926"/>
         <source>Delete remote decks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="678"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="926"/>
         <source>Are you sure you want to delete the selected decks?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="760"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="840"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1008"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1088"/>
         <source>Shared decks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="790"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="819"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1038"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1067"/>
         <source>Only one folder can be shared at a time.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="792"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="829"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1040"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1077"/>
         <source>Share either a folder or decks, not both.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="794"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1042"/>
         <source>Select folders or decks in the tree to share.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="800"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1048"/>
         <source>%n folder(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -13142,7 +13976,7 @@ Please enter a name:</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="803"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1051"/>
         <source>%n deck(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -13150,53 +13984,53 @@ Please enter a name:</source>
         </translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="805"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1053"/>
         <source>No decks selected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="806"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1054"/>
         <source>Selected: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="833"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1081"/>
         <source>The root folder cannot be shared.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="855"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1103"/>
         <source>Select decks to share.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="881"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1129"/>
         <source>Failed to create the share link (server response code %1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="889"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1137"/>
         <source>Share link copied to the clipboard.
 Expires on %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="895"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1143"/>
         <source>Share link</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="907"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1155"/>
         <source>The server did not respond in time. Try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="960"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1206"/>
         <source>Failed to change deck visibility on server (response code %1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="977"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="1223"/>
         <source>Failed to change the visibility of %n selected deck(s).</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -13204,13 +14038,13 @@ Expires on %1.</source>
         </translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="497"/>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="640"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="558"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.cpp" line="888"/>
         <source>Name of new folder:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_deck_storage.h" line="116"/>
+        <location filename="src/interface/widgets/tabs/tab_deck_storage.h" line="150"/>
         <source>Deck Storage</source>
         <translation type="unfinished"></translation>
     </message>
@@ -13223,33 +14057,33 @@ Expires on %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="89"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="91"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="89"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="91"/>
         <source>Could not open deck at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="104"/>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="162"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="106"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="164"/>
         <source>Shared decks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="124"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="126"/>
         <source>Share deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="124"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="126"/>
         <source>You must be connected to the server to share a deck.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="140"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="142"/>
         <source>%n deck(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -13257,17 +14091,17 @@ Expires on %1.</source>
         </translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="142"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="144"/>
         <source>Click deck tiles to select the decks you want to share.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="144"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="146"/>
         <source>One deck selected. Create the link to share it with other players.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="146"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="148"/>
         <source>%n decks selected. Create the link to share them with other players.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -13275,39 +14109,39 @@ Expires on %1.</source>
         </translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="155"/>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="169"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="157"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="171"/>
         <source>Share decks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="155"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="157"/>
         <source>Select at least one deck to share.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="169"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="171"/>
         <source>Unable to load deck file %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="198"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="200"/>
         <source>Failed to create the share link (server response code %1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="207"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="209"/>
         <source>Share link copied to the clipboard.
 Expires on %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="222"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="224"/>
         <source>Share link</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="234"/>
+        <location filename="src/interface/widgets/tabs/visual_deck_storage/tab_deck_storage_visual.cpp" line="236"/>
         <source>The server did not respond in time. Try again.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -13535,218 +14369,202 @@ Expires on %1.</source>
 <context>
     <name>TabGame</name>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="343"/>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="353"/>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="1142"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="344"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="354"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="1141"/>
         <source>Replay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="343"/>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="353"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="344"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="354"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="377"/>
         <source>Game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="347"/>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="439"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="348"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="440"/>
         <source>Player List</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="358"/>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="1532"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="359"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="1538"/>
         <source>Invite</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="360"/>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="437"/>
-        <source>Card Info</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/interface/widgets/tabs/tab_game.cpp" line="361"/>
         <location filename="src/interface/widgets/tabs/tab_game.cpp" line="438"/>
+        <source>Card Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="362"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="439"/>
         <source>Messages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="363"/>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="442"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="364"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="443"/>
         <source>Game History</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="366"/>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="445"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="367"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="446"/>
         <source>Replay Timeline</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="373"/>
-        <source>&amp;Phases</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="376"/>
-        <source>&amp;Game</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="378"/>
-        <source>Next &amp;phase</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="381"/>
-        <source>Next phase with &amp;action</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="384"/>
-        <source>Next &amp;turn</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="387"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="388"/>
         <source>Reverse turn order</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="390"/>
-        <source>&amp;Set turn order...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="393"/>
-        <source>&amp;Remove all local arrows</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="396"/>
-        <source>Rotate View Cl&amp;ockwise</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="399"/>
-        <source>Rotate View Co&amp;unterclockwise</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="402"/>
-        <source>Game &amp;information</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="405"/>
-        <source>Cop&amp;y game link</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="408"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="409"/>
         <source>Invite to Game...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="412"/>
-        <source>Un&amp;concede</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="414"/>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="1045"/>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="1068"/>
-        <source>&amp;Concede</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="421"/>
-        <source>&amp;Leave game</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="419"/>
-        <source>C&amp;lose replay</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="425"/>
-        <source>&amp;Focus Chat</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="428"/>
-        <source>&amp;Say:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="432"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="433"/>
         <source>Selected cards</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="435"/>
-        <source>&amp;View</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="449"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="450"/>
         <source>Visible</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="450"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="451"/>
         <source>Floating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="453"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="454"/>
         <source>Reset layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="639"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="415"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="641"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="1044"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="1067"/>
         <source>Concede</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="639"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="641"/>
         <source>Are you sure you want to concede this game?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="645"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="413"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="647"/>
         <source>Unconcede</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="646"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="648"/>
         <source>You have already conceded.  Do you want to return to this game?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="730"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="422"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="732"/>
         <source>Leave game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="730"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="374"/>
+        <source>Phases</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="379"/>
+        <source>Next phase</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="382"/>
+        <source>Next phase with action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="385"/>
+        <source>Next turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="391"/>
+        <source>Set turn order...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="394"/>
+        <source>Remove all local arrows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="397"/>
+        <source>Rotate View Clockwise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="400"/>
+        <source>Rotate View Counterclockwise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="403"/>
+        <source>Game information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="406"/>
+        <source>Copy game link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="420"/>
+        <source>Close replay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="426"/>
+        <source>Focus Chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="429"/>
+        <source>Say:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="436"/>
+        <source>View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="732"/>
         <source>Are you sure you want to leave this game?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="844"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="846"/>
         <source>A player has joined game #%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="845"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="847"/>
         <source>%1 has joined the game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="854"/>
+        <location filename="src/interface/widgets/tabs/tab_game.cpp" line="856"/>
         <source>You have been kicked out of the game.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -14749,12 +15567,6 @@ Pass it to the user through a secure channel.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_report.cpp" line="305"/>
-        <source>Resolved</source>
-        <oldsource>Resolve</oldsource>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="src/interface/widgets/tabs/tab_report.cpp" line="349"/>
         <source>Dismiss...</source>
         <translation type="unfinished"></translation>
@@ -15114,35 +15926,35 @@ Pass it to the user through a secure channel.</source>
 <context>
     <name>TabServer</name>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.h" line="82"/>
+        <location filename="src/interface/widgets/tabs/tab_server.h" line="85"/>
         <source>Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="246"/>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="258"/>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="276"/>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="284"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="256"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="268"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="286"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="294"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="247"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="257"/>
         <source>Failed to join the server room: it doesn&apos;t exist on the server.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="259"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="269"/>
         <source>The server thinks you are in the server room but your client is unable to display it. Try restarting your client.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="277"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="287"/>
         <source>You do not have the required permission to join this server room.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="285"/>
+        <location filename="src/interface/widgets/tabs/tab_server.cpp" line="295"/>
         <source>Failed to join the server room due to an unknown error: %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15150,102 +15962,102 @@ Pass it to the user through a secure channel.</source>
 <context>
     <name>TabSupervisor</name>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="287"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="297"/>
         <source>Deck Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="288"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="298"/>
         <source>Visual Deck Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="289"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="302"/>
         <source>EDHRec</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="290"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="303"/>
         <source>Archidekt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="291"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="299"/>
         <source>Home</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="292"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="300"/>
         <source>&amp;Visual Deck Storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="293"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="301"/>
         <source>Visual Database Display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="294"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="304"/>
         <source>Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="295"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="305"/>
         <source>Account</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="296"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="306"/>
         <source>Deck Storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="297"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="307"/>
         <source>Game Replays</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="298"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="308"/>
         <source>Administration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="299"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="309"/>
         <source>Logs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="300"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="310"/>
         <source>Report Queue</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="301"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="311"/>
         <source>Moderation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="302"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="312"/>
         <source>Card Art Rules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="303"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="313"/>
         <source>Developer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="340"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="350"/>
         <source>Are you sure?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="341"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="351"/>
         <source>There are still open games. Are you sure you want to quit?</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1001"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1140"/>
         <source>Connection quality over the last %n sample(s):</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -15253,73 +16065,73 @@ Pass it to the user through a secure channel.</source>
         </translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1002"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1141"/>
         <source>Last: %1 ms</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1002"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1141"/>
         <source>Median: %1 ms</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1003"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1142"/>
         <source>95th percentile: %1 ms</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1003"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1142"/>
         <source>Maximum: %1 ms</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1158"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1322"/>
         <source>Game joins are only available on a remote server.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1172"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1336"/>
         <source>Could not join game %1.
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1204"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1368"/>
         <source>Ignored user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1205"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1369"/>
         <source>You have ignored %1. Remove them from your ignore list to open a private chat.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1264"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1428"/>
         <source>Game #%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1264"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1428"/>
         <source>Game #%1 — %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1473"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1671"/>
         <source>Click to view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1503"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1701"/>
         <source>Your buddy %1 has signed on!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1552"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1750"/>
         <source>Unknown Event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1553"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1751"/>
         <source>The server has sent you a message that your client does not understand.
 This message might mean there is a new version of Cockatrice available or this server is running a custom or pre-release version.
 
@@ -15327,38 +16139,38 @@ To update your client, go to Help -&gt; Check for Updates.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1558"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1756"/>
         <source>Idle Timeout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1558"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1756"/>
         <source>You are about to be logged out due to inactivity.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1562"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1760"/>
         <source>Promotion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1563"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1761"/>
         <source>You have been promoted. Please log out and back in for changes to take effect.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1567"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1765"/>
         <source>Warned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1568"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1766"/>
         <source>You have received a warning due to %1.
 Please refrain from engaging in this activity or further actions may be taken against you. If you have any questions, please private message a moderator.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1583"/>
+        <location filename="src/interface/widgets/tabs/tab_supervisor.cpp" line="1781"/>
         <source>You have received the following message from the server.
 (custom messages like these could be untranslated)</source>
         <translation type="unfinished"></translation>
@@ -15562,27 +16374,27 @@ Please refrain from engaging in this activity or further actions may be taken ag
 <context>
     <name>UpdateDownloader</name>
     <message>
-        <location filename="src/client/network/update/client/update_downloader.cpp" line="60"/>
+        <location filename="src/client/network/update/client/update_downloader.cpp" line="139"/>
         <source>The download timed out. Check your connection and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/client/update_downloader.cpp" line="98"/>
+        <location filename="src/client/network/update/client/update_downloader.cpp" line="184"/>
         <source>Could not create a temporary directory for the download.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/client/update_downloader.cpp" line="111"/>
+        <location filename="src/client/network/update/client/update_downloader.cpp" line="196"/>
         <source>Could not open the file for writing: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/client/update_downloader.cpp" line="121"/>
+        <location filename="src/client/network/update/client/update_downloader.cpp" line="205"/>
         <source>Could not write the downloaded file to disk.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/network/update/client/update_downloader.cpp" line="129"/>
+        <location filename="src/client/network/update/client/update_downloader.cpp" line="212"/>
         <source>Could not save the downloaded file: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -16122,213 +16934,213 @@ Please refrain from engaging in this activity or further actions may be taken ag
 <context>
     <name>UserInfoPopup</name>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="424"/>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="580"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="425"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="581"/>
         <source>Games</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="430"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="431"/>
         <source>Refresh games</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="571"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="572"/>
         <source>Chat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="571"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="572"/>
         <source>Open private chat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="576"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="577"/>
         <source>Profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="576"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="577"/>
         <source>View user profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="580"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="581"/>
         <source>Show this user&apos;s games</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="587"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="588"/>
         <source>Invite</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="587"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="588"/>
         <source>Invite to your game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="595"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="596"/>
         <source>− Buddy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="595"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="596"/>
         <source>Remove from buddy list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="599"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="600"/>
         <source>+ Buddy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="599"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="600"/>
         <source>Add to buddy list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="604"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="605"/>
         <source>− Ignore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="604"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="605"/>
         <source>Remove from ignore list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="608"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="609"/>
         <source>+ Ignore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="608"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="609"/>
         <source>Add to ignore list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="621"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="622"/>
         <source>Ban</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="621"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="622"/>
         <source>Ban from server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="622"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="623"/>
         <source>Warn</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="622"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="623"/>
         <source>Warn user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="623"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="624"/>
         <source>Ban log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="623"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="624"/>
         <source>View ban history</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="624"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="625"/>
         <source>Warn log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="624"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="625"/>
         <source>View warning history</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="637"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="638"/>
         <source>Notes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="637"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="638"/>
         <source>View admin notes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="642"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="643"/>
         <source>− Mod</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="642"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="643"/>
         <source>Demote from moderator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="646"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="647"/>
         <source>+ Mod</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="646"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="647"/>
         <source>Promote to moderator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="651"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="652"/>
         <source>− Judge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="651"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="652"/>
         <source>Demote from judge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="655"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="656"/>
         <source>+ Judge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="655"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="656"/>
         <source>Promote to judge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="700"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="701"/>
         <source>Join game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="704"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="705"/>
         <source>Spectate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="790"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="791"/>
         <source>User is offline.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="793"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="794"/>
         <source>Not connected to the server.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="796"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="797"/>
         <source>Loading games…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="802"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="803"/>
         <source>Could not load games.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="799"/>
+        <location filename="src/interface/widgets/server/user/user_info_popup.cpp" line="800"/>
         <source>No active games.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -16336,310 +17148,377 @@ Please refrain from engaging in this activity or further actions may be taken ag
 <context>
     <name>UserInterfaceSettingsPage</name>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="454"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="540"/>
         <source>General interface settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="455"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="541"/>
         <source>&amp;Double-click cards to play them (instead of single-click)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="456"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="542"/>
         <source>&amp;Clicking plays all selected cards (instead of just the clicked card)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="457"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="543"/>
         <source>&amp;Play all nonlands onto the stack (not the battlefield) by default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="458"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="544"/>
         <source>Do not delete &amp;arrows inside of subphases</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="459"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="545"/>
         <source>Close card view window when last card is removed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="460"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="546"/>
         <source>Auto focus search bar when card view window is opened</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="461"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="547"/>
         <source>Annotate card text on tokens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="462"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="548"/>
         <source>Show selection count during drag selection</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="463"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="549"/>
         <source>Show total selection count</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="284"/>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="523"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="338"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="628"/>
         <source>Disabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="286"/>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="525"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="340"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="630"/>
         <source>Enabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="288"/>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="527"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="342"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="632"/>
         <source>Automatic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="307"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="361"/>
         <source>CommanderSpellbook bracket names</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="309"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="363"/>
         <source>Official Commander bracket names (approximate)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="464"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="521"/>
+        <source>%1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="522"/>
+        <source>+%1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="550"/>
         <source>Use tear-off menus, allowing right click menus to persist on screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="466"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="552"/>
         <source>Keep game chat focused when clicking in game (Note: disables card view search bar)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="468"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="554"/>
         <source>Notifications settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="469"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="555"/>
         <source>Enable notifications in taskbar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="470"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="556"/>
         <source>Notify in the taskbar for game events while you are spectating</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="471"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="557"/>
         <source>Notify in the taskbar when users in your buddy list connect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="473"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="559"/>
         <source>Animation settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="474"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="560"/>
         <source>&amp;Enable all animations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="475"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="561"/>
         <source>&amp;Disable all animations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="476"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="562"/>
         <source>&amp;Tap/untap animation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="477"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="563"/>
         <source>&amp;Arrow draw animation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="478"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="564"/>
         <source>Life counter flash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="479"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="565"/>
         <source>Battlefield flash on damage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="481"/>
+        <location filename="src/client/features/feature_intro.cpp" line="37"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="567"/>
         <source>Hover panel settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="482"/>
-        <source>Show the card panel on:</source>
+        <location filename="src/client/features/feature_intro.cpp" line="71"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="601"/>
+        <source>Deck preview style</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="483"/>
-        <source>Zoom the card on:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="485"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="571"/>
         <source>Hover</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="486"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="572"/>
         <source>Right-click</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="487"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="573"/>
         <source>Mouse wheel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="488"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="574"/>
         <source>Keyboard shortcut</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="489"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="575"/>
         <source>Off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="491"/>
-        <source>Zoom first; repeat the action to show the panel</source>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="568"/>
+        <source>First trigger:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="492"/>
-        <source>Time before the zoom kicks in:</source>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="569"/>
+        <source>Second trigger:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="493"/>
-        <source>Time before the tab panel shows up:</source>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="577"/>
+        <source>What zooms the card or opens the compact fly-out the first time.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="495"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="579"/>
+        <source>What opens the full panel. Repeating the first trigger also opens it when both share one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="580"/>
+        <source>First trigger opens a compact fly-out instead of zooming the card</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="582"/>
+        <source>Unchecked: the first trigger only zooms the card; the second trigger opens the full panel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="583"/>
+        <source>Panel opacity:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="585"/>
+        <source>Background opacity of the hover panel. Labels stay opaque; buttons add the boost below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="586"/>
+        <source>Button opacity boost:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="588"/>
+        <source>Extra opacity added to the panel opacity for the buttons. The maximum is the remaining transparency up to fully opaque.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="591"/>
+        <source>Hover delay before first trigger:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="592"/>
+        <source>Hover delay before full panel:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="594"/>
         <source>Note: the mouse wheel action replaces board scrolling over cards; scroll up to zoom back out.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="497"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="596"/>
         <source>Deck editor/storage settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="498"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="597"/>
         <source>Open deck in new tab by default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="499"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="598"/>
         <source>Show card counts in Visual Deck Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="500"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="599"/>
         <source>Use visual deck storage in game lobby</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="501"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="600"/>
         <source>Use selection animation for Visual Deck Storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="503"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="602"/>
+        <source>Deck box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="603"/>
+        <source>Banner (name over art)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="605"/>
+        <source>Deck box: the deck name and card count sit on a lid above the artwork. Banner (name over art): the deck name is painted over the artwork.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="608"/>
         <source>When adding a tag in the visual deck storage to a .txt deck:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="505"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="610"/>
         <source>Do nothing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="507"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="612"/>
         <source>Ask to convert to .cod</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="509"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="614"/>
         <source>Always convert to .cod</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="510"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="615"/>
         <source>Default deck editor type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="511"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="616"/>
         <source>Classic Deck Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="512"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="617"/>
         <source>Visual Deck Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="513"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="618"/>
         <source>Visual deck editor startup tab</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="514"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="619"/>
         <source>Context</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="515"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="620"/>
         <source>Deck display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="516"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="621"/>
         <source>Database display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="518"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="623"/>
         <source>Context mode: New decks open on the database display, existing decks open on the deck view.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="521"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="626"/>
         <source>CommanderSpellbook integration to estimate commander bracket</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="528"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="633"/>
         <source>Bracket naming</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="535"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="640"/>
         <source>Replay settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="536"/>
+        <location filename="src/interface/widgets/settings_page/user_interface_settings_page.cpp" line="641"/>
         <source>Buffer time for backwards skip via shortcut:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -16709,12 +17588,14 @@ Please refrain from engaging in this activity or further actions may be taken ag
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/utility_menu.cpp" line="120"/>
-        <source>&amp;Untap all permanents</source>
+        <source>Untap all permanents</source>
+        <oldsource>&amp;Untap all permanents</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/utility_menu.cpp" line="121"/>
-        <source>R&amp;oll die...</source>
+        <source>Roll die...</source>
+        <oldsource>R&amp;oll die...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -16724,22 +17605,26 @@ Please refrain from engaging in this activity or further actions may be taken ag
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/utility_menu.cpp" line="123"/>
-        <source>&amp;Create token...</source>
+        <source>Create token...</source>
+        <oldsource>&amp;Create token...</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/utility_menu.cpp" line="124"/>
-        <source>C&amp;reate another token</source>
+        <source>Create another token</source>
+        <oldsource>C&amp;reate another token</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/utility_menu.cpp" line="125"/>
-        <source>Cr&amp;eate predefined token</source>
+        <source>Create predefined token</source>
+        <oldsource>Cr&amp;eate predefined token</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/game_graphics/player/menu/utility_menu.h" line="45"/>
-        <source>C&amp;reate another %1 token</source>
+        <source>Create another %1 token</source>
+        <oldsource>C&amp;reate another %1 token</oldsource>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -17235,7 +18120,7 @@ Please refrain from engaging in this activity or further actions may be taken ag
 <context>
     <name>VisualDeckStorageFolderDisplayWidget</name>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_folder_display_widget.cpp" line="45"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_folder_display_widget.cpp" line="46"/>
         <source>Deck Storage</source>
         <translation type="unfinished"></translation>
     </message>
@@ -17243,58 +18128,78 @@ Please refrain from engaging in this activity or further actions may be taken ag
 <context>
     <name>VisualDeckStorageQuickSettingsWidget</name>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="163"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="200"/>
         <source>Show Folders</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="164"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="201"/>
         <source>Show Tag Filter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="165"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="202"/>
         <source>Show Color Identity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="166"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="203"/>
         <source>Show Tags On Deck Previews</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="167"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="204"/>
         <source>Show Upload Time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="168"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="205"/>
         <source>Show Banner Card Selection Option</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="169"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="206"/>
         <source>Draw unused Color Identities</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="170"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="207"/>
         <source>Unused Color Identities Opacity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="173"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="210"/>
         <source>Deck tooltip:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="174"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="211"/>
         <source>None</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="175"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="212"/>
         <source>Filepath</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="214"/>
+        <source>Deck preview style:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="215"/>
+        <source>Deck box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="216"/>
+        <source>Banner (name over art)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_quick_settings_widget.cpp" line="217"/>
+        <source>Deck box: the deck name and card count sit on a lid above the artwork. Banner (name over art): the deck name is painted over the artwork.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -17332,22 +18237,22 @@ Please refrain from engaging in this activity or further actions may be taken ag
 <context>
     <name>VisualDeckStorageWidget</name>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_widget.cpp" line="188"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_widget.cpp" line="193"/>
         <source>Loading database ...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_widget.cpp" line="191"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_widget.cpp" line="196"/>
         <source>Refresh loaded files</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_widget.cpp" line="192"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_widget.cpp" line="197"/>
         <source>Select decks to share</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_widget.cpp" line="193"/>
+        <location filename="src/interface/widgets/visual_deck_storage/visual_deck_storage_widget.cpp" line="198"/>
         <source>Visual Deck Storage Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -17650,27 +18555,27 @@ You can change any of this later from Settings.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="src/main.cpp" line="350"/>
+        <location filename="src/main.cpp" line="389"/>
         <source>Connect on startup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/main.cpp" line="351"/>
+        <location filename="src/main.cpp" line="390"/>
         <source>Debug to file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/main.cpp" line="352"/>
+        <location filename="src/main.cpp" line="391"/>
         <source>Show the crash-report dialog (saves a mock file when no DSN is configured)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/main.cpp" line="354"/>
+        <location filename="src/main.cpp" line="393"/>
         <source>Do not connect to any server on startup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/main.cpp" line="358"/>
+        <location filename="src/main.cpp" line="397"/>
         <source>Play back a QtTesting XML test file and exit</source>
         <translation type="unfinished"></translation>
     </message>
@@ -17678,1103 +18583,1133 @@ You can change any of this later from Settings.</source>
 <context>
     <name>shortcutsTab</name>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="57"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="58"/>
         <source>Main Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="59"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="788"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="60"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="806"/>
         <source>Deck Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="61"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="62"/>
         <source>Game Lobby</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="63"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="64"/>
         <source>Card Counters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="65"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="66"/>
         <source>Player Counters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="67"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="68"/>
         <source>Power and Toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="69"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="70"/>
         <source>Game Phases</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="71"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="72"/>
         <source>Playing Area</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="73"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="74"/>
         <source>Move Selected Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="75"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="76"/>
         <source>View</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="77"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="78"/>
         <source>Move Top Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="79"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="80"/>
         <source>Move Bottom Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="81"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="82"/>
         <source>Gameplay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="83"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="84"/>
         <source>Drawing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="87"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="88"/>
         <source>Chat Room</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="89"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="90"/>
         <source>Game Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="91"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="94"/>
         <source>Load Deck from Clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="93"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="797"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="96"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="815"/>
         <source>Replays</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="95"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="98"/>
         <source>Tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="168"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="171"/>
         <source>Check for Card Updates...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="171"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="174"/>
         <source>Connect...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="174"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="177"/>
         <source>Disconnect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="178"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="181"/>
         <source>Exit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="179"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="182"/>
         <source>Full screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="182"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="185"/>
         <source>Register...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="185"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="188"/>
         <source>Settings...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="188"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="191"/>
         <source>Start a Local Game...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="191"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="194"/>
         <source>Watch Replay...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="197"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="200"/>
         <source>Analyze Deck (deckstats.net)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="201"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="204"/>
         <source>Analyze Deck (tappedout.net)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="204"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="207"/>
         <source>Clear All Filters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="207"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="210"/>
         <source>Clear Selected Filter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="211"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="214"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="212"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="215"/>
         <source>Remove Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="215"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="218"/>
         <source>Manage Sets...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="218"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="221"/>
         <source>Edit Custom Tokens...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="222"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="225"/>
         <source>Export Deck (decklist.org)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="226"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="229"/>
         <source>Export Deck (decklist.xyz)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="229"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="232"/>
         <source>Add Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="232"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="235"/>
         <source>Load Deck...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="240"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="296"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="243"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="299"/>
         <source>Load Deck from Clipboard...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="244"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="247"/>
         <source>Edit Deck in Clipboard, Annotated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="248"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="251"/>
         <source>Edit Deck in Clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="251"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="254"/>
         <source>New Deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="255"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="258"/>
         <source>Open Custom Pictures Folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="258"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="261"/>
         <source>Print Deck...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="261"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="264"/>
         <source>Delete Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="264"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="763"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="267"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="781"/>
         <source>Reset Layout</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="267"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="270"/>
         <source>Save Deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="270"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="273"/>
         <source>Save Deck as...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="274"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="277"/>
         <source>Save Deck to Clipboard, Annotated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="278"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="281"/>
         <source>Save Deck to Clipboard, Annotated (No Set Info)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="282"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="285"/>
         <source>Save Deck to Clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="286"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="289"/>
         <source>Save Deck to Clipboard (No Set Info)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="289"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="292"/>
         <source>Load Local Deck...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="292"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="295"/>
         <source>Load Remote Deck...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="306"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="309"/>
         <source>Set Ready to Start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="310"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="313"/>
         <source>Toggle Sideboard Lock</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="421"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="424"/>
         <source>Add Green Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="424"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="427"/>
         <source>Remove Green Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="427"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="430"/>
         <source>Set Green Counters...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="412"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="415"/>
         <source>Add Red Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="415"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="418"/>
         <source>Remove Red Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="418"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="421"/>
         <source>Set Red Counters...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="376"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="379"/>
         <source>Add Life Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="194"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="92"/>
+        <source>Hover Panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/settings/shortcuts_settings.h" line="197"/>
         <source>Show Status Bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="236"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="239"/>
         <source>Load deck from online service...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="300"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="303"/>
         <source>Load from website...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="303"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="306"/>
         <source>Unload Deck</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="313"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="316"/>
         <source>Force Start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="316"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="319"/>
         <source>Host Game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="319"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="322"/>
         <source>Game Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="322"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="325"/>
         <source>Add Card Counter (F)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="325"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="328"/>
         <source>Remove Card Counter (F)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="328"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="331"/>
         <source>Set Card Counters (F)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="331"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="334"/>
         <source>Add Card Counter (E)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="334"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="337"/>
         <source>Remove Card Counter (E)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="337"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="340"/>
         <source>Set Card Counters (E)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="340"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="343"/>
         <source>Add Card Counter(D)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="343"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="346"/>
         <source>Remove Card Counter (D)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="346"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="349"/>
         <source>Set Card Counters (D)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="349"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="352"/>
         <source>Add Card Counter (C)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="352"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="355"/>
         <source>Remove Card Counter (C)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="355"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="358"/>
         <source>Set Card Counters (C)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="358"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="361"/>
         <source>Add Card Counter (B)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="361"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="364"/>
         <source>Remove Card Counter (B)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="364"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="367"/>
         <source>Set Card Counters (B)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="367"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="370"/>
         <source>Add Card Counter (A)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="370"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="373"/>
         <source>Remove Card Counter (A)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="373"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="376"/>
         <source>Set Card Counters (A)...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="379"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="382"/>
         <source>Remove Life Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="382"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="385"/>
         <source>Set Life Counters...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="385"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="388"/>
         <source>Add White Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="388"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="391"/>
         <source>Remove White Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="391"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="394"/>
         <source>Set White Counters...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="394"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="397"/>
         <source>Add Blue Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="397"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="400"/>
         <source>Remove Blue Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="400"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="403"/>
         <source>Set Blue Counters...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="403"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="406"/>
         <source>Add Black Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="406"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="409"/>
         <source>Remove Black Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="409"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="412"/>
         <source>Set Black Counters...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="430"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="433"/>
         <source>Add Colorless Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="433"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="436"/>
         <source>Remove Colorless Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="436"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="439"/>
         <source>Set Colorless Counters...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="439"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="442"/>
         <source>Add Other Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="442"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="445"/>
         <source>Remove Other Counter</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="445"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="448"/>
         <source>Set Other Counters...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="449"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="452"/>
         <source>Increment all card counters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="452"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="455"/>
         <source>Add Power (+1/+0)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="455"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="458"/>
         <source>Remove Power (-1/-0)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="458"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="461"/>
         <source>Move Toughness to Power (+1/-1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="461"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="464"/>
         <source>Add Toughness (+0/+1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="464"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="467"/>
         <source>Remove Toughness (-0/-1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="467"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="470"/>
         <source>Move Power to Toughness (-1/+1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="470"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="473"/>
         <source>Add Power and Toughness (+1/+1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="473"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="476"/>
         <source>Remove Power and Toughness (-1/-1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="476"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="479"/>
         <source>Set Power and Toughness...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="479"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="482"/>
         <source>Reset Power and Toughness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="482"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="485"/>
         <source>Untap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="486"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="489"/>
         <source>Upkeep</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="488"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="491"/>
         <source>Draw</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="489"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="492"/>
         <source>First Main Phase</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="492"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="495"/>
         <source>Start Combat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="496"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="499"/>
         <source>Attack</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="498"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="501"/>
         <source>Block</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="500"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="503"/>
         <source>Damage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="501"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="504"/>
         <source>End Combat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="504"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="507"/>
         <source>Second Main Phase</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="508"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="511"/>
         <source>End</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="509"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="512"/>
         <source>Next Phase</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="512"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="515"/>
         <source>Next Phase Action</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="515"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="518"/>
         <source>Next Turn</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="518"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="521"/>
         <source>Hide Card in Reveal Window</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="521"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="524"/>
         <source>Tap / Untap Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="524"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="527"/>
         <source>Untap All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="527"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="530"/>
         <source>Toggle Skip Untapping</source>
         <oldsource>Toggle Untap</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="530"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="533"/>
         <source>Turn Card Over</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="533"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="536"/>
         <source>Peek Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="536"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="539"/>
         <source>Play Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="539"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="542"/>
         <source>Play Card, Face Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="542"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="545"/>
         <source>Attach Card...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="545"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="548"/>
         <source>Unattach Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="548"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="551"/>
         <source>Clone Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="551"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="554"/>
         <source>Create Token...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="554"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="557"/>
         <source>Create All Related Tokens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="557"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="560"/>
         <source>Create Another Token</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="560"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="563"/>
         <source>Set Annotation...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="563"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="566"/>
         <source>Reduce Life by Power</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="566"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="569"/>
         <source>Select All Cards in Zone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="569"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="572"/>
         <source>Select All Cards in Row</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="572"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="575"/>
         <source>Select All Cards in Column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="575"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="578"/>
         <source>Reveal Selected Cards to All Players</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="578"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="581"/>
         <source>Show Hover Panel for Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="581"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="646"/>
-        <source>Bottom of Library</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="src/client/settings/shortcuts_settings.h" line="584"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="605"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="635"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="665"/>
-        <source>Exile</source>
+        <source>Info Page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="src/client/settings/shortcuts_settings.h" line="587"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="601"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="624"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="654"/>
+        <source>Main Page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/settings/shortcuts_settings.h" line="590"/>
+        <source>Move Page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/settings/shortcuts_settings.h" line="593"/>
+        <source>Counters Page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/settings/shortcuts_settings.h" line="596"/>
+        <source>Tokens Page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/settings/shortcuts_settings.h" line="599"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="664"/>
+        <source>Bottom of Library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/settings/shortcuts_settings.h" line="602"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="623"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="653"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="683"/>
+        <source>Exile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="src/client/settings/shortcuts_settings.h" line="605"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="619"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="642"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="672"/>
         <source>Graveyard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="808"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="826"/>
         <source>Report Queue</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="810"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="828"/>
         <source>Moderation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="85"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="591"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="599"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="86"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="609"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="617"/>
         <source>Hand</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="592"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="673"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="610"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="691"/>
         <source>Top of Library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="621"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="651"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="639"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="669"/>
         <source>Battlefield, Face Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="595"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="613"/>
         <source>Battlefield</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="603"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="621"/>
         <source>Library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="606"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="624"/>
         <source>Sideboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="609"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="627"/>
         <source>Top Cards of Library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="612"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="630"/>
         <source>Bottom Cards of Library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="615"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="633"/>
         <source>Close Recent View</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="618"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="650"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="636"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="668"/>
         <source>Stack</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="627"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="657"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="645"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="675"/>
         <source>Graveyard (Multiple)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="631"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="661"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="649"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="679"/>
         <source>Graveyard (Multiple), Face Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="636"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="666"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="654"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="684"/>
         <source>Exile (Multiple)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="640"/>
-        <location filename="src/client/settings/shortcuts_settings.h" line="670"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="658"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="688"/>
         <source>Exile (Multiple), Face Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="643"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="661"/>
         <source>Stack Until Found</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="676"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="694"/>
         <source>Draw Bottom Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="679"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="697"/>
         <source>Draw Multiple Cards from Bottom...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="682"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="700"/>
         <source>Draw Arrow...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="685"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="703"/>
         <source>Remove Local Arrows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="688"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="706"/>
         <source>Leave Game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="692"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="710"/>
         <source>Concede</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="693"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="711"/>
         <source>Roll Dice...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="696"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="714"/>
         <source>Flip Coin</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="699"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="717"/>
         <source>Shuffle Library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="702"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="720"/>
         <source>Shuffle Top Cards of Library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="705"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="723"/>
         <source>Shuffle Bottom Cards of Library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="708"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="726"/>
         <source>Mulligan</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="711"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="729"/>
         <source>Mulligan (Same hand size)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="714"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="732"/>
         <source>Mulligan (Hand size - 1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="717"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="735"/>
         <source>Draw a Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="720"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="738"/>
         <source>Draw Multiple Cards...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="723"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="741"/>
         <source>Undo Draw</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="726"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="744"/>
         <source>Always Reveal Top Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="729"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="747"/>
         <source>Always Look At Top Card</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="732"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="750"/>
         <source>Sort Hand by Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="735"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="753"/>
         <source>Sort Hand by Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="738"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="756"/>
         <source>Sort Hand by Mana Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="741"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="759"/>
         <source>Reveal Hand to All Players</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="745"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="763"/>
         <source>Reveal Random Card to All Players</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="748"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="766"/>
         <source>Rotate View Clockwise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="751"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="769"/>
         <source>Rotate View Counterclockwise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="754"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="772"/>
         <source>Unfocus Text Box</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="757"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="775"/>
         <source>Focus Chat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="760"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="778"/>
         <source>Clear Chat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="766"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="784"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="769"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="787"/>
         <source>Skip Forward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="772"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="790"/>
         <source>Skip Backward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="775"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="793"/>
         <source>Skip Forward by a lot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="778"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="796"/>
         <source>Skip Backward by a lot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="781"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="799"/>
         <source>Play/Pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="784"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="802"/>
         <source>Toggle Fast Forward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="790"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="808"/>
         <source>Home</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="791"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="809"/>
         <source>Visual Deck Storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="795"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="813"/>
         <source>Deck Storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="799"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="817"/>
         <source>Server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="801"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="819"/>
         <source>Account</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="802"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="820"/>
         <source>Administration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="src/client/settings/shortcuts_settings.h" line="806"/>
+        <location filename="src/client/settings/shortcuts_settings.h" line="824"/>
         <source>Logs</source>
         <translation type="unfinished"></translation>
     </message>
