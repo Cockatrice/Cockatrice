@@ -149,6 +149,10 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     connect(&battlefieldFlashCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
             &InterfaceSettings::setBattlefieldFlashEnabled);
 
+    userListAnimationCheckBox.setChecked(SettingsCache::instance().userInterface().getUserListAnimationEnabled());
+    connect(&userListAnimationCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
+            &InterfaceSettings::setUserListAnimationEnabled);
+
     connect(&enableAllAnimationsButton, &QPushButton::clicked, this, &UserInterfaceSettingsPage::enableAllAnimations);
     connect(&disableAllAnimationsButton, &QPushButton::clicked, this, &UserInterfaceSettingsPage::disableAllAnimations);
 
@@ -159,6 +163,7 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     animationGrid->addWidget(&arrowDrawAnimationCheckBox, 2, 0);
     animationGrid->addWidget(&lifeCounterAnimationsCheckBox, 3, 0);
     animationGrid->addWidget(&battlefieldFlashCheckBox, 4, 0);
+    animationGrid->addWidget(&userListAnimationCheckBox, 5, 0);
 
     animationGroupBox = new QGroupBox;
     animationGroupBox->setLayout(animationGrid);
@@ -449,6 +454,7 @@ void UserInterfaceSettingsPage::enableAllAnimations()
     arrowDrawAnimationCheckBox.setChecked(true);
     lifeCounterAnimationsCheckBox.setChecked(true);
     battlefieldFlashCheckBox.setChecked(true);
+    userListAnimationCheckBox.setChecked(true);
 }
 
 void UserInterfaceSettingsPage::disableAllAnimations()
@@ -457,6 +463,7 @@ void UserInterfaceSettingsPage::disableAllAnimations()
     arrowDrawAnimationCheckBox.setChecked(false);
     lifeCounterAnimationsCheckBox.setChecked(false);
     battlefieldFlashCheckBox.setChecked(false);
+    userListAnimationCheckBox.setChecked(false);
 }
 
 void UserInterfaceSettingsPage::updateCommanderSpellbookUiState()
@@ -563,6 +570,7 @@ void UserInterfaceSettingsPage::retranslateUi()
     arrowDrawAnimationCheckBox.setText(tr("&Arrow draw animation"));
     lifeCounterAnimationsCheckBox.setText(tr("Life counter flash"));
     battlefieldFlashCheckBox.setText(tr("Battlefield flash on damage"));
+    userListAnimationCheckBox.setText(tr("Side panel slide animation"));
 
     hoverPanelGroupBox->setTitle(tr("Hover panel settings"));
     hoverFirstTriggerLabel.setText(tr("First trigger:"));

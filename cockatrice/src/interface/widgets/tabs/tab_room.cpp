@@ -7,8 +7,9 @@
 #include "../interface/widgets/server/chat_view/chat_view.h"
 #include "../interface/widgets/server/game_link.h"
 #include "../interface/widgets/server/game_selector.h"
+#include "../interface/widgets/server/user/friends_chip.h"
 #include "../interface/widgets/server/user/user_list_manager.h"
-#include "../interface/widgets/server/user/user_list_panel_widget.h"
+#include "../interface/widgets/server/user/user_list_sidebar.h"
 #include "../interface/widgets/server/user/user_list_widget.h"
 #include "../main.h"
 #include "../server/game_type_map.h"
@@ -36,8 +37,11 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMargins>
 #include <QMenu>
 #include <QRegularExpression>
+#include <QResizeEvent>
+#include <QSizePolicy>
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStringListModel>
@@ -95,7 +99,88 @@ int userPrivilegeRank(uint32_t userLevel)
     }
     return static_cast<int>(ServerInfo_RoomChannel::Public);
 }
+
+constexpr int ChatHeaderSpacing = 8;
+constexpr int ChatHeaderBottomMargin = 4;
 } // namespace
+
+/**
+ * @brief Chat header row: the Chat title at the leading edge, Friends chip at
+ * the trailing edge.
+ *
+ * As the chat column narrows the title is hidden first, then the chip drops
+ * its "Friends" text so only the pawn icon and both buddy counts remain.
+ */
+class ChatHeaderRow : public QWidget
+{
+public:
+    explicit ChatHeaderRow(FriendsChip *friendsChip, QWidget *parent = nullptr) : QWidget(parent), chip(friendsChip)
+    {
+        titleLabel = new QLabel(this);
+        titleLabel->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+        titleLabel->setMinimumWidth(0);
+
+        headerLayout = new QHBoxLayout(this);
+        headerLayout->setContentsMargins(0, 0, 0, ChatHeaderBottomMargin);
+        headerLayout->setSpacing(ChatHeaderSpacing);
+        headerLayout->addWidget(titleLabel, 0, Qt::AlignVCenter);
+        headerLayout->addStretch(1);
+        chip->setParent(this);
+        headerLayout->addWidget(chip, 0, Qt::AlignVCenter);
+
+        connect(chip, &FriendsChip::widthHintChanged, this, &ChatHeaderRow::updateElision);
+        setFixedHeight(chip->sizeHint().height() + ChatHeaderBottomMargin);
+        setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+    }
+
+    void setTitleText(const QString &text)
+    {
+        titleLabel->setText(text);
+        updateElision();
+    }
+
+protected:
+    void resizeEvent(QResizeEvent *event) override
+    {
+        QWidget::resizeEvent(event);
+        updateElision();
+    }
+
+private:
+    void updateElision()
+    {
+        if (updatingElision) {
+            return;
+        }
+        updatingElision = true;
+
+        const QMargins margins = headerLayout->contentsMargins();
+        const int available = qMax(0, width() - margins.left() - margins.right());
+        const int fullChip = chip->fullWidthHint();
+        const int spacing = headerLayout->spacing();
+        const int titleWidth = titleLabel->sizeHint().width();
+        // With the title visible the layout has three items (title, stretch,
+        // chip), so two spacings; without it, one spacing before the chip.
+        const bool showTitle = available >= titleWidth + 2 * spacing + fullChip;
+        const bool compactChip = available < spacing + fullChip;
+
+        if (titleShown != showTitle) {
+            titleShown = showTitle;
+            titleLabel->setVisible(showTitle);
+        }
+        if (chip->isCompact() != compactChip) {
+            chip->setCompact(compactChip);
+        }
+
+        updatingElision = false;
+    }
+
+    QLabel *titleLabel = nullptr;
+    FriendsChip *chip = nullptr;
+    QHBoxLayout *headerLayout = nullptr;
+    bool titleShown = true;
+    bool updatingElision = false;
+};
 
 TabRoom::TabRoom(TabSupervisor *_tabSupervisor,
                  AbstractClient *_client,
@@ -115,10 +200,18 @@ TabRoom::TabRoom(TabSupervisor *_tabSupervisor,
     tempMap.insert(info.room_id(), gameTypes);
     gameSelector = new GameSelector(client, tabSupervisor, this, QMap<int, QString>(), tempMap, true, true, this);
 
-    userListPanel = new UserListPanelWidget(tabSupervisor, client, this);
-    userListPanel->bind(tabSupervisor->getUserListManager());
-    userList = userListPanel->getUserList();
-    connect(userListPanel, &UserListPanelWidget::openMessageDialog, this, &TabRoom::openMessageDialog);
+    userListSidebar = new UserListSidebar(tabSupervisor, client, SettingsCache::instance().userInterface(), this);
+    userListSidebar->bind(tabSupervisor->getUserListManager());
+    userList = userListSidebar->getUserList();
+    connect(userListSidebar, &UserListSidebar::openMessageDialog, this, &TabRoom::openMessageDialog);
+
+    friendsChip = new FriendsChip(this);
+    friendsChip->bind(tabSupervisor->getUserListManager());
+    connect(friendsChip, &QAbstractButton::toggled, this,
+            [this](bool expanded) { userListSidebar->setCollapsed(!expanded); });
+    connect(userListSidebar, &UserListSidebar::collapsedChanged, this,
+            [this](bool collapsed) { friendsChip->setExpanded(!collapsed); });
+    friendsChip->setExpanded(!userListSidebar->isCollapsed());
 
     const auto gameInviteLinkProvider = [this]() { return tabSupervisor->getGameInviteLinksForRoom(roomId); };
     userList->setGameInviteLinkProvider(gameInviteLinkProvider);
@@ -210,7 +303,10 @@ TabRoom::TabRoom(TabSupervisor *_tabSupervisor,
     sayWidget = new QWidget;
     sayWidget->setLayout(sayHbox);
 
+    chatHeaderRow = new ChatHeaderRow(friendsChip);
+
     auto *chatVbox = new QVBoxLayout;
+    chatVbox->addWidget(chatHeaderRow);
     chatVbox->addWidget(chatViewStack);
     chatVbox->addWidget(sayWidget);
     chatVbox->addWidget(channelTabBar);
@@ -223,12 +319,12 @@ TabRoom::TabRoom(TabSupervisor *_tabSupervisor,
     chatSplitter->addWidget(chatGroupBox);
     // Splitter children are collapsible by default, so a zero size would hide
     // the whole chat group box including the tab bar. Keep it clamped to its
-    // minimum size (title + tab bar) when collapsed.
+    // minimum size (header + tab bar) when collapsed.
     chatSplitter->setCollapsible(1, false);
 
     auto *hbox = new QHBoxLayout;
     hbox->addWidget(chatSplitter, 3);
-    hbox->addWidget(userListPanel, 1);
+    hbox->addWidget(userListSidebar, 0);
 
     aLeaveRoom = new QAction(this);
     connect(aLeaveRoom, &QAction::triggered, this, &TabRoom::closeRequest);
@@ -285,9 +381,10 @@ void TabRoom::retranslateUi()
     for (auto it = channelViews.constBegin(); it != channelViews.constEnd(); ++it) {
         it.value()->retranslateUi();
     }
-    userListPanel->retranslateUi();
+    userListSidebar->retranslateUi();
+    friendsChip->retranslateUi();
+    chatHeaderRow->setTitleText(tr("Chat"));
     sayLabel->setText(tr("&Say:"));
-    chatGroupBox->setTitle(tr("Chat"));
     roomMenu->setTitle(tr("&Room"));
     aLeaveRoom->setText(tr("&Leave room"));
     aClearChat->setText(tr("&Clear chat"));

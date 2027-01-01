@@ -51,6 +51,7 @@ private:
     QCheckBox arrowDrawAnimationCheckBox;
     QCheckBox lifeCounterAnimationsCheckBox;
     QCheckBox battlefieldFlashCheckBox;
+    QCheckBox userListAnimationCheckBox;
 
     QLabel hoverFirstTriggerLabel;
     QComboBox hoverFirstTriggerSelector;

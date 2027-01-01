@@ -594,6 +594,10 @@ cockatrice_add_test(
   ${CMAKE_SOURCE_DIR}/cockatrice/src
 )
 cockatrice_add_test(
+  NAME buddy_presence_counts_test SOURCES buddy_presence_counts_test.cpp INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
+)
+cockatrice_add_test(
   NAME
   game_creation_options_test
   SOURCES

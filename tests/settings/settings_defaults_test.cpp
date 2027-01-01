@@ -561,6 +561,36 @@ TEST_F(SettingsDefaultsTest, Interface_BuddyConnectNotificationsEnabled_Default)
     ASSERT_EQ(s.getBuddyConnectNotificationsEnabled(), true);
 }
 
+TEST_F(SettingsDefaultsTest, Interface_UserListCollapsed_Default)
+{
+    InterfaceSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getUserListCollapsed(), false);
+}
+
+TEST_F(SettingsDefaultsTest, Interface_UserListCollapsed_SetAndGet)
+{
+    InterfaceSettings s(settingsPath, nullptr);
+    s.setUserListCollapsed(true);
+    ASSERT_EQ(s.getUserListCollapsed(), true);
+    s.setUserListCollapsed(false);
+    ASSERT_EQ(s.getUserListCollapsed(), false);
+}
+
+TEST_F(SettingsDefaultsTest, Interface_UserListAnimationEnabled_Default)
+{
+    InterfaceSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getUserListAnimationEnabled(), true);
+}
+
+TEST_F(SettingsDefaultsTest, Interface_UserListAnimationEnabled_SetAndGet)
+{
+    InterfaceSettings s(settingsPath, nullptr);
+    s.setUserListAnimationEnabled(false);
+    ASSERT_EQ(s.getUserListAnimationEnabled(), false);
+    s.setUserListAnimationEnabled(true);
+    ASSERT_EQ(s.getUserListAnimationEnabled(), true);
+}
+
 // --- DeckEditorSettings ---
 
 TEST_F(SettingsDefaultsTest, DeckEditor_OpenDeckInNewTab_Default)
