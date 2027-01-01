@@ -19,6 +19,19 @@ SettingsSearchModel::SettingsSearchModel(QObject *parent) : QAbstractListModel(p
 {
 }
 
+void SettingsSearchModel::setPageNames(const QStringList &names)
+{
+    if (pageNames == names) {
+        return;
+    }
+    pageNames = names;
+    if (filterActive) {
+        rebuildFilter();
+    } else if (rowCount() > 0) {
+        emit dataChanged(index(0), index(rowCount() - 1));
+    }
+}
+
 void SettingsSearchModel::setSourceEntries(const QList<SettingsSearchEntry> &entries)
 {
     beginResetModel();
@@ -51,15 +64,15 @@ bool SettingsSearchModel::isFilterActive() const
  * 2. Label contains query    -> 80
  * 3. Group title starts with query -> 60
  * 4. Group title contains query    -> 40
- * 5. Full text regex match   -> 20
+ * 5. Full text or page name match  -> 20
  * 6. No match                -> 0 (excluded from results)
  */
-static int relevanceScore(const SettingsSearchEntry &entry, const QString &query, const QRegularExpression &regex)
+int SettingsSearchModel::relevanceScore(const SettingsSearchEntry &entry) const
 {
-    QString lowerQuery = query.toLower();
+    const QString lowerQuery = filterQuery.toLower();
 
     // Label matches are most relevant
-    QString label = entry.widgetLabel.toLower();
+    const QString label = entry.widgetLabel.toLower();
     if (label.startsWith(lowerQuery)) {
         return 100;
     }
@@ -68,7 +81,7 @@ static int relevanceScore(const SettingsSearchEntry &entry, const QString &query
     }
 
     // Group title matches are next
-    QString group = entry.groupTitle.toLower();
+    const QString group = entry.groupTitle.toLower();
     if (group.startsWith(lowerQuery)) {
         return 60;
     }
@@ -76,8 +89,8 @@ static int relevanceScore(const SettingsSearchEntry &entry, const QString &query
         return 40;
     }
 
-    // Full text match is least relevant
-    if (entry.fullSearchText.contains(regex)) {
+    // Full text and page name matches are least relevant
+    if (entry.fullSearchText.contains(filterRegex) || pageNames.value(entry.pageIndex).contains(filterRegex)) {
         return 20;
     }
 
@@ -101,7 +114,7 @@ void SettingsSearchModel::rebuildFilter()
             if (entry.widget && (!entry.widget->isEnabled() || entry.widget->isHidden())) {
                 continue;
             }
-            int score = relevanceScore(entry, filterQuery, filterRegex);
+            int score = relevanceScore(entry);
             if (score > 0) {
                 scored.append({-score, i}); // negative for descending sort
             }
@@ -135,9 +148,18 @@ QVariant SettingsSearchModel::data(const QModelIndex &index, int role) const
             return QVariant::fromValue(entry);
         case Qt::DisplayRole:
             return entry.widgetLabel;
-        case Qt::ToolTipRole:
-            return QStringLiteral("%1 > %2 > %3")
-                .arg(QString::number(entry.pageIndex), entry.groupTitle, entry.widgetLabel);
+        case Qt::ToolTipRole: {
+            QStringList parts;
+            const QString pageName = pageNames.value(entry.pageIndex);
+            if (!pageName.isEmpty()) {
+                parts.append(pageName);
+            }
+            if (!entry.groupTitle.isEmpty()) {
+                parts.append(entry.groupTitle);
+            }
+            parts.append(entry.widgetLabel);
+            return parts.join(QStringLiteral(" > "));
+        }
         default:
             return {};
     }

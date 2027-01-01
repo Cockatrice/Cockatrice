@@ -10,6 +10,7 @@
 
 #include <QDialog>
 #include <QLoggingCategory>
+#include <QString>
 #include <qtmetamacros.h>
 
 class QPushButton;
@@ -64,10 +65,39 @@ private slots:
     void updateLanguage();
 
 private:
+    /**
+     * @brief Tracks the last value a close-validation prompt was shown for
+     *
+     * Closing validates paths and the card database. Remembering the value that
+     * was last prompted keeps a repeated close from re-prompting while the
+     * relevant value has not changed in this dialog session.
+     */
+    struct PromptedValue
+    {
+        QString value;         ///< Value the prompt was last shown for
+        bool prompted = false; ///< Whether the prompt was shown in this dialog session
+
+        /** @brief Whether a prompt is due for @a current */
+        bool shouldPrompt(const QString &current) const
+        {
+            return !prompted || value != current;
+        }
+
+        /** @brief Records that a prompt was shown for @a current */
+        void record(const QString &current)
+        {
+            value = current;
+            prompted = true;
+        }
+    };
+
     SettingsView *settingsView;                   ///< Shared settings content
     QPushButton *okButton;                        ///< Button to close the dialog
     FeatureIntroService *featureIntros = nullptr; ///< Set by the owner that can show What's New
     bool badgesAttached = false;                  ///< Badges are created once per dialog
+    PromptedValue cardDatabasePrompt;             ///< Card database location last prompted on close
+    PromptedValue deckPathPrompt;                 ///< Deck directory path last prompted on close
+    PromptedValue picsPathPrompt;                 ///< Card pictures directory path last prompted on close
 
     /**
      * @brief Creates the "New" badges the catalog places on its settings groups.

@@ -23,12 +23,15 @@
 #include <QGroupBox>
 #include <QGuiApplication>
 #include <QHBoxLayout>
+#include <QLatin1Char>
 #include <QMessageBox>
 #include <QMessageLogger>
 #include <QPushButton>
 #include <QRect>
 #include <QScreen>
 #include <QSize>
+#include <QStringList>
+#include <QStringLiteral>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -41,6 +44,20 @@ static constexpr int MIN_DIALOG_WIDTH = 750;
 static constexpr int MIN_DIALOG_HEIGHT = 700;
 static constexpr int MAX_DIALOG_WIDTH = 1280;
 static constexpr double DIALOG_SIZE_RATIO = 0.9;
+
+/**
+ * @brief Identifies the card database location settings watched by close validation
+ *
+ * A wrong location can be any of the main, custom or token database path, so a
+ * change to any of them counts as a changed card database setting.
+ */
+static QString cardDatabaseLocation()
+{
+    return QStringList{SettingsCache::instance().getCardDatabasePath(),
+                       SettingsCache::instance().getCustomCardDatabasePath(),
+                       SettingsCache::instance().getTokenDatabasePath()}
+        .join(QLatin1Char('\n'));
+}
 
 /**
  * @brief Calculates the initial dialog size from the host window or screen
@@ -238,31 +255,38 @@ void DlgSettings::closeEvent(QCloseEvent *event)
             break;
     }
 
-    if (showLoadError) {
+    const QString databaseLocation = cardDatabaseLocation();
+    if (showLoadError && cardDatabasePrompt.shouldPrompt(databaseLocation)) {
+        cardDatabasePrompt.record(databaseLocation);
         if (QMessageBox::critical(this, tr("Error"), loadErrorMessage, QMessageBox::Yes | QMessageBox::No) ==
             QMessageBox::Yes) {
+            settingsView->openSection(GeneralPage, QStringLiteral("paths"));
             event->ignore();
             return;
         }
     }
 
-    if (!QDir(SettingsCache::instance().paths().getDeckPath()).exists() ||
-        SettingsCache::instance().paths().getDeckPath().isEmpty()) {
+    const QString deckPath = SettingsCache::instance().paths().getDeckPath();
+    if ((!QDir(deckPath).exists() || deckPath.isEmpty()) && deckPathPrompt.shouldPrompt(deckPath)) {
+        deckPathPrompt.record(deckPath);
         if (QMessageBox::critical(
                 this, tr("Error"),
                 tr("The path to your deck directory is invalid. Would you like to go back and set the correct path?"),
                 QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes) {
+            settingsView->openSection(GeneralPage, QStringLiteral("paths"));
             event->ignore();
             return;
         }
     }
 
-    if (!QDir(SettingsCache::instance().paths().getPicsPath()).exists() ||
-        SettingsCache::instance().paths().getPicsPath().isEmpty()) {
+    const QString picsPath = SettingsCache::instance().paths().getPicsPath();
+    if ((!QDir(picsPath).exists() || picsPath.isEmpty()) && picsPathPrompt.shouldPrompt(picsPath)) {
+        picsPathPrompt.record(picsPath);
         if (QMessageBox::critical(this, tr("Error"),
                                   tr("The path to your card pictures directory is invalid. Would you like to go back "
                                      "and set the correct path?"),
                                   QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes) {
+            settingsView->openSection(GeneralPage, QStringLiteral("paths"));
             event->ignore();
             return;
         }
