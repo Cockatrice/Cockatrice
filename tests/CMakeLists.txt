@@ -680,6 +680,15 @@ cockatrice_add_test(
   INCLUDE_DIRS
   ${CMAKE_SOURCE_DIR}/cockatrice/src/interface/deck_sync
 )
+cockatrice_add_test(
+  NAME
+  player_board_layout_test
+  SOURCES
+  player_board_layout_test.cpp
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/game_graphics/player/player_board_layout.cpp
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/game_graphics/player
+)
 
 # The translation loader test compiles a .qm fixture, which needs lrelease from Qt Linguist.
 if(TARGET Qt6::lrelease)
