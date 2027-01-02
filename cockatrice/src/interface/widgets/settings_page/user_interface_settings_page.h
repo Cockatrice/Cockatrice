@@ -22,10 +22,9 @@ private slots:
     void setNotificationEnabled(QT_STATE_CHANGED_T);
     void enableAllAnimations();
     void disableAllAnimations();
-    void updateCommanderSpellbookUiState();
     void updateHoverPanelUiState();
     void updateHoverPanelButtonBoostRange();
-    void syncDeckPreviewStyleSelector(int style);
+    void showShortcutsChanged(QT_STATE_CHANGED_T enabled);
 
 private:
     QCheckBox doubleClickToPlayCheckBox;
@@ -69,32 +68,26 @@ private:
     QLabel hoverWheelNoteLabel;
     QToolButton *hoverWheelNoteInfoButton = nullptr;
 
-    QCheckBox openDeckInNewTabCheckBox;
-    QLabel visualDeckStoragePromptForConversionLabel;
-    QComboBox visualDeckStoragePromptForConversionSelector;
-    QCheckBox visualDeckStorageInGameCheckBox;
-    QCheckBox visualDeckStorageSelectionAnimationCheckBox;
-    QLabel visualDeckStorageDeckPreviewStyleLabel;
-    QComboBox visualDeckStorageDeckPreviewStyleSelector;
-    QCheckBox visualDeckEditorShowCardCountsCheckBox;
-    QLabel defaultDeckEditorTypeLabel;
-    QComboBox defaultDeckEditorTypeSelector;
-    QLabel vdeStartupTabLabel;
-    QComboBox vdeStartupTabSelector;
-    QLabel commanderSpellbookIntegrationEnabledLabel;
-    QComboBox commanderSpellbookIntegrationEnabledSelector;
-    QLabel commanderSpellbookIntegrationUseOfficialBracketNamesLabel;
-    QToolButton commanderSpellbookIntegrationUseOfficialBracketNamesExplainer;
-    QComboBox commanderSpellbookIntegrationBracketNamingSelector;
+    QCheckBox horizontalHandCheckBox;
+    QCheckBox leftJustifiedHandCheckBox;
+
+    QCheckBox invertVerticalCoordinateCheckBox;
+    QLabel minPlayersForMultiColumnLayoutLabel;
+    QSpinBox minPlayersForMultiColumnLayoutEdit;
+
+    QCheckBox showShortcutsCheckBox;
+    QCheckBox showGameSelectorFilterToolbarCheckBox;
 
     QLabel rewindBufferingMsLabel;
     QSpinBox rewindBufferingMsBox;
 
     QGroupBox *generalGroupBox;
-    QGroupBox *notificationsGroupBox;
-    QGroupBox *animationGroupBox;
+    QGroupBox *handGroupBox;
+    QGroupBox *tableGroupBox;
     QGroupBox *hoverPanelGroupBox;
-    QGroupBox *deckEditorGroupBox;
+    QGroupBox *animationGroupBox;
+    QGroupBox *menuGroupBox;
+    QGroupBox *notificationsGroupBox;
     QGroupBox *replayGroupBox;
 
 public:

@@ -65,7 +65,7 @@ FeatureIntro deckBoxStyleIntro()
         QCoreApplication::translate("FeatureIntro", "Decks are drawn as banner cards, with the name over the art.");
     intro.badgeTooltip = QCoreApplication::translate(
         "FeatureIntro", "New: decks are drawn as boxes. Pick the style under Deck preview style.");
-    intro.settingsPage = QStringLiteral("user-interface");
+    intro.settingsPage = QStringLiteral("deck-editor");
     // Translated in the context that owns the group title, so the search text and the
     // group title can never disagree in a language where they would differ.
     intro.settingsQuery = QCoreApplication::translate("UserInterfaceSettingsPage", "Deck preview style");

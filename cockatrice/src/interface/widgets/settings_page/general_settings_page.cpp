@@ -11,6 +11,7 @@
 #include <QByteArray>
 #include <QDate>
 #include <QDebug>
+#include <QEvent>
 #include <QFile>
 #include <QFileDialog>
 #include <QGridLayout>
@@ -22,7 +23,9 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSharedPointer>
+#include <QSignalBlocker>
 #include <QSizePolicy>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <QVariantList>
@@ -378,7 +381,26 @@ GeneralSettingsPage::GeneralSettingsPage()
         pathsGrid->addWidget(allPathsResetLabel, 7, 1);
     }
     pathsGroupBox = new QGroupBox;
+    pathsGroupBox->setObjectName(QStringLiteral("paths"));
     pathsGroupBox->setLayout(pathsGrid);
+    pathsGroupBox->installEventFilter(this);
+    pathsGroupBox->setVisible(false);
+
+    // Tiered disclosure row: paths are one-time configuration and stay folded
+    // until asked for. Not a group box, so it is neither a section row nor a
+    // search hit.
+    pathsToggleButton = new QToolButton;
+    pathsToggleButton->setObjectName(QStringLiteral("pathsToggleButton"));
+    pathsToggleButton->setCheckable(true);
+    pathsToggleButton->setChecked(false);
+    pathsToggleButton->setAutoRaise(true);
+    pathsToggleButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    pathsToggleButton->setArrowType(Qt::RightArrow);
+    pathsToggleButton->setFocusPolicy(Qt::StrongFocus);
+    connect(pathsToggleButton, &QToolButton::toggled, this, [this](bool expanded) {
+        pathsToggleButton->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
+        pathsGroupBox->setVisible(expanded);
+    });
 
     // deck sync settings
     conflictDefaultSelector.addItem("", DeckSyncConflictAsk);
@@ -421,13 +443,14 @@ GeneralSettingsPage::GeneralSettingsPage()
     deckSyncGroupBox->setLayout(deckSyncGrid);
 
     auto *mainLayout = new QVBoxLayout;
+    mainLayout->addWidget(startupGroupBox);
     mainLayout->addWidget(languageGroupBox);
     mainLayout->addWidget(versionGroupBox);
-    mainLayout->addWidget(crashReportingGroupBox);
     mainLayout->addWidget(cardDatabaseGroupBox);
-    mainLayout->addWidget(startupGroupBox);
-    mainLayout->addWidget(pathsGroupBox);
     mainLayout->addWidget(deckSyncGroupBox);
+    mainLayout->addWidget(crashReportingGroupBox);
+    mainLayout->addWidget(pathsToggleButton, 0, Qt::AlignLeft);
+    mainLayout->addWidget(pathsGroupBox);
     mainLayout->addStretch();
 
     GeneralSettingsPage::retranslateUi();
@@ -442,6 +465,31 @@ GeneralSettingsPage::GeneralSettingsPage()
     connect(&SettingsCache::instance().personal(), &PersonalSettings::langChanged, this,
             &GeneralSettingsPage::retranslateUi);
     retranslateUi();
+}
+
+bool GeneralSettingsPage::isSectionVisibleOnFullPage(const QWidget *section) const
+{
+    return section != pathsGroupBox || pathsToggleButton->isChecked();
+}
+
+void GeneralSettingsPage::setFilteredSection(QWidget *section)
+{
+    // An isolated section shows only itself; the disclosure row belongs to the
+    // full page, where it can be clicked again.
+    pathsToggleButton->setVisible(section == nullptr);
+}
+
+bool GeneralSettingsPage::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == pathsGroupBox && (event->type() == QEvent::Show || event->type() == QEvent::Hide)) {
+        // Keep the row's state truthful when something else reveals or hides the
+        // group: a sidebar section row, a search result, or the close validation.
+        const bool visible = event->type() == QEvent::Show;
+        const QSignalBlocker blocker(pathsToggleButton);
+        pathsToggleButton->setChecked(visible);
+        pathsToggleButton->setArrowType(visible ? Qt::DownArrow : Qt::RightArrow);
+    }
+    return AbstractSettingsPage::eventFilter(watched, event);
 }
 
 QStringList GeneralSettingsPage::findQmFiles()
@@ -699,6 +747,7 @@ void GeneralSettingsPage::retranslateUi()
     startupRoomLabel.setText(tr("Room:"));
     startupRoomNameEdit->setPlaceholderText(tr("Room name"));
 
+    pathsToggleButton->setText(tr("Advanced / Troubleshooting"));
     if (settings.getIsPortableBuild()) {
         pathsGroupBox->setTitle(tr("Paths (editing disabled in portable mode)"));
     } else {

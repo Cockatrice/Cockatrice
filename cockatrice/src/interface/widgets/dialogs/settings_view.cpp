@@ -10,9 +10,11 @@
 #include "../interface/theme_manager.h"
 #include "../settings_page/abstract_settings_page.h"
 #include "../settings_page/appearance_settings_page.h"
+#include "../settings_page/card_sources_settings_page.h"
 #include "../settings_page/deck_editor_settings_page.h"
 #include "../settings_page/general_settings_page.h"
 #include "../settings_page/messages_settings_page.h"
+#include "../settings_page/settings_page_keys.h"
 #include "../settings_page/settings_search_delegate.h"
 #include "../settings_page/settings_search_model.h"
 #include "../settings_page/shortcut_settings_page.h"
@@ -90,8 +92,9 @@ static QStringList pageIconResources()
 {
     return {QStringLiteral("theme:config/general"),   QStringLiteral("theme:config/appearance"),
             QStringLiteral("theme:config/interface"), QStringLiteral("theme:config/deckeditor"),
-            QStringLiteral("theme:config/storage"),   QStringLiteral("theme:config/messages"),
-            QStringLiteral("theme:config/sound"),     QStringLiteral("theme:config/shorcuts")};
+            QStringLiteral("theme:icons/scroll"),     QStringLiteral("theme:config/storage"),
+            QStringLiteral("theme:config/messages"),  QStringLiteral("theme:config/sound"),
+            QStringLiteral("theme:config/shorcuts")};
 }
 
 namespace
@@ -155,8 +158,9 @@ void SettingsView::setupUi()
     auto *appearancePage = new AppearanceSettingsPage;
     auto *userInterfacePage = new UserInterfaceSettingsPage;
     auto *deckEditorPage = new DeckEditorSettingsPage;
-    auto *storagePage = new StorageSettingsPage;
-    auto *messagesPage = new MessagesSettingsPage;
+    auto *cardSourcesPage = new CardSourcesSettingsPage;
+    auto *pictureCachePage = new StorageSettingsPage;
+    auto *chatPage = new MessagesSettingsPage;
     auto *soundPage = new SoundSettingsPage;
     auto *shortcutsPage = new ShortcutSettingsPage;
 
@@ -164,8 +168,9 @@ void SettingsView::setupUi()
     pages.append(appearancePage);
     pages.append(userInterfacePage);
     pages.append(deckEditorPage);
-    pages.append(storagePage);
-    pages.append(messagesPage);
+    pages.append(cardSourcesPage);
+    pages.append(pictureCachePage);
+    pages.append(chatPage);
     pages.append(soundPage);
     pages.append(shortcutsPage);
 
@@ -173,8 +178,9 @@ void SettingsView::setupUi()
     pagesWidget->addWidget(makeScrollable(appearancePage));
     pagesWidget->addWidget(makeScrollable(userInterfacePage));
     pagesWidget->addWidget(makeScrollable(deckEditorPage));
-    pagesWidget->addWidget(makeScrollable(storagePage));
-    pagesWidget->addWidget(makeScrollable(messagesPage));
+    pagesWidget->addWidget(makeScrollable(cardSourcesPage));
+    pagesWidget->addWidget(makeScrollable(pictureCachePage));
+    pagesWidget->addWidget(makeScrollable(chatPage));
     pagesWidget->addWidget(soundPage);
     pagesWidget->addWidget(shortcutsPage);
 
@@ -293,8 +299,8 @@ void SettingsView::setupNavTree()
     // Groups of SettingsPage values, in navigation order
     static const QList<QList<SettingsPage>> groupedPages = {
         {GeneralPage, AppearancePage, UserInterfacePage},
-        {DeckEditorPage, StoragePage},
-        {MessagesPage, SoundPage},
+        {DeckEditorPage, CardSourcesPage, PictureCachePage},
+        {ChatPage, SoundPage},
         {ShortcutsPage},
     };
 
@@ -468,17 +474,7 @@ void SettingsView::flashWidget(QWidget *widget)
 
 SettingsView::SettingsPage SettingsView::pageForKey(const QString &pageKey)
 {
-    static const QHash<QString, SettingsPage> pageKeys = {
-        {QStringLiteral("general"), GeneralPage},
-        {QStringLiteral("appearance"), AppearancePage},
-        {QStringLiteral("user-interface"), UserInterfacePage},
-        {QStringLiteral("card-sources"), DeckEditorPage},
-        {QStringLiteral("storage"), StoragePage},
-        {QStringLiteral("chat"), MessagesPage},
-        {QStringLiteral("sound"), SoundPage},
-        {QStringLiteral("shortcuts"), ShortcutsPage},
-    };
-    return pageKeys.value(pageKey, GeneralPage);
+    return static_cast<SettingsPage>(SettingsPageKeys::indexForKey(pageKey));
 }
 
 void SettingsView::openSetting(SettingsPage page, const QString &query)
@@ -824,8 +820,9 @@ QStringList SettingsView::translatedPageNames()
     return {QCoreApplication::translate("DlgSettings", "General"),
             QCoreApplication::translate("DlgSettings", "Appearance"),
             QCoreApplication::translate("DlgSettings", "User Interface"),
+            QCoreApplication::translate("DlgSettings", "Deck Editor"),
             QCoreApplication::translate("DlgSettings", "Card Sources"),
-            QCoreApplication::translate("DlgSettings", "Storage"),
+            QCoreApplication::translate("DlgSettings", "Picture Cache"),
             QCoreApplication::translate("DlgSettings", "Chat"),
             QCoreApplication::translate("DlgSettings", "Sound"),
             QCoreApplication::translate("DlgSettings", "Shortcuts")};

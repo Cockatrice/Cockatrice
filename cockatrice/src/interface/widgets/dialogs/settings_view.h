@@ -49,8 +49,9 @@ public:
         AppearancePage,
         UserInterfacePage,
         DeckEditorPage,
-        StoragePage,
-        MessagesPage,
+        CardSourcesPage,
+        PictureCachePage,
+        ChatPage,
         SoundPage,
         ShortcutsPage,
         NumPages
@@ -60,6 +61,8 @@ public:
      * @brief Resolves a stable catalog page key (`user-interface`, `sound`, …) to a page.
      *
      * Keys rather than titles, so an introduction keeps working in every translation.
+     * Legacy keys from earlier page names resolve through the alias map in
+     * settings_page_keys.h, so an old link never lands on a blank pane.
      */
     static SettingsPage pageForKey(const QString &pageKey);
 

@@ -1,4 +1,5 @@
 #include "interface/widgets/settings_page/abstract_settings_page.h"
+#include "interface/widgets/settings_page/settings_page_keys.h"
 #include "interface/widgets/settings_page/settings_search_model.h"
 
 #include <QApplication>
@@ -92,6 +93,31 @@ TEST(SettingsSearchModel, TooltipShowsPageNameInsteadOfIndex)
     const QString tooltip = model.data(model.index(0), Qt::ToolTipRole).toString();
 
     EXPECT_EQ(tooltip, "Appearance > General > Language");
+}
+
+TEST(SettingsPageKeys, ResolvesCanonicalKeys)
+{
+    EXPECT_EQ(SettingsPageKeys::indexForKey("general"), SettingsPageKeys::General);
+    EXPECT_EQ(SettingsPageKeys::indexForKey("appearance"), SettingsPageKeys::Appearance);
+    EXPECT_EQ(SettingsPageKeys::indexForKey("user-interface"), SettingsPageKeys::UserInterface);
+    EXPECT_EQ(SettingsPageKeys::indexForKey("deck-editor"), SettingsPageKeys::DeckEditor);
+    EXPECT_EQ(SettingsPageKeys::indexForKey("card-sources"), SettingsPageKeys::CardSources);
+    EXPECT_EQ(SettingsPageKeys::indexForKey("picture-cache"), SettingsPageKeys::PictureCache);
+    EXPECT_EQ(SettingsPageKeys::indexForKey("chat"), SettingsPageKeys::Chat);
+    EXPECT_EQ(SettingsPageKeys::indexForKey("sound"), SettingsPageKeys::Sound);
+    EXPECT_EQ(SettingsPageKeys::indexForKey("shortcuts"), SettingsPageKeys::Shortcuts);
+}
+
+TEST(SettingsPageKeys, ResolvesLegacyAliases)
+{
+    EXPECT_EQ(SettingsPageKeys::indexForKey("storage"), SettingsPageKeys::PictureCache);
+    EXPECT_EQ(SettingsPageKeys::indexForKey("messages"), SettingsPageKeys::Chat);
+}
+
+TEST(SettingsPageKeys, UnknownKeyFallsBackToGeneral)
+{
+    EXPECT_EQ(SettingsPageKeys::indexForKey("does-not-exist"), SettingsPageKeys::General);
+    EXPECT_EQ(SettingsPageKeys::indexForKey(""), SettingsPageKeys::General);
 }
 
 TEST(SettingsSearchModel, ZeroMatchesWhenNoEntryMatches)

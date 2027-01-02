@@ -1,11 +1,11 @@
 #include "user_interface_settings_page.h"
 
 #include "../../../client/settings/cache_settings.h"
-#include "../interface/widgets/tabs/tab_supervisor.h"
-#include "../tabs/api/commander_spellbook/commander_spellbook_bracket_explainer.h"
 #include "libcockatrice/utility/macros.h"
 #include "settings_ui_helpers.h"
 
+#include <QApplication>
+#include <QCoreApplication>
 #include <QDebug>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -13,22 +13,12 @@
 #include <QSignalBlocker>
 #include <QVBoxLayout>
 #include <QVariant>
-#include <QWidget>
 #include <QtGlobal>
 #include <libcockatrice/settings/cards_display_settings.h>
-#include <libcockatrice/settings/deck_editor_settings.h>
 #include <libcockatrice/settings/interface_settings.h>
 #include <libcockatrice/settings/personal_settings.h>
-#include <libcockatrice/settings/visual_deck_storage_settings.h>
 #include <libcockatrice/utility/qt_utils.h>
 #include <qnamespace.h>
-
-enum visualDeckStoragePromptForConversionIndex
-{
-    visualDeckStoragePromptForConversionIndexNone,
-    visualDeckStoragePromptForConversionIndexPrompt,
-    visualDeckStoragePromptForConversionIndexAlways
-};
 
 // A corrupt or out-of-range stored trigger would otherwise select index -1 and leave
 // the row half-hidden; clamp it back into the known trigger range.
@@ -104,65 +94,42 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     generalGroupBox = new QGroupBox;
     generalGroupBox->setLayout(generalGrid);
 
-    // notification settings
-    notificationsEnabledCheckBox.setChecked(SettingsCache::instance().userInterface().getNotificationsEnabled());
-    connect(&notificationsEnabledCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
-            &InterfaceSettings::setNotificationsEnabled);
-    connect(&notificationsEnabledCheckBox, &QCheckBox::QT_STATE_CHANGED, this,
-            &UserInterfaceSettingsPage::setNotificationEnabled);
+    // Hand layout
+    horizontalHandCheckBox.setChecked(SettingsCache::instance().userInterface().getHorizontalHand());
+    connect(&horizontalHandCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
+            &InterfaceSettings::setHorizontalHand);
 
-    specNotificationsEnabledCheckBox.setChecked(
-        SettingsCache::instance().userInterface().getSpectatorNotificationsEnabled());
-    specNotificationsEnabledCheckBox.setEnabled(SettingsCache::instance().userInterface().getNotificationsEnabled());
-    connect(&specNotificationsEnabledCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
-            &InterfaceSettings::setSpectatorNotificationsEnabled);
+    leftJustifiedHandCheckBox.setChecked(SettingsCache::instance().userInterface().getLeftJustified());
+    connect(&leftJustifiedHandCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
+            &InterfaceSettings::setLeftJustified);
 
-    buddyConnectNotificationsEnabledCheckBox.setChecked(
-        SettingsCache::instance().userInterface().getBuddyConnectNotificationsEnabled());
-    buddyConnectNotificationsEnabledCheckBox.setEnabled(
-        SettingsCache::instance().userInterface().getNotificationsEnabled());
-    connect(&buddyConnectNotificationsEnabledCheckBox, &QCheckBox::QT_STATE_CHANGED,
-            &SettingsCache::instance().userInterface(), &InterfaceSettings::setBuddyConnectNotificationsEnabled);
+    auto *handGrid = new QGridLayout;
+    handGrid->addWidget(&horizontalHandCheckBox, 0, 0, 1, 2);
+    handGrid->addWidget(&leftJustifiedHandCheckBox, 1, 0, 1, 2);
 
-    auto *notificationsGrid = new QGridLayout;
-    notificationsGrid->addWidget(&notificationsEnabledCheckBox, 0, 0);
-    notificationsGrid->addWidget(&specNotificationsEnabledCheckBox, 1, 0);
-    notificationsGrid->addWidget(&buddyConnectNotificationsEnabledCheckBox, 2, 0);
+    handGroupBox = new QGroupBox;
+    handGroupBox->setLayout(handGrid);
 
-    notificationsGroupBox = new QGroupBox;
-    notificationsGroupBox->setLayout(notificationsGrid);
+    // table grid layout
+    invertVerticalCoordinateCheckBox.setChecked(
+        SettingsCache::instance().userInterface().getInvertVerticalCoordinate());
+    connect(&invertVerticalCoordinateCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
+            &InterfaceSettings::setInvertVerticalCoordinate);
 
-    // animation settings
-    tapAnimationCheckBox.setChecked(SettingsCache::instance().cardsDisplay().getTapAnimation());
-    connect(&tapAnimationCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().cardsDisplay(),
-            &CardsDisplaySettings::setTapAnimation);
+    minPlayersForMultiColumnLayoutEdit.setMinimum(2);
+    minPlayersForMultiColumnLayoutEdit.setValue(
+        SettingsCache::instance().userInterface().getMinPlayersForMultiColumnLayout());
+    connect(&minPlayersForMultiColumnLayoutEdit, qOverload<int>(&QSpinBox::valueChanged),
+            &SettingsCache::instance().userInterface(), &InterfaceSettings::setMinPlayersForMultiColumnLayout);
+    minPlayersForMultiColumnLayoutLabel.setBuddy(&minPlayersForMultiColumnLayoutEdit);
 
-    arrowDrawAnimationCheckBox.setChecked(SettingsCache::instance().cardsDisplay().getArrowDrawAnimation());
-    connect(&arrowDrawAnimationCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().cardsDisplay(),
-            &CardsDisplaySettings::setArrowDrawAnimation);
+    auto *tableGrid = new QGridLayout;
+    tableGrid->addWidget(&invertVerticalCoordinateCheckBox, 0, 0, 1, 2);
+    tableGrid->addWidget(&minPlayersForMultiColumnLayoutLabel, 1, 0, 1, 1);
+    tableGrid->addWidget(&minPlayersForMultiColumnLayoutEdit, 1, 1, 1, 1);
 
-    lifeCounterAnimationsCheckBox.setChecked(
-        SettingsCache::instance().userInterface().getLifeCounterAnimationsEnabled());
-    connect(&lifeCounterAnimationsCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
-            &InterfaceSettings::setLifeCounterAnimationsEnabled);
-
-    battlefieldFlashCheckBox.setChecked(SettingsCache::instance().userInterface().getBattlefieldFlashEnabled());
-    connect(&battlefieldFlashCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
-            &InterfaceSettings::setBattlefieldFlashEnabled);
-
-    connect(&enableAllAnimationsButton, &QPushButton::clicked, this, &UserInterfaceSettingsPage::enableAllAnimations);
-    connect(&disableAllAnimationsButton, &QPushButton::clicked, this, &UserInterfaceSettingsPage::disableAllAnimations);
-
-    auto *animationGrid = new QGridLayout;
-    animationGrid->addWidget(&enableAllAnimationsButton, 0, 0);
-    animationGrid->addWidget(&disableAllAnimationsButton, 0, 1);
-    animationGrid->addWidget(&tapAnimationCheckBox, 1, 0);
-    animationGrid->addWidget(&arrowDrawAnimationCheckBox, 2, 0);
-    animationGrid->addWidget(&lifeCounterAnimationsCheckBox, 3, 0);
-    animationGrid->addWidget(&battlefieldFlashCheckBox, 4, 0);
-
-    animationGroupBox = new QGroupBox;
-    animationGroupBox->setLayout(animationGrid);
+    tableGroupBox = new QGroupBox;
+    tableGroupBox->setLayout(tableGrid);
 
     // hover panel settings
     hoverFirstTriggerSelector.addItem(QString());
@@ -274,146 +241,82 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     hoverPanelGroupBox->setObjectName(QStringLiteral("hover-panel"));
     hoverPanelGroupBox->setLayout(hoverPanelLayout);
 
-    // deck editor settings
-    openDeckInNewTabCheckBox.setChecked(SettingsCache::instance().deckEditor().getOpenDeckInNewTab());
-    connect(&openDeckInNewTabCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().deckEditor(),
-            &DeckEditorSettings::setOpenDeckInNewTab);
+    // animation settings
+    tapAnimationCheckBox.setChecked(SettingsCache::instance().cardsDisplay().getTapAnimation());
+    connect(&tapAnimationCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().cardsDisplay(),
+            &CardsDisplaySettings::setTapAnimation);
 
-    visualDeckEditorShowCardCountsCheckBox.setChecked(
-        SettingsCache::instance().cardsDisplay().getVisualDeckEditorShowCardCounts());
-    connect(&visualDeckEditorShowCardCountsCheckBox, &QCheckBox::QT_STATE_CHANGED,
-            &SettingsCache::instance().cardsDisplay(), &CardsDisplaySettings::setVisualDeckEditorShowCardCounts);
+    arrowDrawAnimationCheckBox.setChecked(SettingsCache::instance().cardsDisplay().getArrowDrawAnimation());
+    connect(&arrowDrawAnimationCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().cardsDisplay(),
+            &CardsDisplaySettings::setArrowDrawAnimation);
 
-    visualDeckStorageInGameCheckBox.setChecked(
-        SettingsCache::instance().visualDeckStorage().getVisualDeckStorageInGame());
-    connect(&visualDeckStorageInGameCheckBox, &QCheckBox::QT_STATE_CHANGED,
-            &SettingsCache::instance().visualDeckStorage(), &VisualDeckStorageSettings::setVisualDeckStorageInGame);
+    lifeCounterAnimationsCheckBox.setChecked(
+        SettingsCache::instance().userInterface().getLifeCounterAnimationsEnabled());
+    connect(&lifeCounterAnimationsCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
+            &InterfaceSettings::setLifeCounterAnimationsEnabled);
 
-    visualDeckStorageSelectionAnimationCheckBox.setChecked(
-        SettingsCache::instance().visualDeckStorage().getVisualDeckStorageSelectionAnimation());
-    connect(&visualDeckStorageSelectionAnimationCheckBox, &QCheckBox::QT_STATE_CHANGED,
-            &SettingsCache::instance().visualDeckStorage(),
-            &VisualDeckStorageSettings::setVisualDeckStorageSelectionAnimation);
+    battlefieldFlashCheckBox.setChecked(SettingsCache::instance().userInterface().getBattlefieldFlashEnabled());
+    connect(&battlefieldFlashCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
+            &InterfaceSettings::setBattlefieldFlashEnabled);
 
-    // How a deck is drawn. The quick settings menu writes the same key, so the page
-    // follows the setting instead of assuming it is the only writer.
-    visualDeckStorageDeckPreviewStyleSelector.addItem(""); // these will be set in retranslateUI
-    visualDeckStorageDeckPreviewStyleSelector.addItem("");
-    visualDeckStorageDeckPreviewStyleSelector.setItemData(0, VisualDeckStorageSettings::DeckPreviewStyleBox);
-    visualDeckStorageDeckPreviewStyleSelector.setItemData(1, VisualDeckStorageSettings::DeckPreviewStyleBanner);
-    syncDeckPreviewStyleSelector(SettingsCache::instance().visualDeckStorage().getVisualDeckStorageDeckPreviewStyle());
-    connect(&visualDeckStorageDeckPreviewStyleSelector, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-            [this](int index) {
-                SettingsCache::instance().visualDeckStorage().setVisualDeckStorageDeckPreviewStyle(
-                    visualDeckStorageDeckPreviewStyleSelector.itemData(index).toInt());
-            });
-    connect(&SettingsCache::instance().visualDeckStorage(),
-            &VisualDeckStorageSettings::visualDeckStorageDeckPreviewStyleChanged, this,
-            &UserInterfaceSettingsPage::syncDeckPreviewStyleSelector);
+    connect(&enableAllAnimationsButton, &QPushButton::clicked, this, &UserInterfaceSettingsPage::enableAllAnimations);
+    connect(&disableAllAnimationsButton, &QPushButton::clicked, this, &UserInterfaceSettingsPage::disableAllAnimations);
 
-    visualDeckStoragePromptForConversionSelector.addItem(""); // these will be set in retranslateUI
-    visualDeckStoragePromptForConversionSelector.addItem("");
-    visualDeckStoragePromptForConversionSelector.addItem("");
-    if (SettingsCache::instance().visualDeckStorage().getVisualDeckStoragePromptForConversion()) {
-        visualDeckStoragePromptForConversionSelector.setCurrentIndex(visualDeckStoragePromptForConversionIndexPrompt);
-    } else if (SettingsCache::instance().visualDeckStorage().getVisualDeckStorageAlwaysConvert()) {
-        visualDeckStoragePromptForConversionSelector.setCurrentIndex(visualDeckStoragePromptForConversionIndexAlways);
-    } else {
-        visualDeckStoragePromptForConversionSelector.setCurrentIndex(visualDeckStoragePromptForConversionIndexNone);
-    }
-    connect(&visualDeckStoragePromptForConversionSelector, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-            [](int index) {
-                SettingsCache::instance().visualDeckStorage().setVisualDeckStoragePromptForConversion(
-                    index == visualDeckStoragePromptForConversionIndexPrompt);
-                SettingsCache::instance().visualDeckStorage().setVisualDeckStorageAlwaysConvert(
-                    index == visualDeckStoragePromptForConversionIndexAlways);
-            });
+    auto *animationGrid = new QGridLayout;
+    animationGrid->addWidget(&enableAllAnimationsButton, 0, 0);
+    animationGrid->addWidget(&disableAllAnimationsButton, 0, 1);
+    animationGrid->addWidget(&tapAnimationCheckBox, 1, 0);
+    animationGrid->addWidget(&arrowDrawAnimationCheckBox, 2, 0);
+    animationGrid->addWidget(&lifeCounterAnimationsCheckBox, 3, 0);
+    animationGrid->addWidget(&battlefieldFlashCheckBox, 4, 0);
 
-    defaultDeckEditorTypeSelector.addItem(""); // these will be set in retranslateUI
-    defaultDeckEditorTypeSelector.addItem("");
-    defaultDeckEditorTypeSelector.setCurrentIndex(SettingsCache::instance().deckEditor().getDefaultDeckEditorType());
-    connect(&defaultDeckEditorTypeSelector, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            &SettingsCache::instance().deckEditor(), &DeckEditorSettings::setDefaultDeckEditorType);
+    animationGroupBox = new QGroupBox;
+    animationGroupBox->setLayout(animationGrid);
 
-    vdeStartupTabSelector.addItem(""); // these will be set in retranslateUI
-    vdeStartupTabSelector.addItem("");
-    vdeStartupTabSelector.addItem("");
-    vdeStartupTabSelector.setCurrentIndex(SettingsCache::instance().deckEditor().getVdeStartupTab());
-    connect(&vdeStartupTabSelector, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            &SettingsCache::instance().deckEditor(), &DeckEditorSettings::setVdeStartupTab);
+    // menu settings
+    showShortcutsCheckBox.setChecked(SettingsCache::instance().userInterface().getShowShortcuts());
+    connect(&showShortcutsCheckBox, &QCheckBox::QT_STATE_CHANGED, this,
+            &UserInterfaceSettingsPage::showShortcutsChanged);
 
-    commanderSpellbookIntegrationUseOfficialBracketNamesExplainer.setText("?");
-    commanderSpellbookIntegrationUseOfficialBracketNamesExplainer.setAutoRaise(true);
-    commanderSpellbookIntegrationUseOfficialBracketNamesExplainer.setEnabled(false);
+    showGameSelectorFilterToolbarCheckBox.setChecked(
+        SettingsCache::instance().userInterface().getShowGameSelectorFilterToolbar());
+    connect(&showGameSelectorFilterToolbarCheckBox, &QCheckBox::QT_STATE_CHANGED,
+            &SettingsCache::instance().userInterface(), &InterfaceSettings::setShowGameSelectorFilterToolbar);
 
-    // Add items with userData = internal enum
-    commanderSpellbookIntegrationEnabledSelector.addItem(tr("Disabled"),
-                                                         commanderSpellbookIntegrationEnabledIndexDisabled);
-    commanderSpellbookIntegrationEnabledSelector.addItem(tr("Enabled"),
-                                                         commanderSpellbookIntegrationEnabledIndexEnabled);
-    commanderSpellbookIntegrationEnabledSelector.addItem(tr("Automatic"),
-                                                         commanderSpellbookIntegrationEnabledIndexAutomatic);
+    auto *menuGrid = new QGridLayout;
+    menuGrid->addWidget(&showShortcutsCheckBox, 0, 0);
+    menuGrid->addWidget(&showGameSelectorFilterToolbarCheckBox, 1, 0);
 
-    int storedMode = SettingsCache::instance().deckEditor().getCommanderSpellbookIntegrationEnabled();
-    for (int i = 0; i < commanderSpellbookIntegrationEnabledSelector.count(); ++i) {
-        if (commanderSpellbookIntegrationEnabledSelector.itemData(i).toInt() == storedMode) {
-            commanderSpellbookIntegrationEnabledSelector.setCurrentIndex(i);
-            break;
-        }
-    }
+    menuGroupBox = new QGroupBox;
+    menuGroupBox->setLayout(menuGrid);
 
-    connect(&commanderSpellbookIntegrationEnabledSelector, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
-            [this](int index) {
-                int mode = commanderSpellbookIntegrationEnabledSelector.itemData(index).toInt();
-                SettingsCache::instance().deckEditor().setCommanderSpellbookIntegrationEnabled(mode);
-                updateCommanderSpellbookUiState();
-            });
+    // notification settings
+    notificationsEnabledCheckBox.setChecked(SettingsCache::instance().userInterface().getNotificationsEnabled());
+    connect(&notificationsEnabledCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
+            &InterfaceSettings::setNotificationsEnabled);
+    connect(&notificationsEnabledCheckBox, &QCheckBox::QT_STATE_CHANGED, this,
+            &UserInterfaceSettingsPage::setNotificationEnabled);
 
-    commanderSpellbookIntegrationBracketNamingSelector.addItem(
-        tr("CommanderSpellbook bracket names")); // index 0 = false
-    commanderSpellbookIntegrationBracketNamingSelector.addItem(
-        tr("Official Commander bracket names (approximate)")); // index 1 = true
+    specNotificationsEnabledCheckBox.setChecked(
+        SettingsCache::instance().userInterface().getSpectatorNotificationsEnabled());
+    specNotificationsEnabledCheckBox.setEnabled(SettingsCache::instance().userInterface().getNotificationsEnabled());
+    connect(&specNotificationsEnabledCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().userInterface(),
+            &InterfaceSettings::setSpectatorNotificationsEnabled);
 
-    commanderSpellbookIntegrationBracketNamingSelector.setCurrentIndex(
-        SettingsCache::instance().deckEditor().getCommanderSpellbookIntegrationUseOfficialBracketNames() ? 1 : 0);
+    buddyConnectNotificationsEnabledCheckBox.setChecked(
+        SettingsCache::instance().userInterface().getBuddyConnectNotificationsEnabled());
+    buddyConnectNotificationsEnabledCheckBox.setEnabled(
+        SettingsCache::instance().userInterface().getNotificationsEnabled());
+    connect(&buddyConnectNotificationsEnabledCheckBox, &QCheckBox::QT_STATE_CHANGED,
+            &SettingsCache::instance().userInterface(), &InterfaceSettings::setBuddyConnectNotificationsEnabled);
 
-    connect(&commanderSpellbookIntegrationBracketNamingSelector, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            &SettingsCache::instance(), [](int index) {
-                SettingsCache::instance().deckEditor().setCommanderSpellbookIntegrationUseOfficialBracketNames(index ==
-                                                                                                               1);
-            });
+    auto *notificationsGrid = new QGridLayout;
+    notificationsGrid->addWidget(&notificationsEnabledCheckBox, 0, 0);
+    notificationsGrid->addWidget(&specNotificationsEnabledCheckBox, 1, 0);
+    notificationsGrid->addWidget(&buddyConnectNotificationsEnabledCheckBox, 2, 0);
 
-    updateCommanderSpellbookUiState();
-
-    auto *labelLayout = QtUtils::makeLayout<QHBoxLayout>();
-    labelLayout->addWidget(&commanderSpellbookIntegrationUseOfficialBracketNamesLabel);
-    labelLayout->addWidget(&commanderSpellbookIntegrationUseOfficialBracketNamesExplainer);
-
-    auto *labelWidget = new QWidget;
-    labelWidget->setLayout(labelLayout);
-
-    auto *deckEditorGrid = new QGridLayout;
-    deckEditorGrid->addWidget(&openDeckInNewTabCheckBox, 0, 0);
-    deckEditorGrid->addWidget(&visualDeckEditorShowCardCountsCheckBox, 1, 0);
-    deckEditorGrid->addWidget(&visualDeckStorageInGameCheckBox, 2, 0);
-    deckEditorGrid->addWidget(&visualDeckStorageSelectionAnimationCheckBox, 3, 0);
-    deckEditorGrid->addWidget(&visualDeckStorageDeckPreviewStyleLabel, 4, 0);
-    deckEditorGrid->addWidget(&visualDeckStorageDeckPreviewStyleSelector, 4, 1);
-    deckEditorGrid->addWidget(&visualDeckStoragePromptForConversionLabel, 5, 0);
-    deckEditorGrid->addWidget(&visualDeckStoragePromptForConversionSelector, 5, 1);
-    deckEditorGrid->addWidget(&defaultDeckEditorTypeLabel, 6, 0);
-    deckEditorGrid->addWidget(&defaultDeckEditorTypeSelector, 6, 1);
-    deckEditorGrid->addWidget(&vdeStartupTabLabel, 7, 0);
-    deckEditorGrid->addWidget(&vdeStartupTabSelector, 7, 1);
-    deckEditorGrid->addWidget(&commanderSpellbookIntegrationEnabledLabel, 8, 0);
-    deckEditorGrid->addWidget(&commanderSpellbookIntegrationEnabledSelector, 8, 1);
-    deckEditorGrid->addWidget(labelWidget, 9, 0);
-    deckEditorGrid->addWidget(&commanderSpellbookIntegrationBracketNamingSelector, 9, 1);
-
-    deckEditorGroupBox = new QGroupBox;
-    // The catalog entry names this object. The settings dialog adds its "New" badge.
-    deckEditorGroupBox->setObjectName(QStringLiteral("deck-editor"));
-    deckEditorGroupBox->setLayout(deckEditorGrid);
+    notificationsGroupBox = new QGroupBox;
+    notificationsGroupBox->setLayout(notificationsGrid);
 
     // replay settings
     rewindBufferingMsBox.setRange(0, 9999);
@@ -431,10 +334,12 @@ UserInterfaceSettingsPage::UserInterfaceSettingsPage()
     // putting it all together
     auto *mainLayout = new QVBoxLayout;
     mainLayout->addWidget(generalGroupBox);
-    mainLayout->addWidget(notificationsGroupBox);
-    mainLayout->addWidget(animationGroupBox);
+    mainLayout->addWidget(handGroupBox);
+    mainLayout->addWidget(tableGroupBox);
     mainLayout->addWidget(hoverPanelGroupBox);
-    mainLayout->addWidget(deckEditorGroupBox);
+    mainLayout->addWidget(animationGroupBox);
+    mainLayout->addWidget(menuGroupBox);
+    mainLayout->addWidget(notificationsGroupBox);
     mainLayout->addWidget(replayGroupBox);
     mainLayout->addStretch();
 
@@ -469,27 +374,6 @@ void UserInterfaceSettingsPage::disableAllAnimations()
     arrowDrawAnimationCheckBox.setChecked(false);
     lifeCounterAnimationsCheckBox.setChecked(false);
     battlefieldFlashCheckBox.setChecked(false);
-}
-
-void UserInterfaceSettingsPage::updateCommanderSpellbookUiState()
-{
-    const int mode = SettingsCache::instance().deckEditor().getCommanderSpellbookIntegrationEnabled();
-
-    const bool enabled = mode != commanderSpellbookIntegrationEnabledIndexDisabled &&
-                         mode != commanderSpellbookIntegrationEnabledIndexUnprompted;
-
-    commanderSpellbookIntegrationBracketNamingSelector.setEnabled(enabled);
-    commanderSpellbookIntegrationUseOfficialBracketNamesExplainer.setEnabled(enabled);
-    commanderSpellbookIntegrationUseOfficialBracketNamesLabel.setVisible(enabled);
-    commanderSpellbookIntegrationUseOfficialBracketNamesExplainer.setVisible(enabled);
-    commanderSpellbookIntegrationBracketNamingSelector.setVisible(enabled);
-
-    if (enabled) {
-        // Sync selector with the current stored bool
-        const bool useOfficial =
-            SettingsCache::instance().deckEditor().getCommanderSpellbookIntegrationUseOfficialBracketNames();
-        commanderSpellbookIntegrationBracketNamingSelector.setCurrentIndex(useOfficial ? 1 : 0);
-    }
 }
 
 void UserInterfaceSettingsPage::updateHoverPanelUiState()
@@ -533,17 +417,10 @@ void UserInterfaceSettingsPage::updateHoverPanelButtonBoostRange()
     hoverPanelButtonOpacityBoostSpinBox.setEnabled(maxBoost > 0);
 }
 
-void UserInterfaceSettingsPage::syncDeckPreviewStyleSelector(int style)
+void UserInterfaceSettingsPage::showShortcutsChanged(QT_STATE_CHANGED_T value)
 {
-    // The quick settings menu writes the same key; select the matching item without
-    // echoing the write back through the setter.
-    const QSignalBlocker blocker(visualDeckStorageDeckPreviewStyleSelector);
-    for (int i = 0; i < visualDeckStorageDeckPreviewStyleSelector.count(); ++i) {
-        if (visualDeckStorageDeckPreviewStyleSelector.itemData(i).toInt() == style) {
-            visualDeckStorageDeckPreviewStyleSelector.setCurrentIndex(i);
-            return;
-        }
-    }
+    SettingsCache::instance().userInterface().setShowShortcuts(value);
+    qApp->setAttribute(Qt::AA_DontShowShortcutsInContextMenus, value == 0); // 0 = unchecked
 }
 
 void UserInterfaceSettingsPage::retranslateUi()
@@ -619,49 +496,24 @@ void UserInterfaceSettingsPage::retranslateUi()
         tr("When a mouse wheel trigger is active, the wheel over cards changes the hover panel instead of scrolling "
            "the board. Scroll up to zoom back out."));
 
-    deckEditorGroupBox->setTitle(tr("Deck editor/storage settings"));
-    openDeckInNewTabCheckBox.setText(tr("Open deck in new tab by default"));
-    visualDeckEditorShowCardCountsCheckBox.setText(tr("Show card counts in Visual Deck Editor"));
-    visualDeckStorageInGameCheckBox.setText(tr("Use visual deck storage in game lobby"));
-    visualDeckStorageSelectionAnimationCheckBox.setText(tr("Use selection animation for Visual Deck Storage"));
-    visualDeckStorageDeckPreviewStyleLabel.setText(tr("Deck preview style"));
-    visualDeckStorageDeckPreviewStyleSelector.setItemText(0, tr("Deck box"));
-    visualDeckStorageDeckPreviewStyleSelector.setItemText(1, tr("Banner (name over art)"));
-    visualDeckStorageDeckPreviewStyleSelector.setToolTip(
-        tr("Deck box: the deck name and card count sit on a lid above the artwork. "
-           "Banner (name over art): the deck name is painted over the artwork."));
-    visualDeckStoragePromptForConversionLabel.setText(
-        tr("When adding a tag in the visual deck storage to a .txt deck:"));
-    visualDeckStoragePromptForConversionSelector.setItemText(visualDeckStoragePromptForConversionIndexNone,
-                                                             tr("Do nothing"));
-    visualDeckStoragePromptForConversionSelector.setItemText(visualDeckStoragePromptForConversionIndexPrompt,
-                                                             tr("Ask to convert to .cod"));
-    visualDeckStoragePromptForConversionSelector.setItemText(visualDeckStoragePromptForConversionIndexAlways,
-                                                             tr("Always convert to .cod"));
-    defaultDeckEditorTypeLabel.setText(tr("Default deck editor type"));
-    defaultDeckEditorTypeSelector.setItemText(TabSupervisor::ClassicDeckEditor, tr("Classic Deck Editor"));
-    defaultDeckEditorTypeSelector.setItemText(TabSupervisor::VisualDeckEditor, tr("Visual Deck Editor"));
-    vdeStartupTabLabel.setText(tr("Visual deck editor startup tab"));
-    vdeStartupTabSelector.setItemText(VdeStartupTabContext, tr("Context"));
-    vdeStartupTabSelector.setItemText(VdeStartupTabDeckDisplay, tr("Deck display"));
-    vdeStartupTabSelector.setItemText(VdeStartupTabDatabaseDisplay, tr("Database display"));
-    vdeStartupTabSelector.setToolTip(
-        tr("Context mode: New decks open on the database display, existing decks open on the deck view."));
+    handGroupBox->setTitle(QCoreApplication::translate("AppearanceSettingsPage", "Hand layout"));
+    horizontalHandCheckBox.setText(
+        QCoreApplication::translate("AppearanceSettingsPage", "Display hand horizontally (requires more space)"));
+    leftJustifiedHandCheckBox.setText(
+        QCoreApplication::translate("AppearanceSettingsPage", "Enable left justification"));
 
-    commanderSpellbookIntegrationEnabledLabel.setText(
-        tr("CommanderSpellbook integration to estimate commander bracket"));
-    commanderSpellbookIntegrationEnabledSelector.setItemText(commanderSpellbookIntegrationEnabledIndexDisabled,
-                                                             tr("Disabled"));
-    commanderSpellbookIntegrationEnabledSelector.setItemText(commanderSpellbookIntegrationEnabledIndexEnabled,
-                                                             tr("Enabled"));
-    commanderSpellbookIntegrationEnabledSelector.setItemText(commanderSpellbookIntegrationEnabledIndexAutomatic,
-                                                             tr("Automatic"));
-    commanderSpellbookIntegrationUseOfficialBracketNamesLabel.setText(tr("Bracket naming"));
-    commanderSpellbookIntegrationBracketNamingSelector.setItemText(
-        0, CommanderBracketNames::CommanderSpellbookBracketNames);
-    commanderSpellbookIntegrationBracketNamingSelector.setItemText(
-        1, CommanderBracketNames::OfficialCommanderBracketNames);
-    commanderSpellbookIntegrationUseOfficialBracketNamesExplainer.setToolTip(CommanderBracketNames::Explainer);
+    tableGroupBox->setTitle(QCoreApplication::translate("AppearanceSettingsPage", "Table grid layout"));
+    invertVerticalCoordinateCheckBox.setText(
+        QCoreApplication::translate("AppearanceSettingsPage", "Invert vertical coordinate"));
+    minPlayersForMultiColumnLayoutLabel.setText(
+        QCoreApplication::translate("AppearanceSettingsPage", "Minimum player count for multi-column layout:"));
+    associateSettingsLabel(&minPlayersForMultiColumnLayoutLabel, &minPlayersForMultiColumnLayoutEdit);
+
+    menuGroupBox->setTitle(QCoreApplication::translate("AppearanceSettingsPage", "Menu settings"));
+    showShortcutsCheckBox.setText(
+        QCoreApplication::translate("AppearanceSettingsPage", "Show keyboard shortcuts in right-click menus"));
+    showGameSelectorFilterToolbarCheckBox.setText(
+        QCoreApplication::translate("AppearanceSettingsPage", "Show game filter toolbar above list in room tab"));
 
     replayGroupBox->setTitle(tr("Replay settings"));
     rewindBufferingMsLabel.setText(tr("Buffer time for backwards skip via shortcut:"));

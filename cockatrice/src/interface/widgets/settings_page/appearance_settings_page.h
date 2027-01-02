@@ -27,7 +27,6 @@ private slots:
     void updateHomeTabSettingsVisibility();
     void updateStyleWarning();
     void styleComboChanged(int index);
-    void showShortcutsChanged(QT_STATE_CHANGED_T enabled);
     void overrideAllCardArtWithPersonalPreferenceToggled(QT_STATE_CHANGED_T enabled);
 
     void cardViewInitialRowsMaxChanged(int value);
@@ -65,9 +64,6 @@ private:
 
     QCheckBox styleUserListCheckBox;
 
-    QCheckBox showShortcutsCheckBox;
-    QCheckBox showGameSelectorFilterToolbarCheckBox;
-
     QCheckBox overrideAllCardArtWithPersonalPreferenceCheckBox;
     QCheckBox bumpSetsWithCardsInDeckToTopCheckBox;
 
@@ -86,24 +82,14 @@ private:
     QList<QLabel *> cardCounterNames;
     QList<ColorButton *> cardCounterColorButtons;
 
-    QCheckBox horizontalHandCheckBox;
-    QCheckBox leftJustifiedHandCheckBox;
-
-    QCheckBox invertVerticalCoordinateCheckBox;
-    QLabel minPlayersForMultiColumnLayoutLabel;
-    QSpinBox minPlayersForMultiColumnLayoutEdit;
-
     QGroupBox *themeGroupBox;
     QGroupBox *homeTabGroupBox;
     QGroupBox *playmatGroupBox;
     QGroupBox *stylingGroupBox;
-    QGroupBox *menuGroupBox;
     QGroupBox *printingsGroupBox;
     QGroupBox *cardsGroupBox;
     QGroupBox *cardLayoutGroupBox;
     QGroupBox *cardCountersGroupBox;
-    QGroupBox *handGroupBox;
-    QGroupBox *tableGroupBox;
 
 public:
     AppearanceSettingsPage();

@@ -15,6 +15,7 @@
 class QGroupBox;
 class QLineEdit;
 class QPushButton;
+class QToolButton;
 
 inline Q_LOGGING_CATEGORY(GeneralSettingsPageLog, "general_settings_page");
 
@@ -24,6 +25,8 @@ class GeneralSettingsPage : public AbstractSettingsPage
 public:
     GeneralSettingsPage();
     void retranslateUi() override;
+    bool isSectionVisibleOnFullPage(const QWidget *section) const override;
+    void setFilteredSection(QWidget *section) override;
 
     static QStringList findQmFiles();
 
@@ -124,6 +127,11 @@ private:
     QSpinBox syncIntervalEdit;
     QLabel historyLimitLabel;
     QSpinBox historyLimitEdit;
+
+    QToolButton *pathsToggleButton = nullptr;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
 };
 
 #endif // COCKATRICE_GENERAL_SETTINGS_PAGE_H

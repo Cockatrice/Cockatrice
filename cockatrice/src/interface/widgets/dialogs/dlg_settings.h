@@ -36,8 +36,12 @@ public:
     static constexpr SettingsPage AppearancePage = SettingsView::AppearancePage;
     static constexpr SettingsPage UserInterfacePage = SettingsView::UserInterfacePage;
     static constexpr SettingsPage DeckEditorPage = SettingsView::DeckEditorPage;
-    static constexpr SettingsPage StoragePage = SettingsView::StoragePage;
-    static constexpr SettingsPage MessagesPage = SettingsView::MessagesPage;
+    static constexpr SettingsPage CardSourcesPage = SettingsView::CardSourcesPage;
+    static constexpr SettingsPage PictureCachePage = SettingsView::PictureCachePage;
+    static constexpr SettingsPage ChatPage = SettingsView::ChatPage;
+    // Legacy aliases kept so existing callers and deep links keep working
+    static constexpr SettingsPage StoragePage = SettingsView::PictureCachePage;
+    static constexpr SettingsPage MessagesPage = SettingsView::ChatPage;
     static constexpr SettingsPage SoundPage = SettingsView::SoundPage;
     static constexpr SettingsPage ShortcutsPage = SettingsView::ShortcutsPage;
     static constexpr SettingsPage NumPages = SettingsView::NumPages;
