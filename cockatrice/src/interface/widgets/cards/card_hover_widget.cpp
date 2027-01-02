@@ -259,9 +259,59 @@ QString styleColorWithOpacity(const QColor &color, int opacityPercent)
     const int alpha = qRound(255.0 * qBound(0, opacityPercent, 100) / 100.0);
     return QStringLiteral("rgba(%1, %2, %3, %4)").arg(color.red()).arg(color.green()).arg(color.blue()).arg(alpha);
 }
+
+/** @brief Panel backdrop colour at the configured hover-panel opacity. */
+QColor panelBackdropColor()
+{
+    const int opacity = qBound(CardsDisplaySettings::HoverPanelOpacityMin,
+                               SettingsCache::instance().cardsDisplay().getHoverPanelOpacity(),
+                               CardsDisplaySettings::HoverPanelOpacityMax);
+    QColor backdrop = QApplication::palette().color(QPalette::Window);
+    backdrop.setAlpha(qRound(255.0 * opacity / 100.0));
+    return backdrop;
+}
+
+/**
+ * @brief Content container that clears its pixels and repaints the panel backdrop.
+ *
+ * Clearing to transparent before filling the same colour and alpha as
+ * CardHoverWidget::paintEvent() keeps nested containers idempotent while
+ * overwriting stale pixels on translucent windows.
+ */
+class HoverBackdropWidget : public QWidget
+{
+public:
+    explicit HoverBackdropWidget(QWidget *parent = nullptr) : QWidget(parent)
+    {
+        setAutoFillBackground(false);
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        painter.setCompositionMode(QPainter::CompositionMode_Clear);
+        painter.fillRect(rect(), Qt::transparent);
+        painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
+        painter.fillRect(rect(), panelBackdropColor());
+    }
+};
+
+/** @brief Repaints @p stack and its current page after a page switch or theme change. */
+void updateVisiblePage(QStackedWidget *stack)
+{
+    if (!stack) {
+        return;
+    }
+    stack->update();
+    if (QWidget *page = stack->currentWidget()) {
+        page->update();
+    }
+}
 } // namespace
 
-CardHoverWidget::CardHoverWidget(QWidget *parent) : QFrame(parent), currentCard(nullptr), currentPlayer(nullptr)
+CardHoverWidget::CardHoverWidget(QWidget *parent)
+    : QFrame(parent), currentCard(nullptr), currentPlayer(nullptr), contentStack(nullptr)
 {
     setObjectName("cardHoverWidget");
     setFrameShape(QFrame::StyledPanel);
@@ -326,21 +376,16 @@ CardHoverWidget::CardHoverWidget(QWidget *parent) : QFrame(parent), currentCard(
 void CardHoverWidget::paintEvent(QPaintEvent *)
 {
     const QPalette &pal = QApplication::palette();
-    const int opacity = qBound(CardsDisplaySettings::HoverPanelOpacityMin,
-                               SettingsCache::instance().cardsDisplay().getHoverPanelOpacity(),
-                               CardsDisplaySettings::HoverPanelOpacityMax);
-    QColor background = pal.color(QPalette::Window);
-    background.setAlpha(qRound(255.0 * opacity / 100.0));
 
     QPainter painter(this);
     // Clear the previous frame first so the semi-transparent fill does not blend
     // over stale backing-store pixels (ghost outlines of the last shown page).
-    painter.setCompositionMode(QPainter::CompositionMode_Source);
+    painter.setCompositionMode(QPainter::CompositionMode_Clear);
     painter.fillRect(rect(), Qt::transparent);
     painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setPen(QPen(pal.color(QPalette::Mid), 1));
-    painter.setBrush(background);
+    painter.setBrush(panelBackdropColor());
     painter.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 10, 10);
 }
 
@@ -447,6 +492,8 @@ void CardHoverWidget::applyThemeStyle()
         return;
     }
     setStyleSheet(sheet);
+    update();
+    updateVisiblePage(contentStack);
 }
 
 // ---------- Overlay styling (dark scrims over the card artwork) ----------
@@ -802,6 +849,8 @@ void CardHoverWidget::showPage(int index)
     if (auto *btn = navGroup->button(index)) {
         btn->setChecked(true);
     }
+    update();
+    updateVisiblePage(contentStack);
 }
 
 // ---------- Content pages (no nested tab bars) ----------
@@ -814,10 +863,12 @@ void CardHoverWidget::createContentStack()
     contentStack->setAutoFillBackground(false);
     contentStack->setMinimumWidth(TAB_MIN_WIDTH);
     contentStack->setMaximumWidth(TAB_MAX_WIDTH);
-    connect(contentStack, &QStackedWidget::currentChanged, this, [this]() { update(); });
+    connect(contentStack, &QStackedWidget::currentChanged, this, [this]() {
+        update();
+        updateVisiblePage(contentStack);
+    });
 
-    infoPage = new QWidget(contentStack);
-    infoPage->setAutoFillBackground(false);
+    infoPage = new HoverBackdropWidget(contentStack);
     text = new CardInfoTextWidget(infoPage);
     text->setObjectName("cardHoverText");
     connect(text, &CardInfoTextWidget::linkActivated, this, [this](const QString &cardName) {
@@ -858,9 +909,8 @@ void CardHoverWidget::createContentStack()
 
 QWidget *CardHoverWidget::makeStackPage(QVBoxLayout *&layout)
 {
-    auto *page = new QWidget(contentStack);
-    page->setAutoFillBackground(false);
-    auto *inner = new QWidget(page);
+    auto *page = new HoverBackdropWidget(contentStack);
+    auto *inner = new HoverBackdropWidget(page);
     inner->setObjectName(QStringLiteral("cardHoverStackContent"));
     layout = new QVBoxLayout(inner);
     layout->setContentsMargins(4, 4, 4, 4);
@@ -1669,6 +1719,7 @@ void CardHoverWidget::showEvent(QShowEvent *event)
 #ifdef Q_OS_MACOS
     disableNativeResize(this);
 #endif
+    updateVisiblePage(contentStack);
 }
 
 void CardHoverWidget::hideEvent(QHideEvent *event)
