@@ -12,7 +12,6 @@
 #include "../visual_deck_storage/visual_deck_storage_quick_settings_widget.h"
 #include "../visual_deck_storage/visual_deck_storage_search_widget.h"
 #include "../visual_deck_storage/visual_deck_storage_tag_filter_widget.h"
-#include "../visual_deck_storage/visual_deck_storage_toggle_button.h"
 #include "tab_supervisor.h"
 
 #include <QAbstractItemModel>
@@ -82,7 +81,7 @@ TabPublicDecks::TabPublicDecks(TabSupervisor *_tabSupervisor, AbstractClient *_c
 
     colorIdentityFilter = new DeckPreviewColorIdentityFilterWidget(this);
     searchWidget = new VisualDeckStorageSearchWidget(this);
-    tagFilterButton = new VisualDeckStorageToggleButton(this);
+    tagFilterButton = new QToolButton(this);
     tagFilterButton->setObjectName(QStringLiteral("tagFilterButton"));
     tagFilterButton->setIcon(loadThemedIcon(QStringLiteral("icons/tags")));
     tagFilterButton->setCheckable(true);

@@ -15,7 +15,6 @@
 #include "visual_deck_storage_sort_filter_proxy_model.h"
 #include "visual_deck_storage_sort_widget.h"
 #include "visual_deck_storage_tag_filter_widget.h"
-#include "visual_deck_storage_toggle_button.h"
 
 #include <QAbstractItemModel>
 #include <QAction>
@@ -83,14 +82,14 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStor
     sortWidget = new VisualDeckStorageSortWidget(this);
     searchWidget = new VisualDeckStorageSearchWidget(this);
 
-    folderTreeButton = new VisualDeckStorageToggleButton(this);
+    folderTreeButton = new QToolButton(this);
     folderTreeButton->setObjectName(QStringLiteral("folderTreeButton"));
     folderTreeButton->setIcon(loadThemedIcon(QStringLiteral("icons/folders")));
     folderTreeButton->setCheckable(true);
     folderTreeButton->setFixedSize(kToolBarButtonSize, kToolBarButtonSize);
     folderTreeButton->setFocusPolicy(Qt::StrongFocus);
 
-    tagFilterButton = new VisualDeckStorageToggleButton(this);
+    tagFilterButton = new QToolButton(this);
     tagFilterButton->setObjectName(QStringLiteral("tagFilterButton"));
     tagFilterButton->setIcon(loadThemedIcon(QStringLiteral("icons/tags")));
     tagFilterButton->setCheckable(true);
