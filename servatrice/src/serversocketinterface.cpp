@@ -205,6 +205,7 @@ AbstractServerSocketInterface::AbstractServerSocketInterface(Servatrice *_server
     // deadlocks etc.
     connect(this, &AbstractServerSocketInterface::outputQueueChanged, this,
             &AbstractServerSocketInterface::flushOutputQueue, Qt::QueuedConnection);
+    connect(this, &AbstractServerSocketInterface::incTxBytes, servatrice, &Servatrice::incTxBytes);
 }
 
 bool AbstractServerSocketInterface::initSession()

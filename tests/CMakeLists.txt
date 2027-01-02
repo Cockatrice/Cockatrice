@@ -452,6 +452,19 @@ if(WITH_SERVER)
     "SERVATRICE_DEV_BINARY=\"$<TARGET_FILE:servatrice-dev>\""
   )
   add_dependencies(server_dev_smoke_test servatrice-dev)
+  cockatrice_add_test(
+    NAME
+    server_traffic_test
+    SOURCES
+    server_traffic_test.cpp
+    LIBS
+    servatrice_core
+    libcockatrice_server_dev
+    LABELS
+    server
+    INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/servatrice/src
+  )
 endif()
 cockatrice_add_test(
   NAME
