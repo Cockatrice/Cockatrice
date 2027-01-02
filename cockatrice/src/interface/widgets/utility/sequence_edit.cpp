@@ -82,8 +82,8 @@ void SequenceEdit::removeLastShortcut()
 
 void SequenceEdit::restoreDefault()
 {
-    lineEdit->setText(SettingsCache::instance().shortcuts().getDefaultShortcutString(shortcutName));
-    updateSettings();
+    SettingsCache::instance().shortcuts().resetShortcut(shortcutName);
+    lineEdit->setText(SettingsCache::instance().shortcuts().getShortcutString(shortcutName));
 }
 
 void SequenceEdit::refreshShortcut()

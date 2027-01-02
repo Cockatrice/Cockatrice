@@ -8,12 +8,14 @@
 #include "../interface/widgets/utility/sequence_edit.h"
 
 #include <QAbstractItemView>
+#include <QComboBox>
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QSizePolicy>
 #include <QStringLiteral>
 #include <QVBoxLayout>
@@ -50,6 +52,31 @@ ShortcutSettingsPage::ShortcutSettingsPage()
     editTextBox = new SequenceEdit("", this);
     shortcutsTable->installEventFilter(editTextBox);
 
+    // game shortcut profile
+    gameProfileLabel = new QLabel(this);
+    gameProfileSelector = new QComboBox(this);
+    gameProfileSelector->addItem(""); // these will be set in retranslateUi
+    gameProfileSelector->addItem("");
+    gameProfileSelector->setItemData(0, static_cast<int>(ShortcutsSettings::GameShortcutProfile::Modern));
+    gameProfileSelector->setItemData(1, static_cast<int>(ShortcutsSettings::GameShortcutProfile::Classic));
+    gameProfileSelector->setCurrentIndex(SettingsCache::instance().shortcuts().getGameShortcutProfile() ==
+                                                 ShortcutsSettings::GameShortcutProfile::Classic
+                                             ? 1
+                                             : 0);
+    connect(gameProfileSelector, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+        const auto profile =
+            static_cast<ShortcutsSettings::GameShortcutProfile>(gameProfileSelector->itemData(index).toInt());
+        SettingsCache::instance().shortcuts().setGameShortcutProfile(profile);
+    });
+    connect(&SettingsCache::instance().shortcuts(), &ShortcutsSettings::shortCutChanged, this, [this] {
+        const int index = SettingsCache::instance().shortcuts().getGameShortcutProfile() ==
+                                  ShortcutsSettings::GameShortcutProfile::Classic
+                              ? 1
+                              : 0;
+        const QSignalBlocker blocker(gameProfileSelector);
+        gameProfileSelector->setCurrentIndex(index);
+    });
+
     // buttons
     faqLabel = new QLabel(this);
     faqLabel->setTextInteractionFlags(Qt::LinksAccessibleByMouse);
@@ -69,8 +96,11 @@ ShortcutSettingsPage::ShortcutSettingsPage()
     _editLayout->addWidget(currentActionName, 1, 1);
     _editLayout->addWidget(currentShortcutLabel, 2, 0);
     _editLayout->addWidget(editTextBox, 2, 1);
+    _editLayout->addWidget(gameProfileLabel, 3, 0);
+    _editLayout->addWidget(gameProfileSelector, 3, 1);
 
     editShortcutGroupBox = new QGroupBox;
+    editShortcutGroupBox->setObjectName(QStringLiteral("shortcut-editor"));
     editShortcutGroupBox->setLayout(_editLayout);
 
     auto *_buttonsLayout = new QHBoxLayout;
@@ -133,6 +163,9 @@ void ShortcutSettingsPage::retranslateUi()
     currentActionGroupLabel->setText(tr("Section:"));
     currentActionLabel->setText(tr("Action:"));
     currentShortcutLabel->setText(tr("Shortcut:"));
+    gameProfileLabel->setText(tr("Game shortcut profile:"));
+    gameProfileSelector->setItemText(0, tr("Modern"));
+    gameProfileSelector->setItemText(1, tr("Classic"));
     editShortcutGroupBox->setTitle(tr("Shortcut editor"));
     editTextBox->retranslateUi();
     faqLabel->setText(QString("<a href='%1'>%2</a>").arg(WIKI_CUSTOM_SHORTCUTS).arg(tr("How to set custom shortcuts")));

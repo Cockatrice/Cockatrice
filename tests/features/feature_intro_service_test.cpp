@@ -1,3 +1,4 @@
+#include "client/settings/shortcuts_settings.h"
 #include "feature_intro_service.h"
 
 #include <QTemporaryDir>
@@ -14,6 +15,7 @@ using PreviewStyle = VisualDeckStorageSettings::DeckPreviewStyle;
 const QString HOVER_ID = QStringLiteral("cards-hover-panel");
 const QString DECK_BOX_ID = QStringLiteral("visual-deck-storage-deck-box");
 const QString FEEDBACK_ID = QStringLiteral("send-feedback");
+const QString GAME_SHORTCUTS_ID = QStringLiteral("game-shortcuts");
 
 bool containsId(const QList<FeatureIntro> &entries, const QString &id)
 {
@@ -32,6 +34,7 @@ protected:
     std::unique_ptr<FeatureIntroSettings> settings;
     std::unique_ptr<CardsDisplaySettings> cards;
     std::unique_ptr<VisualDeckStorageSettings> visualDeckStorage;
+    std::unique_ptr<ShortcutsSettings> shortcuts;
 
     void SetUp() override
     {
@@ -39,12 +42,13 @@ protected:
         settings = std::make_unique<FeatureIntroSettings>(path, nullptr);
         cards = std::make_unique<CardsDisplaySettings>(path, nullptr);
         visualDeckStorage = std::make_unique<VisualDeckStorageSettings>(path, nullptr);
+        shortcuts = std::make_unique<ShortcutsSettings>(path, nullptr);
     }
 };
 
 TEST_F(FeatureIntroServiceTest, CleanInstallBaselinesTheEntry)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QString(), QStringLiteral("3.2.0"));
 
     const auto state = settings->getState(HOVER_ID);
@@ -56,7 +60,7 @@ TEST_F(FeatureIntroServiceTest, CleanInstallBaselinesTheEntry)
 
 TEST_F(FeatureIntroServiceTest, UpgradeQueuesTheEntryOnce)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
 
     const auto first = settings->getState(HOVER_ID);
@@ -75,26 +79,29 @@ TEST_F(FeatureIntroServiceTest, UpgradeQueuesTheEntryOnce)
 
 TEST_F(FeatureIntroServiceTest, PendingEntryAppliesOnlyOnItsSurface)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
 
     const QList<FeatureIntro> game = service.pendingFor(QStringLiteral("game"));
     EXPECT_TRUE(containsId(game, HOVER_ID));
     EXPECT_TRUE(containsId(game, FEEDBACK_ID));
+    EXPECT_TRUE(containsId(game, GAME_SHORTCUTS_ID));
     EXPECT_FALSE(containsId(game, DECK_BOX_ID));
 
     const QList<FeatureIntro> server = service.pendingFor(QStringLiteral("server"));
     EXPECT_FALSE(containsId(server, HOVER_ID));
     EXPECT_TRUE(containsId(server, FEEDBACK_ID));
+    EXPECT_FALSE(containsId(server, GAME_SHORTCUTS_ID));
 
     const QList<FeatureIntro> deckEditor = service.pendingFor(QStringLiteral("deck-editor"));
     EXPECT_FALSE(containsId(deckEditor, HOVER_ID));
     EXPECT_TRUE(containsId(deckEditor, FEEDBACK_ID));
+    EXPECT_FALSE(containsId(deckEditor, GAME_SHORTCUTS_ID));
 }
 
 TEST_F(FeatureIntroServiceTest, GlobalSwitchOffHidesTheEntryButKeepsItPending)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     EXPECT_TRUE(FeatureIntroService::isNew(*settings, HOVER_ID));
     settings->setGlobalEnabled(false);
@@ -110,7 +117,7 @@ TEST_F(FeatureIntroServiceTest, GlobalSwitchOffHidesTheEntryButKeepsItPending)
 
 TEST_F(FeatureIntroServiceTest, EntryConfiguredSinceQueueingIsSkipped)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     cards->setHoverFirstTrigger(Trigger::HoverPanelTriggerWheel);
 
@@ -124,7 +131,7 @@ TEST_F(FeatureIntroServiceTest, EntryConfiguredSinceQueueingIsSkipped)
 
 TEST_F(FeatureIntroServiceTest, MarkShownClearsTheUnseenTone)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
 
     EXPECT_TRUE(service.isUnseen(HOVER_ID));
@@ -138,7 +145,7 @@ TEST_F(FeatureIntroServiceTest, MarkShownClearsTheUnseenTone)
 
 TEST_F(FeatureIntroServiceTest, DeclineWritesClassicAndUndoRestoresBothTriggers)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     cards->setHoverFirstTrigger(Trigger::HoverPanelTriggerHover);
     cards->setHoverSecondTrigger(Trigger::HoverPanelTriggerRightClick);
@@ -156,7 +163,7 @@ TEST_F(FeatureIntroServiceTest, DeclineWritesClassicAndUndoRestoresBothTriggers)
 
 TEST_F(FeatureIntroServiceTest, AcceptAfterDeclineRestoresTheDeclinedValues)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     cards->setHoverFirstTrigger(Trigger::HoverPanelTriggerRightClick);
     cards->setHoverSecondTrigger(Trigger::HoverPanelTriggerOff);
@@ -177,7 +184,7 @@ TEST_F(FeatureIntroServiceTest, AcceptAfterDeclineRestoresTheDeclinedValues)
 
 TEST_F(FeatureIntroServiceTest, DeckBoxEntryAppliesOnlyOnTheDeckStorageSurface)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
 
     const QList<FeatureIntro> deckStorage = service.pendingFor(QStringLiteral("deck-storage"));
@@ -192,7 +199,7 @@ TEST_F(FeatureIntroServiceTest, DeckBoxEntryAppliesOnlyOnTheDeckStorageSurface)
 
 TEST_F(FeatureIntroServiceTest, DeckBoxEntryConfiguredSinceQueueingIsSkipped)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
     visualDeckStorage->setVisualDeckStorageDeckPreviewStyle(PreviewStyle::DeckPreviewStyleBanner);
 
@@ -206,7 +213,7 @@ TEST_F(FeatureIntroServiceTest, DeckBoxEntryConfiguredSinceQueueingIsSkipped)
 
 TEST_F(FeatureIntroServiceTest, DeckBoxDeclineWritesBannerAndUndoRestoresBox)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
     service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
 
     const FeatureIntroAction undo = service.decide(DECK_BOX_ID, FeatureIntroDecision::Declined);
@@ -220,9 +227,40 @@ TEST_F(FeatureIntroServiceTest, DeckBoxDeclineWritesBannerAndUndoRestoresBox)
 
 TEST_F(FeatureIntroServiceTest, UnknownIdHasNoDecision)
 {
-    FeatureIntroService service(*settings, *cards, *visualDeckStorage);
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
 
     EXPECT_FALSE(service.decide(QStringLiteral("no-such-feature"), FeatureIntroDecision::Accepted));
     EXPECT_FALSE(settings->getState(QStringLiteral("no-such-feature")));
+}
+
+TEST_F(FeatureIntroServiceTest, GameShortcutsIntroSwitchesToClassicAndKeepsCustomEntries)
+{
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+    shortcuts->setShortcuts(QStringLiteral("Player/aDrawCard"), QStringLiteral("Q"));
+
+    const FeatureIntroAction undo = service.decide(GAME_SHORTCUTS_ID, FeatureIntroDecision::Declined);
+
+    EXPECT_EQ(shortcuts->getShortcutString(QStringLiteral("Player/aDrawCard")), QStringLiteral("Q"));
+    EXPECT_EQ(shortcuts->getShortcutString(QStringLiteral("Player/aUndoDraw")), QStringLiteral("Ctrl+Shift+D"));
+    EXPECT_EQ(service.decisionFor(GAME_SHORTCUTS_ID), FeatureIntroDecision::Declined);
+
+    ASSERT_TRUE(undo);
+    undo();
+    EXPECT_EQ(shortcuts->getGameShortcutProfile(), ShortcutsSettings::GameShortcutProfile::Modern);
+    EXPECT_EQ(shortcuts->getShortcutString(QStringLiteral("Player/aDrawCard")), QStringLiteral("Q"));
+}
+
+TEST_F(FeatureIntroServiceTest, GameShortcutClassicProfileConfiguredSinceQueueingIsSkipped)
+{
+    FeatureIntroService service(*settings, *cards, *visualDeckStorage, *shortcuts);
+    service.seed(QStringLiteral("3.1.2"), QStringLiteral("3.2.0"));
+    shortcuts->setGameShortcutProfile(ShortcutsSettings::GameShortcutProfile::Classic);
+
+    const QList<FeatureIntro> game = service.pendingFor(QStringLiteral("game"));
+    EXPECT_FALSE(containsId(game, GAME_SHORTCUTS_ID));
+    const auto state = settings->getState(GAME_SHORTCUTS_ID);
+    ASSERT_TRUE(state);
+    EXPECT_EQ(state->decision, FeatureIntroDecision::Skipped);
 }
 } // namespace

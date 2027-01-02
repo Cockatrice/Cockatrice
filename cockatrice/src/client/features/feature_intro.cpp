@@ -93,11 +93,47 @@ FeatureIntro sendFeedbackIntro()
     intro.acceptLabel = QCoreApplication::translate("FeatureIntro", "Got it");
     return intro;
 }
+
+/**
+ * @brief The modifier-light default game shortcut map.
+ *
+ * The modern map ships as the default. The entry belongs to the game surface and
+ * lands in the 3.2.0 line. Declining switches the game shortcuts to the previous
+ * defaults without touching the user's custom shortcuts.
+ */
+FeatureIntro gameShortcutsIntro()
+{
+    FeatureIntro intro;
+    intro.id = QLatin1String(FeatureIntroIds::GameShortcuts);
+    intro.revision = 1;
+    intro.shape = FeatureIntroShape::Rework;
+    intro.introducedIn = QStringLiteral("3.2.0");
+    intro.surface = QStringLiteral("game");
+
+    intro.title = QCoreApplication::translate("FeatureIntro", "Simpler default game shortcuts");
+    intro.body = QCoreApplication::translate(
+        "FeatureIntro",
+        "The game's default shortcuts now use fewer modifiers: single keys for the core board actions, Shift for "
+        "their variants, Ctrl for meta actions, and Alt for card counters. Your own custom shortcuts are kept. Open "
+        "the shortcut settings to compare the profiles, or keep the previous defaults.");
+    intro.acceptLabel = QCoreApplication::translate("FeatureIntro", "Got it");
+    intro.declineLabel = QCoreApplication::translate("FeatureIntro", "Use classic shortcuts");
+    intro.declinedOutcome =
+        QCoreApplication::translate("FeatureIntro", "The previous game shortcut defaults are active. Your custom "
+                                                    "shortcuts were kept.");
+    intro.badgeTooltip = QCoreApplication::translate("FeatureIntro", "New: lighter default shortcuts for the game.");
+    intro.settingsPage = QStringLiteral("shortcuts");
+    // Translated in the context that owns the label, so the query and the page label agree.
+    intro.settingsQuery = QCoreApplication::translate("ShortcutSettingsPage", "Game shortcut profile:");
+    intro.settingsGroup = QStringLiteral("shortcut-editor");
+    return intro;
+}
 } // namespace
 
 const QList<FeatureIntro> &FeatureIntro::catalog()
 {
-    static const QList<FeatureIntro> entries = {hoverCardPanelIntro(), deckBoxStyleIntro(), sendFeedbackIntro()};
+    static const QList<FeatureIntro> entries = {hoverCardPanelIntro(), deckBoxStyleIntro(), sendFeedbackIntro(),
+                                                gameShortcutsIntro()};
     return entries;
 }
 

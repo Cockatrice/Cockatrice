@@ -1,5 +1,6 @@
 #include "feature_intro_actions.h"
 
+#include "../settings/shortcuts_settings.h"
 #include "feature_intro.h"
 
 #include <libcockatrice/settings/cards_display_settings.h>
@@ -102,17 +103,48 @@ FeatureIntroHandlers deckBoxStyleHandlers(VisualDeckStorageSettings &visualDeckS
     };
     return handlers;
 }
+
+bool classicGameShortcutsActive(const ShortcutsSettings &shortcuts)
+{
+    return shortcuts.getGameShortcutProfile() == ShortcutsSettings::GameShortcutProfile::Classic;
+}
+
+FeatureIntroHandlers gameShortcutProfileHandlers(ShortcutsSettings &shortcuts)
+{
+    FeatureIntroHandlers handlers;
+    // The classic profile is the alternative: selecting it in the shortcut settings
+    // counts as already configured, while the shipped modern profile does not.
+    handlers.isConfigured = [&shortcuts] { return classicGameShortcutsActive(shortcuts); };
+    handlers.isAlternativeActive = [&shortcuts] { return classicGameShortcutsActive(shortcuts); };
+    handlers.applyAccept = [&shortcuts]() -> FeatureIntroAction {
+        if (!classicGameShortcutsActive(shortcuts)) {
+            return FeatureIntroAction();
+        }
+        shortcuts.setGameShortcutProfile(ShortcutsSettings::GameShortcutProfile::Modern);
+        return [&shortcuts] { shortcuts.setGameShortcutProfile(ShortcutsSettings::GameShortcutProfile::Classic); };
+    };
+    handlers.applyDecline = [&shortcuts]() -> FeatureIntroAction {
+        const auto previous = shortcuts.getGameShortcutProfile();
+        shortcuts.setGameShortcutProfile(ShortcutsSettings::GameShortcutProfile::Classic);
+        return [&shortcuts, previous] { shortcuts.setGameShortcutProfile(previous); };
+    };
+    return handlers;
+}
 } // namespace
 
 FeatureIntroHandlers FeatureIntroHandlers::forId(const QString &id,
                                                  CardsDisplaySettings &cards,
-                                                 VisualDeckStorageSettings &visualDeckStorage)
+                                                 VisualDeckStorageSettings &visualDeckStorage,
+                                                 ShortcutsSettings &shortcuts)
 {
     if (id == QLatin1String(FeatureIntroIds::HoverCardPanel)) {
         return hoverCardPanelHandlers(cards);
     }
     if (id == QLatin1String(FeatureIntroIds::DeckBoxStyle)) {
         return deckBoxStyleHandlers(visualDeckStorage);
+    }
+    if (id == QLatin1String(FeatureIntroIds::GameShortcuts)) {
+        return gameShortcutProfileHandlers(shortcuts);
     }
     return {};
 }

@@ -31,11 +31,13 @@ cockatrice_add_test(
   ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features/feature_intro_planner.cpp
   ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features/feature_intro_actions.cpp
   ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features/feature_intro_service.cpp
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/client/settings/shortcuts_settings.cpp
   feature_intro_service_test.cpp
   LIBS
   libcockatrice_settings
   INCLUDE_DIRS
   ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
 )
 
 cockatrice_add_test(
@@ -43,9 +45,11 @@ cockatrice_add_test(
   feature_intro_actions_test
   SOURCES
   ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features/feature_intro_actions.cpp
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/client/settings/shortcuts_settings.cpp
   feature_intro_actions_test.cpp
   LIBS
   libcockatrice_settings
   INCLUDE_DIRS
   ${CMAKE_SOURCE_DIR}/cockatrice/src/client/features
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
 )

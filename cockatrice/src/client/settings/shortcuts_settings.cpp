@@ -10,6 +10,106 @@
 #include <QStringList>
 #include <QVariant>
 
+namespace
+{
+const QString profileGroup = QStringLiteral("Profile");
+const QString profileKey = QStringLiteral("Game");
+
+/**
+ * @brief Previous game defaults, kept so existing installs can restore them.
+ *
+ * Only actions whose shipped default changed in the game shortcut rework are
+ * listed. Everything else shares its default with the modern profile. The user's
+ * own [Custom] entries are never rewritten, so switching profiles preserves them.
+ */
+const QHash<QString, QString> &classicGameShortCutStrings()
+{
+    static const QHash<QString, QString> sequences = {
+        {QStringLiteral("Player/aCCMagenta"), QStringLiteral("")},
+        {QStringLiteral("Player/aRCMagenta"), QStringLiteral("")},
+        {QStringLiteral("Player/aCCPurple"), QStringLiteral("")},
+        {QStringLiteral("Player/aRCPurple"), QStringLiteral("")},
+        {QStringLiteral("Player/aCCCyan"), QStringLiteral("")},
+        {QStringLiteral("Player/aRCCyan"), QStringLiteral("")},
+        {QStringLiteral("Player/aCCGreen"), QStringLiteral("Ctrl+>")},
+        {QStringLiteral("Player/aRCGreen"), QStringLiteral("Ctrl+<")},
+        {QStringLiteral("Player/aSCGreen"), QStringLiteral("Ctrl+?")},
+        {QStringLiteral("Player/aCCYellow"), QStringLiteral("Ctrl+.")},
+        {QStringLiteral("Player/aRCYellow"), QStringLiteral("Ctrl+,")},
+        {QStringLiteral("Player/aSCYellow"), QStringLiteral("Ctrl+/")},
+        {QStringLiteral("Player/aCCRed"), QStringLiteral("Alt+.")},
+        {QStringLiteral("Player/aRCRed"), QStringLiteral("Alt+,")},
+        {QStringLiteral("Player/aSCRed"), QStringLiteral("Alt+/")},
+        {QStringLiteral("Player/aIncCounter_w"), QStringLiteral("")},
+        {QStringLiteral("Player/aDecCounter_w"), QStringLiteral("")},
+        {QStringLiteral("Player/aIncCounter_u"), QStringLiteral("")},
+        {QStringLiteral("Player/aDecCounter_u"), QStringLiteral("")},
+        {QStringLiteral("Player/aIncCounter_b"), QStringLiteral("")},
+        {QStringLiteral("Player/aDecCounter_b"), QStringLiteral("")},
+        {QStringLiteral("Player/aIncCounter_r"), QStringLiteral("")},
+        {QStringLiteral("Player/aDecCounter_r"), QStringLiteral("")},
+        {QStringLiteral("Player/aIncCounter_g"), QStringLiteral("")},
+        {QStringLiteral("Player/aDecCounter_g"), QStringLiteral("")},
+        {QStringLiteral("Player/aIncCounter_x"), QStringLiteral("")},
+        {QStringLiteral("Player/aDecCounter_x"), QStringLiteral("")},
+        {QStringLiteral("Player/aIncCounter_storm"), QStringLiteral("Ctrl+]")},
+        {QStringLiteral("Player/aDecCounter_storm"), QStringLiteral("Ctrl+[")},
+        {QStringLiteral("Player/aSetCounter_storm"), QStringLiteral("Ctrl+\\")},
+        {QStringLiteral("Player/aIncrementAllCardCounters"), QStringLiteral("Ctrl+Shift+A")},
+        {QStringLiteral("Player/aIncPT"), QStringLiteral("Ctrl+Alt++;Ctrl+Alt+=")},
+        {QStringLiteral("Player/aDecPT"), QStringLiteral("Ctrl+Alt+-")},
+        {QStringLiteral("Player/aResetPT"), QStringLiteral("Ctrl+Alt+0")},
+        {QStringLiteral("Player/aNextPhase"), QStringLiteral("Ctrl+Space;Tab")},
+        {QStringLiteral("Player/aNextPhaseAction"), QStringLiteral("Shift+Tab")},
+        {QStringLiteral("Player/aNextTurn"), QStringLiteral("Ctrl+Return;Ctrl+Enter")},
+        {QStringLiteral("Player/aHide"), QStringLiteral("Alt+H")},
+        {QStringLiteral("Player/aTap"), QStringLiteral("")},
+        {QStringLiteral("Player/aUntapAll"), QStringLiteral("Ctrl+U")},
+        {QStringLiteral("Player/aDoesntUntap"), QStringLiteral("Alt+U")},
+        {QStringLiteral("Player/aFlip"), QStringLiteral("Alt+F")},
+        {QStringLiteral("Player/aPeek"), QStringLiteral("Alt+L")},
+        {QStringLiteral("Player/aPlay"), QStringLiteral("")},
+        {QStringLiteral("Player/aPlayFacedown"), QStringLiteral("")},
+        {QStringLiteral("Player/aAttach"), QStringLiteral("Ctrl+Alt+A")},
+        {QStringLiteral("Player/aUnattach"), QStringLiteral("Ctrl+Alt+U")},
+        {QStringLiteral("Player/aClone"), QStringLiteral("Ctrl+J")},
+        {QStringLiteral("Player/aCreateRelatedTokens"), QStringLiteral("Ctrl+Shift+T")},
+        {QStringLiteral("Player/aCreateAnotherToken"), QStringLiteral("Ctrl+G")},
+        {QStringLiteral("Player/aSetAnnotation"), QStringLiteral("Alt+N")},
+        {QStringLiteral("Player/aSelectRow"), QStringLiteral("Ctrl+Shift+X")},
+        {QStringLiteral("Player/aSelectColumn"), QStringLiteral("Ctrl+Shift+C")},
+        {QStringLiteral("Player/aRevealToAll"), QStringLiteral("")},
+        {QStringLiteral("Player/aShowHoverPanel"), QStringLiteral("")},
+        {QStringLiteral("Player/aMoveToBottomLibrary"), QStringLiteral("Ctrl+B")},
+        {QStringLiteral("Player/aMoveToExile"), QStringLiteral("")},
+        {QStringLiteral("Player/aMoveToGraveyard"), QStringLiteral("Ctrl+Del")},
+        {QStringLiteral("Player/aMoveToHand"), QStringLiteral("")},
+        {QStringLiteral("Player/aMoveToTopLibrary"), QStringLiteral("")},
+        {QStringLiteral("Player/aMoveToTable"), QStringLiteral("")},
+        {QStringLiteral("Player/aViewHand"), QStringLiteral("")},
+        {QStringLiteral("Player/aViewRfg"), QStringLiteral("")},
+        {QStringLiteral("Player/aViewSideboard"), QStringLiteral("Ctrl+F3")},
+        {QStringLiteral("Player/aViewTopCards"), QStringLiteral("Ctrl+W")},
+        {QStringLiteral("Player/aViewBottomCards"), QStringLiteral("Ctrl+Shift+W")},
+        {QStringLiteral("Player/aMoveTopToPlay"), QStringLiteral("Ctrl+Y")},
+        {QStringLiteral("Player/aMoveTopToPlayFaceDown"), QStringLiteral("Ctrl+Shift+E")},
+        {QStringLiteral("Player/aMoveTopCardsToGraveyard"), QStringLiteral("Alt+M")},
+        {QStringLiteral("Player/aDrawArrow"), QStringLiteral("Alt+A")},
+        {QStringLiteral("Player/aRemoveLocalArrows"), QStringLiteral("Ctrl+R")},
+        {QStringLiteral("Player/aShuffle"), QStringLiteral("Ctrl+S")},
+        {QStringLiteral("Player/aMulligan"), QStringLiteral("Ctrl+M")},
+        {QStringLiteral("Player/aMulliganSame"), QStringLiteral("Ctrl+Shift+M")},
+        {QStringLiteral("Player/aMulliganMinusOne"), QStringLiteral("Ctrl+Shift+Alt+M")},
+        {QStringLiteral("Player/aDrawCard"), QStringLiteral("Ctrl+D")},
+        {QStringLiteral("Player/aDrawCards"), QStringLiteral("Ctrl+E")},
+        {QStringLiteral("Player/aUndoDraw"), QStringLiteral("Ctrl+Shift+D")},
+        {QStringLiteral("Player/aSortHandByType"), QStringLiteral("Ctrl+Shift+H")},
+        {QStringLiteral("Player/aRevealHandToAll"), QStringLiteral("")},
+    };
+    return sequences;
+}
+} // namespace
+
 ShortcutKey::ShortcutKey(const QString &_name, QList<QKeySequence> _sequence, ShortcutGroup::Groups _group)
     : QList<QKeySequence>(_sequence), name(_name), group(_group)
 {
@@ -17,55 +117,102 @@ ShortcutKey::ShortcutKey(const QString &_name, QList<QKeySequence> _sequence, Sh
 
 ShortcutsSettings::ShortcutsSettings(const QString &settingsPath, QObject *parent) : QObject(parent)
 {
-    shortCuts = defaultShortCuts;
     settingsFilePath = settingsPath;
     settingsFilePath.append("shortcuts.ini");
 
-    bool exists = QFile(settingsFilePath).exists();
+    QSettings shortCutsFile(settingsFilePath, QSettings::IniFormat);
+    shortCutsFile.beginGroup(profileGroup);
+    const QString storedProfile = shortCutsFile.value(profileKey, QStringLiteral("modern")).toString();
+    shortCutsFile.endGroup();
+    gameShortcutProfile =
+        storedProfile == QStringLiteral("classic") ? GameShortcutProfile::Classic : GameShortcutProfile::Modern;
+
+    resetShortCutsToDefaults();
+    if (QFile(settingsFilePath).exists()) {
+        applyStoredCustomShortCuts(true);
+    }
+}
+
+void ShortcutsSettings::resetShortCutsToDefaults()
+{
+    shortCuts = defaultShortCuts;
+    if (gameShortcutProfile != GameShortcutProfile::Classic) {
+        return;
+    }
+
+    const auto &classic = classicGameShortCutStrings();
+    for (auto it = classic.cbegin(); it != classic.cend(); ++it) {
+        auto shortcut = shortCuts.value(it.key());
+        shortcut.setSequence(parseSequenceString(it.value()));
+        shortCuts.insert(it.key(), shortcut);
+    }
+}
+
+void ShortcutsSettings::applyStoredCustomShortCuts(bool showWarnings)
+{
+    if (!QFile(settingsFilePath).exists()) {
+        return;
+    }
 
     QSettings shortCutsFile(settingsFilePath, QSettings::IniFormat);
+    shortCutsFile.beginGroup(custom);
+    const QStringList customKeys = shortCutsFile.allKeys();
 
-    if (exists) {
-        shortCutsFile.beginGroup(custom);
-        const QStringList customKeys = shortCutsFile.allKeys();
+    QMap<QString, QString> invalidItems;
+    for (const QString &customKey : customKeys) {
+        const QString stringSequence = shortCutsFile.value(customKey).toString();
 
-        QMap<QString, QString> invalidItems;
-        for (QStringList::const_iterator it = customKeys.constBegin(); it != customKeys.constEnd(); ++it) {
-            QString stringSequence = shortCutsFile.value(*it).toString();
-
-            // check whether shortcut name exists
-            if (!shortCuts.contains(*it)) {
-                qCWarning(ShortcutsSettingsLog) << "Unknown shortcut name:" << *it;
-                continue;
-            }
-
-            // check whether shortcut is forbidden
-            if (isKeyAllowed(*it, stringSequence)) {
-                auto shortcut = getShortcut(*it);
-                shortcut.setSequence(parseSequenceString(stringSequence));
-                shortCuts.insert(*it, shortcut);
-            } else {
-                invalidItems.insert(*it, stringSequence);
-            }
+        // check whether shortcut name exists
+        if (!shortCuts.contains(customKey)) {
+            qCWarning(ShortcutsSettingsLog) << "Unknown shortcut name:" << customKey;
+            continue;
         }
 
-        shortCutsFile.endGroup();
-
-        if (!invalidItems.isEmpty()) {
-            // warning message in case of invalid items
-            QMessageBox msgBox;
-            msgBox.setIcon(QMessageBox::Warning);
-            msgBox.setText(tr("Your configuration file contained invalid shortcuts.\n"
-                              "Please check your shortcut settings!"));
-            QString detailedMessage = tr("The following shortcuts have been set to default:\n");
-            for (QMap<QString, QString>::const_iterator item = invalidItems.constBegin();
-                 item != invalidItems.constEnd(); ++item) {
-                detailedMessage += item.key() + " - \"" + item.value() + "\"\n";
-            }
-            msgBox.setDetailedText(detailedMessage);
-            msgBox.exec();
+        // check whether shortcut is forbidden
+        if (isKeyAllowed(customKey, stringSequence)) {
+            auto shortcut = shortCuts.value(customKey);
+            shortcut.setSequence(parseSequenceString(stringSequence));
+            shortCuts.insert(customKey, shortcut);
+        } else {
+            invalidItems.insert(customKey, stringSequence);
         }
     }
+
+    shortCutsFile.endGroup();
+
+    if (showWarnings && !invalidItems.isEmpty()) {
+        // warning message in case of invalid items
+        QMessageBox msgBox;
+        msgBox.setIcon(QMessageBox::Warning);
+        msgBox.setText(tr("Your configuration file contained invalid shortcuts.\n"
+                          "Please check your shortcut settings!"));
+        QString detailedMessage = tr("The following shortcuts have been set to default:\n");
+        for (QMap<QString, QString>::const_iterator item = invalidItems.constBegin(); item != invalidItems.constEnd();
+             ++item) {
+            detailedMessage += item.key() + " - \"" + item.value() + "\"\n";
+        }
+        msgBox.setDetailedText(detailedMessage);
+        msgBox.exec();
+    }
+}
+
+void ShortcutsSettings::setGameShortcutProfile(GameShortcutProfile profile)
+{
+    if (gameShortcutProfile == profile) {
+        return;
+    }
+
+    gameShortcutProfile = profile;
+    QSettings shortCutsFile(settingsFilePath, QSettings::IniFormat);
+    shortCutsFile.beginGroup(profileGroup);
+    shortCutsFile.setValue(profileKey, profile == GameShortcutProfile::Classic ? QStringLiteral("classic")
+                                                                               : QStringLiteral("modern"));
+    shortCutsFile.endGroup();
+    shortCutsFile.sync();
+
+    resetShortCutsToDefaults();
+    applyStoredCustomShortCuts(false);
+    emit shortCutChanged();
 }
 
 /**
@@ -112,6 +259,15 @@ void ShortcutsSettings::migrateShortcuts()
 
 ShortcutKey ShortcutsSettings::getDefaultShortcut(const QString &name) const
 {
+    if (gameShortcutProfile == GameShortcutProfile::Classic) {
+        const auto &classic = classicGameShortCutStrings();
+        const auto classicIt = classic.constFind(name);
+        if (classicIt != classic.cend()) {
+            ShortcutKey shortcut = defaultShortCuts.value(name, ShortcutKey());
+            shortcut.setSequence(parseSequenceString(classicIt.value()));
+            return shortcut;
+        }
+    }
     return defaultShortCuts.value(name, ShortcutKey());
 }
 
@@ -198,9 +354,23 @@ void ShortcutsSettings::setShortcuts(const QString &name, const QString &sequenc
     setShortcuts(name, parseSequenceString(sequences));
 }
 
+void ShortcutsSettings::resetShortcut(const QString &name)
+{
+    if (name.isEmpty()) {
+        return;
+    }
+
+    shortCuts.remove(name);
+    QSettings shortCutsFile(settingsFilePath, QSettings::IniFormat);
+    shortCutsFile.beginGroup(custom);
+    shortCutsFile.remove(name);
+    shortCutsFile.endGroup();
+    emit shortCutChanged();
+}
+
 void ShortcutsSettings::resetAllShortcuts()
 {
-    shortCuts = defaultShortCuts;
+    resetShortCutsToDefaults();
     QSettings shortCutsFile(settingsFilePath, QSettings::IniFormat);
     shortCutsFile.beginGroup(custom);
     shortCutsFile.remove("");

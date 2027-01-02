@@ -9,6 +9,7 @@
 class SequenceEdit;
 class ShortcutTreeView;
 class SearchLineEdit;
+class QComboBox;
 class QGridLayout;
 class QGroupBox;
 class QHBoxLayout;
@@ -36,6 +37,8 @@ private:
     QLabel *currentActionName;
     QLabel *currentShortcutLabel;
     SequenceEdit *editTextBox;
+    QLabel *gameProfileLabel;
+    QComboBox *gameProfileSelector;
     QLabel *faqLabel;
     QPushButton *btnResetAll;
     QPushButton *btnClearAll;

@@ -34,6 +34,7 @@ namespace FeatureIntroIds
 inline constexpr auto HoverCardPanel = "cards-hover-panel";
 inline constexpr auto DeckBoxStyle = "visual-deck-storage-deck-box";
 inline constexpr auto SendFeedback = "send-feedback";
+inline constexpr auto GameShortcuts = "game-shortcuts";
 } // namespace FeatureIntroIds
 
 struct FeatureIntro

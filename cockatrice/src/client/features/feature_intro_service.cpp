@@ -17,8 +17,10 @@ qint64 nowEpoch()
 FeatureIntroService::FeatureIntroService(FeatureIntroSettings &settings,
                                          CardsDisplaySettings &cards,
                                          VisualDeckStorageSettings &visualDeckStorage,
+                                         ShortcutsSettings &shortcuts,
                                          QObject *parent)
-    : QObject(parent), featureIntroSettings(settings), cards(cards), visualDeckStorage(visualDeckStorage)
+    : QObject(parent), featureIntroSettings(settings), cards(cards), visualDeckStorage(visualDeckStorage),
+      shortcuts(shortcuts)
 {
 }
 
@@ -127,13 +129,13 @@ bool FeatureIntroService::isNew(const FeatureIntroSettings &settings, const QStr
 
 bool FeatureIntroService::isConfigured(const QString &id) const
 {
-    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards, visualDeckStorage);
+    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards, visualDeckStorage, shortcuts);
     return handlers.isConfigured && handlers.isConfigured();
 }
 
 bool FeatureIntroService::isAlternativeActive(const QString &id) const
 {
-    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards, visualDeckStorage);
+    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards, visualDeckStorage, shortcuts);
     return handlers.isAlternativeActive && handlers.isAlternativeActive();
 }
 
@@ -144,7 +146,7 @@ FeatureIntroAction FeatureIntroService::decide(const QString &id, FeatureIntroDe
         return {};
     }
 
-    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards, visualDeckStorage);
+    const FeatureIntroHandlers handlers = FeatureIntroHandlers::forId(id, cards, visualDeckStorage, shortcuts);
     FeatureIntroAction undo;
 
     if (decision == FeatureIntroDecision::Accepted) {
