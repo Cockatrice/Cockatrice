@@ -10,6 +10,7 @@
 
 class QComboBox;
 class QGroupBox;
+class QToolButton;
 
 class StorageSettingsPage : public AbstractSettingsPage
 {
@@ -36,6 +37,9 @@ private:
     QLabel networkCacheExplainerLabel;
     QLabel imageBackupExplainerLabel;
     QLabel pixmapCacheExplainerLabel;
+    QToolButton *networkCacheInfoButton = nullptr;
+    QToolButton *imageBackupInfoButton = nullptr;
+    QToolButton *pixmapCacheInfoButton = nullptr;
 
     QLabel cardPictureLoaderCacheMethodLabel;
     QComboBox *cardPictureLoaderCacheMethodComboBox;

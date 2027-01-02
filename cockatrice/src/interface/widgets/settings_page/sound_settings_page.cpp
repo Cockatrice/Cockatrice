@@ -2,6 +2,7 @@
 
 #include "../../../client/settings/cache_settings.h"
 #include "../client/sound_engine.h"
+#include "settings_ui_helpers.h"
 
 #include <QDebug>
 #include <QGridLayout>
@@ -96,7 +97,12 @@ void SoundSettingsPage::retranslateUi()
 {
     soundEnabledCheckBox.setText(tr("Enable &sounds"));
     themeLabel.setText(tr("Current sounds theme:"));
+    associateSettingsLabel(&themeLabel, &themeBox);
     soundTestButton.setText(tr("Test system sound engine"));
     soundGroupBox->setTitle(tr("Sound settings"));
     masterVolumeLabel.setText(tr("Master volume"));
+    associateSettingsLabel(&masterVolumeLabel, masterVolumeSlider);
+    masterVolumeSpinBox->setSuffix(tr("%"));
+    masterVolumeSpinBox->setAccessibleName(tr("Master volume percentage"));
+    masterVolumeSpinBox->setToolTip(tr("Master volume from 0% to 100%"));
 }

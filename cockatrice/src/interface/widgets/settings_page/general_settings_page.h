@@ -107,6 +107,13 @@ private:
     QLineEdit *cardDatabasePathEdit;
     QLineEdit *customCardDatabasePathEdit;
     QLineEdit *tokenDatabasePathEdit;
+    QPushButton *deckPathButton = nullptr;
+    QPushButton *filtersPathButton = nullptr;
+    QPushButton *replaysPathButton = nullptr;
+    QPushButton *picsPathButton = nullptr;
+    QPushButton *cardDatabasePathButton = nullptr;
+    QPushButton *customCardDatabasePathButton = nullptr;
+    QPushButton *tokenDatabasePathButton = nullptr;
     QPushButton *resetAllPathsButton;
     QLabel *allPathsResetLabel;
 

@@ -1,9 +1,11 @@
 #include "messages_settings_page.h"
 
 #include "../../../client/settings/cache_settings.h"
+#include "../../palette_editor/color_button.h"
 #include "../../theme_icon.h"
 #include "../interface/widgets/utility/get_text_with_max.h"
 #include "libcockatrice/utility/macros.h"
+#include "settings_ui_helpers.h"
 
 #include <QAction>
 #include <QColor>
@@ -24,6 +26,20 @@
 #include <libcockatrice/settings/personal_settings.h>
 #include <libcockatrice/utility/string_limits.h>
 #include <qnamespace.h>
+
+namespace
+{
+QColor colorFromStoredHex(const QString &hex)
+{
+    return QColor(QStringLiteral("#") + hex);
+}
+
+QString colorToStoredHex(const QColor &color)
+{
+    // Stored values are six uppercase hex digits without a leading '#', matching existing chat.ini entries.
+    return color.name(QColor::HexRgb).mid(1).toUpper();
+}
+} // namespace
 
 MessagesSettingsPage::MessagesSettingsPage()
 {
@@ -56,10 +72,9 @@ MessagesSettingsPage::MessagesSettingsPage()
     connect(&invertHighlightForeground, &QCheckBox::QT_STATE_CHANGED, this,
             &MessagesSettingsPage::updateTextHighlightColor);
 
-    mentionColor = new QLineEdit();
-    mentionColor->setText(SettingsCache::instance().chat().getChatMentionColor());
-    updateMentionPreview();
-    connect(mentionColor, &QLineEdit::textChanged, this, &MessagesSettingsPage::updateColor);
+    mentionColor = new ColorButton(nullptr, false);
+    mentionColor->setColor(colorFromStoredHex(SettingsCache::instance().chat().getChatMentionColor()));
+    connect(mentionColor, &ColorButton::colorChanged, this, &MessagesSettingsPage::updateColor);
 
     messagePopups.setChecked(SettingsCache::instance().chat().getShowMessagePopup());
     connect(&messagePopups, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().chat(),
@@ -106,10 +121,9 @@ MessagesSettingsPage::MessagesSettingsPage()
     chatGroupBox = new QGroupBox;
     chatGroupBox->setLayout(chatGrid);
 
-    highlightColor = new QLineEdit();
-    highlightColor->setText(SettingsCache::instance().chat().getChatHighlightColor());
-    updateHighlightPreview();
-    connect(highlightColor, &QLineEdit::textChanged, this, &MessagesSettingsPage::updateHighlightColor);
+    highlightColor = new ColorButton(nullptr, false);
+    highlightColor->setColor(colorFromStoredHex(SettingsCache::instance().chat().getChatHighlightColor()));
+    connect(highlightColor, &ColorButton::colorChanged, this, &MessagesSettingsPage::updateHighlightColor);
 
     auto *highlightNotice = new QGridLayout;
     highlightNotice->addWidget(customAlertString, 0, 0);
@@ -124,15 +138,13 @@ MessagesSettingsPage::MessagesSettingsPage()
     highlightGroupBox = new QGroupBox;
     highlightGroupBox->setLayout(highlightNotice);
 
-    channelUnreadColor = new QLineEdit();
-    channelUnreadColor->setText(SettingsCache::instance().chat().getChannelUnreadColor());
-    updateChannelUnreadPreview();
-    connect(channelUnreadColor, &QLineEdit::textChanged, this, &MessagesSettingsPage::updateChannelUnreadColor);
+    channelUnreadColor = new ColorButton(nullptr, false);
+    channelUnreadColor->setColor(colorFromStoredHex(SettingsCache::instance().chat().getChannelUnreadColor()));
+    connect(channelUnreadColor, &ColorButton::colorChanged, this, &MessagesSettingsPage::updateChannelUnreadColor);
 
-    channelMentionColor = new QLineEdit();
-    channelMentionColor->setText(SettingsCache::instance().chat().getChannelMentionColor());
-    updateChannelMentionPreview();
-    connect(channelMentionColor, &QLineEdit::textChanged, this, &MessagesSettingsPage::updateChannelMentionColor);
+    channelMentionColor = new ColorButton(nullptr, false);
+    channelMentionColor->setColor(colorFromStoredHex(SettingsCache::instance().chat().getChannelMentionColor()));
+    connect(channelMentionColor, &ColorButton::colorChanged, this, &MessagesSettingsPage::updateChannelMentionColor);
 
     auto *channelGrid = new QGridLayout;
     channelGrid->addWidget(&channelUnreadColorLabel, 0, 0);
@@ -192,98 +204,42 @@ MessagesSettingsPage::MessagesSettingsPage()
     retranslateUi();
 }
 
-void MessagesSettingsPage::updateColor(const QString &value)
+void MessagesSettingsPage::updateColor(const QColor &color)
 {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 4, 0))
-    QColor colorToSet = QColor::fromString("#" + value);
-#else
-    QColor colorToSet;
-    colorToSet.setNamedColor("#" + value);
-#endif
-    if (colorToSet.isValid()) {
-        SettingsCache::instance().chat().setChatMentionColor(value);
-        updateMentionPreview();
+    if (color.isValid()) {
+        SettingsCache::instance().chat().setChatMentionColor(colorToStoredHex(color));
     }
 }
 
-void MessagesSettingsPage::updateHighlightColor(const QString &value)
+void MessagesSettingsPage::updateHighlightColor(const QColor &color)
 {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 4, 0))
-    QColor colorToSet = QColor::fromString("#" + value);
-#else
-    QColor colorToSet;
-    colorToSet.setNamedColor("#" + value);
-#endif
-    if (colorToSet.isValid()) {
-        SettingsCache::instance().chat().setChatHighlightColor(value);
-        updateHighlightPreview();
+    if (color.isValid()) {
+        SettingsCache::instance().chat().setChatHighlightColor(colorToStoredHex(color));
     }
 }
 
-void MessagesSettingsPage::updateChannelUnreadColor(const QString &value)
+void MessagesSettingsPage::updateChannelUnreadColor(const QColor &color)
 {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 4, 0))
-    QColor colorToSet = QColor::fromString("#" + value);
-#else
-    QColor colorToSet;
-    colorToSet.setNamedColor("#" + value);
-#endif
-    if (colorToSet.isValid()) {
-        SettingsCache::instance().chat().setChannelUnreadColor(value);
-        updateChannelUnreadPreview();
+    if (color.isValid()) {
+        SettingsCache::instance().chat().setChannelUnreadColor(colorToStoredHex(color));
     }
 }
 
-void MessagesSettingsPage::updateChannelMentionColor(const QString &value)
+void MessagesSettingsPage::updateChannelMentionColor(const QColor &color)
 {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 4, 0))
-    QColor colorToSet = QColor::fromString("#" + value);
-#else
-    QColor colorToSet;
-    colorToSet.setNamedColor("#" + value);
-#endif
-    if (colorToSet.isValid()) {
-        SettingsCache::instance().chat().setChannelMentionColor(value);
-        updateChannelMentionPreview();
+    if (color.isValid()) {
+        SettingsCache::instance().chat().setChannelMentionColor(colorToStoredHex(color));
     }
 }
 
 void MessagesSettingsPage::updateTextColor(QT_STATE_CHANGED_T value)
 {
     SettingsCache::instance().chat().setChatMentionForeground(value);
-    updateMentionPreview();
 }
 
 void MessagesSettingsPage::updateTextHighlightColor(QT_STATE_CHANGED_T value)
 {
     SettingsCache::instance().chat().setChatHighlightForeground(value);
-    updateHighlightPreview();
-}
-
-void MessagesSettingsPage::updateMentionPreview()
-{
-    mentionColor->setStyleSheet(
-        "QLineEdit{background:#" + SettingsCache::instance().chat().getChatMentionColor() +
-        ";color: " + (SettingsCache::instance().chat().getChatMentionForeground() ? "white" : "black") + ";}");
-}
-
-void MessagesSettingsPage::updateHighlightPreview()
-{
-    highlightColor->setStyleSheet(
-        "QLineEdit{background:#" + SettingsCache::instance().chat().getChatHighlightColor() +
-        ";color: " + (SettingsCache::instance().chat().getChatHighlightForeground() ? "white" : "black") + ";}");
-}
-
-void MessagesSettingsPage::updateChannelUnreadPreview()
-{
-    channelUnreadColor->setStyleSheet("QLineEdit{background:#" +
-                                      SettingsCache::instance().chat().getChannelUnreadColor() + ";}");
-}
-
-void MessagesSettingsPage::updateChannelMentionPreview()
-{
-    channelMentionColor->setStyleSheet("QLineEdit{background:#" +
-                                       SettingsCache::instance().chat().getChannelMentionColor() + ";}");
 }
 
 void MessagesSettingsPage::storeSettings()
@@ -335,8 +291,10 @@ void MessagesSettingsPage::retranslateUi()
     channelGroupBox->setTitle(tr("Room channel tabs"));
     channelUnreadColorLabel.setText(tr("Unread messages color"));
     channelMentionColorLabel.setText(tr("Mentioned messages color"));
-    channelUnreadColor->setPlaceholderText(tr("Enter HEX code"));
-    channelMentionColor->setPlaceholderText(tr("Enter HEX code"));
+    associateSettingsLabel(&channelUnreadColorLabel, channelUnreadColor);
+    associateSettingsLabel(&channelMentionColorLabel, channelMentionColor);
+    channelUnreadColor->setToolTip(tr("Color used for unread room channel tabs"));
+    channelMentionColor->setToolTip(tr("Color used for room channel tabs with mentions"));
     chatMentionCheckBox.setText(tr("Enable chat mentions"));
     chatMentionCompleterCheckbox.setText(tr("Enable mention completer"));
     messageGroupBox->setTitle(tr("In-game message macros"));
@@ -349,14 +307,20 @@ void MessagesSettingsPage::retranslateUi()
     invertHighlightForeground.setText(tr("Invert text color"));
     mentionColorStringLabel.setText(tr("Color"));
     highlightColorStringLabel.setText(tr("Color"));
-    mentionColor->setPlaceholderText(tr("Enter HEX code"));
-    highlightColor->setPlaceholderText(tr("Enter HEX code"));
+    associateSettingsLabel(&mentionColorStringLabel, mentionColor);
+    associateSettingsLabel(&highlightColorStringLabel, highlightColor);
+    mentionColor->setAccessibleName(tr("Mentioned message color"));
+    highlightColor->setAccessibleName(tr("Highlighted message color"));
+    mentionColor->setToolTip(tr("Background color used for messages that mention your name"));
+    highlightColor->setToolTip(tr("Background color used for messages matching your custom alert words"));
     messagePopups.setText(tr("Enable desktop notifications for private messages"));
     mentionPopups.setText(tr("Enable desktop notification for mentions"));
     roomHistory.setText(tr("Enable room message history on join"));
     ignoreAllPrivateMessagesCheckBox.setText(tr("Ignore all private messages"));
     useGameTimeCheckBox.setText(tr("Use game time instead of local time in game logs"));
     customAlertStringLabel.setText(tr("Separate words with a space, alphanumeric characters only"));
+    associateSettingsLabel(&customAlertStringLabel, customAlertString);
+    customAlertString->setAccessibleName(tr("Custom alert words"));
     customAlertString->setPlaceholderText(tr("Word1 Word2 Word3"));
     aAdd->setText(tr("Add New Message"));
     aEdit->setText(tr("Edit Message"));

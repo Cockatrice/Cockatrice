@@ -25,7 +25,6 @@ private slots:
     void updateCommanderSpellbookUiState();
     void updateHoverPanelUiState();
     void updateHoverPanelButtonBoostRange();
-    void updateHoverPanelValueLabels();
     void syncDeckPreviewStyleSelector(int style);
 
 private:
@@ -59,15 +58,16 @@ private:
     QComboBox hoverSecondTriggerSelector;
     QLabel hoverPanelOpacityLabel;
     QSlider hoverPanelOpacitySlider;
-    QLabel hoverPanelOpacityValueLabel;
+    QSpinBox hoverPanelOpacitySpinBox;
     QLabel hoverPanelButtonOpacityBoostLabel;
     QSlider hoverPanelButtonOpacityBoostSlider;
-    QLabel hoverPanelButtonOpacityBoostValueLabel;
+    QSpinBox hoverPanelButtonOpacityBoostSpinBox;
     QLabel hoverZoomDelayLabel;
     QSpinBox hoverZoomDelayBox;
     QLabel hoverPanelDelayLabel;
     QSpinBox hoverPanelDelayBox;
     QLabel hoverWheelNoteLabel;
+    QToolButton *hoverWheelNoteInfoButton = nullptr;
 
     QCheckBox openDeckInNewTabCheckBox;
     QLabel visualDeckStoragePromptForConversionLabel;

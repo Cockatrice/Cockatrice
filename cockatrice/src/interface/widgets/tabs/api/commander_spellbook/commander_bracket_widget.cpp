@@ -7,6 +7,7 @@
 
 #include <QAbstractButton>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -14,6 +15,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QList>
+#include <QMessageBox>
 #include <QObject>
 #include <QPushButton>
 #include <QStringLiteral>
@@ -46,7 +48,21 @@ CommanderBracketWidget::CommanderBracketWidget(QWidget *parent) : QWidget(parent
     bracketInfoButton = new QToolButton(this);
     bracketInfoButton->setText("?");
     bracketInfoButton->setAutoRaise(true);
+    bracketInfoButton->setFocusPolicy(Qt::StrongFocus);
+    bracketInfoButton->setCursor(Qt::PointingHandCursor);
+    bracketInfoButton->setAccessibleName(tr("Why this bracket?"));
     bracketInfoButton->setEnabled(false);
+    connect(bracketInfoButton, &QToolButton::clicked, this, [this]() {
+        if (bracketInfoButton->toolTip().isEmpty()) {
+            return;
+        }
+        QMessageBox box(this);
+        box.setWindowTitle(tr("Why this bracket?"));
+        box.setIcon(QMessageBox::Information);
+        box.setTextFormat(Qt::RichText);
+        box.setText(bracketInfoButton->toolTip());
+        box.exec();
+    });
 
     bracketRefreshButton = new QToolButton(this);
     bracketRefreshButton->setIcon(loadThemedIcon(QStringLiteral("icons/reload")));
@@ -141,12 +157,22 @@ bool CommanderBracketWidget::promptCommanderSpellbookIntegration()
     auto *labelWidget = new QWidget(&dialog);
     auto *labelLayout = QtUtils::makeLayout<QHBoxLayout>(labelWidget);
 
-    auto *namingLabel = new QLabel(tr("Bracket naming:"), labelWidget);
+    auto *namingLabel = new QLabel(tr("Bracket names shown:"), labelWidget);
+    namingLabel->setBuddy(namingCombo);
+    namingCombo->setAccessibleName(tr("Bracket names shown"));
     auto *explainerButton = new QToolButton(labelWidget);
     explainerButton->setText("?");
     explainerButton->setAutoRaise(true);
-    explainerButton->setEnabled(false);
-    explainerButton->setToolTip(CommanderBracketNames::Explainer);
+    explainerButton->setFocusPolicy(Qt::StrongFocus);
+    explainerButton->setCursor(Qt::PointingHandCursor);
+    const QString explainerText =
+        QCoreApplication::translate("CommanderBracketNames", CommanderBracketNames::Explainer);
+    explainerButton->setAccessibleName(tr("About bracket names"));
+    explainerButton->setAccessibleDescription(explainerText);
+    explainerButton->setToolTip(explainerText);
+    connect(explainerButton, &QToolButton::clicked, &dialog, [&dialog, explainerText]() {
+        QMessageBox::information(&dialog, tr("About bracket names"), explainerText);
+    });
 
     labelLayout->addWidget(namingLabel);
     labelLayout->addWidget(explainerButton);
@@ -341,6 +367,7 @@ void CommanderBracketWidget::maybeAutoEstimateBracket()
 void CommanderBracketWidget::retranslateUi()
 {
     bracketLabel->setText(tr("Bracket:"));
+    bracketInfoButton->setAccessibleName(tr("Why this bracket?"));
     displayEstimate();
     bracketRefreshButton->setToolTip(tr("Recalculate bracket"));
 }

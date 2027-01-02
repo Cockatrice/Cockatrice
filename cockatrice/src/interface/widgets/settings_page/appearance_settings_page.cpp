@@ -2,6 +2,7 @@
 
 #include "../../../client/settings/cache_settings.h"
 #include "../../client/settings/card_counter_settings.h"
+#include "../../palette_editor/color_button.h"
 #include "../../palette_editor/palette_editor_dialog.h"
 #include "../../theme_config.h"
 #include "../../theme_icon.h"
@@ -12,24 +13,27 @@
 #include "../playmat/playmat_collection_dialog.h"
 #include "libcockatrice/interfaces/interface_interface_settings_provider.h"
 #include "libcockatrice/utility/macros.h"
+#include "settings_ui_helpers.h"
 
 #include <QAbstractButton>
 #include <QApplication>
 #include <QColor>
-#include <QColorDialog>
 #include <QDebug>
 #include <QDir>
 #include <QGridLayout>
 #include <QGroupBox>
+#include <QHBoxLayout>
 #include <QMessageBox>
 #include <QObject>
 #include <QPushButton>
 #include <QSharedPointer>
+#include <QSignalBlocker>
 #include <QString>
 #include <QStringList>
 #include <QStringLiteral>
 #include <QStyleFactory>
 #include <QTimer>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <QtGlobal>
@@ -122,10 +126,13 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     themeGrid->addWidget(&schemeSelector, 2, 1, Qt::AlignLeft);
     themeGrid->addWidget(&styleComboLabel, 3, 0);
     themeGrid->addWidget(&styleCombo, 3, 1);
-    themeGrid->addWidget(&styleWarningLabel, 4, 0, 1, 2);
-    themeGrid->addWidget(&editPaletteButton, 5, 1);
 
-    schemeComboLabel.setBuddy(&schemeSelector);
+    styleWarningInfoButton = createSettingsInfoButton();
+    auto *styleWarningLayout = QtUtils::makeLayout<QHBoxLayout>();
+    styleWarningLayout->addWidget(&styleWarningLabel, 1);
+    styleWarningLayout->addWidget(styleWarningInfoButton);
+    themeGrid->addLayout(styleWarningLayout, 4, 0, 1, 2);
+    themeGrid->addWidget(&editPaletteButton, 5, 1);
 
     styleWarningLabel.setWordWrap(true);
     styleWarningLabel.setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
@@ -335,26 +342,21 @@ AppearanceSettingsPage::AppearanceSettingsPage()
 
     auto &cardCounterSettings = SettingsCache::instance().cardCounters();
     for (int index = 0; index < 6; ++index) {
-        auto *pushButton = new QPushButton;
-        pushButton->setStyleSheet(QString("background-color: %1").arg(cardCounterSettings.color(index).name()));
+        auto *colorButton = new ColorButton(nullptr, false);
+        colorButton->setColor(cardCounterSettings.color(index));
 
-        connect(&SettingsCache::instance().cardCounters(), &CardCounterSettings::colorChanged, pushButton,
-                [index, pushButton](int changedIndex, const QColor &color) {
-                    if (index == changedIndex) {
-                        pushButton->setStyleSheet(QString("background-color: %1").arg(color.name()));
+        connect(colorButton, &ColorButton::colorChanged, this,
+                [index](const QColor &color) { SettingsCache::instance().cardCounters().setColor(index, color); });
+
+        connect(&SettingsCache::instance().cardCounters(), &CardCounterSettings::colorChanged, colorButton,
+                [index, colorButton](int changedIndex, const QColor &color) {
+                    if (index != changedIndex) {
+                        return;
                     }
+                    QSignalBlocker blocker(colorButton);
+                    colorButton->setColor(color);
                 });
-
-        connect(pushButton, &QPushButton::clicked, this, [index, this]() {
-            auto &cardCounterSettings = SettingsCache::instance().cardCounters();
-
-            auto newColor = QColorDialog::getColor(cardCounterSettings.color(index), this);
-            if (!newColor.isValid()) {
-                return;
-            }
-
-            cardCounterSettings.setColor(index, newColor);
-        });
+        cardCounterColorButtons.append(colorButton);
 
         auto *colorName = new QLabel;
         cardCounterNames.append(colorName);
@@ -362,7 +364,7 @@ AppearanceSettingsPage::AppearanceSettingsPage()
         int row = index / 3;
         int column = 2 * (index % 3);
 
-        cardCounterColorsLayout->addWidget(pushButton, row, column);
+        cardCounterColorsLayout->addWidget(colorButton, row, column);
         cardCounterColorsLayout->addWidget(colorName, row, column + 1);
     }
 
@@ -488,7 +490,9 @@ static int findFusionIndex(const QComboBox &combo)
 
 void AppearanceSettingsPage::updateStyleWarning()
 {
-    styleWarningLabel.setVisible(isBrokenStyle(styleCombo.currentData().toString()));
+    const bool broken = isBrokenStyle(styleCombo.currentData().toString());
+    styleWarningLabel.setVisible(broken);
+    styleWarningInfoButton->setVisible(broken);
 }
 
 void AppearanceSettingsPage::styleComboChanged(int index)
@@ -608,39 +612,50 @@ void AppearanceSettingsPage::retranslateUi()
 {
     themeGroupBox->setTitle(tr("Theme settings"));
     themeLabel.setText(tr("Current theme:"));
+    associateSettingsLabel(&themeLabel, &themeBox);
     openThemeButton.setText(tr("Open themes folder"));
     schemeComboLabel.setText(tr("Active theme palette:"));
+    associateSettingsLabel(&schemeComboLabel, &schemeSelector);
     schemeSelector.setToolTip(tr("Active theme palette: light, dark, or follow the system"));
     schemeSelector.setAccessibleName(tr("Active theme palette: light, dark, or follow the system"));
     schemeSelector.setSegmentTooltip(QStringLiteral("Light"), tr("Light"));
     schemeSelector.setSegmentTooltip(QStringLiteral("Dark"), tr("Dark"));
     schemeSelector.setSegmentTooltip(QStringLiteral("System"), tr("System"));
     styleComboLabel.setText(tr("Active theme style:"));
+    associateSettingsLabel(&styleComboLabel, &styleCombo);
     styleCombo.setToolTip(tr("Qt widget style saved to this theme (\"System\" lets the application decide)"));
-    styleWarningLabel.setText(
-        tr("Warning: the Windows 11 and Windows Vista styles are broken and can break the game view (dragging "
-           "cards can shrink the board to a tiny grey window that requires rejoining to fix), and can render "
-           "controls such as combo boxes unreadable, especially in dark mode. Fusion is the recommended style on "
-           "every platform: it is Qt's cross-platform style and the one Cockatrice is developed against."));
+    styleWarningLabel.setText(tr("Not recommended: this style can break the game view."));
+    updateSettingsInfoButton(
+        styleWarningInfoButton, tr("Broken widget styles"),
+        tr("The Windows 11 and Windows Vista styles are broken and can break the game view (dragging cards can "
+           "shrink the board to a tiny grey window that requires rejoining to fix), and can render controls such "
+           "as combo boxes unreadable, especially in dark mode. Fusion is the recommended style on every platform: "
+           "it is Qt's cross-platform style and the one Cockatrice is developed against."));
     updateStyleWarning();
     editPaletteButton.setText(tr("Edit theme palette"));
 
     homeTabGroupBox->setTitle(tr("Home tab settings"));
     homeTabBackgroundSourceLabel.setText(tr("Home tab background source:"));
+    associateSettingsLabel(&homeTabBackgroundSourceLabel, &homeTabBackgroundSourceBox);
     homeTabBackgroundShuffleFrequencyLabel.setText(tr("Home tab background shuffle frequency:"));
+    associateSettingsLabel(&homeTabBackgroundShuffleFrequencyLabel, &homeTabBackgroundShuffleFrequencySpinBox);
     homeTabBackgroundShuffleFrequencySpinBox.setSpecialValueText(tr("Disabled"));
     homeTabDisplayCardNameCheckBox.setText(tr("Display card name of background in bottom right"));
     homeTabBackgroundDimCheckBox.setText(tr("Dim the home tab background"));
     homeTabBackgroundDimCheckBox.setToolTip(
         tr("Draw a translucent overlay over the home tab background so buttons and text stand out"));
     homeTabButtonColorSourceLabel.setText(tr("Home tab button color:"));
+    associateSettingsLabel(&homeTabButtonColorSourceLabel, &homeTabButtonColorSourceBox);
     homeTabButtonColorSourceBox.setToolTip(
         tr("Use the theme's identity accent colors, or extract colors from the background image"));
 
     playmatGroupBox->setTitle(tr("Playmat settings"));
     playmatVisibilityLabel.setText(tr("Playmat visibility:"));
+    associateSettingsLabel(&playmatVisibilityLabel, &playmatVisibilityCombo);
     playmatModeLabel.setText(tr("Default collection behavior:"));
+    associateSettingsLabel(&playmatModeLabel, &playmatModeCombo);
     playmatDefaultLabel.setText(tr("Default playmat collection:"));
+    associateSettingsLabel(&playmatDefaultLabel, &playmatDefaultEditButton);
     playmatDefaultEditButton.setText(tr("Edit..."));
 
     stylingGroupBox->setTitle(tr("Styling settings"));
@@ -651,8 +666,11 @@ void AppearanceSettingsPage::retranslateUi()
     showGameSelectorFilterToolbarCheckBox.setText(tr("Show game filter toolbar above list in room tab"));
 
     printingsGroupBox->setTitle(tr("Card printings"));
-    overrideAllCardArtWithPersonalPreferenceCheckBox.setText(
-        tr("Override all card art with personal set preference (Pre-ProviderID change behavior)"));
+    overrideAllCardArtWithPersonalPreferenceCheckBox.setText(tr("Always use my preferred set for all card art"));
+    overrideAllCardArtWithPersonalPreferenceCheckBox.setToolTip(
+        tr("Use the preferred set from your personal set preferences for every card, including cards from sets "
+           "with their own printing identifiers. This restores how Cockatrice chose card art before printing "
+           "identifiers were introduced."));
     bumpSetsWithCardsInDeckToTopCheckBox.setText(
         tr("Bump sets that the deck contains cards from to the top in the printing selector"));
 
@@ -663,18 +681,31 @@ void AppearanceSettingsPage::retranslateUi()
     roundCardCornersCheckBox.setText(tr("Use rounded card corners"));
 
     cardLayoutGroupBox->setTitle(tr("Card layout"));
-    verticalCardOverlapPercentLabel.setText(
-        tr("Minimum overlap percentage of cards on the stack and in vertical hand"));
+    verticalCardOverlapPercentLabel.setText(tr("Minimum overlap of cards in the stack and vertical hand:"));
+    associateSettingsLabel(&verticalCardOverlapPercentLabel, &verticalCardOverlapPercentBox);
+    verticalCardOverlapPercentBox.setSuffix(tr("%"));
+    verticalCardOverlapPercentBox.setToolTip(
+        tr("How far stacked cards and cards in the vertical hand overlap, from 0% (no overlap) to 80% (most of "
+           "the card hidden)."));
     cardViewInitialRowsMaxLabel.setText(tr("Maximum initial height for card view window:"));
+    associateSettingsLabel(&cardViewInitialRowsMaxLabel, &cardViewInitialRowsMaxBox);
     cardViewInitialRowsMaxBox.setSuffix(tr(" rows"));
     cardViewExpandedRowsMaxLabel.setText(tr("Maximum expanded height for card view window:"));
+    associateSettingsLabel(&cardViewExpandedRowsMaxLabel, &cardViewExpandedRowsMaxBox);
     cardViewExpandedRowsMaxBox.setSuffix(tr(" rows"));
 
     cardCountersGroupBox->setTitle(tr("Card counters"));
 
     auto &cardCounterSettings = SettingsCache::instance().cardCounters();
     for (int index = 0; index < cardCounterNames.size(); ++index) {
-        cardCounterNames[index]->setText(tr("Counter %1").arg(cardCounterSettings.displayName(index)));
+        const QString counterName = tr("Counter %1").arg(cardCounterSettings.displayName(index));
+        cardCounterNames[index]->setText(counterName);
+        if (index < cardCounterColorButtons.size()) {
+            ColorButton *colorButton = cardCounterColorButtons[index];
+            associateSettingsLabel(cardCounterNames[index], colorButton);
+            colorButton->setAccessibleName(tr("%1 color").arg(counterName));
+            colorButton->setToolTip(tr("Click to pick the color for %1").arg(counterName));
+        }
     }
 
     handGroupBox->setTitle(tr("Hand layout"));
