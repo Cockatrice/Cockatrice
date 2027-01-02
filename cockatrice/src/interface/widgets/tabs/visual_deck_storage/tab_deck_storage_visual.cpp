@@ -27,9 +27,11 @@
 #include <string>
 
 TabDeckStorageVisual::TabDeckStorageVisual(TabSupervisor *_tabSupervisor, AbstractClient *_client)
-    : Tab(_tabSupervisor), visualDeckStorageWidget(new VisualDeckStorageWidget(this)), client(_client),
-      shareTimeoutTimer(new QTimer(this))
+    : Tab(_tabSupervisor),
+      visualDeckStorageWidget(new VisualDeckStorageWidget(this, SettingsCache::instance().visualDeckStorage())),
+      client(_client), shareTimeoutTimer(new QTimer(this))
 {
+    setObjectName(QStringLiteral("TabDeckStorageVisual"));
     connect(this, &TabDeckStorageVisual::openDeckEditor, tabSupervisor, &TabSupervisor::openDeckInNewTab);
     connect(visualDeckStorageWidget, &VisualDeckStorageWidget::deckLoadRequested, this,
             &TabDeckStorageVisual::actOpenLocalDeck);
@@ -46,6 +48,7 @@ TabDeckStorageVisual::TabDeckStorageVisual(TabSupervisor *_tabSupervisor, Abstra
     });
 
     auto *widget = new QWidget(this);
+    widget->setObjectName(QStringLiteral("tabContent"));
     auto *layout = QtUtils::makeLayout<QVBoxLayout>(widget, 0);
     widget->setLayout(layout);
     this->setCentralWidget(widget);

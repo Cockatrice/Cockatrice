@@ -31,6 +31,12 @@ class QTimer;
 class QVBoxLayout;
 class VisualDeckStorageWidget;
 
+struct VisualDeckStorageFolderEntry
+{
+    QString folderPath;             ///< Relative path; empty for the root folder.
+    BannerWidget *header = nullptr; ///< Section header widget to scroll to.
+};
+
 class VisualDeckStorageFolderDisplayWidget : public QWidget
 {
     Q_OBJECT
@@ -40,6 +46,11 @@ public:
                                          const QString &folderPath,
                                          bool canBeHidden,
                                          bool showFolders);
+
+    /**
+     * @brief The folder sections visible in this widget's subtree, in display order.
+     */
+    [[nodiscard]] QList<VisualDeckStorageFolderEntry> visibleFolderEntries() const;
 
 public slots:
     /**
@@ -62,6 +73,12 @@ signals:
      * folders can re-evaluate their own visibility.
      */
     void contentVisibilityChanged();
+
+    /**
+     * @brief Emitted whenever the visible folder sections of this subtree may
+     * have changed, so the folder tree can rebuild from visibleFolderEntries().
+     */
+    void visibleFoldersChanged();
 
 private:
     void beginDeckPass();

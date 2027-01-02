@@ -48,7 +48,8 @@ public:
         Hover_Panel,
         Load_deck,
         Replays,
-        Tabs
+        Tabs,
+        Visual_Deck_Storage
     };
 
     static QString getGroupName(ShortcutGroup::Groups group)
@@ -96,6 +97,8 @@ public:
                 return QApplication::translate("shortcutsTab", "Replays");
             case Tabs:
                 return QApplication::translate("shortcutsTab", "Tabs");
+            case Visual_Deck_Storage:
+                return QApplication::translate("shortcutsTab", "Visual Deck Storage");
         }
 
         return {};
@@ -826,6 +829,9 @@ private:
          ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Report Queue"), parseSequenceString(""), ShortcutGroup::Tabs)},
         {"Tabs/aTabModeration",
          ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Moderation"), parseSequenceString(""), ShortcutGroup::Tabs)},
+        {"VisualDeckStorage/aToggleFolderTree", ShortcutKey(QT_TRANSLATE_NOOP("shortcutsTab", "Toggle Folder Tree"),
+                                                            parseSequenceString(""),
+                                                            ShortcutGroup::Visual_Deck_Storage)},
     };
 };
 

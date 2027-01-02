@@ -80,6 +80,24 @@ VisualDeckStorageFolderDisplayWidget::VisualDeckStorageFolderDisplayWidget(
     scheduleReconcile();
 }
 
+QList<VisualDeckStorageFolderEntry> VisualDeckStorageFolderDisplayWidget::visibleFolderEntries() const
+{
+    QList<VisualDeckStorageFolderEntry> entries;
+    if (isHidden()) {
+        return entries;
+    }
+
+    entries.append(VisualDeckStorageFolderEntry{.folderPath = folderPath, .header = header});
+    for (int i = 0; i < containerLayout->count(); ++i) {
+        auto *subFolderWidget = qobject_cast<VisualDeckStorageFolderDisplayWidget *>(
+            containerLayout->itemAt(i) != nullptr ? containerLayout->itemAt(i)->widget() : nullptr);
+        if (subFolderWidget != nullptr && !subFolderWidget->isHidden()) {
+            entries.append(subFolderWidget->visibleFolderEntries());
+        }
+    }
+    return entries;
+}
+
 void VisualDeckStorageFolderDisplayWidget::scheduleReconcile()
 {
     if (deckPassActive) {
@@ -266,12 +284,14 @@ void VisualDeckStorageFolderDisplayWidget::createSubFolderWidgets()
     }
 
     const QStringList children = childFolderPaths();
+    bool changed = false;
 
     for (auto it = subFolderWidgets.begin(); it != subFolderWidgets.end();) {
         if (!children.contains(it.key())) {
             containerLayout->removeWidget(it.value());
             it.value()->deleteLater();
             it = subFolderWidgets.erase(it);
+            changed = true;
         } else {
             ++it;
         }
@@ -286,8 +306,15 @@ void VisualDeckStorageFolderDisplayWidget::createSubFolderWidgets()
             new VisualDeckStorageFolderDisplayWidget(this, visualDeckStorageWidget, child, true, showFolders);
         connect(subFolderWidget, &VisualDeckStorageFolderDisplayWidget::contentVisibilityChanged, this,
                 &VisualDeckStorageFolderDisplayWidget::refreshVisibility);
+        connect(subFolderWidget, &VisualDeckStorageFolderDisplayWidget::visibleFoldersChanged, this,
+                &VisualDeckStorageFolderDisplayWidget::visibleFoldersChanged);
         containerLayout->addWidget(subFolderWidget);
         subFolderWidgets.insert(child, subFolderWidget);
+        changed = true;
+    }
+
+    if (changed) {
+        emit visibleFoldersChanged();
     }
 }
 
@@ -304,6 +331,7 @@ void VisualDeckStorageFolderDisplayWidget::updateShowFolders(bool enabled)
         subFolderWidgets.clear();
     }
 
+    emit visibleFoldersChanged();
     scheduleReconcile();
 }
 
@@ -318,6 +346,7 @@ void VisualDeckStorageFolderDisplayWidget::refreshVisibility()
     }
     setHidden(!shouldBeVisible);
     emit contentVisibilityChanged();
+    emit visibleFoldersChanged();
 }
 
 /**

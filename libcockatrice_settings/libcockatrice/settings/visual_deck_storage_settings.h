@@ -35,6 +35,11 @@ public:
     [[nodiscard]] bool getVisualDeckStorageShowBannerCardComboBox() const override;
     [[nodiscard]] bool getVisualDeckStorageShowTagsOnDeckPreviews() const override;
     [[nodiscard]] bool getVisualDeckStorageShowUploadTime() const;
+    /// Tag filter bar height in pixels; 0 means automatic height.
+    [[nodiscard]] int getVisualDeckStorageTagFilterBarHeight() const override;
+    [[nodiscard]] bool getVisualDeckStorageFolderTreeVisible() const override;
+    /// Folder tree sidebar width in pixels.
+    [[nodiscard]] int getVisualDeckStorageFolderTreeWidth() const override;
     [[nodiscard]] bool getVisualDeckStorageDrawUnusedColorIdentities() const override;
     [[nodiscard]] int getVisualDeckStorageUnusedColorIdentitiesOpacity() const override;
     [[nodiscard]] int getVisualDeckStorageTooltipType() const override;
@@ -56,6 +61,9 @@ public:
     void setVisualDeckStorageShowBannerCardComboBox(bool _showBannerCardComboBox);
     void setVisualDeckStorageShowTagsOnDeckPreviews(bool _showTags);
     void setVisualDeckStorageShowUploadTime(bool value);
+    void setVisualDeckStorageTagFilterBarHeight(int height);
+    void setVisualDeckStorageFolderTreeVisible(bool visible);
+    void setVisualDeckStorageFolderTreeWidth(int width);
     void setVisualDeckStorageDrawUnusedColorIdentities(bool _draw);
     void setVisualDeckStorageUnusedColorIdentitiesOpacity(int _opacity);
     void setVisualDeckStorageTooltipType(int value);
@@ -74,6 +82,9 @@ signals:
     void visualDeckStorageShowBannerCardComboBoxChanged(bool _visible);
     void visualDeckStorageShowTagsOnDeckPreviewsChanged(bool _visible);
     void visualDeckStorageShowUploadTimeChanged(bool _visible);
+    void visualDeckStorageTagFilterBarHeightChanged(int height);
+    void visualDeckStorageFolderTreeVisibleChanged(bool visible);
+    void visualDeckStorageFolderTreeWidthChanged(int width);
     void visualDeckStorageDrawUnusedColorIdentitiesChanged(bool _visible);
     void visualDeckStorageUnusedColorIdentitiesOpacityChanged(bool value);
     void visualDeckStorageInGameChanged(bool enabled);

@@ -21,10 +21,12 @@
  */
 VisualDeckStorageSearchWidget::VisualDeckStorageSearchWidget(QWidget *parent) : QWidget(parent)
 {
+    setObjectName(QStringLiteral("searchWidget"));
     layout = QtUtils::makeLayout<QHBoxLayout>(this);
     setLayout(layout);
 
     searchBar = new QLineEdit(this);
+    searchBar->setObjectName(QStringLiteral("deckSearchBar"));
     searchBar->setPlaceholderText(tr("Search by filename (or search expression)"));
     searchBar->setClearButtonEnabled(true);
     searchBar->addAction(loadThemedIcon(QStringLiteral("icons/search"), IconTint::quiet()), QLineEdit::LeadingPosition);
