@@ -81,8 +81,8 @@ protected:
 } // namespace
 
 VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStorageSettings &settings)
-    : QWidget(parent), visualDeckStorageSettings(settings), folderTreeUpdateDebouncer(kFolderTreeUpdateDelayMs, this),
-      folderTreeWidthSaveDebouncer(kFolderTreeWidthSaveDelayMs, this)
+    : QWidget(parent), visualDeckStorageSettings(settings), folderTreeUpdateDebouncer(kFolderTreeUpdateDelayMs),
+      folderTreeWidthSaveDebouncer(kFolderTreeWidthSaveDelayMs)
 {
     // The model and proxy own all deck data, sorting and filtering. The view widgets below
     // only display the proxy's rows and their FilterMatchRole, so nothing touches the

@@ -57,11 +57,6 @@ public:
      */
     [[nodiscard]] bool hasActiveFilters() const;
 
-    /**
-     * @brief A translated summary of the active tag filters, empty when there are none.
-     */
-    [[nodiscard]] QString filterSummary() const;
-
     void clearFilters();
     void retranslateUi();
 

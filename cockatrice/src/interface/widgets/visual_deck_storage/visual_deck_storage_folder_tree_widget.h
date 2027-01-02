@@ -26,7 +26,6 @@ class QStackedLayout;
 class QToolButton;
 class QTreeWidget;
 class QTreeWidgetItem;
-class QVBoxLayout;
 
 class VisualDeckStorageFolderTreeWidget final : public QWidget
 {

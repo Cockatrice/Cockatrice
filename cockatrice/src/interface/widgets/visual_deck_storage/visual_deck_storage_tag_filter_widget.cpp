@@ -313,7 +313,7 @@ void VisualDeckStorageTagFilterWidget::retranslateUi()
     updateIcons();
     const QString resizeDescription =
         tr("Drag to resize the tag filter bar. Up and Down adjust height, Home and End jump to the limits, "
-           "and Enter resets to automatic height. Double-click also resets to automatic height.");
+           "and Enter or Space resets to automatic height. Double-click also resets to automatic height.");
     resizeHandle->setAccessibleName(tr("Resize tag filter bar"));
     resizeHandle->setAccessibleDescription(resizeDescription);
     resizeHandle->setToolTip(resizeDescription);
@@ -328,12 +328,6 @@ int VisualDeckStorageTagFilterWidget::activeFilterCount() const
 bool VisualDeckStorageTagFilterWidget::hasActiveFilters() const
 {
     return activeFilterCount() > 0;
-}
-
-QString VisualDeckStorageTagFilterWidget::filterSummary() const
-{
-    const int count = activeFilterCount();
-    return count > 0 ? tr("%n active filter(s)", "", count) : QString();
 }
 
 void VisualDeckStorageTagFilterWidget::clearFilters()
