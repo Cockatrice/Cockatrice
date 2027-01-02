@@ -33,6 +33,7 @@ class CommanderBracketSettings;
 class DebugSettings;
 class DeckEditorSettings;
 class DeckSyncSettings;
+class DiscordPresenceSettings;
 class DownloadSettings;
 class FeatureIntroSettings;
 class FeedbackSettings;
@@ -85,6 +86,7 @@ private:
     InterfaceSettings *interfaceSettings = nullptr;
     DeckEditorSettings *deckEditorSettings = nullptr;
     DeckSyncSettings *deckSyncSettings = nullptr;
+    DiscordPresenceSettings *discordPresenceSettings = nullptr;
     PathsSettings *pathsSettings = nullptr;
     VisualDeckStorageSettings *visualDeckStorageSettings = nullptr;
     AppearanceSettings *appearanceSettings = nullptr;
@@ -163,6 +165,7 @@ public:
     [[nodiscard]] InterfaceSettings &userInterface() const;
     [[nodiscard]] DeckEditorSettings &deckEditor() const;
     [[nodiscard]] DeckSyncSettings &deckSync() const;
+    [[nodiscard]] DiscordPresenceSettings &discordPresence() const;
     [[nodiscard]] PathsSettings &paths() const;
     [[nodiscard]] VisualDeckStorageSettings &visualDeckStorage() const;
     [[nodiscard]] AppearanceSettings &appearance() const;
