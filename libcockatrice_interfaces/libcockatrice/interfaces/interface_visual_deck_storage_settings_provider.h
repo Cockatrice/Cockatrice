@@ -16,7 +16,6 @@ public:
     [[nodiscard]] virtual bool getVisualDeckStorageShowColorIdentity() const = 0;
     [[nodiscard]] virtual bool getVisualDeckStorageShowBannerCardComboBox() const = 0;
     [[nodiscard]] virtual bool getVisualDeckStorageShowTagsOnDeckPreviews() const = 0;
-    [[nodiscard]] virtual bool getVisualDeckStorageTagFilterBarCollapsed() const = 0;
     [[nodiscard]] virtual int getVisualDeckStorageTagFilterBarHeight() const = 0;
     [[nodiscard]] virtual bool getVisualDeckStorageFolderTreeVisible() const = 0;
     [[nodiscard]] virtual int getVisualDeckStorageFolderTreeWidth() const = 0;

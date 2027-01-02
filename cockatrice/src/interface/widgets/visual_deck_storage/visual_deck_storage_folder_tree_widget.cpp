@@ -175,12 +175,13 @@ void VisualDeckStorageFolderTreeWidget::setFilterActive(const bool active)
     updateStatus();
 }
 
-void VisualDeckStorageFolderTreeWidget::setActiveTagFilterCount(const int count)
+void VisualDeckStorageFolderTreeWidget::setActiveTagFilterSummary(const int count, const bool summaryVisible)
 {
-    if (activeTagFilterCount == count) {
+    if (activeTagFilterCount == count && tagFilterSummaryVisible == summaryVisible) {
         return;
     }
     activeTagFilterCount = count;
+    tagFilterSummaryVisible = summaryVisible;
     updateFilterHeader();
 }
 
@@ -240,7 +241,7 @@ void VisualDeckStorageFolderTreeWidget::updateStatus()
 
 void VisualDeckStorageFolderTreeWidget::updateFilterHeader()
 {
-    filterHeaderWidget->setVisible(activeTagFilterCount > 0);
+    filterHeaderWidget->setVisible(tagFilterSummaryVisible && activeTagFilterCount > 0);
     filterSummaryLabel->setText(activeTagFilterCount > 0 ? tr("%n active filter(s)", "", activeTagFilterCount)
                                                          : QString());
     clearFiltersButton->setText(tr("Clear"));

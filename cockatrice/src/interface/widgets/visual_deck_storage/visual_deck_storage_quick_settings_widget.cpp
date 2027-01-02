@@ -40,6 +40,14 @@ VisualDeckStorageQuickSettingsWidget::VisualDeckStorageQuickSettingsWidget(QWidg
             &VisualDeckStorageQuickSettingsWidget::showTagFilterChanged);
     connect(showTagFilterCheckBox, &QCheckBox::QT_STATE_CHANGED, &SettingsCache::instance().visualDeckStorage(),
             &VisualDeckStorageSettings::setVisualDeckStorageShowTagFilter);
+    connect(&SettingsCache::instance().visualDeckStorage(),
+            &VisualDeckStorageSettings::visualDeckStorageShowTagFilterChanged, this, [this](const bool enabled) {
+                if (showTagFilterCheckBox->isChecked() == enabled) {
+                    return;
+                }
+                const QSignalBlocker blocker(showTagFilterCheckBox);
+                showTagFilterCheckBox->setChecked(enabled);
+            });
 
     // show color identity on DeckPreviewWidget checkbox
     showColorIdentityCheckBox = new QCheckBox(this);

@@ -48,9 +48,12 @@ public:
      */
     void setFilterActive(bool active);
     /**
-     * @brief Shows the number of active tag filters in the pane header.
+     * @brief Sets the active tag filter count and whether the pane header summary is shown.
+     *
+     * The summary is only shown while the tag filter bar itself is hidden; when
+     * the bar is visible its chips already carry the active filter state.
      */
-    void setActiveTagFilterCount(int count);
+    void setActiveTagFilterSummary(int count, bool summaryVisible);
     void retranslateUi();
 
 signals:
@@ -75,6 +78,7 @@ private:
     QHash<QString, QPointer<QWidget>> headerByPath;
     QSet<QString> collapsedPaths; ///< Session-only; never persisted.
     int activeTagFilterCount = 0;
+    bool tagFilterSummaryVisible = false;
     bool filterActive = false;
     bool loading = true;
     bool entriesEmpty = true;

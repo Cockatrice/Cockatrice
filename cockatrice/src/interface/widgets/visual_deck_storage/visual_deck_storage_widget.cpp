@@ -15,11 +15,11 @@
 #include "visual_deck_storage_sort_filter_proxy_model.h"
 #include "visual_deck_storage_sort_widget.h"
 #include "visual_deck_storage_tag_filter_widget.h"
+#include "visual_deck_storage_toggle_button.h"
 
 #include <QAbstractItemModel>
 #include <QAction>
 #include <QChar>
-#include <QColor>
 #include <QDebug>
 #include <QEvent>
 #include <QHBoxLayout>
@@ -27,8 +27,6 @@
 #include <QLabel>
 #include <QList>
 #include <QModelIndex>
-#include <QPainter>
-#include <QPen>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSignalBlocker>
@@ -53,31 +51,7 @@ constexpr int kFolderTreeMaxWidth = 360;
 constexpr int kFolderTreeWidthSaveDelayMs = 200;
 constexpr int kFolderTreeUpdateDelayMs = 150;
 constexpr int kFolderTreeScrollMargin = 24;
-constexpr int kFolderTreeButtonSize = 32;
-
-/// Checkable tool button whose selected state is painted from the palette highlight
-/// rather than shipping a second "on" icon asset.
-class FolderTreeToggleButton final : public QToolButton
-{
-public:
-    using QToolButton::QToolButton;
-
-protected:
-    void paintEvent(QPaintEvent *event) override
-    {
-        QToolButton::paintEvent(event);
-        if (!isChecked()) {
-            return;
-        }
-        QPainter painter(this);
-        painter.setRenderHint(QPainter::Antialiasing, true);
-        QColor fill = palette().color(QPalette::Highlight);
-        fill.setAlpha(48);
-        painter.setPen(QPen(palette().color(QPalette::Highlight), 1));
-        painter.setBrush(fill);
-        painter.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 4, 4);
-    }
-};
+constexpr int kToolBarButtonSize = 32;
 } // namespace
 
 VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStorageSettings &settings)
@@ -109,28 +83,35 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStor
     sortWidget = new VisualDeckStorageSortWidget(this);
     searchWidget = new VisualDeckStorageSearchWidget(this);
 
-    folderTreeButton = new FolderTreeToggleButton(this);
+    folderTreeButton = new VisualDeckStorageToggleButton(this);
     folderTreeButton->setObjectName(QStringLiteral("folderTreeButton"));
     folderTreeButton->setIcon(loadThemedIcon(QStringLiteral("icons/folders")));
     folderTreeButton->setCheckable(true);
-    folderTreeButton->setFixedSize(kFolderTreeButtonSize, kFolderTreeButtonSize);
+    folderTreeButton->setFixedSize(kToolBarButtonSize, kToolBarButtonSize);
     folderTreeButton->setFocusPolicy(Qt::StrongFocus);
+
+    tagFilterButton = new VisualDeckStorageToggleButton(this);
+    tagFilterButton->setObjectName(QStringLiteral("tagFilterButton"));
+    tagFilterButton->setIcon(loadThemedIcon(QStringLiteral("icons/tags")));
+    tagFilterButton->setCheckable(true);
+    tagFilterButton->setFixedSize(kToolBarButtonSize, kToolBarButtonSize);
+    tagFilterButton->setFocusPolicy(Qt::StrongFocus);
 
     refreshButton = new QToolButton(this);
     refreshButton->setIcon(loadThemedIcon(QStringLiteral("icons/reload")));
-    refreshButton->setFixedSize(32, 32);
+    refreshButton->setFixedSize(kToolBarButtonSize, kToolBarButtonSize);
     connect(refreshButton, &QPushButton::clicked, this, &VisualDeckStorageWidget::refreshIfPossible);
 
     shareButton = new QToolButton(this);
     shareButton->setIcon(loadThemedIcon(QStringLiteral("icons/share"), AppColor::Informational));
-    shareButton->setFixedSize(32, 32);
+    shareButton->setFixedSize(kToolBarButtonSize, kToolBarButtonSize);
     shareButton->setVisible(false);
     connect(shareButton, &QPushButton::clicked, this, &VisualDeckStorageWidget::shareRequested);
 
     quickSettingsWidget = new VisualDeckStorageQuickSettingsWidget(this);
     connect(quickSettingsWidget, &VisualDeckStorageQuickSettingsWidget::showFoldersChanged, this,
             &VisualDeckStorageWidget::updateShowFolders);
-    connect(quickSettingsWidget, &VisualDeckStorageQuickSettingsWidget::showTagFilterChanged, this,
+    connect(&visualDeckStorageSettings, &VisualDeckStorageSettings::visualDeckStorageShowTagFilterChanged, this,
             &VisualDeckStorageWidget::updateTagsVisibility);
 
     connect(folderTreeButton, &QToolButton::clicked, this, [this](const bool checked) {
@@ -139,11 +120,14 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStor
         }
         visualDeckStorageSettings.setVisualDeckStorageFolderTreeVisible(checked);
     });
+    connect(tagFilterButton, &QToolButton::clicked, this,
+            [this](const bool checked) { visualDeckStorageSettings.setVisualDeckStorageShowTagFilter(checked); });
 
     searchAndSortLayout->addWidget(deckPreviewColorIdentityFilterWidget);
     searchAndSortLayout->addWidget(sortWidget);
     searchAndSortLayout->addWidget(searchWidget);
     searchAndSortLayout->addWidget(folderTreeButton);
+    searchAndSortLayout->addWidget(tagFilterButton);
     searchAndSortLayout->addWidget(refreshButton);
     searchAndSortLayout->addWidget(shareButton);
     searchAndSortLayout->addWidget(quickSettingsWidget);
@@ -169,7 +153,6 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStor
     scrollArea = QtUtils::makeScrollArea(this);
 
     folderTreeWidget = new VisualDeckStorageFolderTreeWidget(this);
-    folderTreeWidget->setActiveTagFilterCount(tagFilterWidget->activeFilterCount());
     connect(folderTreeWidget, &VisualDeckStorageFolderTreeWidget::folderActivated, this, [this](QWidget *header) {
         if (header != nullptr) {
             scrollArea->ensureWidgetVisible(header, kFolderTreeScrollMargin, kFolderTreeScrollMargin);
@@ -177,8 +160,11 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStor
     });
     connect(folderTreeWidget, &VisualDeckStorageFolderTreeWidget::clearFiltersRequested, tagFilterWidget,
             &VisualDeckStorageTagFilterWidget::clearFilters);
-    connect(tagFilterWidget, &VisualDeckStorageTagFilterWidget::filterSummaryChanged, folderTreeWidget,
-            &VisualDeckStorageFolderTreeWidget::setActiveTagFilterCount);
+    connect(tagFilterWidget, &VisualDeckStorageTagFilterWidget::filterSummaryChanged, this, [this](const int) {
+        folderTreeWidget->setActiveTagFilterSummary(tagFilterWidget->activeFilterCount(),
+                                                    !visualDeckStorageSettings.getVisualDeckStorageShowTagFilter());
+        updateTagFilterButton();
+    });
 
     rightColumn = new QWidget(this);
     rightColumn->setObjectName(QStringLiteral("rightColumn"));
@@ -316,9 +302,11 @@ void VisualDeckStorageWidget::hideEvent(QHideEvent *event)
 void VisualDeckStorageWidget::changeEvent(QEvent *event)
 {
     QWidget::changeEvent(event);
-    if (event->type() == QEvent::PaletteChange && folderTreeButton != nullptr) {
+    if (event->type() == QEvent::PaletteChange && folderTreeButton != nullptr && tagFilterButton != nullptr) {
         folderTreeButton->setIcon(loadThemedIcon(QStringLiteral("icons/folders")));
         folderTreeButton->update();
+        tagFilterButton->setIcon(loadThemedIcon(QStringLiteral("icons/tags")));
+        tagFilterButton->update();
     }
 }
 
@@ -367,6 +355,7 @@ void VisualDeckStorageWidget::retranslateUi()
     }
 
     updateFolderTreeButton();
+    updateTagFilterButton();
     refreshButton->setToolTip(tr("Refresh loaded files"));
     shareButton->setToolTip(tr("Select decks to share"));
     quickSettingsWidget->setToolTip(tr("Visual Deck Storage Settings"));
@@ -559,9 +548,6 @@ void VisualDeckStorageWidget::updateFolderTreeFilterState()
 
 void VisualDeckStorageWidget::updateTagsVisibility(const bool /*visible*/)
 {
-    // The folder tree (when present) replaces the tag filter bar and gates this
-    // alongside the showTagFilter setting: both derive from one place so they cannot
-    // flicker each other's persisted settings.
     updateBodyVisibility();
 }
 
@@ -569,8 +555,10 @@ void VisualDeckStorageWidget::updateBodyVisibility()
 {
     const bool showFolders = quickSettingsWidget->getShowFolders();
     const bool treeVisible = visualDeckStorageSettings.getVisualDeckStorageFolderTreeVisible() && showFolders;
+    const bool showTagFilter = visualDeckStorageSettings.getVisualDeckStorageShowTagFilter();
 
     updateFolderTreeButton();
+    updateTagFilterButton();
 
     if (folderTreePaneVisible && !treeVisible) {
         flushPendingFolderTreeWidth();
@@ -587,7 +575,20 @@ void VisualDeckStorageWidget::updateBodyVisibility()
         });
     }
 
-    tagFilterWidget->setVisible(!treeVisible && quickSettingsWidget->getShowTagFilter());
+    tagFilterWidget->setVisible(showTagFilter);
+    folderTreeWidget->setActiveTagFilterSummary(tagFilterWidget->activeFilterCount(), !showTagFilter);
+}
+
+void VisualDeckStorageWidget::updateTagFilterButton()
+{
+    const bool visible = visualDeckStorageSettings.getVisualDeckStorageShowTagFilter();
+    const int activeCount = tagFilterWidget != nullptr ? tagFilterWidget->activeFilterCount() : 0;
+    const QSignalBlocker blocker(tagFilterButton);
+    tagFilterButton->setChecked(visible);
+    const QString actionText = visible ? tr("Hide tag filters") : tr("Show tag filters");
+    tagFilterButton->setAccessibleName(actionText);
+    tagFilterButton->setToolTip(activeCount > 0 ? tr("%1 (%n active filter(s))", "", activeCount).arg(actionText)
+                                                : actionText);
 }
 
 void VisualDeckStorageWidget::updateFolderTreeButton()

@@ -15,10 +15,8 @@
 class DeckPreviewTagDisplayWidget;
 class FlowWidget;
 class QEvent;
-class QLabel;
 class QResizeEvent;
 class QShowEvent;
-class QToolButton;
 class QString;
 class VisualDeckStorageSettings;
 class VisualDeckStorageTagFilterResizeHandle;
@@ -60,9 +58,6 @@ public:
     void clearFilters();
     void retranslateUi();
 
-    [[nodiscard]] bool isCollapsed() const;
-    void setCollapsed(bool collapsed);
-
     /**
      * @brief The persisted bar height in pixels; 0 means automatic height.
      */
@@ -92,13 +87,10 @@ public slots:
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
-    void changeEvent(QEvent *event) override;
     bool event(QEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    void updateIcons();
-    void updateCollapseButton();
     void updateFilterSummary();
     void updateBarLayout();
     void updateObservedParent();
@@ -112,16 +104,11 @@ private:
     VisualDeckStorageSettings &visualDeckStorageSettings;
     FlowWidget *flowWidget = nullptr;
     QWidget *bodyContainer = nullptr;
-    QToolButton *collapseButton = nullptr;
-    QLabel *filterIconLabel = nullptr;
-    QLabel *tagsLabel = nullptr;
-    QLabel *filterSummaryLabel = nullptr;
     VisualDeckStorageTagFilterResizeHandle *resizeHandle = nullptr;
     QWidget *observedParent = nullptr;
     std::function<QSet<QString>()> allTagsProvider;
     QList<DeckPreviewTagDisplayWidget *> currentChipOrder;
     int lastActiveFilterCount = 0;
-    bool collapsed = false;
     int customBarHeight = 0;
     int liveDragHeight = -1;
     int dragStartHeight = 0;

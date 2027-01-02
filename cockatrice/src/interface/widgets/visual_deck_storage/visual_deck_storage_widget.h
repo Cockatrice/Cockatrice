@@ -101,6 +101,7 @@ private:
     void updateFolderTreeFilterState();
     void updateBodyVisibility();
     void updateFolderTreeButton();
+    void updateTagFilterButton();
     void refreshFolderTreeShortcuts();
     void scheduleFolderTreeRebuild();
     void rebuildFolderTree();
@@ -121,6 +122,7 @@ private:
     VisualDeckStorageSearchWidget *searchWidget;
     DeckPreviewColorIdentityFilterWidget *deckPreviewColorIdentityFilterWidget;
     QToolButton *folderTreeButton;
+    QToolButton *tagFilterButton;
     QAction *folderTreeToggleAction;
     QToolButton *refreshButton;
     QToolButton *shareButton;

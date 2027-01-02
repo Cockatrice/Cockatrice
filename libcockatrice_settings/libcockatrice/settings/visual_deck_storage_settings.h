@@ -35,7 +35,6 @@ public:
     [[nodiscard]] bool getVisualDeckStorageShowBannerCardComboBox() const override;
     [[nodiscard]] bool getVisualDeckStorageShowTagsOnDeckPreviews() const override;
     [[nodiscard]] bool getVisualDeckStorageShowUploadTime() const;
-    [[nodiscard]] bool getVisualDeckStorageTagFilterBarCollapsed() const override;
     /// Tag filter bar height in pixels; 0 means automatic height.
     [[nodiscard]] int getVisualDeckStorageTagFilterBarHeight() const override;
     [[nodiscard]] bool getVisualDeckStorageFolderTreeVisible() const override;
@@ -62,7 +61,6 @@ public:
     void setVisualDeckStorageShowBannerCardComboBox(bool _showBannerCardComboBox);
     void setVisualDeckStorageShowTagsOnDeckPreviews(bool _showTags);
     void setVisualDeckStorageShowUploadTime(bool value);
-    void setVisualDeckStorageTagFilterBarCollapsed(bool collapsed);
     void setVisualDeckStorageTagFilterBarHeight(int height);
     void setVisualDeckStorageFolderTreeVisible(bool visible);
     void setVisualDeckStorageFolderTreeWidth(int width);
@@ -84,7 +82,6 @@ signals:
     void visualDeckStorageShowBannerCardComboBoxChanged(bool _visible);
     void visualDeckStorageShowTagsOnDeckPreviewsChanged(bool _visible);
     void visualDeckStorageShowUploadTimeChanged(bool _visible);
-    void visualDeckStorageTagFilterBarCollapsedChanged(bool collapsed);
     void visualDeckStorageTagFilterBarHeightChanged(int height);
     void visualDeckStorageFolderTreeVisibleChanged(bool visible);
     void visualDeckStorageFolderTreeWidthChanged(int width);

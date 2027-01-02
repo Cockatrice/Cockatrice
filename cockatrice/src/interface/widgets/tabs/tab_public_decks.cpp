@@ -12,6 +12,7 @@
 #include "../visual_deck_storage/visual_deck_storage_quick_settings_widget.h"
 #include "../visual_deck_storage/visual_deck_storage_search_widget.h"
 #include "../visual_deck_storage/visual_deck_storage_tag_filter_widget.h"
+#include "../visual_deck_storage/visual_deck_storage_toggle_button.h"
 #include "tab_supervisor.h"
 
 #include <QAbstractItemModel>
@@ -24,6 +25,7 @@
 #include <QMessageBox>
 #include <QPixmap>
 #include <QSet>
+#include <QSignalBlocker>
 #include <QStringList>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -36,6 +38,7 @@
 #include <libcockatrice/protocol/pb/response_deck_download.pb.h>
 #include <libcockatrice/protocol/pending_command.h>
 #include <libcockatrice/settings/cards_display_settings.h>
+#include <libcockatrice/settings/visual_deck_storage_settings.h>
 #include <libcockatrice/utility/qt_utils.h>
 #include <optional>
 #include <qnamespace.h>
@@ -79,6 +82,12 @@ TabPublicDecks::TabPublicDecks(TabSupervisor *_tabSupervisor, AbstractClient *_c
 
     colorIdentityFilter = new DeckPreviewColorIdentityFilterWidget(this);
     searchWidget = new VisualDeckStorageSearchWidget(this);
+    tagFilterButton = new VisualDeckStorageToggleButton(this);
+    tagFilterButton->setObjectName(QStringLiteral("tagFilterButton"));
+    tagFilterButton->setIcon(loadThemedIcon(QStringLiteral("icons/tags")));
+    tagFilterButton->setCheckable(true);
+    tagFilterButton->setFixedSize(32, 32);
+    tagFilterButton->setFocusPolicy(Qt::StrongFocus);
     refreshButton = new QToolButton(this);
     refreshButton->setIcon(loadThemedIcon(QStringLiteral("icons/reload")));
     refreshButton->setFixedSize(32, 32);
@@ -88,12 +97,13 @@ TabPublicDecks::TabPublicDecks(TabSupervisor *_tabSupervisor, AbstractClient *_c
     auto *filterLayout = new QHBoxLayout;
     filterLayout->addWidget(colorIdentityFilter);
     filterLayout->addWidget(searchWidget, 1);
+    filterLayout->addWidget(tagFilterButton);
     filterLayout->addWidget(refreshButton);
     filterLayout->addWidget(quickSettingsWidget);
 
     tagFilterWidget = new VisualDeckStorageTagFilterWidget(this, SettingsCache::instance().visualDeckStorage());
     tagFilterWidget->setAllTagsProvider([this] { return model->allTags(); });
-    updateTagsVisibility(quickSettingsWidget->getShowTagFilter());
+    updateTagsVisibility(SettingsCache::instance().visualDeckStorage().getVisualDeckStorageShowTagFilter());
 
     auto *layout = new QVBoxLayout;
     layout->addLayout(headerLayout);
@@ -124,9 +134,15 @@ TabPublicDecks::TabPublicDecks(TabSupervisor *_tabSupervisor, AbstractClient *_c
     connect(colorIdentityFilter, &DeckPreviewColorIdentityFilterWidget::filterModeChanged, this,
             &TabPublicDecks::updateColorFilter);
     connect(tagFilterWidget, &VisualDeckStorageTagFilterWidget::filterChanged, this, &TabPublicDecks::updateTagFilter);
+    connect(tagFilterWidget, &VisualDeckStorageTagFilterWidget::filterSummaryChanged, this,
+            [this](const int) { updateTagFilterButton(); });
     connect(quickSettingsWidget, &VisualDeckStorageQuickSettingsWidget::cardSizeChanged, this,
             &TabPublicDecks::updateCardSize);
-    connect(quickSettingsWidget, &VisualDeckStorageQuickSettingsWidget::showTagFilterChanged, this,
+    connect(tagFilterButton, &QToolButton::clicked, this, [this](const bool checked) {
+        SettingsCache::instance().visualDeckStorage().setVisualDeckStorageShowTagFilter(checked);
+    });
+    connect(&SettingsCache::instance().visualDeckStorage(),
+            &VisualDeckStorageSettings::visualDeckStorageShowTagFilterChanged, this,
             &TabPublicDecks::updateTagsVisibility);
     quickSettingsWidget->getCardSizeWidget()->enableCtrlScrollResize(flowWidget);
 
@@ -150,6 +166,7 @@ void TabPublicDecks::retranslateUi()
     refreshButton->setToolTip(tr("Refresh"));
     refreshButton->setAccessibleName(tr("Refresh"));
     quickSettingsWidget->setToolTip(tr("Public Decks Settings"));
+    updateTagFilterButton();
     tagFilterWidget->retranslateUi();
     // Re-show whatever the status label is showing so a language change picks up
     // the new language or, for a failure message, at least does not hide it.
@@ -210,6 +227,19 @@ void TabPublicDecks::updateTagFilter()
 void TabPublicDecks::updateTagsVisibility(bool visible)
 {
     tagFilterWidget->setVisible(visible);
+    updateTagFilterButton();
+}
+
+void TabPublicDecks::updateTagFilterButton()
+{
+    const bool visible = SettingsCache::instance().visualDeckStorage().getVisualDeckStorageShowTagFilter();
+    const int activeCount = tagFilterWidget->activeFilterCount();
+    const QSignalBlocker blocker(tagFilterButton);
+    tagFilterButton->setChecked(visible);
+    const QString actionText = visible ? tr("Hide tag filters") : tr("Show tag filters");
+    tagFilterButton->setAccessibleName(actionText);
+    tagFilterButton->setToolTip(activeCount > 0 ? tr("%1 (%n active filter(s))", "", activeCount).arg(actionText)
+                                                : actionText);
 }
 
 void TabPublicDecks::updateLoadingState(bool loading)

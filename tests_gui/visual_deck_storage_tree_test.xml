@@ -1,6 +1,6 @@
 <events>
     <!--
-        Visual Deck Storage: tag filter bar collapse and folder tree sidebar.
+        Visual Deck Storage: tag filter bar toggle and folder tree sidebar.
 
         Fixture: tests_gui/fixtures/visual_deck_storage_tree_test/ is a prepared install
         with two tagged decks (Root Deck with tag Alpha in the deck root, Commander Deck
@@ -9,14 +9,16 @@
         the fixture to a temp data home; nothing touches the developer's install.
 
         Covers:
-          - tag bar header collapse chevron hides/restores the chip rows;
-          - selecting a tag chip shows the active filter count in both the tag bar
-            and the folder tree header, with a Clear button;
-          - enabling the folder tree hides the tag bar, and Clear resets the tag
-            filter and hides the tree header;
+          - the tag filter bar has no header strip; it is toggled by the search-row
+            tag icon;
+          - selecting a tag chip updates the icon tooltip with the active filter count;
+          - the folder tree and tag bar coexist (tree on the left, tag bar on top of
+            the right column);
+          - hiding the tag bar while the tree stays shows the active-filter summary
+            and Clear button in the tree pane; Clear resets the filter;
           - a search filter that matches no decks reports "No folders match the
             active filters" in the tree;
-          - disabling the folder tree brings the tag bar back.
+          - the tree and tag bar toggle independently.
 
         Companion file visual_deck_storage_tree_empty_test.xml covers the other
         empty-tree message ("No folders to show") with a fixture that has no decks.
@@ -29,55 +31,74 @@
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/folderTreeButton" command="expectProperty" arguments="checked,false" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/folderTreeButton" command="expectProperty" arguments="toolTip,Show folder tree" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="checked,true" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="toolTip,Hide tag filters" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody" command="expectProperty" arguments="visible,true" />
+    <!-- The chip body starts at the top of the tag widget: no full-width header strip. -->
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody" command="expectProperty" arguments="y,0" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody/tagFlowWidget/tagFlowScrollArea/qt_scrollarea_viewport/tagFlowContainer/tagChip_Alpha" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody/tagFlowWidget/tagFlowScrollArea/qt_scrollarea_viewport/tagFlowContainer/tagChip_Beta" command="expectProperty" arguments="visible,true" />
 
-    <!-- ===== Tag bar collapse chevron hides the chip rows, expand restores them ===== -->
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagHeaderWidget/tagFilterCollapseButton" command="expectProperty" arguments="toolTip,Collapse tag filter bar" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagHeaderWidget/tagFilterCollapseButton" command="activate" arguments="" />
-    <event widget="MainWindow" command="process_events" arguments="200" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody" command="expectProperty" arguments="visible,false" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody/tagFlowWidget/tagFlowScrollArea/qt_scrollarea_viewport/tagFlowContainer/tagChip_Alpha" command="expectProperty" arguments="visible,false" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagHeaderWidget/tagFilterCollapseButton" command="expectProperty" arguments="toolTip,Expand tag filter bar" />
+    <!-- ===== Tag icon hides the tag bar without touching the tree ===== -->
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="checked,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="toolTip,Show tag filters" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget" command="expectProperty" arguments="visible,false" />
 
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagHeaderWidget/tagFilterCollapseButton" command="activate" arguments="" />
-    <event widget="MainWindow" command="process_events" arguments="200" />
+    <!-- ===== Tag icon restores the tag bar ===== -->
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="checked,true" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="toolTip,Hide tag filters" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody/tagFlowWidget/tagFlowScrollArea/qt_scrollarea_viewport/tagFlowContainer/tagChip_Alpha" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagHeaderWidget/tagFilterCollapseButton" command="expectProperty" arguments="toolTip,Collapse tag filter bar" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody/tagFlowWidget/tagFlowScrollArea/qt_scrollarea_viewport/tagFlowContainer/tagChip_Beta" command="expectProperty" arguments="visible,true" />
 
     <!-- ===== Select the Alpha tag chip (left click toggles selection) ===== -->
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody/tagFlowWidget/tagFlowScrollArea/qt_scrollarea_viewport/tagFlowContainer/tagChip_Alpha" command="mousePress" arguments="1,1,0,10,10" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody/tagFlowWidget/tagFlowScrollArea/qt_scrollarea_viewport/tagFlowContainer/tagChip_Alpha" command="mouseRelease" arguments="1,0,0,10,10" />
     <event widget="MainWindow" command="process_events" arguments="800" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagHeaderWidget/tagFilterSummaryLabel" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagHeaderWidget/tagFilterSummaryLabel" command="expectProperty" arguments="text,1 active filter(s)" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="toolTip,Hide tag filters (1 active filter(s))" />
 
-    <!-- ===== Show the folder tree: tree visible, tag bar hidden, header shows the filter ===== -->
+    <!-- ===== Show the folder tree: tree and tag bar coexist, no tree summary ===== -->
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/folderTreeButton" command="activate" arguments="" />
     <event widget="MainWindow" command="process_events" arguments="800" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/folderTreeButton" command="expectProperty" arguments="checked,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/folderTreeButton" command="expectProperty" arguments="toolTip,Hide folder tree" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="checked,true" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="toolTip,Hide tag filters (1 active filter(s))" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/filterHeaderWidget" command="expectProperty" arguments="visible,false" />
+    <!-- Only the root folder holds an Alpha deck, so only the root row remains. -->
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="expectProperty" arguments="topLevelItemCount,1" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTreeStatusLabel" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/vds-tree-open-with-tag-bar.png" />
 
+    <!-- ===== Hide the tag bar independently: tree stays and shows the filter summary ===== -->
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="checked,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="toolTip,Show tag filters (1 active filter(s))" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/filterHeaderWidget" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/filterHeaderWidget/filterSummaryLabel" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/filterHeaderWidget/filterSummaryLabel" command="expectProperty" arguments="text,1 active filter(s)" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/filterHeaderWidget/clearFiltersButton" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/filterHeaderWidget/clearFiltersButton" command="expectProperty" arguments="text,Clear" />
-    <!-- Only the root folder holds an Alpha deck, so only the root row remains. -->
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="expectProperty" arguments="topLevelItemCount,1" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTreeStatusLabel" command="expectProperty" arguments="visible,false" />
     <event widget="MainWindow" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/vds-tree-open-with-summary.png" />
 
     <!-- ===== Clear resets the tag filter and hides the tree header ===== -->
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/filterHeaderWidget/clearFiltersButton" command="activate" arguments="" />
     <event widget="MainWindow" command="process_events" arguments="800" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/filterHeaderWidget" command="expectProperty" arguments="visible,false" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagHeaderWidget/tagFilterSummaryLabel" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="toolTip,Show tag filters" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="expectProperty" arguments="topLevelItemCount,1" />
     <!-- The Commander subfolder is back after Clear. -->
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="selectItem" arguments="Commander" />
@@ -97,15 +118,21 @@
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="expectProperty" arguments="topLevelItemCount,1" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="selectItem" arguments="Commander" />
 
-    <!-- ===== Hide the folder tree: the tag bar returns ===== -->
+    <!-- ===== Hide the folder tree: tag bar stays hidden independently ===== -->
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/folderTreeButton" command="activate" arguments="" />
     <event widget="MainWindow" command="process_events" arguments="500" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/folderTreeButton" command="expectProperty" arguments="checked,false" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/folderTreeButton" command="expectProperty" arguments="toolTip,Show folder tree" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,false" />
+
+    <!-- ===== Tag icon brings the tag bar back without the tree ===== -->
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="checked,true" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="toolTip,Hide tag filters" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody" command="expectProperty" arguments="visible,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagFilterBody/tagFlowWidget/tagFlowScrollArea/qt_scrollarea_viewport/tagFlowContainer/tagChip_Alpha" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget/tagHeaderWidget/tagFilterSummaryLabel" command="expectProperty" arguments="visible,false" />
     <event widget="MainWindow" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/vds-tree-closed.png" />
 </events>

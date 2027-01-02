@@ -63,6 +63,7 @@ private slots:
 private:
     void rebuildGrid();
     void applyCardSize(int scale);
+    void updateTagFilterButton();
 
     AbstractClient *client;
     QString userName;
@@ -71,6 +72,7 @@ private:
     VisualDeckStorageSearchWidget *searchWidget;
     DeckPreviewColorIdentityFilterWidget *colorIdentityFilter;
     VisualDeckStorageTagFilterWidget *tagFilterWidget;
+    QToolButton *tagFilterButton;
     QToolButton *refreshButton;
     VisualDeckStorageQuickSettingsWidget *quickSettingsWidget;
     QLabel *titleLabel;

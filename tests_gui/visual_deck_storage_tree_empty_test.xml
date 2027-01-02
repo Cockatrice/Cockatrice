@@ -16,7 +16,9 @@
     <event widget="MainWindow" command="process_events" arguments="800" />
 
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget" command="expectProperty" arguments="visible,true" />
-    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,false" />
+    <!-- The tag bar stays visible beside an open folder tree. -->
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/tagFilterButton" command="expectProperty" arguments="checked,true" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/filterHeaderWidget" command="expectProperty" arguments="visible,false" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="expectProperty" arguments="visible,false" />
     <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="expectProperty" arguments="topLevelItemCount,0" />

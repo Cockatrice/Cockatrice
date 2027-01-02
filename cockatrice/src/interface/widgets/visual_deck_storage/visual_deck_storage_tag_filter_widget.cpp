@@ -1,14 +1,11 @@
 #include "visual_deck_storage_tag_filter_widget.h"
 
-#include "../../theme_icon.h"
 #include "../general/layout_containers/flow_widget.h"
 #include "deck_preview/deck_preview_tag_display_widget.h"
 
 #include <QEvent>
 #include <QFocusEvent>
-#include <QHBoxLayout>
 #include <QKeyEvent>
-#include <QLabel>
 #include <QLayout>
 #include <QMouseEvent>
 #include <QPaintEvent>
@@ -23,7 +20,6 @@
 #include <QShowEvent>
 #include <QSizePolicy>
 #include <QString>
-#include <QToolButton>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <compare>
@@ -34,12 +30,10 @@
 
 namespace
 {
-constexpr int kHeaderHeight = 28;
 constexpr int kHandleHeight = 6;
 constexpr int kMinRowHeight = 32;
-constexpr int kMaxRows = 5;
+constexpr int kMinDeckAreaHeight = 120;
 constexpr int kResizeStep = 16;
-constexpr int kIconSize = 16;
 } // namespace
 
 class VisualDeckStorageTagFilterResizeHandle final : public QWidget
@@ -213,41 +207,6 @@ VisualDeckStorageTagFilterWidget::VisualDeckStorageTagFilterWidget(QWidget *pare
     auto *layout = QtUtils::makeLayout<QVBoxLayout>(this, 0);
     setLayout(layout);
 
-    auto *headerWidget = new QWidget(this);
-    headerWidget->setObjectName(QStringLiteral("tagHeaderWidget"));
-    headerWidget->setFixedHeight(kHeaderHeight);
-    headerWidget->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
-    auto *headerLayout = new QHBoxLayout(headerWidget);
-    headerLayout->setContentsMargins(5, 0, 5, 0);
-    headerLayout->setSpacing(4);
-
-    collapseButton = new QToolButton(headerWidget);
-    collapseButton->setObjectName(QStringLiteral("tagFilterCollapseButton"));
-    collapseButton->setAutoRaise(true);
-    collapseButton->setFixedSize(24, 24);
-    collapseButton->setIconSize(QSize(kIconSize, kIconSize));
-    collapseButton->setFocusPolicy(Qt::StrongFocus);
-    connect(collapseButton, &QToolButton::clicked, this,
-            [this] { visualDeckStorageSettings.setVisualDeckStorageTagFilterBarCollapsed(!collapsed); });
-
-    filterIconLabel = new QLabel(headerWidget);
-    filterIconLabel->setFixedSize(kIconSize, kIconSize);
-    filterIconLabel->setAlignment(Qt::AlignCenter);
-
-    tagsLabel = new QLabel(headerWidget);
-
-    filterSummaryLabel = new QLabel(headerWidget);
-    filterSummaryLabel->setObjectName(QStringLiteral("tagFilterSummaryLabel"));
-    filterSummaryLabel->setForegroundRole(QPalette::PlaceholderText);
-    filterSummaryLabel->setVisible(false);
-
-    headerLayout->addWidget(collapseButton);
-    headerLayout->addWidget(filterIconLabel);
-    headerLayout->addWidget(tagsLabel);
-    headerLayout->addWidget(filterSummaryLabel);
-    headerLayout->addStretch(1);
-    layout->addWidget(headerWidget);
-
     bodyContainer = new QWidget(this);
     bodyContainer->setObjectName(QStringLiteral("tagFilterBody"));
     bodyContainer->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
@@ -302,10 +261,7 @@ VisualDeckStorageTagFilterWidget::VisualDeckStorageTagFilterWidget(QWidget *pare
     connect(this, &VisualDeckStorageTagFilterWidget::filterChanged, this,
             &VisualDeckStorageTagFilterWidget::updateFilterSummary);
 
-    collapsed = visualDeckStorageSettings.getVisualDeckStorageTagFilterBarCollapsed();
     customBarHeight = visualDeckStorageSettings.getVisualDeckStorageTagFilterBarHeight();
-    connect(&visualDeckStorageSettings, &VisualDeckStorageSettings::visualDeckStorageTagFilterBarCollapsedChanged, this,
-            &VisualDeckStorageTagFilterWidget::setCollapsed);
     connect(&visualDeckStorageSettings, &VisualDeckStorageSettings::visualDeckStorageTagFilterBarHeightChanged, this,
             &VisualDeckStorageTagFilterWidget::setTagFilterBarHeight);
 
@@ -321,15 +277,12 @@ void VisualDeckStorageTagFilterWidget::setAllTagsProvider(const std::function<QS
 
 void VisualDeckStorageTagFilterWidget::retranslateUi()
 {
-    tagsLabel->setText(tr("Tags"));
-    updateIcons();
     const QString resizeDescription =
         tr("Drag to resize the tag filter bar. Up and Down adjust height, Home and End jump to the limits, "
            "and Enter or Space resets to automatic height. Double-click also resets to automatic height.");
     resizeHandle->setAccessibleName(tr("Resize tag filter bar"));
     resizeHandle->setAccessibleDescription(resizeDescription);
     resizeHandle->setToolTip(resizeDescription);
-    updateFilterSummary();
 }
 
 int VisualDeckStorageTagFilterWidget::activeFilterCount() const
@@ -356,18 +309,6 @@ void VisualDeckStorageTagFilterWidget::clearFilters()
     }
 }
 
-bool VisualDeckStorageTagFilterWidget::isCollapsed() const
-{
-    return collapsed;
-}
-
-void VisualDeckStorageTagFilterWidget::setCollapsed(const bool value)
-{
-    collapsed = value;
-    updateCollapseButton();
-    updateBarLayout();
-}
-
 int VisualDeckStorageTagFilterWidget::tagFilterBarHeight() const
 {
     return customBarHeight;
@@ -391,14 +332,6 @@ void VisualDeckStorageTagFilterWidget::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
     updateBarLayout();
-}
-
-void VisualDeckStorageTagFilterWidget::changeEvent(QEvent *event)
-{
-    QWidget::changeEvent(event);
-    if (event->type() == QEvent::PaletteChange) {
-        updateIcons();
-    }
 }
 
 bool VisualDeckStorageTagFilterWidget::event(QEvent *event)
@@ -434,27 +367,9 @@ void VisualDeckStorageTagFilterWidget::updateObservedParent()
     }
 }
 
-void VisualDeckStorageTagFilterWidget::updateIcons()
-{
-    filterIconLabel->setPixmap(
-        loadThemedIcon(QStringLiteral("icons/filter"), IconTint::quiet()).pixmap(QSize(kIconSize, kIconSize)));
-    updateCollapseButton();
-}
-
-void VisualDeckStorageTagFilterWidget::updateCollapseButton()
-{
-    collapseButton->setIcon(loadThemedIcon(collapsed ? QStringLiteral("icons/dropdown_collapsed")
-                                                     : QStringLiteral("icons/dropdown_expanded")));
-    const QString actionText = collapsed ? tr("Expand tag filter bar") : tr("Collapse tag filter bar");
-    collapseButton->setToolTip(actionText);
-    collapseButton->setAccessibleName(actionText);
-}
-
 void VisualDeckStorageTagFilterWidget::updateFilterSummary()
 {
     const int activeCount = activeFilterCount();
-    filterSummaryLabel->setVisible(activeCount > 0);
-    filterSummaryLabel->setText(activeCount > 0 ? tr("%n active filter(s)", "", activeCount) : QString());
     if (activeCount != lastActiveFilterCount) {
         lastActiveFilterCount = activeCount;
         emit filterSummaryChanged(activeCount);
@@ -467,15 +382,10 @@ void VisualDeckStorageTagFilterWidget::updateBarLayout()
         return;
     }
     updatingBarLayout = true;
-    bodyContainer->setVisible(!collapsed);
-    if (!collapsed) {
-        const int chipHeight = effectiveChipHeight();
-        flowWidget->setFixedHeight(chipHeight);
-        bodyContainer->setFixedHeight(chipHeight + kHandleHeight);
-        setFixedHeight(kHeaderHeight + chipHeight + kHandleHeight);
-    } else {
-        setFixedHeight(kHeaderHeight);
-    }
+    const int chipHeight = effectiveChipHeight();
+    flowWidget->setFixedHeight(chipHeight);
+    bodyContainer->setFixedHeight(chipHeight + kHandleHeight);
+    setFixedHeight(chipHeight + kHandleHeight);
     updatingBarLayout = false;
 }
 
@@ -492,11 +402,12 @@ int VisualDeckStorageTagFilterWidget::rowHeight() const
 int VisualDeckStorageTagFilterWidget::maxBarHeight() const
 {
     const int row = rowHeight();
-    const int fiveRows = row * kMaxRows;
     const QWidget *container = parentWidget();
     const int available = container != nullptr ? container->height() : 0;
-    const int fortyPercent = available > 0 ? available * 2 / 5 : row;
-    return qMax(row, qMin(fiveRows, fortyPercent));
+    if (available <= 0) {
+        return row;
+    }
+    return qMax(row, available - kMinDeckAreaHeight);
 }
 
 int VisualDeckStorageTagFilterWidget::autoChipHeight() const
