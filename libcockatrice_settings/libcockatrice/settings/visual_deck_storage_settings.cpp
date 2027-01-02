@@ -4,6 +4,7 @@
 
 #include <QList>
 #include <QVariant>
+#include <QtGlobal>
 
 class QObject;
 
@@ -142,6 +143,16 @@ bool VisualDeckStorageSettings::getVisualDeckStorageShowUploadTime() const
     return getValue("showUploadTime", "interface", "visualDeckStorage", true).toBool();
 }
 
+bool VisualDeckStorageSettings::getVisualDeckStorageTagFilterBarCollapsed() const
+{
+    return getValue("tagFilterBarCollapsed", "interface", "visualDeckStorage", false).toBool();
+}
+
+int VisualDeckStorageSettings::getVisualDeckStorageTagFilterBarHeight() const
+{
+    return qMax(0, getValue("tagFilterBarHeight", "interface", "visualDeckStorage", 0).toInt());
+}
+
 bool VisualDeckStorageSettings::getVisualDeckStorageDrawUnusedColorIdentities() const
 {
     return getValue("drawUnusedColorIdentities", "interface", "visualDeckStorage", true).toBool();
@@ -241,6 +252,19 @@ void VisualDeckStorageSettings::setVisualDeckStorageShowUploadTime(bool value)
 {
     setValue(value, "showUploadTime", "interface", "visualDeckStorage");
     emit visualDeckStorageShowUploadTimeChanged(value);
+}
+
+void VisualDeckStorageSettings::setVisualDeckStorageTagFilterBarCollapsed(bool collapsed)
+{
+    setValue(collapsed, "tagFilterBarCollapsed", "interface", "visualDeckStorage");
+    emit visualDeckStorageTagFilterBarCollapsedChanged(collapsed);
+}
+
+void VisualDeckStorageSettings::setVisualDeckStorageTagFilterBarHeight(int height)
+{
+    const int clamped = qMax(0, height);
+    setValue(clamped, "tagFilterBarHeight", "interface", "visualDeckStorage");
+    emit visualDeckStorageTagFilterBarHeightChanged(clamped);
 }
 
 void VisualDeckStorageSettings::setVisualDeckStorageDrawUnusedColorIdentities(bool _draw)

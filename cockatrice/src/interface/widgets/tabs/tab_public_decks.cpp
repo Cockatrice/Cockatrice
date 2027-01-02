@@ -150,6 +150,7 @@ void TabPublicDecks::retranslateUi()
     refreshButton->setToolTip(tr("Refresh"));
     refreshButton->setAccessibleName(tr("Refresh"));
     quickSettingsWidget->setToolTip(tr("Public Decks Settings"));
+    tagFilterWidget->retranslateUi();
     // Re-show whatever the status label is showing so a language change picks up
     // the new language or, for a failure message, at least does not hide it.
     if (model->isLoading()) {

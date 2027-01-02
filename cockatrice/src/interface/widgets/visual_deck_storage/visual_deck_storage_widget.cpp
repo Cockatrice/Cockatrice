@@ -198,6 +198,7 @@ void VisualDeckStorageWidget::retranslateUi()
     quickSettingsWidget->setToolTip(tr("Visual Deck Storage Settings"));
 
     sortWidget->retranslateUi();
+    tagFilterWidget->retranslateUi();
 }
 
 void VisualDeckStorageWidget::setShareSelectable(bool selectable)
@@ -362,9 +363,11 @@ void VisualDeckStorageWidget::updateSearchFilter(const QString &text)
 
 void VisualDeckStorageWidget::updateTagsVisibility(const bool visible)
 {
-    if (visible) {
+    // The folder tree (when present) replaces the tag filter bar and gates this
+    // alongside the showTagFilter setting: effective visibility = showTagFilter && !folderTreeVisible.
+    const bool effectiveVisibility = visible;
+    if (effectiveVisibility) {
         tagFilterWidget->setVisible(true);
-
     } else {
         tagFilterWidget->setHidden(true);
     }

@@ -1037,6 +1037,36 @@ TEST_F(SettingsDefaultsTest, VisualDeckStorage_DeckPreviewStyle_SetAndGet)
     ASSERT_EQ(s.getVisualDeckStorageDeckPreviewStyle(), VisualDeckStorageSettings::DeckPreviewStyleBox);
 }
 
+TEST_F(SettingsDefaultsTest, VisualDeckStorage_TagFilterBarCollapsed_Default)
+{
+    VisualDeckStorageSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getVisualDeckStorageTagFilterBarCollapsed(), false);
+}
+
+TEST_F(SettingsDefaultsTest, VisualDeckStorage_TagFilterBarCollapsed_SetAndGet)
+{
+    VisualDeckStorageSettings s(settingsPath, nullptr);
+    s.setVisualDeckStorageTagFilterBarCollapsed(true);
+    ASSERT_EQ(s.getVisualDeckStorageTagFilterBarCollapsed(), true);
+    s.setVisualDeckStorageTagFilterBarCollapsed(false);
+    ASSERT_EQ(s.getVisualDeckStorageTagFilterBarCollapsed(), false);
+}
+
+TEST_F(SettingsDefaultsTest, VisualDeckStorage_TagFilterBarHeight_Default)
+{
+    VisualDeckStorageSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getVisualDeckStorageTagFilterBarHeight(), 0);
+}
+
+TEST_F(SettingsDefaultsTest, VisualDeckStorage_TagFilterBarHeight_SetAndGet)
+{
+    VisualDeckStorageSettings s(settingsPath, nullptr);
+    s.setVisualDeckStorageTagFilterBarHeight(128);
+    ASSERT_EQ(s.getVisualDeckStorageTagFilterBarHeight(), 128);
+    s.setVisualDeckStorageTagFilterBarHeight(-10);
+    ASSERT_EQ(s.getVisualDeckStorageTagFilterBarHeight(), 0);
+}
+
 TEST_F(SettingsDefaultsTest, Paths_AppDirWarningAcknowledged_Default)
 {
     PathsSettings s(settingsPath, nullptr);

@@ -14,16 +14,18 @@
 
 class DeckPreviewTagDisplayWidget;
 class FlowWidget;
+class QEvent;
+class QLabel;
+class QResizeEvent;
+class QShowEvent;
+class QToolButton;
 class QString;
+class VisualDeckStorageTagFilterResizeHandle;
 template <class T> class QSet;
 
 class VisualDeckStorageTagFilterWidget : public QWidget
 {
     Q_OBJECT
-
-    FlowWidget *flowWidget;
-    std::function<QSet<QString>()> allTagsProvider;
-    QList<DeckPreviewTagDisplayWidget *> currentChipOrder;
 
 public:
     explicit VisualDeckStorageTagFilterWidget(QWidget *parent = nullptr);
@@ -44,6 +46,17 @@ public:
      */
     [[nodiscard]] QStringList excludedTags() const;
 
+    void retranslateUi();
+
+    [[nodiscard]] bool isCollapsed() const;
+    void setCollapsed(bool collapsed);
+
+    /**
+     * @brief The persisted bar height in pixels; 0 means automatic height.
+     */
+    [[nodiscard]] int tagFilterBarHeight() const;
+    void setTagFilterBarHeight(int height);
+
 signals:
     /**
      * Emitted when a chip's selection or exclusion state changes.
@@ -59,6 +72,42 @@ public slots:
      */
     void refreshTags();
     void showEvent(QShowEvent *event) override;
+
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+    void changeEvent(QEvent *event) override;
+    bool event(QEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
+private:
+    void updateIcons();
+    void updateCollapseButton();
+    void updateFilterSummary();
+    void updateBarLayout();
+    void updateObservedParent();
+    [[nodiscard]] int rowHeight() const;
+    [[nodiscard]] int maxBarHeight() const;
+    [[nodiscard]] int autoChipHeight() const;
+    [[nodiscard]] int effectiveChipHeight() const;
+    void handleResizeStep(int delta);
+    void resetBarHeight();
+
+    FlowWidget *flowWidget = nullptr;
+    QWidget *bodyContainer = nullptr;
+    QToolButton *collapseButton = nullptr;
+    QLabel *filterIconLabel = nullptr;
+    QLabel *tagsLabel = nullptr;
+    QLabel *filterSummaryLabel = nullptr;
+    VisualDeckStorageTagFilterResizeHandle *resizeHandle = nullptr;
+    QWidget *observedParent = nullptr;
+    std::function<QSet<QString>()> allTagsProvider;
+    QList<DeckPreviewTagDisplayWidget *> currentChipOrder;
+    bool collapsed = false;
+    int customBarHeight = 0;
+    int liveDragHeight = -1;
+    int dragStartHeight = 0;
+    bool dragMoved = false;
+    bool updatingBarLayout = false;
 };
 
 #endif // VISUAL_DECK_STORAGE_TAG_FILTER_WIDGET_H
