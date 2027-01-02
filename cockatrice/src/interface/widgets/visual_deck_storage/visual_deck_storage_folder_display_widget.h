@@ -31,9 +31,6 @@ class QTimer;
 class QVBoxLayout;
 class VisualDeckStorageWidget;
 
-/**
- * @brief One folder section visible in the folder display tree.
- */
 struct VisualDeckStorageFolderEntry
 {
     QString folderPath;             ///< Relative path; empty for the root folder.

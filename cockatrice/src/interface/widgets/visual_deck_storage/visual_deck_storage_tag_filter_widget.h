@@ -45,14 +45,7 @@ public:
      */
     [[nodiscard]] QStringList excludedTags() const;
 
-    /**
-     * @brief The number of tags currently selected or excluded.
-     */
     [[nodiscard]] int activeFilterCount() const;
-
-    /**
-     * @brief Whether any tag is currently selected or excluded.
-     */
     [[nodiscard]] bool hasActiveFilters() const;
 
     void clearFilters();
@@ -73,9 +66,6 @@ signals:
      */
     void filterChanged();
 
-    /**
-     * @brief Emitted when the number of active tag filters changes.
-     */
     void filterSummaryChanged(int activeCount);
 
 public slots:
