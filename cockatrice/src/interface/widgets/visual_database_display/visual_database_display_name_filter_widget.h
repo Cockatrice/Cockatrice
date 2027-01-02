@@ -29,6 +29,9 @@ public:
                                                    DeckListModel *deckListModel = nullptr);
 
     void createNameFilter(const QString &name);
+    // Removes the filter button for the given name from the UI only; the
+    // filter model is left untouched. Callers that remove a user filter must
+    // follow with updateFilterModel() to apply the change to the model.
     void removeNameFilter(const QString &name);
     void updateFilterList();
     void updateFilterModel();
