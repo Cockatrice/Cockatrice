@@ -227,6 +227,21 @@ TEST_F(ThemeIconRenderTest, SentinelUsesPaletteColor)
     EXPECT_GT(countOpaquePixels(pixmap, expectedNeutralInk(qApp->palette())), 0);
 }
 
+TEST_F(ThemeIconRenderTest, AbsolutePathSentinelSvgUsesPaletteColor)
+{
+    QPalette palette;
+    palette.setColor(QPalette::Window, QColor(Qt::black));
+    palette.setColor(QPalette::WindowText, QColor(Qt::white));
+    qApp->setPalette(palette);
+
+    const QString absolutePath = QDir(resourcesDir()).absoluteFilePath(QStringLiteral("icons/search.svg"));
+    const QPixmap pixmap = loadSentinelSvgPixmap(absolutePath);
+
+    ASSERT_FALSE(pixmap.isNull());
+    EXPECT_EQ(pixmap.size(), QSize(24, 24));
+    EXPECT_GT(countOpaquePixels(pixmap, expectedNeutralInk(qApp->palette())), 0);
+}
+
 TEST_F(ThemeIconRenderTest, NonSentinelSvgReturnsNull)
 {
     QTemporaryDir themeDir;

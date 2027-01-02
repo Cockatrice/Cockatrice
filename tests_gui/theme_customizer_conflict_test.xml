@@ -1,0 +1,94 @@
+<events>
+    <!--
+        Customize Theme — conflict-confirm and dimension-warning states.
+
+        Fixture: tests_gui/fixtures/theme_customizer_conflict_test/ seeds a user
+        Fabric override at
+        data/Cockatrice/Cockatrice/themes/Fabric/zones/handzone.png with a tiny
+        32x16 PNG. Selecting Zone backgrounds -> Hand zone therefore shows the
+        below-recommended-size / aspect-ratio warning in the preview strip, and
+        choosing Use from… -> Leather triggers the existing-file conflict prompt.
+
+        The prompt is cancelled with Escape (its default/escape button), so no
+        file is modified and the dialog stays open in its original state.
+        The final Escape closes the customizer and restores the session; an
+        external temp-root check confirms the pre-existing user Fabric dir and
+        seeded zones/handzone.png are preserved (pre-existing dirs are not
+        pruned even if a session leaves them empty).
+    -->
+    <event widget="MainWindow" command="resize" arguments="1280x800" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+
+    <!-- The seeded user Fabric directory is the active overlay. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Your copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,user" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerOverlayState,user" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="selectItem" arguments="Zone backgrounds" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedGroup,zones" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/handzone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="4" type="check" />
+
+    <!-- Seeded tiny override drives the dimension warning state in the preview strip. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionTitle" command="expectProperty" arguments="text,Hand zone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionDetail" command="expectProperty" arguments="text,Zone backgrounds" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Current 32 × 16" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="text,Below recommended size (256 × 256); aspect ratio differs." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="toolTip,Below recommended size (256 × 256); aspect ratio differs." />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerResetSlotButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerResetAllButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-dimension-warning.png" />
+
+    <!-- Open Use from… so the source list offers the other bundled themes. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelRowCount" arguments="3" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelItemData" arguments="0.0,Leather" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelItemData" arguments="1.0,Plasma" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelItemData" arguments="2.0,VelvetMarble" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="expectProperty" arguments="text,Use custom &amp;image…" />
+
+    <!-- Clicking Leather finds the seeded override and opens the conflict prompt. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="clickRow" arguments="0" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-conflict-confirm-tree.txt" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="expectProperty" arguments="windowTitle,Replace existing files?" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="expectProperty" arguments="text,This theme already has files for “Hand zone”:&#10;zones/handzone.png&#10;&#10;Replacing them saves a .bak copy of files that existed before you opened this dialog." />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0/qt_msgbox_buttonbox/1QPushButton0" command="expectProperty" arguments="text,Replace" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0/qt_msgbox_buttonbox/1QPushButton1" command="expectProperty" arguments="text,Cancel" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0/qt_msgbox_buttonbox/1QPushButton1" command="expectProperty" arguments="default,true" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-conflict-confirm.png" />
+    <event widget="MainWindow" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-conflict-confirm-context.png" />
+
+    <!-- Escape activates the default Cancel, leaving the override and dialog untouched. -->
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="checked,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelRowCount" arguments="3" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-conflict-cancelled.png" />
+
+    <!-- Leave clean: Escape closes the source pane, then Escape closes the dialog. -->
+    <event widget="MainWindow/themeCustomizerDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+    <event widget="MainWindow/themeCustomizerDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+    <event widget="MainWindow" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-conflict-after-close.txt" />
+</events>

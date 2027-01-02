@@ -22,6 +22,7 @@ private slots:
     void themeBoxChanged(int index);
     void openThemeLocation();
     void editPalette();
+    void openThemeCustomizer();
     void updateHomeTabSettingsVisibility();
     void updateStyleWarning();
     void styleComboChanged(int index);
@@ -42,6 +43,7 @@ private:
     QComboBox styleCombo;
     QLabel styleWarningLabel;
     QPushButton editPaletteButton;
+    QPushButton customizeThemeButton;
     QString previousStyle;
 
     QLabel homeTabBackgroundSourceLabel;

@@ -1,0 +1,67 @@
+<events>
+    <!--
+        Customize Theme — persistent session-start error state.
+
+        Fixture: tests_gui/fixtures/theme_customizer_error_test/ adds a regular
+        file at Cockatrice/Cockatrice/not-a-directory and a fixture.env that
+        points TMPDIR at it. QDir::tempPath() therefore cannot host the snapshot
+        QTemporaryDir, ThemeCustomizerDialog::initializeThemeSession() leaves
+        sessionStarted=false, and the dialog shows its persistent error line
+        with every mutating control disabled. Browsing must still work.
+
+        This is the only state that currently uses themeCustomizerErrorLabel:
+        write/import/port failures open a modal warning instead and never set
+        the label (see the report).
+    -->
+    <event widget="MainWindow" command="resize" arguments="1280x800" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+
+    <!-- The bundled Fabric theme is readable; only mutation/session state failed. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerTitleLabel" command="expectProperty" arguments="text,Customize Theme — Fabric" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Bundled copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerSaveDestinationLabel" command="expectProperty" arguments="text," />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerOverlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasError,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerBusy,false" />
+
+    <!-- Persistent error line: visible, rich text off, exact copy and tooltip. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerErrorLabel" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerErrorLabel" command="expectProperty" arguments="hasError,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerErrorLabel" command="expectProperty" arguments="text,Could not start a customization session. Changes are disabled." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerErrorLabel" command="expectProperty" arguments="toolTip,Could not start a customization session. Changes are disabled." />
+
+    <!-- Browsing stays enabled while every mutation control is disabled. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerResetSlotButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerResetAllButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerCancelButton" command="expectProperty" arguments="enabled,true" />
+
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="selectItem" arguments="Zone backgrounds" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedGroup,zones" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/handzone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="4" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionTitle" command="expectProperty" arguments="text,Hand zone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasError,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-session-error.png" />
+
+    <!-- Escape closes without a restore prompt because no session was started. -->
+    <event widget="MainWindow/themeCustomizerDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+    <event widget="MainWindow" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-session-error-after-close.txt" />
+</events>

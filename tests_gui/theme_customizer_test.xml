@@ -1,0 +1,247 @@
+<events>
+    <!--
+        Customize Theme dialog (U3).
+
+        Opens through the normal UI path (Cockatrice menu -> Settings ->
+        Appearance -> Customize theme…), exercises the dialog's named
+        containers and controls (group rail, slot grid, search, Only
+        overridden, preview strip, source pane, footer), and captures the
+        default-light, source-pane, minimum-size, search-empty,
+        only-overridden-empty and dark screenshots.
+
+        Fixture: tests_gui/fixtures/theme_customizer_test/ (prepared install
+        with a minimal card database, Fabric as the active bundled theme, and
+        update checks disabled). run_test.sh copies it to a temp XDG data home
+        so this replay never reads or writes a real install.
+
+        Dark pass note: switching the scheme through the normal UI makes
+        ThemeManager::setColorScheme() write a user theme config for Fabric, so
+        the reopened dialog's overlay badge changes from "Bundled copy" to
+        "Your copy"; that is expected after the first theme write.
+    -->
+    <event widget="MainWindow" command="resize" arguments="1280x800" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+
+    <!-- Open Settings -> Appearance through the menu -->
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget" command="expectProperty" arguments="currentIndex,1" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="expectProperty" arguments="text,&amp;Customize theme…" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="expectProperty" arguments="accessibleName,Customize theme…" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="expectProperty" arguments="enabled,true" />
+
+    <!-- Opening the customizer accepts/replaces Settings and opens the modeless dialog -->
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-at-open.txt" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-default-light.png" />
+
+    <!-- Header, badge and session properties on the bundled Fabric theme -->
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="windowTitle,Customize Theme — Fabric" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerTitleLabel" command="expectProperty" arguments="text,Customize Theme — Fabric" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerSaveDestinationLabel" command="expectProperty" arguments="text,Saves to a new theme: Fabric Custom" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Bundled copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerOverlayState,bundled" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerBusy,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasError,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedGroup,cardback" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,cardback" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSearchMode,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerErrorLabel" command="expectProperty" arguments="text," />
+
+    <!-- Group rail and slot grid populate on the initial Card back group -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="modelItemData" arguments="0.0,Card back" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="modelItemData" arguments="1.0,Zone backgrounds" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="modelItemData" arguments="4.0,More artwork" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridTitleLabel" command="expectProperty" arguments="text,Card back" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerSearchEdit" command="expectProperty" arguments="placeholderText,Search artwork" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerOnlyOverriddenCheck" command="expectProperty" arguments="text,&amp;Only overridden" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="1" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelItemData" arguments="0.0,Card back" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerEmptyLabel" command="expectProperty" arguments="visible,false" />
+
+    <!-- Preview strip and footer initial state -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionTitle" command="expectProperty" arguments="text,Card back" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionDetail" command="expectProperty" arguments="text,Card back" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 750 × 1050 · Scalable" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="text,&amp;Use from…" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="checked,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerResetSlotButton" command="expectProperty" arguments="text,Reset to theme &amp;default" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerResetSlotButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerResetAllButton" command="expectProperty" arguments="text,Reset &amp;all…" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerResetAllButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerCancelButton" command="expectProperty" arguments="text,&amp;Cancel" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerCancelButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="text,&amp;Save as new theme…" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="accessibleName,Save as new theme…" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerBusyLabel" command="expectProperty" arguments="text," />
+
+    <!-- Source pane starts hidden -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,false" />
+
+    <!-- Card back: Use from… opens the pane with the custom-image action and no source themes -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="checked,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceHeading" command="expectProperty" arguments="text,Use from…" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="expectProperty" arguments="text,Use custom &amp;image…" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerCustomImageButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceEmptyLabel" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceEmptyLabel" command="expectProperty" arguments="text,No other theme provides this artwork. Use a custom image instead." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelRowCount" arguments="0" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-source-pane-empty.png" />
+
+    <!-- Zone backgrounds keeps the pane open and fills it from the other bundled themes -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="selectItem" arguments="Zone backgrounds" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedGroup,zones" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/handzone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridTitleLabel" command="expectProperty" arguments="text,Zone backgrounds" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="4" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelItemData" arguments="0.0,Hand zone" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelItemData" arguments="1.0,Player zone" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelItemData" arguments="2.0,Stack zone" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelItemData" arguments="3.0,Table zone" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionTitle" command="expectProperty" arguments="text,Hand zone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionDetail" command="expectProperty" arguments="text,Zone backgrounds" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Current 256 × 256" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceEmptyLabel" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelRowCount" arguments="3" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelItemData" arguments="0.0,Leather" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelItemData" arguments="1.0,Plasma" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelItemData" arguments="2.0,VelvetMarble" type="check" />
+
+    <!-- Selecting another slot updates preview and refreshes the open source list -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="selectItem" arguments="Stack zone" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/stackzone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionTitle" command="expectProperty" arguments="text,Stack zone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionDetail" command="expectProperty" arguments="text,Zone backgrounds" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="modelItemData" arguments="0.0,Leather" type="check" />
+
+    <!-- Back to Hand zone for the source-pane and minimum-size captures -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="selectItem" arguments="Hand zone" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/handzone" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-source-pane-open.png" />
+
+    <!-- Minimum-size pass with the pane open -->
+    <event widget="MainWindow/themeCustomizerDialog" command="resize" arguments="820x520" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="checked,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-820x520-pane-open.png" />
+    <event widget="MainWindow/themeCustomizerDialog" command="resize" arguments="1040x680" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+
+    <!-- Escape closes only the source pane first; the dialog stays open -->
+    <event widget="MainWindow/themeCustomizerDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="checked,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,false" />
+
+    <!-- Search filters the grid to matching slots -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerSearchEdit" command="typeText" arguments="Hand" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerSearchEdit" command="expectProperty" arguments="text,Hand" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSearchMode,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedGroup," />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/handzone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridTitleLabel" command="expectProperty" arguments="text,Search results" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="1" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelItemData" arguments="0.0,Hand zone" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerEmptyLabel" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionTitle" command="expectProperty" arguments="text,Hand zone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionDetail" command="expectProperty" arguments="text,Zone backgrounds" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="enabled,true" />
+
+    <!-- A query with no matches shows the search empty state -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerSearchEdit" command="set_string" arguments="zzzz" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSearchMode,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedGroup," />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot," />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridTitleLabel" command="expectProperty" arguments="text,Search results" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="0" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerEmptyLabel" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerEmptyLabel" command="expectProperty" arguments="text,No artwork matches your search." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionTitle" command="expectProperty" arguments="text,Select artwork to preview it." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionDetail" command="expectProperty" arguments="text," />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="enabled,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-search-empty.png" />
+
+    <!-- Clearing search restores the group; Only overridden then has no rows on a pristine theme -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerSearchEdit" command="set_string" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSearchMode,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedGroup,zones" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="4" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerOnlyOverriddenCheck" command="set_boolean" arguments="true" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerOnlyOverriddenCheck" command="expectProperty" arguments="checked,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridTitleLabel" command="expectProperty" arguments="text,Zone backgrounds" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="0" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerEmptyLabel" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerEmptyLabel" command="expectProperty" arguments="text,No overridden artwork here." />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot," />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerSelectionTitle" command="expectProperty" arguments="text,Select artwork to preview it." />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-only-overridden-empty.png" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerOnlyOverriddenCheck" command="set_boolean" arguments="false" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="4" type="check" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/handzone" />
+
+    <!-- Combined search + Only overridden copy -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerOnlyOverriddenCheck" command="set_boolean" arguments="true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerSearchEdit" command="set_string" arguments="zzzz" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerEmptyLabel" command="expectProperty" arguments="text,No overridden artwork matches your search." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerSearchEdit" command="set_string" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerOnlyOverriddenCheck" command="set_boolean" arguments="false" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="modelRowCount" arguments="4" type="check" />
+
+    <!-- Second Escape cancels/closes the dialog (no changes, so no prompt) -->
+    <event widget="MainWindow/themeCustomizerDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+    <!-- No QtTesting command can assert an object is gone; dump the tree so the
+         post-close absence of MainWindow/themeCustomizerDialog is inspectable. -->
+    <event widget="MainWindow" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-after-close.txt" />
+
+    <!-- Dark pass: switch the Appearance scheme through the normal UI, then reopen -->
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="toolTip,Dark" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorDark" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/schemeSelector/schemeSelectorDark" command="expectProperty" arguments="checked,true" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerTitleLabel" command="expectProperty" arguments="text,Customize Theme — Fabric" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Your copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,user" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerOverlayState,user" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerSaveDestinationLabel" command="expectProperty" arguments="text,Saves to a new theme: Fabric Custom" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-dialog-dark.png" />
+    <event widget="MainWindow/themeCustomizerDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+</events>

@@ -9,6 +9,7 @@
 #include <QApplication>
 #include <QByteArray>
 #include <QColor>
+#include <QDir>
 #include <QFile>
 #include <QHash>
 #include <QIODevice>
@@ -116,11 +117,15 @@ QColor disabledGlyphInk(const QPalette &palette)
 }
 
 /**
- * @brief Reads an SVG through the `theme:` search path.
+ * @brief Reads an SVG from a resolved path or through the `theme:` search path.
+ *
+ * Paths beginning with `:/` (Qt resources) and absolute filesystem paths are
+ * opened directly; anything else stays relative to the `theme:` search path.
  */
 QByteArray readSvg(const QString &resolvedPath)
 {
-    QFile file(QStringLiteral("theme:") + resolvedPath);
+    const bool resolved = resolvedPath.startsWith(QStringLiteral(":/")) || QDir::isAbsolutePath(resolvedPath);
+    QFile file(resolved ? resolvedPath : QStringLiteral("theme:") + resolvedPath);
     if (!file.open(QIODevice::ReadOnly)) {
         return {};
     }

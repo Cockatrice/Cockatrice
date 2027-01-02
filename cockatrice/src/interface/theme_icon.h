@@ -153,8 +153,10 @@ QIcon loadThemedIcon(QStringView prefix, IconTint tint = {}, IconStyle style = I
  * Non-SVG assets and SVGs without the sentinel return a null pixmap so callers
  * can fall back to their usual loading path (including legacy inversion).
  *
- * @param resolvedPath Asset path relative to the `theme:` search path, as
- *                     returned by ThemeManager::assetPath (includes extension).
+ * @param resolvedPath Resolved filesystem or Qt resource path (for example
+ *                    `:/resources/icons/search.svg`), or a path relative to the
+ *                    `theme:` search path, as returned by ThemeManager::assetPath
+ *                    (includes extension).
  * @param tint Color that replaces the sentinel: a palette role or a semantic
  *             application color. Defaults to WindowText.
  * @param size Pixel size to render at; an empty size uses the SVG's intrinsic size.

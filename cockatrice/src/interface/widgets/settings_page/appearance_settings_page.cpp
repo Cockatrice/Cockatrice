@@ -6,6 +6,7 @@
 #include "../../theme_config.h"
 #include "../../theme_icon.h"
 #include "../dialogs/override_printing_warning.h"
+#include "../dialogs/theme_customizer_dialog.h"
 #include "../general/home_tab_button_color.h"
 #include "../interface/theme_manager.h"
 #include "../interface/widgets/general/background_sources.h"
@@ -18,9 +19,11 @@
 #include <QColor>
 #include <QColorDialog>
 #include <QDebug>
+#include <QDialog>
 #include <QDir>
 #include <QGridLayout>
 #include <QGroupBox>
+#include <QHBoxLayout>
 #include <QMessageBox>
 #include <QObject>
 #include <QPushButton>
@@ -61,6 +64,9 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     connect(&themeBox, qOverload<int>(&QComboBox::currentIndexChanged), this, &AppearanceSettingsPage::themeBoxChanged);
     connect(&openThemeButton, &QPushButton::clicked, this, &AppearanceSettingsPage::openThemeLocation);
 
+    openThemeButton.setObjectName(QStringLiteral("openThemeButton"));
+    editPaletteButton.setObjectName(QStringLiteral("editPaletteButton"));
+    customizeThemeButton.setObjectName(QStringLiteral("customizeThemeButton"));
     schemeSelector.setObjectName(QStringLiteral("schemeSelector"));
     schemeSelector.addSegment(QStringLiteral("Light"), loadThemedIcon(QStringLiteral("icons/sun")), QString());
     schemeSelector.addSegment(QStringLiteral("Dark"), loadThemedIcon(QStringLiteral("icons/moon")), QString());
@@ -113,6 +119,7 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     });
 
     connect(&editPaletteButton, &QPushButton::clicked, this, &AppearanceSettingsPage::editPalette);
+    connect(&customizeThemeButton, &QPushButton::clicked, this, &AppearanceSettingsPage::openThemeCustomizer);
 
     auto *themeGrid = new QGridLayout;
     themeGrid->addWidget(&themeLabel, 0, 0);
@@ -123,7 +130,11 @@ AppearanceSettingsPage::AppearanceSettingsPage()
     themeGrid->addWidget(&styleComboLabel, 3, 0);
     themeGrid->addWidget(&styleCombo, 3, 1);
     themeGrid->addWidget(&styleWarningLabel, 4, 0, 1, 2);
-    themeGrid->addWidget(&editPaletteButton, 5, 1);
+    auto *themeButtonRow = new QHBoxLayout;
+    themeButtonRow->addWidget(&editPaletteButton);
+    themeButtonRow->addWidget(&customizeThemeButton);
+    themeButtonRow->addStretch(1);
+    themeGrid->addLayout(themeButtonRow, 5, 1);
 
     schemeComboLabel.setBuddy(&schemeSelector);
 
@@ -456,6 +467,17 @@ void AppearanceSettingsPage::editPalette()
     dlg.exec();
 }
 
+void AppearanceSettingsPage::openThemeCustomizer()
+{
+    QDialog *settingsDialog = qobject_cast<QDialog *>(window());
+    QWidget *host = window();
+    if (settingsDialog != nullptr) {
+        host = settingsDialog->parentWidget();
+        settingsDialog->accept();
+    }
+    ThemeCustomizerDialog::openForCurrentTheme(host);
+}
+
 void AppearanceSettingsPage::updateHomeTabSettingsVisibility()
 {
     QString sourceId = SettingsCache::instance().appearance().getHomeTabBackgroundSource();
@@ -609,6 +631,7 @@ void AppearanceSettingsPage::retranslateUi()
     themeGroupBox->setTitle(tr("Theme settings"));
     themeLabel.setText(tr("Current theme:"));
     openThemeButton.setText(tr("Open themes folder"));
+    openThemeButton.setAccessibleName(tr("Open themes folder"));
     schemeComboLabel.setText(tr("Active theme palette:"));
     schemeSelector.setToolTip(tr("Active theme palette: light, dark, or follow the system"));
     schemeSelector.setAccessibleName(tr("Active theme palette: light, dark, or follow the system"));
@@ -624,6 +647,9 @@ void AppearanceSettingsPage::retranslateUi()
            "every platform: it is Qt's cross-platform style and the one Cockatrice is developed against."));
     updateStyleWarning();
     editPaletteButton.setText(tr("Edit theme palette"));
+    editPaletteButton.setAccessibleName(tr("Edit theme palette"));
+    customizeThemeButton.setText(tr("&Customize theme…"));
+    customizeThemeButton.setAccessibleName(tr("Customize theme…"));
 
     homeTabGroupBox->setTitle(tr("Home tab settings"));
     homeTabBackgroundSourceLabel.setText(tr("Home tab background source:"));

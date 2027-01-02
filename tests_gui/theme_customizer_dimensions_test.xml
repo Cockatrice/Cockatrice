@@ -1,0 +1,80 @@
+<events>
+    <!--
+        Customize Theme — resolution guidance states.
+
+        Fixture: tests_gui/fixtures/theme_customizer_dimensions_test/ seeds the
+        user Fabric overlay with four Zone backgrounds overrides:
+          zones/handzone.png  128x128  -> below recommended size only
+          zones/playerzone.png 512x256 -> aspect ratio mismatch only
+          zones/stackzone.png  32x16   -> both warnings (combined form)
+          zones/tablezone.svg  valid SVG -> Scalable, no warning
+        All Zone backgrounds slots recommend 256x256. Also captures the warning
+        strip and verifies tooltip/accessible description and the dialog-level
+        themeCustomizerHasDimensionWarning property.
+    -->
+    <event widget="MainWindow" command="resize" arguments="1280x800" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="selectItem" arguments="Zone backgrounds" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/handzone" />
+
+    <!-- 128x128: below recommended size, aspect ratio matches 1:1. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Current 128 × 128" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="text,Below recommended size (256 × 256)." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="toolTip,Below recommended size (256 × 256)." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="accessibleDescription,Below recommended size (256 × 256)." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-dimensions-below.png" />
+
+    <!-- 512x256: aspect ratio differs, no below-size warning. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="selectItem" arguments="Player zone" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/playerzone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Current 512 × 256" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="text,Aspect ratio differs from recommended (256 × 256)." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="toolTip,Aspect ratio differs from recommended (256 × 256)." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="accessibleDescription,Aspect ratio differs from recommended (256 × 256)." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-dimensions-aspect.png" />
+
+    <!-- 32x16: both warnings in the combined form. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="selectItem" arguments="Stack zone" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/stackzone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Current 32 × 16" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="text,Below recommended size (256 × 256); aspect ratio differs." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="toolTip,Below recommended size (256 × 256); aspect ratio differs." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="accessibleDescription,Below recommended size (256 × 256); aspect ratio differs." />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-dimension-warning-strip.png" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-dimensions-both.png" />
+
+    <!-- Valid SVG override: Scalable, no warning. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerCenter/themeCustomizerGridArea/themeCustomizerSlotGrid" command="selectItem" arguments="Table zone" />
+    <event widget="MainWindow" command="process_events" arguments="300" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/tablezone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Scalable" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="text," />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="toolTip," />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="accessibleDescription," />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-dimensions-svg.png" />
+
+    <!-- Leave clean. -->
+    <event widget="MainWindow/themeCustomizerDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="500" />
+</events>

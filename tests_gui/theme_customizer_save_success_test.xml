@@ -1,0 +1,64 @@
+<events>
+    <!--
+        Customize Theme — successful Save as new theme.
+
+        Fixture: tests_gui/fixtures/theme_customizer_save_success_test/ (base
+        prepared install; Fabric active). Ports Leather's handzone artwork to
+        create a change, opens Save as new theme, accepts the default
+        "Fabric Custom" name with Enter (default Create), then reopens Settings
+        -> Appearance and verifies the theme picker now selects the new theme.
+        Filesystem assertions (new Fabric Custom theme dir contents, no .bak,
+        and the source Fabric user dir absent because the session created it
+        and restoreSession prunes it when empty) are verified externally
+        against the isolated temp root because QtTesting has no filesystem
+        assertion command.
+    -->
+    <event widget="MainWindow" command="resize" arguments="1280x800" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerSaveDestinationLabel" command="expectProperty" arguments="text,Saves to a new theme: Fabric Custom" />
+
+    <!-- Port Leather handzone so the session has a change to save. -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="selectItem" arguments="Zone backgrounds" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="clickRow" arguments="0" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="enabled,true" />
+
+    <!-- Open the new-theme dialog and accept with Enter (default Create). -->
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="activate" arguments="" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="expectProperty" arguments="text,Fabric Custom" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeCreateButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerNewThemeDialog/themeCustomizerNewThemeNameEdit" command="key" arguments="16777220" />
+    <event widget="MainWindow" command="process_events" arguments="1500" />
+    <event widget="MainWindow" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-save-success-main-tree.txt" />
+
+    <!-- Reopen Settings -> Appearance; the picker selects the new theme. -->
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/1QComboBox0" command="expectProperty" arguments="currentText,Fabric Custom" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/settingsDialog" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-new-theme-settings-tree.txt" />
+    <event widget="MainWindow/settingsDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-new-theme-picker.png" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-new-theme-group.png" />
+
+    <!-- Close Settings cleanly. -->
+    <event widget="MainWindow/settingsDialog" command="key" arguments="16777216" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+</events>

@@ -1,0 +1,60 @@
+<events>
+    <!--
+        Customize Theme — confirmed conflict replacement for porting Leather's
+        handzone artwork over a pre-existing user Fabric handzone.png.
+
+        Fixture: tests_gui/fixtures/theme_customizer_import_replace_test/ seeds
+        data/Cockatrice/Cockatrice/themes/Fabric/zones/handzone.png with a
+        32x16 PNG. Use from… -> Leather opens the Replace existing files?
+        confirmation; activating Replace writes Leather's 256x256 artwork to
+        the overlay and leaves a .bak of the original file.
+    -->
+    <event widget="MainWindow" command="resize" arguments="1280x800" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+
+    <event widget="MainWindow/menubar" command="activate" arguments="cockatriceMenu" />
+    <event widget="MainWindow/menubar/cockatriceMenu" command="activate" arguments="actionSettings" />
+    <event widget="MainWindow" command="pause" arguments="500" />
+    <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Appearance" />
+    <event widget="MainWindow" command="pause" arguments="400" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget/1QScrollArea0/qt_scrollarea_viewport/appearanceSettingsPage/themeGroupBox/customizeThemeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="text,Your copy" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerHeader/themeCustomizerOverlayBadge" command="expectProperty" arguments="overlayState,user" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerGroupRail" command="selectItem" arguments="Zone backgrounds" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerSelectedSlot,zones/handzone" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Current 32 × 16" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,false" />
+
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane/themeCustomizerSourceList" command="clickRow" arguments="0" />
+    <event widget="MainWindow" command="process_events" arguments="400" />
+
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="expectProperty" arguments="windowTitle,Replace existing files?" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="expectProperty" arguments="text,This theme already has files for “Hand zone”:&#10;zones/handzone.png&#10;&#10;Replacing them saves a .bak copy of files that existed before you opened this dialog." />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0/qt_msgbox_buttonbox/1QPushButton0" command="expectProperty" arguments="text,Replace" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0/qt_msgbox_buttonbox/1QPushButton1" command="expectProperty" arguments="text,Cancel" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0/qt_msgbox_buttonbox/1QPushButton1" command="expectProperty" arguments="default,true" />
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-conflict-confirm.png" />
+    <event widget="MainWindow" command="screenshotWithPopups" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-conflict-confirm-context.png" />
+
+    <event widget="MainWindow/themeCustomizerDialog/1QMessageBox0/qt_msgbox_buttonbox/1QPushButton0" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasChanges,true" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerBody/themeCustomizerSourcePane" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerUseFromButton" command="expectProperty" arguments="checked,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionLabel" command="expectProperty" arguments="text,Recommended 256 × 256 · Current 256 × 256" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="text," />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerPreviewStrip/themeCustomizerDimensionWarningLabel" command="expectProperty" arguments="hasWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog" command="expectProperty" arguments="themeCustomizerHasDimensionWarning,false" />
+    <event widget="MainWindow/themeCustomizerDialog/themeCustomizerFooter/themeCustomizerSaveButton" command="expectProperty" arguments="enabled,true" />
+    <event widget="MainWindow/themeCustomizerDialog" command="dumpTree" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-replaced-tree.txt" />
+    <event widget="MainWindow/themeCustomizerDialog" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/theme-customizer-import-replaced.png" />
+</events>

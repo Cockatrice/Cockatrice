@@ -53,10 +53,6 @@ static const QColor PLAYERZONE_BG_DEFAULT = QColor(200, 200, 200);
 static const QColor STACKZONE_BG_DEFAULT = QColor(113, 43, 43);
 static const QStringList DEFAULT_RESOURCE_PATHS = {":/resources"};
 
-// Defined below; forward-declared because isDarkMode() resolves the shipped
-// theme directory needed for the theme.cfg fallback.
-static QString systemThemesBasePath();
-
 struct PaletteColorInfo
 {
     QPalette::ColorGroup group;
@@ -265,7 +261,7 @@ bool ThemeManager::isDarkMode(const QString &themeDirPath) const
     // theme (getAvailableThemes() maps System/Fusion to a user path that
     // writableThemeDir() only creates on save), so it keeps following the OS
     // instead of inheriting a shipped ColorScheme such as Dark.
-    const QString systemThemeDir = QDir(systemThemesBasePath()).absoluteFilePath(QFileInfo(themeDirPath).fileName());
+    const QString systemThemeDir = QDir(bundledThemesBasePath()).absoluteFilePath(QFileInfo(themeDirPath).fileName());
     const ThemeConfig themeConfig = loadColorSchemeConfig(themeDirPath, systemThemeDir);
     if (themeConfig.colorScheme.compare("Dark", Qt::CaseInsensitive) == 0) {
         return true;
@@ -282,16 +278,33 @@ bool ThemeManager::isDarkMode(const QString &themeDirPath) const
     }
 }
 
-QString ThemeManager::schemeVariantPath(QStringView prefix) const
+namespace
 {
+QString findThemeAssetInDir(const QString &dirPath, const QString &stem)
+{
+    // Probe order mirrors tryLoadImage: a theme may override the default SVG
+    // with a raster of the same stem, so raster wins over SVG within a stem.
     static const QStringList formats = {QStringLiteral(".png"), QStringLiteral(".jpg"), QStringLiteral(".jpeg"),
                                         QStringLiteral(".svg")};
+    for (const QString &format : formats) {
+        const QString relativeName = stem + format;
+        if (QFileInfo::exists(QDir(dirPath).absoluteFilePath(relativeName))) {
+            return relativeName;
+        }
+    }
+    return QString();
+}
+} // namespace
+
+QString ThemeManager::schemeVariantPath(QStringView prefix) const
+{
     const QString scheme = isDarkMode(currentThemePath) ? QStringLiteral("dark") : QStringLiteral("light");
     const QString variantStem = prefix.toString() + QLatin1Char('-') + scheme;
-
-    for (const QString &format : formats) {
-        if (QFileInfo::exists(QStringLiteral("theme:") + variantStem + format)) {
-            return variantStem + format;
+    const QStringList searchDirs = QDir::searchPaths(QStringLiteral("theme"));
+    for (const QString &dirPath : searchDirs) {
+        const QString variant = findThemeAssetInDir(dirPath, variantStem);
+        if (!variant.isEmpty()) {
+            return variant;
         }
     }
     return QString();
@@ -299,29 +312,26 @@ QString ThemeManager::schemeVariantPath(QStringView prefix) const
 
 QString ThemeManager::assetPath(QStringView prefix) const
 {
-    // Probe order mirrors tryLoadImage: a theme may override the default SVG
-    // with a raster of the same stem, so raster wins over SVG within a stem.
-    static const QStringList formats = {QStringLiteral(".png"), QStringLiteral(".jpg"), QStringLiteral(".jpeg"),
-                                        QStringLiteral(".svg")};
-
-    auto findExisting = [](const QString &stem) {
-        for (const QString &format : formats) {
-            if (QFileInfo::exists(QStringLiteral("theme:") + stem + format)) {
-                return stem + format;
-            }
+    // Directory priority beats scheme qualification and format order: a plain
+    // file in the user theme directory shadows a variant in the bundled
+    // directory, while within one directory the active-scheme variant beats
+    // the plain asset. Both return the resolved path including its extension
+    // so callers can load it directly.
+    const QString scheme = isDarkMode(currentThemePath) ? QStringLiteral("dark") : QStringLiteral("light");
+    const QString variantStem = prefix.toString() + QLatin1Char('-') + scheme;
+    const QString plainStem = prefix.toString();
+    const QStringList searchDirs = QDir::searchPaths(QStringLiteral("theme"));
+    for (const QString &dirPath : searchDirs) {
+        const QString variant = findThemeAssetInDir(dirPath, variantStem);
+        if (!variant.isEmpty()) {
+            return variant;
         }
-        return QString();
-    };
-
-    // Prefer the scheme-qualified variant when it exists, else the plain
-    // asset as the super fallback. Both return the resolved path including
-    // its file extension so callers can load it directly.
-    const QString variant = schemeVariantPath(prefix);
-    if (!variant.isEmpty()) {
-        return variant;
+        const QString plain = findThemeAssetInDir(dirPath, plainStem);
+        if (!plain.isEmpty()) {
+            return plain;
+        }
     }
-    const QString resolvedPlain = findExisting(prefix.toString());
-    return resolvedPlain.isEmpty() ? prefix.toString() : resolvedPlain;
+    return plainStem;
 }
 
 // Probe whether a directory is truly writable by trying to create and remove a
@@ -353,7 +363,7 @@ QString ThemeManager::writableThemeDir(const QString &themeName)
 }
 
 // System (read-only) themes location, relative to the application binary.
-static QString systemThemesBasePath()
+QString ThemeManager::bundledThemesBasePath()
 {
     QString base = qApp->applicationDirPath();
 #ifdef Q_OS_MACOS
@@ -364,6 +374,20 @@ static QString systemThemesBasePath()
     base += "/../share/cockatrice/themes";
 #endif
     return base;
+}
+
+QStringList ThemeManager::themeDirsFor(const QString &themeName)
+{
+    QStringList dirs;
+    const QString userDir = QDir(SettingsCache::instance().paths().getThemesPath()).absoluteFilePath(themeName);
+    if (QFileInfo(userDir).isDir()) {
+        dirs.append(userDir);
+    }
+    const QString bundledDir = QDir(bundledThemesBasePath()).absoluteFilePath(themeName);
+    if (QFileInfo(bundledDir).isDir()) {
+        dirs.append(bundledDir);
+    }
+    return dirs;
 }
 
 QStringMap &ThemeManager::getAvailableThemes()
@@ -384,7 +408,7 @@ QStringMap &ThemeManager::getAvailableThemes()
     }
 
     // Load themes from Cockatrice system dir
-    dir.setPath(systemThemesBasePath());
+    dir.setPath(bundledThemesBasePath());
 
     for (QString themeName : dir.entryList(QDir::AllDirs | QDir::NoDotAndDotDot, QDir::Name)) {
         if (!availableThemes.contains(themeName)) {
@@ -524,7 +548,7 @@ PaletteConfig ThemeManager::loadDefaultPaletteConfig(const QString &themeDirPath
         // The shipped default may live in the system theme directory rather
         // than the resolved (user) theme directory, so built-in themes still
         // get their curated defaults.
-        cfg = PaletteConfig::fromDefault(QDir(systemThemesBasePath()).absoluteFilePath(themeName), colorScheme);
+        cfg = PaletteConfig::fromDefault(QDir(bundledThemesBasePath()).absoluteFilePath(themeName), colorScheme);
     }
     return cfg;
 }
@@ -544,7 +568,7 @@ FontConfig ThemeManager::loadDefaultFontConfig(const QString &themeDirPath, cons
         // The shipped fonts.toml may live in the system theme directory rather
         // than the resolved (user) theme directory, so built-in themes still
         // get their curated fonts.
-        cfg = FontConfig::fromThemeDir(QDir(systemThemesBasePath()).absoluteFilePath(themeName));
+        cfg = FontConfig::fromThemeDir(QDir(bundledThemesBasePath()).absoluteFilePath(themeName));
     }
     return cfg;
 }
@@ -615,7 +639,7 @@ void ThemeManager::previewPalette(const PaletteConfig &cfg, const QString &schem
     const QString dirPath = getAvailableThemes().value(themeName);
     // Same shipped fallback as themeChangedSlot(): a user directory that only
     // holds seeded files must not preview the theme with its style reset.
-    const QString sysPath = QDir(systemThemesBasePath()).absoluteFilePath(themeName);
+    const QString sysPath = QDir(bundledThemesBasePath()).absoluteFilePath(themeName);
     const ThemeConfig themeCfg = loadDefaultThemeConfig(dirPath, sysPath);
     applyStyleAndPalette(themeName, themeCfg, cfg, scheme);
 }
@@ -862,7 +886,7 @@ void ThemeManager::themeChangedSlot()
     QString dirPath = getAvailableThemes().value(themeName);
     currentThemePath = dirPath;
     QDir dir(dirPath);
-    const QString sysPath = QDir(systemThemesBasePath()).absoluteFilePath(themeName);
+    const QString sysPath = QDir(bundledThemesBasePath()).absoluteFilePath(themeName);
 
     // CSS — prefer the scheme-qualified stylesheet (style-dark.css /
     // style-light.css) when present, else the plain style.css as fallback.

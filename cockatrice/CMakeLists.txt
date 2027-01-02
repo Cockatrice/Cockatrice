@@ -89,6 +89,10 @@ set(cockatrice_SOURCES
     src/interface/widgets/dialogs/override_printing_warning.cpp
     src/interface/widgets/dialogs/path_safety_warning.cpp
     src/interface/widgets/dialogs/settings_view.cpp
+    src/interface/widgets/dialogs/theme_customizer_dialog.cpp
+    src/interface/widgets/dialogs/theme_customizer_dialog.h
+    src/interface/widgets/dialogs/theme_customizer_slot_delegate.cpp
+    src/interface/widgets/dialogs/theme_customizer_slot_delegate.h
     src/interface/widgets/dialogs/tip_of_the_day.cpp
     src/interface/widgets/deck_share/deck_share_utils.cpp
     src/interface/widgets/deck_share/shared_deck_preview_widget.cpp
@@ -181,6 +185,7 @@ set(cockatrice_SOURCES
     src/interface/widgets/utility/line_edit_completer.cpp
     src/interface/widgets/utility/reversed_completer_model.cpp
     src/interface/pixel_map_generator.cpp
+    src/interface/theme_asset_catalogue.cpp
     src/interface/theme_config.cpp
     src/interface/theme_icon.cpp
     src/interface/theme_icon_badge.cpp
@@ -188,6 +193,7 @@ set(cockatrice_SOURCES
     src/interface/theme_icon_ink.cpp
     src/interface/theme_icon_sticker.cpp
     src/interface/theme_manager.cpp
+    src/interface/theme_overlay.cpp
     src/interface/palette_editor/color_button.cpp
     src/interface/palette_editor/palette_generator.cpp
     src/interface/palette_editor/quick_setup_panel.cpp
