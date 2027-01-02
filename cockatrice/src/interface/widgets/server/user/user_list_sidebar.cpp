@@ -28,6 +28,7 @@ UserListSidebar::UserListSidebar(TabSupervisor *tabSupervisor,
     panel = new UserListPanelWidget(tabSupervisor, client, this);
     panel->setFixedWidth(ExpandedContentWidth);
     connect(panel, &UserListPanelWidget::openMessageDialog, this, &UserListSidebar::openMessageDialog);
+    connect(panel, &UserListPanelWidget::collapseRequested, this, [this]() { setCollapsed(true); });
 
     slideAnimation = new QVariantAnimation(this);
     slideAnimation->setEasingCurve(QEasingCurve::InOutCubic);
@@ -67,13 +68,27 @@ void UserListSidebar::setCollapsed(bool collapse, bool animate)
     }
     collapsed = collapse;
     settings.setUserListCollapsed(collapse);
-    applyCollapsed(animate);
-    emit collapsedChanged(collapsed);
+    if (collapse) {
+        // Emit while the panel is still visible so a focused collapse button can
+        // hand focus to the chip before the panel is hidden.
+        emit collapsedChanged(collapsed);
+        applyCollapsed(animate);
+    } else {
+        // Show the panel first so the collapse button is focusable when the
+        // chip hands focus back to it.
+        applyCollapsed(animate);
+        emit collapsedChanged(collapsed);
+    }
 }
 
 UserListWidget *UserListSidebar::getUserList() const
 {
     return panel->getUserList();
+}
+
+QToolButton *UserListSidebar::getCollapseButton() const
+{
+    return panel->getCollapseButton();
 }
 
 void UserListSidebar::applyCollapsed(bool animate)

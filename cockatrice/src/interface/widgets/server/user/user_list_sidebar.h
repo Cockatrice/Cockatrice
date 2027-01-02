@@ -14,6 +14,7 @@ class AbstractClient;
 class InterfaceSettings;
 class QEvent;
 class QResizeEvent;
+class QToolButton;
 class QVariantAnimation;
 class TabSupervisor;
 class UserListManager;
@@ -24,9 +25,10 @@ class UserListWidget;
  * @brief Collapsible user list sidebar that pushes room content when expanded.
  *
  * Collapsed, it occupies no width. Expanded, the fixed 300 px
- * UserListPanelWidget slides in and pushes the chat aside. The Chat header's
- * Friends chip drives it via setCollapsed(); collapsedChanged() keeps the
- * chip in sync.
+ * UserListPanelWidget slides in and pushes the chat aside. The GameSelector
+ * header's Friends chip drives it via setCollapsed(); the panel's collapse
+ * arrow requests collapsing, and collapsedChanged() keeps the header chip in
+ * sync.
  */
 class UserListSidebar : public QWidget
 {
@@ -46,6 +48,7 @@ public:
         return collapsed;
     }
     [[nodiscard]] UserListWidget *getUserList() const;
+    [[nodiscard]] QToolButton *getCollapseButton() const;
 
 signals:
     void openMessageDialog(const QString &userName, bool focus);

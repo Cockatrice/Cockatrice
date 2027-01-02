@@ -28,6 +28,7 @@ class Response;
 class Event_AddToList;
 class Event_RemoveFromList;
 class GameSelectorQuickFilterToolBar;
+class GroupBoxHeaderRow;
 class QModelIndex;
 class QPoint;
 class QString;
@@ -162,6 +163,7 @@ private:
     GamesProxyModel *gameListProxyModel; /**< Proxy model for filtering and sorting the game list. */
 
     GameSelectorQuickFilterToolBar *quickFilterToolBar;
+    GroupBoxHeaderRow *headerRow;
 
     QPushButton *filterButton;                     /**< Button to open the filter dialog. */
     QPushButton *clearFilterButton;                /**< Button to clear active filters. */
@@ -272,6 +274,14 @@ public:
      * @brief Updates UI text for translation/localization.
      */
     void retranslateUi();
+
+    /**
+     * @brief Places an optional widget at the trailing edge of the group box header.
+     *
+     * The widget is reparented to the header row. Leaving it unset keeps a
+     * title-only header, as used by the standalone games-of-user popup.
+     */
+    void setHeaderTrailingWidget(QWidget *widget);
 
     /**
      * @brief Re-reads the quick-host and review shortcuts after the user rebinds them.

@@ -39,7 +39,7 @@ class AbstractClient;
 class UserListWidget;
 class UserListSidebar;
 class FriendsChip;
-class ChatHeaderRow;
+class GroupBoxHeaderRow;
 class QLabel;
 class ChatView;
 class QCompleter;
@@ -70,7 +70,7 @@ private:
     GameSelector *gameSelector;
     UserListSidebar *userListSidebar;
     FriendsChip *friendsChip;
-    ChatHeaderRow *chatHeaderRow;
+    GroupBoxHeaderRow *chatHeaderRow;
     UserListWidget *userList;
     const UserListProxy *userListProxy;
     ChatView *chatView;

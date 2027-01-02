@@ -6,6 +6,8 @@
 #ifndef COCKATRICE_FRIENDS_CHIP_H
 #define COCKATRICE_FRIENDS_CHIP_H
 
+#include "../group_box_header_row.h"
+
 #include <QAbstractButton>
 #include <QSize>
 #include <qtmetamacros.h>
@@ -19,13 +21,14 @@ class QPaintEvent;
 class UserListManager;
 
 /**
- * @brief Checkable Chat-header chip toggling the Friends sidebar.
+ * @brief Checkable GameSelector-header chip toggling the Friends sidebar.
  *
- * Painted from palette roles only. Shows a pawn icon, a "Friends" label and
- * online/offline buddy counts; checked means the sidebar is expanded.
- * setCompact() hides only the "Friends" text. Space, Return and Enter activate.
+ * Shown while the sidebar is collapsed. Painted from palette roles only. Shows
+ * a pawn icon, a "Friends" label and online/offline buddy counts; checked
+ * means the sidebar is expanded. setCompact() hides only the "Friends" text.
+ * Space, Return and Enter activate.
  */
-class FriendsChip : public QAbstractButton
+class FriendsChip : public QAbstractButton, public CompactableHeaderWidget
 {
     Q_OBJECT
 
@@ -40,18 +43,15 @@ public:
         return isChecked();
     }
 
-    void setCompact(bool compact);
-    [[nodiscard]] bool isCompact() const
+    void setCompact(bool compact) override;
+    [[nodiscard]] bool isCompact() const override
     {
         return compact;
     }
-    [[nodiscard]] int fullWidthHint() const;
+    [[nodiscard]] int fullWidthHint() const override;
     [[nodiscard]] int compactWidthHint() const;
     [[nodiscard]] QSize sizeHint() const override;
     [[nodiscard]] QSize minimumSizeHint() const override;
-
-signals:
-    void widthHintChanged();
 
 protected:
     void paintEvent(QPaintEvent *event) override;

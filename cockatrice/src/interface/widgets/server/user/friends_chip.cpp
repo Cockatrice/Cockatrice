@@ -204,7 +204,6 @@ void FriendsChip::retranslateUi()
     friendsLabel->setText(tr("Friends"));
     updateTexts();
     updateGeometryHints();
-    emit widthHintChanged();
     update();
 }
 
@@ -227,7 +226,6 @@ void FriendsChip::setCompact(bool value)
     compact = value;
     friendsLabel->setVisible(!compact);
     updateGeometryHints();
-    emit widthHintChanged();
     update();
 }
 
@@ -266,7 +264,6 @@ void FriendsChip::updateBuddyCounts()
     offlineIndicator->setCount(offlineBuddyCount);
     updateTexts();
     updateGeometryHints();
-    emit widthHintChanged();
     update();
 }
 
