@@ -4,14 +4,19 @@
 
 #include <QAbstractItemView>
 #include <QEvent>
+#include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QPalette>
 #include <QSignalBlocker>
 #include <QStackedLayout>
+#include <QToolButton>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
+#include <QVBoxLayout>
 #include <QVariant>
 #include <algorithm>
+#include <libcockatrice/utility/qt_utils.h>
 
 namespace
 {
@@ -34,21 +39,41 @@ void sortChildrenCaseInsensitive(QTreeWidgetItem *item)
 
 VisualDeckStorageFolderTreeWidget::VisualDeckStorageFolderTreeWidget(QWidget *parent) : QWidget(parent)
 {
-    treeWidget = new QTreeWidget(this);
+    auto *rootLayout = QtUtils::makeLayout<QVBoxLayout>(this, 0);
+    setLayout(rootLayout);
+
+    filterHeaderWidget = new QWidget(this);
+    auto *filterHeaderLayout = QtUtils::makeLayout<QHBoxLayout>(filterHeaderWidget, 4);
+    filterHeaderLayout->setContentsMargins(4, 2, 4, 2);
+    filterSummaryLabel = new QLabel(filterHeaderWidget);
+    filterSummaryLabel->setForegroundRole(QPalette::PlaceholderText);
+    filterHeaderLayout->addWidget(filterSummaryLabel);
+    filterHeaderLayout->addStretch(1);
+    clearFiltersButton = new QToolButton(filterHeaderWidget);
+    clearFiltersButton->setAutoRaise(true);
+    clearFiltersButton->setFocusPolicy(Qt::StrongFocus);
+    filterHeaderLayout->addWidget(clearFiltersButton);
+    filterHeaderWidget->setLayout(filterHeaderLayout);
+    filterHeaderWidget->setVisible(false);
+    rootLayout->addWidget(filterHeaderWidget);
+
+    auto *stackContainer = new QWidget(this);
+    stackLayout = QtUtils::makeLayout<QStackedLayout>(stackContainer);
+    stackContainer->setLayout(stackLayout);
+
+    treeWidget = new QTreeWidget(stackContainer);
     treeWidget->setHeaderHidden(true);
     treeWidget->setSelectionMode(QAbstractItemView::SingleSelection);
     treeWidget->setFocusPolicy(Qt::StrongFocus);
     treeWidget->installEventFilter(this);
 
-    statusLabel = new QLabel(this);
+    statusLabel = new QLabel(stackContainer);
     statusLabel->setAlignment(Qt::AlignCenter);
     statusLabel->setWordWrap(true);
 
-    stackLayout = new QStackedLayout(this);
-    stackLayout->setContentsMargins(0, 0, 0, 0);
     stackLayout->addWidget(treeWidget);
     stackLayout->addWidget(statusLabel);
-    setLayout(stackLayout);
+    rootLayout->addWidget(stackContainer, 1);
 
     connect(treeWidget, &QTreeWidget::itemClicked, this,
             [this](QTreeWidgetItem *item, int /*column*/) { activateItem(item); });
@@ -56,7 +81,9 @@ VisualDeckStorageFolderTreeWidget::VisualDeckStorageFolderTreeWidget(QWidget *pa
             [this](QTreeWidgetItem *item) { collapsedPaths.insert(item->data(0, Qt::UserRole).toString()); });
     connect(treeWidget, &QTreeWidget::itemExpanded, this,
             [this](QTreeWidgetItem *item) { collapsedPaths.remove(item->data(0, Qt::UserRole).toString()); });
+    connect(clearFiltersButton, &QToolButton::clicked, this, &VisualDeckStorageFolderTreeWidget::clearFiltersRequested);
 
+    updateFilterHeader();
     updateStatus();
 }
 
@@ -132,11 +159,33 @@ void VisualDeckStorageFolderTreeWidget::setEntries(const QList<VisualDeckStorage
     updateStatus();
 }
 
+void VisualDeckStorageFolderTreeWidget::setFilterActive(const bool active)
+{
+    if (filterActive == active) {
+        return;
+    }
+    filterActive = active;
+    updateStatus();
+}
+
+void VisualDeckStorageFolderTreeWidget::setActiveTagFilterCount(const int count)
+{
+    if (activeTagFilterCount == count) {
+        return;
+    }
+    activeTagFilterCount = count;
+    updateFilterHeader();
+}
+
 void VisualDeckStorageFolderTreeWidget::retranslateUi()
 {
-    if (treeWidget->topLevelItemCount() > 0) {
-        treeWidget->topLevelItem(0)->setText(0, tr("Deck Storage"));
+    for (int i = 0; i < treeWidget->topLevelItemCount(); ++i) {
+        QTreeWidgetItem *item = treeWidget->topLevelItem(i);
+        if (item != nullptr && item->data(0, Qt::UserRole).toString().isEmpty()) {
+            item->setText(0, tr("Deck Storage"));
+        }
     }
+    updateFilterHeader();
     updateStatus();
 }
 
@@ -175,11 +224,21 @@ void VisualDeckStorageFolderTreeWidget::updateStatus()
         statusLabel->setText(tr("Loading folders…"));
         stackLayout->setCurrentWidget(statusLabel);
     } else if (entriesEmpty) {
-        statusLabel->setText(tr("No folders match the active filters"));
+        statusLabel->setText(filterActive ? tr("No folders match the active filters") : tr("No folders to show"));
         stackLayout->setCurrentWidget(statusLabel);
     } else {
         stackLayout->setCurrentWidget(treeWidget);
     }
+}
+
+void VisualDeckStorageFolderTreeWidget::updateFilterHeader()
+{
+    filterHeaderWidget->setVisible(activeTagFilterCount > 0);
+    filterSummaryLabel->setText(activeTagFilterCount > 0 ? tr("%n active filter(s)", "", activeTagFilterCount)
+                                                         : QString());
+    clearFiltersButton->setText(tr("Clear"));
+    clearFiltersButton->setToolTip(tr("Clear active tag filters"));
+    clearFiltersButton->setAccessibleName(tr("Clear active tag filters"));
 }
 
 void VisualDeckStorageFolderTreeWidget::restoreExpansion(QTreeWidgetItem *item) const

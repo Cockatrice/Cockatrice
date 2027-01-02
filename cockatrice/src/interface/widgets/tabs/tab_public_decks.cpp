@@ -91,7 +91,7 @@ TabPublicDecks::TabPublicDecks(TabSupervisor *_tabSupervisor, AbstractClient *_c
     filterLayout->addWidget(refreshButton);
     filterLayout->addWidget(quickSettingsWidget);
 
-    tagFilterWidget = new VisualDeckStorageTagFilterWidget(this);
+    tagFilterWidget = new VisualDeckStorageTagFilterWidget(this, SettingsCache::instance().visualDeckStorage());
     tagFilterWidget->setAllTagsProvider([this] { return model->allTags(); });
     updateTagsVisibility(quickSettingsWidget->getShowTagFilter());
 

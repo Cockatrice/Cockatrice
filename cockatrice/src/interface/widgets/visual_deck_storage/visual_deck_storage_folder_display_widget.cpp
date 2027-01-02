@@ -87,7 +87,7 @@ QList<VisualDeckStorageFolderEntry> VisualDeckStorageFolderDisplayWidget::visibl
         return entries;
     }
 
-    entries.append({folderPath, header});
+    entries.append(VisualDeckStorageFolderEntry{.folderPath = folderPath, .header = header});
     for (int i = 0; i < containerLayout->count(); ++i) {
         auto *subFolderWidget = qobject_cast<VisualDeckStorageFolderDisplayWidget *>(
             containerLayout->itemAt(i) != nullptr ? containerLayout->itemAt(i)->widget() : nullptr);

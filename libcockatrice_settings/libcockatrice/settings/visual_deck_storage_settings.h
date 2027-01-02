@@ -35,12 +35,12 @@ public:
     [[nodiscard]] bool getVisualDeckStorageShowBannerCardComboBox() const override;
     [[nodiscard]] bool getVisualDeckStorageShowTagsOnDeckPreviews() const override;
     [[nodiscard]] bool getVisualDeckStorageShowUploadTime() const;
-    [[nodiscard]] bool getVisualDeckStorageTagFilterBarCollapsed() const;
+    [[nodiscard]] bool getVisualDeckStorageTagFilterBarCollapsed() const override;
     /// Tag filter bar height in pixels; 0 means automatic height.
-    [[nodiscard]] int getVisualDeckStorageTagFilterBarHeight() const;
-    [[nodiscard]] bool getVisualDeckStorageFolderTreeVisible() const;
+    [[nodiscard]] int getVisualDeckStorageTagFilterBarHeight() const override;
+    [[nodiscard]] bool getVisualDeckStorageFolderTreeVisible() const override;
     /// Folder tree sidebar width in pixels.
-    [[nodiscard]] int getVisualDeckStorageFolderTreeWidth() const;
+    [[nodiscard]] int getVisualDeckStorageFolderTreeWidth() const override;
     [[nodiscard]] bool getVisualDeckStorageDrawUnusedColorIdentities() const override;
     [[nodiscard]] int getVisualDeckStorageUnusedColorIdentitiesOpacity() const override;
     [[nodiscard]] int getVisualDeckStorageTooltipType() const override;

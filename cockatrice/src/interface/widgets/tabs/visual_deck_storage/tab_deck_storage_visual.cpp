@@ -27,8 +27,9 @@
 #include <string>
 
 TabDeckStorageVisual::TabDeckStorageVisual(TabSupervisor *_tabSupervisor, AbstractClient *_client)
-    : Tab(_tabSupervisor), visualDeckStorageWidget(new VisualDeckStorageWidget(this)), client(_client),
-      shareTimeoutTimer(new QTimer(this))
+    : Tab(_tabSupervisor),
+      visualDeckStorageWidget(new VisualDeckStorageWidget(this, SettingsCache::instance().visualDeckStorage())),
+      client(_client), shareTimeoutTimer(new QTimer(this))
 {
     connect(this, &TabDeckStorageVisual::openDeckEditor, tabSupervisor, &TabSupervisor::openDeckInNewTab);
     connect(visualDeckStorageWidget, &VisualDeckStorageWidget::deckLoadRequested, this,

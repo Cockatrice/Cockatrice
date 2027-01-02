@@ -45,6 +45,20 @@ public:
     }
 
     /**
+     * @brief Runs the pending callback immediately, if any, and stops the timer.
+     */
+    void flush()
+    {
+        if (!callback) {
+            return;
+        }
+        timer.stop();
+        auto pending = std::move(callback);
+        callback = nullptr;
+        pending();
+    }
+
+    /**
      * @brief Drops the pending callback and stops the timer.
      */
     void cancel()

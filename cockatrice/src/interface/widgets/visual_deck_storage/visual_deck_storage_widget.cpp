@@ -23,6 +23,7 @@
 #include <QDebug>
 #include <QEvent>
 #include <QHBoxLayout>
+#include <QHideEvent>
 #include <QLabel>
 #include <QList>
 #include <QModelIndex>
@@ -79,7 +80,9 @@ protected:
 };
 } // namespace
 
-VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(parent)
+VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStorageSettings &settings)
+    : QWidget(parent), visualDeckStorageSettings(settings), folderTreeUpdateDebouncer(kFolderTreeUpdateDelayMs, this),
+      folderTreeWidthSaveDebouncer(kFolderTreeWidthSaveDelayMs, this)
 {
     // The model and proxy own all deck data, sorting and filtering. The view widgets below
     // only display the proxy's rows and their FilterMatchRole, so nothing touches the
@@ -132,7 +135,7 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
         if (!quickSettingsWidget->getShowFolders()) {
             return;
         }
-        SettingsCache::instance().visualDeckStorage().setVisualDeckStorageFolderTreeVisible(checked);
+        visualDeckStorageSettings.setVisualDeckStorageFolderTreeVisible(checked);
     });
 
     searchAndSortLayout->addWidget(deckPreviewColorIdentityFilterWidget);
@@ -144,7 +147,7 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
     searchAndSortLayout->addWidget(quickSettingsWidget);
 
     // tag filter box
-    tagFilterWidget = new VisualDeckStorageTagFilterWidget(this);
+    tagFilterWidget = new VisualDeckStorageTagFilterWidget(this, visualDeckStorageSettings);
     tagFilterWidget->setAllTagsProvider([this] { return gatherVisibleTags(); });
     connect(tagFilterWidget, &VisualDeckStorageTagFilterWidget::filterChanged, this,
             &VisualDeckStorageWidget::updateTagFilter);
@@ -164,16 +167,20 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
     scrollArea = QtUtils::makeScrollArea(this);
 
     folderTreeWidget = new VisualDeckStorageFolderTreeWidget(this);
+    folderTreeWidget->setActiveTagFilterCount(tagFilterWidget->activeFilterCount());
     connect(folderTreeWidget, &VisualDeckStorageFolderTreeWidget::folderActivated, this, [this](QWidget *header) {
         if (header != nullptr) {
             scrollArea->ensureWidgetVisible(header, kFolderTreeScrollMargin, kFolderTreeScrollMargin);
         }
     });
+    connect(folderTreeWidget, &VisualDeckStorageFolderTreeWidget::clearFiltersRequested, tagFilterWidget,
+            &VisualDeckStorageTagFilterWidget::clearFilters);
+    connect(tagFilterWidget, &VisualDeckStorageTagFilterWidget::filterSummaryChanged, folderTreeWidget,
+            &VisualDeckStorageFolderTreeWidget::setActiveTagFilterCount);
 
     rightColumn = new QWidget(this);
-    auto *rightColumnLayout = new QVBoxLayout(rightColumn);
-    rightColumnLayout->setContentsMargins(0, 0, 0, 0);
-    rightColumnLayout->setSpacing(0);
+    auto *rightColumnLayout = QtUtils::makeLayout<QVBoxLayout>(rightColumn, 0);
+    rightColumn->setLayout(rightColumnLayout);
     rightColumnLayout->addWidget(tagFilterWidget);
     rightColumnLayout->addWidget(scrollArea, 1);
 
@@ -191,21 +198,6 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
     layout->addWidget(searchAndSortContainer);
     layout->addWidget(bodySplitter, 1);
 
-    folderTreeUpdateTimer = new QTimer(this);
-    folderTreeUpdateTimer->setSingleShot(true);
-    folderTreeUpdateTimer->setInterval(kFolderTreeUpdateDelayMs);
-    connect(folderTreeUpdateTimer, &QTimer::timeout, this, &VisualDeckStorageWidget::rebuildFolderTree);
-
-    folderTreeWidthSaveTimer = new QTimer(this);
-    folderTreeWidthSaveTimer->setSingleShot(true);
-    folderTreeWidthSaveTimer->setInterval(kFolderTreeWidthSaveDelayMs);
-    connect(folderTreeWidthSaveTimer, &QTimer::timeout, this, [this] {
-        if (pendingFolderTreeWidth <= 0) {
-            return;
-        }
-        SettingsCache::instance().visualDeckStorage().setVisualDeckStorageFolderTreeWidth(pendingFolderTreeWidth);
-    });
-
     connect(bodySplitter, &QSplitter::splitterMoved, this, [this](int /*pos*/, int /*index*/) {
         if (folderTreeResizeGuard) {
             return;
@@ -222,11 +214,10 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
             bodySplitter->setSizes({clamped, qMax(0, total - clamped)});
             folderTreeResizeGuard = false;
         }
-        pendingFolderTreeWidth = clamped;
-        folderTreeWidthSaveTimer->start();
+        folderTreeWidthSaveDebouncer.call(
+            [this, clamped] { visualDeckStorageSettings.setVisualDeckStorageFolderTreeWidth(clamped); });
     });
 
-    VisualDeckStorageSettings &visualDeckStorageSettings = SettingsCache::instance().visualDeckStorage();
     connect(&visualDeckStorageSettings, &VisualDeckStorageSettings::visualDeckStorageFolderTreeVisibleChanged, this,
             [this](bool) { updateBodyVisibility(); });
     connect(&visualDeckStorageSettings, &VisualDeckStorageSettings::visualDeckStorageFolderTreeWidthChanged, this,
@@ -305,6 +296,17 @@ void VisualDeckStorageWidget::refreshIfPossible()
     if (scrollArea->widget() != databaseLoadIndicator) {
         createRootFolderWidget();
     }
+}
+
+VisualDeckStorageWidget::~VisualDeckStorageWidget()
+{
+    flushPendingFolderTreeWidth();
+}
+
+void VisualDeckStorageWidget::hideEvent(QHideEvent *event)
+{
+    flushPendingFolderTreeWidth();
+    QWidget::hideEvent(event);
 }
 
 void VisualDeckStorageWidget::changeEvent(QEvent *event)
@@ -470,7 +472,7 @@ void VisualDeckStorageWidget::createRootFolderWidget()
 
     connect(folderWidget, &VisualDeckStorageFolderDisplayWidget::visibleFoldersChanged, this,
             &VisualDeckStorageWidget::scheduleFolderTreeRebuild);
-    folderTreeUpdateTimer->stop();
+    folderTreeUpdateDebouncer.cancel();
     rebuildFolderTree();
 
     // Sort and filter runs against the model data, so it is safe to apply immediately.
@@ -498,6 +500,7 @@ void VisualDeckStorageWidget::updateTagFilter()
                                     QSet<QString>(excluded.cbegin(), excluded.cend()));
     // The visible deck set changed, so the chips are re-gathered from it.
     tagFilterWidget->refreshTags();
+    updateFolderTreeFilterState();
 }
 
 /**
@@ -526,6 +529,7 @@ void VisualDeckStorageWidget::updateColorFilter()
 {
     storageProxyModel->setColorFilter(deckPreviewColorIdentityFilterWidget->getFilterMode(),
                                       deckPreviewColorIdentityFilterWidget->getActiveColors());
+    updateFolderTreeFilterState();
 }
 
 /**
@@ -533,7 +537,20 @@ void VisualDeckStorageWidget::updateColorFilter()
  */
 void VisualDeckStorageWidget::updateSearchFilter(const QString &text)
 {
+    searchText = text;
     storageProxyModel->setSearchText(text);
+    updateFolderTreeFilterState();
+}
+
+bool VisualDeckStorageWidget::hasActiveFilters() const
+{
+    return !searchText.isEmpty() || tagFilterWidget->hasActiveFilters() ||
+           !deckPreviewColorIdentityFilterWidget->getActiveColors().isEmpty();
+}
+
+void VisualDeckStorageWidget::updateFolderTreeFilterState()
+{
+    folderTreeWidget->setFilterActive(hasActiveFilters());
 }
 
 void VisualDeckStorageWidget::updateTagsVisibility(const bool /*visible*/)
@@ -547,11 +564,13 @@ void VisualDeckStorageWidget::updateTagsVisibility(const bool /*visible*/)
 void VisualDeckStorageWidget::updateBodyVisibility()
 {
     const bool showFolders = quickSettingsWidget->getShowFolders();
-    const bool treeVisible =
-        SettingsCache::instance().visualDeckStorage().getVisualDeckStorageFolderTreeVisible() && showFolders;
+    const bool treeVisible = visualDeckStorageSettings.getVisualDeckStorageFolderTreeVisible() && showFolders;
 
     updateFolderTreeButton();
 
+    if (folderTreePaneVisible && !treeVisible) {
+        flushPendingFolderTreeWidth();
+    }
     const bool wasVisible = folderTreePaneVisible;
     folderTreePaneVisible = treeVisible;
     folderTreeWidget->setVisible(treeVisible);
@@ -570,8 +589,7 @@ void VisualDeckStorageWidget::updateBodyVisibility()
 void VisualDeckStorageWidget::updateFolderTreeButton()
 {
     const bool showFolders = quickSettingsWidget->getShowFolders();
-    const bool effectiveVisible =
-        SettingsCache::instance().visualDeckStorage().getVisualDeckStorageFolderTreeVisible() && showFolders;
+    const bool effectiveVisible = visualDeckStorageSettings.getVisualDeckStorageFolderTreeVisible() && showFolders;
     const QSignalBlocker blocker(folderTreeButton);
     folderTreeButton->setEnabled(showFolders);
     folderTreeButton->setChecked(effectiveVisible);
@@ -591,16 +609,17 @@ void VisualDeckStorageWidget::refreshFolderTreeShortcuts()
 
 void VisualDeckStorageWidget::scheduleFolderTreeRebuild()
 {
-    folderTreeUpdateTimer->start();
+    folderTreeUpdateDebouncer.call([this] { rebuildFolderTree(); });
 }
 
 void VisualDeckStorageWidget::rebuildFolderTree()
 {
-    folderTreeUpdateTimer->stop();
+    folderTreeUpdateDebouncer.cancel();
     if (folderWidget == nullptr) {
         return;
     }
     folderTreeWidget->setEntries(folderWidget->visibleFolderEntries());
+    updateFolderTreeFilterState();
 }
 
 int VisualDeckStorageWidget::clampedFolderTreeWidth(const int requestedWidth) const
@@ -632,7 +651,15 @@ void VisualDeckStorageWidget::applyFolderTreeWidth(const int requestedWidth)
 
 void VisualDeckStorageWidget::restoreFolderTreeWidth()
 {
-    applyFolderTreeWidth(SettingsCache::instance().visualDeckStorage().getVisualDeckStorageFolderTreeWidth());
+    applyFolderTreeWidth(visualDeckStorageSettings.getVisualDeckStorageFolderTreeWidth());
+}
+
+void VisualDeckStorageWidget::flushPendingFolderTreeWidth()
+{
+    const bool previousGuard = folderTreeResizeGuard;
+    folderTreeResizeGuard = true;
+    folderTreeWidthSaveDebouncer.flush();
+    folderTreeResizeGuard = previousGuard;
 }
 
 void VisualDeckStorageWidget::updateSelectionAnimationEnabled(const bool enabled)

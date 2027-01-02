@@ -20,6 +20,7 @@ class QResizeEvent;
 class QShowEvent;
 class QToolButton;
 class QString;
+class VisualDeckStorageSettings;
 class VisualDeckStorageTagFilterResizeHandle;
 template <class T> class QSet;
 
@@ -28,7 +29,7 @@ class VisualDeckStorageTagFilterWidget : public QWidget
     Q_OBJECT
 
 public:
-    explicit VisualDeckStorageTagFilterWidget(QWidget *parent = nullptr);
+    VisualDeckStorageTagFilterWidget(QWidget *parent, VisualDeckStorageSettings &settings);
     [[nodiscard]] QStringList getAllKnownTags() const;
 
     /**
@@ -46,6 +47,22 @@ public:
      */
     [[nodiscard]] QStringList excludedTags() const;
 
+    /**
+     * @brief The number of tags currently selected or excluded.
+     */
+    [[nodiscard]] int activeFilterCount() const;
+
+    /**
+     * @brief Whether any tag is currently selected or excluded.
+     */
+    [[nodiscard]] bool hasActiveFilters() const;
+
+    /**
+     * @brief A translated summary of the active tag filters, empty when there are none.
+     */
+    [[nodiscard]] QString filterSummary() const;
+
+    void clearFilters();
     void retranslateUi();
 
     [[nodiscard]] bool isCollapsed() const;
@@ -65,6 +82,11 @@ signals:
      * effective toggle rather than on every click.
      */
     void filterChanged();
+
+    /**
+     * @brief Emitted when the number of active tag filters changes.
+     */
+    void filterSummaryChanged(int activeCount);
 
 public slots:
     /**
@@ -92,6 +114,7 @@ private:
     void handleResizeStep(int delta);
     void resetBarHeight();
 
+    VisualDeckStorageSettings &visualDeckStorageSettings;
     FlowWidget *flowWidget = nullptr;
     QWidget *bodyContainer = nullptr;
     QToolButton *collapseButton = nullptr;
@@ -102,6 +125,7 @@ private:
     QWidget *observedParent = nullptr;
     std::function<QSet<QString>()> allTagsProvider;
     QList<DeckPreviewTagDisplayWidget *> currentChipOrder;
+    int lastActiveFilterCount = 0;
     bool collapsed = false;
     int customBarHeight = 0;
     int liveDragHeight = -1;

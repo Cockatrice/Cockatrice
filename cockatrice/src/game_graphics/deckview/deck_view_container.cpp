@@ -145,7 +145,7 @@ void DeckViewContainer::tryCreateVisualDeckStorageWidget()
         return;
     }
 
-    visualDeckStorageWidget = new VisualDeckStorageWidget(this);
+    visualDeckStorageWidget = new VisualDeckStorageWidget(this, SettingsCache::instance().visualDeckStorage());
     connect(visualDeckStorageWidget, &VisualDeckStorageWidget::deckLoadRequested, this,
             &DeckViewContainer::loadDeckFromFile);
     connect(visualDeckStorageWidget, &VisualDeckStorageWidget::openDeckEditor, parentGame, &TabGame::openDeckEditor);

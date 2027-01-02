@@ -23,8 +23,10 @@
 
 class QLabel;
 class QStackedLayout;
+class QToolButton;
 class QTreeWidget;
 class QTreeWidgetItem;
+class QVBoxLayout;
 
 class VisualDeckStorageFolderTreeWidget final : public QWidget
 {
@@ -39,10 +41,22 @@ public:
      * folder has an empty path.
      */
     void setEntries(const QList<VisualDeckStorageFolderEntry> &entries);
+    /**
+     * @brief Sets whether any search, tag or color filter is active.
+     *
+     * Only when a filter is active does an empty tree report that filters hid the
+     * folders; otherwise it reports that there are no folders to show.
+     */
+    void setFilterActive(bool active);
+    /**
+     * @brief Shows the number of active tag filters in the pane header.
+     */
+    void setActiveTagFilterCount(int count);
     void retranslateUi();
 
 signals:
     void folderActivated(QWidget *header);
+    void clearFiltersRequested();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -50,13 +64,19 @@ protected:
 private:
     void activateItem(QTreeWidgetItem *item);
     void updateStatus();
+    void updateFilterHeader();
     void restoreExpansion(QTreeWidgetItem *item) const;
 
     QTreeWidget *treeWidget = nullptr;
     QLabel *statusLabel = nullptr;
+    QWidget *filterHeaderWidget = nullptr;
+    QLabel *filterSummaryLabel = nullptr;
+    QToolButton *clearFiltersButton = nullptr;
     QStackedLayout *stackLayout = nullptr;
     QHash<QString, QPointer<QWidget>> headerByPath;
     QSet<QString> collapsedPaths; ///< Session-only; never persisted.
+    int activeTagFilterCount = 0;
+    bool filterActive = false;
     bool loading = true;
     bool entriesEmpty = true;
     bool firstPopulation = true;
