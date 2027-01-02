@@ -20,7 +20,9 @@ class QStackedWidget;
 class QTreeWidget;
 class QTreeWidgetItem;
 class QListView;
+class QLabel;
 class QLineEdit;
+class QPushButton;
 class AbstractSettingsPage;
 class SettingsSearchModel;
 class SettingsSearchDelegate;
@@ -70,6 +72,15 @@ public:
      * the feature instead of the top of the page.
      */
     void openSetting(SettingsPage page, const QString &query);
+    /**
+     * @brief Shows @a page and isolates and flashes the section with @a sectionObjectName.
+     *
+     * Falls back to the page itself when no section carries that object name.
+     *
+     * @param page SettingsPage to show
+     * @param sectionObjectName objectName of the group box to reveal
+     */
+    void openSection(SettingsPage page, const QString &sectionObjectName);
     AbstractSettingsPage *page(SettingsPage which) const;
 
 private slots:
@@ -85,6 +96,8 @@ private:
     QList<QTreeWidgetItem *> pageItems;  ///< Page rows, indexed by SettingsPage
     QStackedWidget *pagesWidget;         ///< Stacked widget containing settings pages
     QListView *searchResultsView;        ///< Search results list view
+    QLabel *noResultsLabel;              ///< Centred message shown when a search has no matches
+    QPushButton *showAllSectionsButton;  ///< Exit cue shown while a single section is isolated
     QWidget *pagesContainer;             ///< Container stacking pages and search results
 
     // Data
@@ -103,6 +116,7 @@ private:
     void switchToSearchMode();
     void navigateToSearchResult(const QModelIndex &index);
     void navigateToSection(int pageIndex, QWidget *sectionWidget);
+    void updateSearchEmptyState();
     void setActiveTab(int index);
     void switchPageContent(int index);
     void applySectionFilter(int pageIndex, QWidget *sectionWidget);

@@ -4,6 +4,7 @@
 
 #include <QChar>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QGridLayout>
 #include <QGroupBox>
 #include <QLabel>
@@ -106,9 +107,10 @@ static QWidget *controlForLabel(QLabel *label, QLayout *containingLayout)
  * @brief Builds the extended search text for an entry
  *
  * Combines the group title, label, and any extra searchable text derived from
- * the associated control (placeholder, prefix/suffix, tooltip). Combo values
- * and numeric tooltips are excluded since they change at runtime and would
- * make the search index stale.
+ * the associated control (placeholder, prefix/suffix, combo items, tooltip).
+ * The index is rebuilt on language changes, so combo items whose texts are set
+ * in retranslateUi are current; numeric tooltips stay excluded because they
+ * change with the control's value.
  */
 static QString buildFullSearchText(const QString &groupTitle, const QString &cleanLabel, QWidget *control)
 {
@@ -119,6 +121,10 @@ static QString buildFullSearchText(const QString &groupTitle, const QString &cle
         } else if (auto *spinBox = qobject_cast<QSpinBox *>(control)) {
             parts.append(spinBox->prefix());
             parts.append(spinBox->suffix());
+        } else if (auto *comboBox = qobject_cast<QComboBox *>(control)) {
+            for (int i = 0; i < comboBox->count(); ++i) {
+                parts.append(comboBox->itemText(i));
+            }
         }
         if (!control->toolTip().isEmpty()) {
             bool isNumeric = false;
@@ -159,6 +165,17 @@ QList<SettingsPageSection> AbstractSettingsPage::getSections()
         sections.clear();
     }
     return sections;
+}
+
+bool AbstractSettingsPage::isSectionVisibleOnFullPage(const QWidget *section) const
+{
+    Q_UNUSED(section);
+    return true;
+}
+
+void AbstractSettingsPage::setFilteredSection(QWidget *section)
+{
+    Q_UNUSED(section);
 }
 
 QList<SettingsSearchEntry> AbstractSettingsPage::autoDetectSearchEntries(QWidget *page, int pageIndex)

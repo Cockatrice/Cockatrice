@@ -22,6 +22,7 @@ class ShortcutSettingsPage : public AbstractSettingsPage
 public:
     ShortcutSettingsPage();
     void retranslateUi() override;
+    QList<SettingsSearchEntry> getSearchEntries() override;
 
 private:
     SearchLineEdit *searchEdit;

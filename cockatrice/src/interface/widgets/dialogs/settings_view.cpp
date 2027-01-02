@@ -35,6 +35,7 @@
 #include <QIcon>
 #include <QKeyEvent>
 #include <QKeySequence>
+#include <QLabel>
 #include <QLineEdit>
 #include <QListView>
 #include <QMessageLogger>
@@ -44,6 +45,7 @@
 #include <QPalette>
 #include <QPixmap>
 #include <QPropertyAnimation>
+#include <QPushButton>
 #include <QRect>
 #include <QScreen>
 #include <QScrollArea>
@@ -214,19 +216,35 @@ void SettingsView::setupUi()
     // Build search index after pages are created
     buildSearchIndex();
 
-    // Pages container (stacked widget + search results overlay)
+    // Pages container (stacked widget + search results overlay + zero-match message)
     pagesContainer = new QWidget;
     pagesContainer->setObjectName("pagesContainer");
+    noResultsLabel = new QLabel;
+    noResultsLabel->setObjectName("noResultsLabel");
+    noResultsLabel->setAlignment(Qt::AlignCenter);
+    noResultsLabel->setWordWrap(true);
+    noResultsLabel->setVisible(false);
     auto *containerLayout = new QStackedLayout;
     containerLayout->setStackingMode(QStackedLayout::StackAll);
     containerLayout->addWidget(pagesWidget);
     containerLayout->addWidget(searchResultsView);
+    containerLayout->addWidget(noResultsLabel);
     pagesContainer->setLayout(containerLayout);
+
+    // Exit cue for an isolated section, above the page content
+    showAllSectionsButton = new QPushButton;
+    showAllSectionsButton->setObjectName("showAllSectionsButton");
+    showAllSectionsButton->setVisible(false);
+    connect(showAllSectionsButton, &QPushButton::clicked, this, [this] { setActiveTab(currentTabIndex); });
+
+    auto *contentColumn = QtUtils::makeLayout<QVBoxLayout>();
+    contentColumn->addWidget(showAllSectionsButton);
+    contentColumn->addWidget(pagesContainer, 1);
 
     // Main layout: search on top, navigation + pages side by side below
     auto *contentLayout = new QHBoxLayout;
     contentLayout->addWidget(navTree);
-    contentLayout->addWidget(pagesContainer, 1);
+    contentLayout->addLayout(contentColumn, 1);
 
     auto *mainLayout = new QVBoxLayout;
     mainLayout->addLayout(searchLayout);
@@ -350,6 +368,7 @@ void SettingsView::buildSearchIndex()
 
     const QStringList pageNames = translatedPageNames();
     searchDelegate->setPageNames(pageNames);
+    searchModel->setPageNames(pageNames);
     searchDelegate->setPageIcons(pageIconResources());
 
     for (int i = 0; i < pages.size(); ++i) {
@@ -471,6 +490,34 @@ void SettingsView::openSetting(SettingsPage page, const QString &query)
     searchEdit->setFocus();
 }
 
+void SettingsView::openSection(SettingsPage page, const QString &sectionObjectName)
+{
+    const int pageIndex = static_cast<int>(page);
+    if (pageIndex < 0 || pageIndex >= pages.size() || !pages[pageIndex]) {
+        return;
+    }
+
+    if (searchActive) {
+        switchToTabMode();
+    }
+    setActiveTab(pageIndex);
+
+    QWidget *section = nullptr;
+    for (const SettingsPageSection &candidate : pages[pageIndex]->getSections()) {
+        if (candidate.sectionWidget && candidate.sectionWidget->objectName() == sectionObjectName) {
+            section = candidate.sectionWidget;
+            break;
+        }
+    }
+    if (!section) {
+        return;
+    }
+
+    applySectionFilter(pageIndex, section);
+    selectSectionRow(pageIndex, section);
+    scrollToAndFlash(section);
+}
+
 void SettingsView::onSearchTextChanged(const QString &text)
 {
     searchModel->setFilterString(text);
@@ -485,6 +532,7 @@ void SettingsView::onSearchTextChanged(const QString &text)
     } else if (searchActive) {
         switchToTabMode();
     }
+    updateSearchEmptyState();
 }
 
 void SettingsView::switchToSearchMode()
@@ -493,6 +541,8 @@ void SettingsView::switchToSearchMode()
     navTree->setVisible(false);
     pagesWidget->setVisible(false);
     searchResultsView->setVisible(true);
+    showAllSectionsButton->setVisible(false);
+    updateSearchEmptyState();
     if (searchModel->rowCount(QModelIndex()) > 0) {
         searchResultsView->setCurrentIndex(searchModel->index(0));
     }
@@ -508,6 +558,18 @@ void SettingsView::switchToTabMode()
     searchEdit->clear();
     searchEdit->blockSignals(false);
     setActiveTab(currentTabIndex);
+    updateSearchEmptyState();
+}
+
+void SettingsView::updateSearchEmptyState()
+{
+    const bool empty = searchActive && searchModel->isFilterActive() && searchModel->rowCount(QModelIndex()) == 0;
+    noResultsLabel->setVisible(empty);
+    if (empty) {
+        noResultsLabel->setText(tr("No settings match \"%1\"\n\nPress Esc to return to the settings page.")
+                                    .arg(searchEdit->text().trimmed()));
+        noResultsLabel->raise();
+    }
 }
 
 void SettingsView::onSearchResultClicked(const QModelIndex &index)
@@ -642,12 +704,20 @@ void SettingsView::applySectionFilter(int pageIndex, QWidget *sectionWidget)
         sectionWidget = nullptr;
     }
     isolatedSection = sectionWidget;
+    showAllSectionsButton->setVisible(!searchActive && isolatedSection != nullptr);
 
     for (const SettingsPageSection &section : sections) {
-        if (section.sectionWidget) {
-            section.sectionWidget->setVisible(sectionWidget == nullptr || section.sectionWidget == sectionWidget);
+        if (!section.sectionWidget) {
+            continue;
         }
+        // A page may fold a section behind a disclosure row: on a full page the
+        // page decides whether its folded section stays closed.
+        const bool visible = sectionWidget == nullptr
+                                 ? pages[pageIndex]->isSectionVisibleOnFullPage(section.sectionWidget)
+                                 : section.sectionWidget == sectionWidget;
+        section.sectionWidget->setVisible(visible);
     }
+    pages[pageIndex]->setFilteredSection(sectionWidget);
 
     if (auto *scrollArea = qobject_cast<QScrollArea *>(pagesWidget->widget(pageIndex))) {
         if (QScrollBar *scrollBar = scrollArea->verticalScrollBar()) {
@@ -741,8 +811,11 @@ void SettingsView::retranslateUi()
     // before the view was extracted, and keeping the context preserves existing translations.
     searchEdit->setPlaceholderText(QCoreApplication::translate("DlgSettings", "Search settings..."));
 
+    showAllSectionsButton->setText(tr("Show all sections"));
+
     // Rebuild search index for translated text
     buildSearchIndex();
+    updateSearchEmptyState();
 }
 
 QStringList SettingsView::translatedPageNames()

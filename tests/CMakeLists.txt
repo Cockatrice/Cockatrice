@@ -620,6 +620,16 @@ cockatrice_add_test(
 )
 cockatrice_add_test(
   NAME
+  settings_search_test
+  SOURCES
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/interface/widgets/settings_page/settings_search_model.cpp
+  ${CMAKE_SOURCE_DIR}/cockatrice/src/interface/widgets/settings_page/abstract_settings_page.cpp
+  settings_search_test.cpp
+  INCLUDE_DIRS
+  ${CMAKE_SOURCE_DIR}/cockatrice/src
+)
+cockatrice_add_test(
+  NAME
   deck_hash_performance_test
   SOURCES
   deck_hash_performance_test.cpp

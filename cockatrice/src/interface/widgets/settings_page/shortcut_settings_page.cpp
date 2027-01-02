@@ -6,6 +6,7 @@
 #include "../../theme_icon.h"
 #include "../interface/widgets/utility/custom_line_edit.h"
 #include "../interface/widgets/utility/sequence_edit.h"
+#include "settings_search_model.h"
 
 #include <QAbstractItemView>
 #include <QGridLayout>
@@ -94,6 +95,18 @@ ShortcutSettingsPage::ShortcutSettingsPage()
     connect(&SettingsCache::instance().personal(), &PersonalSettings::langChanged, this,
             &ShortcutSettingsPage::retranslateUi);
     retranslateUi();
+}
+
+QList<SettingsSearchEntry> ShortcutSettingsPage::getSearchEntries()
+{
+    QList<SettingsSearchEntry> entries = AbstractSettingsPage::getSearchEntries();
+    // The shortcut editor's "Section:", "Action:" and "Shortcut:" labels describe
+    // the selected table row, not settings of their own.
+    entries.removeIf([this](const SettingsSearchEntry &entry) {
+        return entry.widget != nullptr && editShortcutGroupBox != nullptr &&
+               editShortcutGroupBox->isAncestorOf(entry.widget);
+    });
+    return entries;
 }
 
 void ShortcutSettingsPage::currentItemChanged(const QString &key)

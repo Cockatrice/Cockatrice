@@ -34,6 +34,20 @@ public:
      * report no sections so the nav stays flat for them.
      */
     QList<SettingsPageSection> getSections();
+    /**
+     * @brief Whether a section stays visible when the whole page is shown
+     *
+     * Defaults to visible. A page that folds a section behind a disclosure row
+     * overrides this so the section filter does not force it open every time
+     * the page is re-entered.
+     */
+    virtual bool isSectionVisibleOnFullPage(const QWidget *section) const;
+    /**
+     * @brief Notifies the page which section the view is isolating
+     *
+     * @param section Isolated section, or nullptr when the full page is shown
+     */
+    virtual void setFilteredSection(QWidget *section);
 
 protected:
     static QList<SettingsSearchEntry> autoDetectSearchEntries(QWidget *page, int pageIndex);

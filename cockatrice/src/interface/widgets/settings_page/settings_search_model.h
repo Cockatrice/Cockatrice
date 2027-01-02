@@ -13,6 +13,7 @@
 #include <QModelIndex>
 #include <QRegularExpression>
 #include <QString>
+#include <QStringList>
 #include <qnamespace.h>
 #include <qtmetamacros.h>
 
@@ -55,6 +56,8 @@ public:
 
     explicit SettingsSearchModel(QObject *parent = nullptr);
 
+    /** @brief Sets the translated page names, indexed by SettingsPage order */
+    void setPageNames(const QStringList &names);
     /** @brief Replaces the source entries and rebuilds the filter */
     void setSourceEntries(const QList<SettingsSearchEntry> &entries);
     /** @brief Sets the filter string and recalculates the results */
@@ -73,8 +76,11 @@ private:
     QList<int> filteredIndices;               ///< Indices into sourceEntries matching the filter
     QRegularExpression filterRegex;           ///< Compiled regex for the current filter
     QString filterQuery;                      ///< Current filter query string
+    QStringList pageNames;                    ///< Translated page names indexed by page index
     bool filterActive = false;                ///< Whether filtering is active
 
+    /** @brief Calculates the relevance score of one entry for the current filter */
+    int relevanceScore(const SettingsSearchEntry &entry) const;
     /** @brief Recalculates the filtered index list and ranking */
     void rebuildFilter();
 };
