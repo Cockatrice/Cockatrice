@@ -15,12 +15,14 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPalette>
 #include <QPen>
 #include <QPixmap>
 #include <QRectF>
 #include <QSignalBlocker>
 #include <QSizePolicy>
+#include <QStringList>
 #include <QStringLiteral>
 #include <string>
 
@@ -32,7 +34,8 @@ constexpr int ChipSpacing = 6;
 constexpr int ChipIconSize = 16;
 constexpr int ChipCornerRadius = 6;
 constexpr int DotSize = 6;
-constexpr int DotTextGap = 4;
+constexpr int UsersGlyphSize = 12;
+constexpr int MarkerTextGap = 4;
 
 /**
  * @brief Renders the user pawn asset in a single palette-derived color.
@@ -51,46 +54,82 @@ QColor resolveColor(const QPalette &palette, AppColor::Role role, QPalette::Colo
 {
     return themeManager ? themeManager->appColor(role) : palette.color(fallback);
 }
+
+/**
+ * @brief Paints a small person silhouette into @p rect for the room-users count.
+ */
+void paintUsersGlyph(QPainter &painter, const QRectF &rect, const QColor &color)
+{
+    painter.save();
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(color);
+
+    const qreal w = rect.width();
+    const qreal h = rect.height();
+    const qreal headDiameter = w * 0.42;
+    const QRectF head(rect.left() + (w - headDiameter) / 2.0, rect.top() + h * 0.04, headDiameter, headDiameter);
+    painter.drawEllipse(head);
+
+    QPainterPath shoulders;
+    shoulders.moveTo(rect.left() + w * 0.08, rect.top() + h * 0.98);
+    shoulders.cubicTo(rect.left() + w * 0.08, rect.top() + h * 0.58, rect.left() + w * 0.28, rect.top() + h * 0.50,
+                      rect.center().x(), rect.top() + h * 0.50);
+    shoulders.cubicTo(rect.left() + w * 0.72, rect.top() + h * 0.50, rect.right() - w * 0.08, rect.top() + h * 0.58,
+                      rect.right() - w * 0.08, rect.top() + h * 0.98);
+    shoulders.closeSubpath();
+    painter.drawPath(shoulders);
+    painter.restore();
+}
 } // namespace
 
 /**
- * @brief Dot + count element for one buddy presence count.
+ * @brief Marker + count element for one folded count.
  *
- * Kept as a child widget so it can carry its own tooltip and accessible name;
- * mouse events propagate to the chip so the whole chip stays one hit target.
+ * The marker is either a small dot (buddy presence) or a person silhouette
+ * (users in the room). Kept as a child widget so it can carry its own tooltip
+ * and accessible name; mouse events propagate to the chip so the whole chip
+ * stays one hit target.
  */
 class FriendsChip::CountIndicator : public QWidget
 {
 public:
-    explicit CountIndicator(QWidget *parent = nullptr) : QWidget(parent)
+    enum class Marker
+    {
+        Dot,
+        Users,
+    };
+
+    explicit CountIndicator(Marker style, QWidget *parent = nullptr) : QWidget(parent), markerStyle(style)
     {
         setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     }
 
-    void setCount(int count)
+    void setCount(int value)
     {
-        if (buddyCount == count) {
+        if (count == value) {
             return;
         }
-        buddyCount = count;
+        count = value;
         updateGeometry();
         update();
     }
 
-    void setDotColor(const QColor &color)
+    void setMarkerColor(const QColor &color)
     {
-        if (dotColor == color) {
+        if (markerColor == color) {
             return;
         }
-        dotColor = color;
+        markerColor = color;
         update();
     }
 
     [[nodiscard]] QSize sizeHint() const override
     {
         const QFontMetrics metrics(font());
-        const int textWidth = metrics.horizontalAdvance(QString::number(buddyCount));
-        return QSize(DotSize + DotTextGap + textWidth, qMax(DotSize, metrics.height()));
+        const int textWidth = metrics.horizontalAdvance(QString::number(count));
+        const int extent = markerExtent();
+        return QSize(extent + MarkerTextGap + textWidth, qMax(extent, metrics.height()));
     }
 
 protected:
@@ -101,20 +140,26 @@ protected:
         painter.setRenderHint(QPainter::Antialiasing, true);
 
         const bool rtl = layoutDirection() == Qt::RightToLeft;
-        const QRectF dotRect(rtl ? width() - DotSize : 0.0, (height() - DotSize) / 2.0, DotSize, DotSize);
+        const int extent = markerExtent();
+        const QRectF markerRect(rtl ? width() - extent : 0.0, (height() - extent) / 2.0, extent, extent);
         const QColor fallback = palette().color(QPalette::WindowText);
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(dotColor.isValid() ? dotColor : fallback);
-        painter.drawEllipse(dotRect);
+        const QColor ink = markerColor.isValid() ? markerColor : fallback;
+        if (markerStyle == Marker::Users) {
+            paintUsersGlyph(painter, markerRect, ink);
+        } else {
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(ink);
+            painter.drawEllipse(markerRect);
+        }
 
         const QColor textColor = palette().color(isEnabled() ? QPalette::WindowText : QPalette::Mid);
         painter.setPen(textColor);
         painter.setFont(font());
-        const int textWidth = qMax(0, width() - DotSize - DotTextGap);
+        const int textWidth = qMax(0, width() - extent - MarkerTextGap);
         const QRect textRect =
-            rtl ? QRect(0, 0, textWidth, height()) : QRect(DotSize + DotTextGap, 0, textWidth, height());
+            rtl ? QRect(0, 0, textWidth, height()) : QRect(extent + MarkerTextGap, 0, textWidth, height());
         const Qt::Alignment alignment = (rtl ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignVCenter;
-        painter.drawText(textRect, alignment, QString::number(buddyCount));
+        painter.drawText(textRect, alignment, QString::number(count));
     }
 
     void changeEvent(QEvent *event) override
@@ -128,8 +173,14 @@ protected:
     }
 
 private:
-    int buddyCount = 0;
-    QColor dotColor;
+    [[nodiscard]] int markerExtent() const
+    {
+        return markerStyle == Marker::Users ? UsersGlyphSize : DotSize;
+    }
+
+    Marker markerStyle = Marker::Dot;
+    int count = 0;
+    QColor markerColor;
 };
 
 FriendsChip::FriendsChip(QWidget *parent) : QAbstractButton(parent)
@@ -156,15 +207,18 @@ FriendsChip::FriendsChip(QWidget *parent) : QAbstractButton(parent)
     friendsLabel->setMinimumWidth(0);
     row->addWidget(friendsLabel, 0, Qt::AlignVCenter);
 
-    onlineIndicator = new CountIndicator(this);
+    onlineIndicator = new CountIndicator(CountIndicator::Marker::Dot, this);
     onlineIndicator->setObjectName(QStringLiteral("friendsOnlineCount"));
-    offlineIndicator = new CountIndicator(this);
+    offlineIndicator = new CountIndicator(CountIndicator::Marker::Dot, this);
     offlineIndicator->setObjectName(QStringLiteral("friendsOfflineCount"));
+    roomIndicator = new CountIndicator(CountIndicator::Marker::Users, this);
+    roomIndicator->setObjectName(QStringLiteral("friendsRoomCount"));
     row->addWidget(onlineIndicator, 0, Qt::AlignVCenter);
     row->addWidget(offlineIndicator, 0, Qt::AlignVCenter);
+    row->addWidget(roomIndicator, 0, Qt::AlignVCenter);
 
     for (QWidget *child : {static_cast<QWidget *>(friendsLabel), static_cast<QWidget *>(onlineIndicator),
-                           static_cast<QWidget *>(offlineIndicator)}) {
+                           static_cast<QWidget *>(offlineIndicator), static_cast<QWidget *>(roomIndicator)}) {
         child->installEventFilter(this);
     }
 
@@ -252,16 +306,19 @@ QSize FriendsChip::minimumSizeHint() const
 void FriendsChip::updateBuddyCounts()
 {
     if (userListManager) {
-        const BuddyPresenceCounts counts =
-            countBuddyPresence(userListManager->getBuddyList().keys(), userListManager->getAllUsersList().keys());
+        const QStringList onlineNames = userListManager->getAllUsersList().keys();
+        const BuddyPresenceCounts counts = countBuddyPresence(userListManager->getBuddyList().keys(), onlineNames);
         onlineBuddyCount = counts.online;
         offlineBuddyCount = counts.offline;
+        roomUserCount = static_cast<int>(onlineNames.size());
     } else {
         onlineBuddyCount = 0;
         offlineBuddyCount = 0;
+        roomUserCount = 0;
     }
     onlineIndicator->setCount(onlineBuddyCount);
     offlineIndicator->setCount(offlineBuddyCount);
+    roomIndicator->setCount(roomUserCount);
     updateTexts();
     updateGeometryHints();
     update();
@@ -271,26 +328,30 @@ void FriendsChip::updateTexts()
 {
     const QString onlineText = tr("Online buddies: %1").arg(onlineBuddyCount);
     const QString offlineText = tr("Offline buddies: %1").arg(offlineBuddyCount);
+    const QString roomText = tr("Users in this room: %1").arg(roomUserCount);
     onlineIndicator->setToolTip(onlineText);
     onlineIndicator->setAccessibleName(onlineText);
     offlineIndicator->setToolTip(offlineText);
     offlineIndicator->setAccessibleName(offlineText);
+    roomIndicator->setToolTip(roomText);
+    roomIndicator->setAccessibleName(roomText);
 
     const QString toggleText = isChecked() ? tr("Hide friends list") : tr("Show friends list");
     setToolTip(toggleText);
     setAccessibleName(toggleText);
-    setAccessibleDescription(tr("%1, %2").arg(onlineText, offlineText));
+    setAccessibleDescription(tr("%1, %2, %3").arg(onlineText, offlineText, roomText));
 }
 
 void FriendsChip::applyThemeColors()
 {
-    const QColor pawnColor = resolveColor(palette(), AppColor::Icon, QPalette::WindowText);
+    const QColor iconColor = resolveColor(palette(), AppColor::Icon, QPalette::WindowText);
     const QColor onlineColor = resolveColor(palette(), AppColor::Positive, QPalette::WindowText);
     const QColor offlineColor = resolveColor(palette(), AppColor::IconSoft, QPalette::WindowText);
     iconLabel->setPixmap(
-        makePawnIcon(ChipIconSize, pawnColor).pixmap(QSize(ChipIconSize, ChipIconSize), devicePixelRatioF()));
-    onlineIndicator->setDotColor(onlineColor);
-    offlineIndicator->setDotColor(offlineColor);
+        makePawnIcon(ChipIconSize, iconColor).pixmap(QSize(ChipIconSize, ChipIconSize), devicePixelRatioF()));
+    onlineIndicator->setMarkerColor(onlineColor);
+    offlineIndicator->setMarkerColor(offlineColor);
+    roomIndicator->setMarkerColor(iconColor);
     update();
 }
 
@@ -317,6 +378,7 @@ int FriendsChip::widthHintFor(bool hideLabel) const
     }
     addChild(onlineIndicator->sizeHint().width());
     addChild(offlineIndicator->sizeHint().width());
+    addChild(roomIndicator->sizeHint().width());
     return width;
 }
 

@@ -24,9 +24,9 @@ class UserListManager;
  * @brief Checkable GameSelector-header chip toggling the Friends sidebar.
  *
  * Shown while the sidebar is collapsed. Painted from palette roles only. Shows
- * a pawn icon, a "Friends" label and online/offline buddy counts; checked
- * means the sidebar is expanded. setCompact() hides only the "Friends" text.
- * Space, Return and Enter activate.
+ * a pawn icon, a "Friends" label, online/offline buddy counts and the number of
+ * users in the room; checked means the sidebar is expanded. setCompact() hides
+ * only the "Friends" text. Space, Return and Enter activate.
  */
 class FriendsChip : public QAbstractButton, public CompactableHeaderWidget
 {
@@ -79,10 +79,12 @@ private:
     QLabel *friendsLabel = nullptr;
     CountIndicator *onlineIndicator = nullptr;
     CountIndicator *offlineIndicator = nullptr;
+    CountIndicator *roomIndicator = nullptr;
     bool compact = false;
     bool hovered = false;
     int onlineBuddyCount = 0;
     int offlineBuddyCount = 0;
+    int roomUserCount = 0;
 };
 
 #endif // COCKATRICE_FRIENDS_CHIP_H
