@@ -8,10 +8,12 @@
 #define RELEASECHANNEL_H
 
 #include <QDate>
+#include <QList>
 #include <QLoggingCategory>
 #include <QObject>
 #include <QString>
 #include <QVariantList>
+#include <QVariantMap>
 #include <optional>
 #include <qtmetamacros.h>
 #include <utility>
@@ -32,14 +34,23 @@ public:
     ~Release() = default;
 
 private:
-    QString name, descriptionUrl, downloadUrl, commitHash, changelog;
+    QString name, tagName, descriptionUrl, downloadUrl, commitHash, changelog;
     QDate publishDate;
+    QList<Release> intermediateReleases;
     bool compatibleVersionFound = false;
 
 protected:
     void setName(QString _name)
     {
         name = std::move(_name);
+    }
+    void setTagName(QString _tagName)
+    {
+        tagName = std::move(_tagName);
+    }
+    void setIntermediateReleases(QList<Release> _intermediateReleases)
+    {
+        intermediateReleases = std::move(_intermediateReleases);
     }
     void setDescriptionUrl(QString _descriptionUrl)
     {
@@ -67,6 +78,15 @@ public:
     [[nodiscard]] QString getName() const
     {
         return name;
+    }
+    [[nodiscard]] QString getTagName() const
+    {
+        return tagName;
+    }
+    /** @brief Releases published after the installed version and before this one, newest first. */
+    [[nodiscard]] const QList<Release> &getIntermediateReleases() const
+    {
+        return intermediateReleases;
     }
     [[nodiscard]] QString getDescriptionUrl() const
     {
@@ -114,6 +134,12 @@ protected:
     static std::optional<int> getTargetVersionForCurrentOS(const QString &fileName);
     static QString findBestDownloadUrl(const QVariantList &assets);
     [[nodiscard]] virtual QString getReleaseChannelUrl() const = 0;
+    /** Whether a release map carries every field the updater needs for an offered release. */
+    [[nodiscard]] static bool isValidReleaseMap(const QVariantMap &map);
+    /** Copies the fields of a GitHub release object into @p release. */
+    static void populateRelease(Release &release, const QVariantMap &map);
+    /** Parses a GitHub releases response, fills lastRelease, and resolves its tag to a commit. */
+    void handleReleaseList(const QByteArray &jsonData, bool stableOnly);
     /** Asks the commits API to resolve @p tagName and reports the result through tagListFinished(). */
     void requestCommitForTag(const QString &tagName);
 

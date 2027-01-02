@@ -103,6 +103,7 @@ private slots:
     void downloadSuccessful(const QUrl &filepath);
     void gotoDownloadPage();
     void onChannelSelected(int index);
+    void toggleIntermediateNotes();
 
 private:
     /** Drops the checker a channel switch or a dismiss left in flight. */
@@ -113,6 +114,15 @@ private:
     void setDownloading(bool downloading);
     void warnInstallerIsWaiting();
     void markNotesShown();
+    /** Shows the offered release's curated notes. */
+    void showLatestReleaseNotes();
+    /** Shows the curated notes of the releases between the installed and offered version. */
+    void showIntermediateNotes();
+    /** Builds the Markdown digest of the intermediate releases. */
+    [[nodiscard]] QString intermediateNotesMarkdown() const;
+    /** Refreshes the discreet link that toggles between latest and intermediate notes. */
+    void updateIntermediateNotesLink();
+    void setNotesMarkdown(const QString &markdown);
     /** Explains what the selected channel offers, below the channel selector. */
     void updateChannelInfo();
     [[nodiscard]] static QString localizedChannelName();
@@ -126,8 +136,11 @@ private:
     bool updateOffered = false;
     /** Release whose notes the card already reported; empty until the first report. */
     QString shownNotesRelease;
+    /** Whether the notes view currently shows the skipped releases instead of the latest. */
+    bool showingIntermediateNotes = false;
 
-    QLabel *titleLabel, *versionLabel, *updateNotesLink, *statusLabel, *headerIcon, *installHintLabel;
+    QLabel *titleLabel, *versionLabel, *updateNotesLink, *intermediateNotesLink, *statusLabel, *headerIcon,
+        *installHintLabel;
     QLabel *channelLabel, *channelInfoLabel;
     QComboBox *channelBox;
     QPixmap checkForUpdatesPixmap, updateAvailablePixmap, updateErrorPixmap, upToDatePixmap;

@@ -26,11 +26,13 @@
 #include <QProcess>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QShowEvent>
 #include <QSignalBlocker>
 #include <QSize>
 #include <QSizePolicy>
 #include <QSslSocket>
+#include <QStringList>
 #include <QTextBrowser>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -71,6 +73,7 @@ struct ClientUpdateWidget::TestRelease : public Release
     TestRelease()
     {
         setName(QStringLiteral("v9.9.9-test"));
+        setTagName(QStringLiteral("2030-01-01-Release-9.9.9"));
         setPublishDate(QDate(2030, 1, 1));
         setDescriptionUrl(QStringLiteral("https://github.com/Cockatrice/Cockatrice/releases/tag/v9.9.9-test"));
         setChangelog(QStringLiteral("<!-- app-notes:start -->\n"
@@ -100,6 +103,30 @@ struct ClientUpdateWidget::TestRelease : public Release
                                     "- Canned note 23 for the update dialog layout capture.\n"
                                     "- Canned note 24 for the update dialog layout capture.\n"
                                     "<!-- app-notes:end -->\n"));
+
+        struct CannedIntermediateRelease : Release
+        {
+            CannedIntermediateRelease(int patch, int day)
+            {
+                setName(QStringLiteral("v9.9.%1-test").arg(patch));
+                setTagName(QStringLiteral("2029-12-0%1-Release-9.9.%2").arg(day).arg(patch));
+                setPublishDate(QDate(2029, 12, day));
+                setDescriptionUrl(
+                    QStringLiteral("https://github.com/Cockatrice/Cockatrice/releases/tag/v9.9.%1-test").arg(patch));
+                setChangelog(QStringLiteral("<!-- app-notes:start -->\n### Earlier test release 9.9.%1\n\n"
+                                            "- Canned earlier note for the update dialog layout capture.\n"
+                                            "<!-- app-notes:end -->\n")
+                                 .arg(patch));
+            }
+        };
+
+        QList<Release> intermediate;
+        int day = 2;
+        for (const int patch : {8, 7}) {
+            intermediate.append(CannedIntermediateRelease(patch, day));
+            --day;
+        }
+        setIntermediateReleases(intermediate);
     }
 }; // struct ClientUpdateWidget::TestRelease
 #endif
@@ -147,6 +174,16 @@ ClientUpdateWidget::ClientUpdateWidget(QWidget *parent) : QWidget(parent)
     updateNotesLink->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     updateNotesLink->setWordWrap(true);
     updateNotesLink->setVisible(false);
+
+    intermediateNotesLink = new QLabel(this);
+    intermediateNotesLink->setObjectName("updateIntermediateNotesLink");
+    intermediateNotesLink->setTextFormat(Qt::RichText);
+    intermediateNotesLink->setOpenExternalLinks(false);
+    intermediateNotesLink->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    intermediateNotesLink->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+    intermediateNotesLink->setWordWrap(true);
+    intermediateNotesLink->setVisible(false);
+    connect(intermediateNotesLink, &QLabel::linkActivated, this, &ClientUpdateWidget::toggleIntermediateNotes);
 
     // Switching channels starts a fresh check without leaving the card.
     channelBox = new QComboBox(this);
@@ -205,6 +242,7 @@ ClientUpdateWidget::ClientUpdateWidget(QWidget *parent) : QWidget(parent)
     headerText->addWidget(titleLabel);
     headerText->addWidget(versionLabel);
     headerText->addWidget(updateNotesLink);
+    headerText->addWidget(intermediateNotesLink);
 
     auto *header = QtUtils::makeLayout<QHBoxLayout>(nullptr, 12);
     header->addWidget(headerIcon, 0, Qt::AlignTop);
@@ -274,6 +312,7 @@ void ClientUpdateWidget::retranslateUi()
     }
     channelBox->setCurrentIndex(selected);
     updateChannelInfo();
+    updateIntermediateNotesLink();
 }
 
 void ClientUpdateWidget::showEvent(QShowEvent *event)
@@ -303,6 +342,7 @@ void ClientUpdateWidget::showRelease(Release *newRelease, bool needToUpdate, boo
     progress->setVisible(false);
     setDownloading(false);
     setStatus({});
+    showingIntermediateNotes = false;
 
     if (!needToUpdate) {
         titleLabel->setText(tr("Cockatrice is up to date"));
@@ -311,6 +351,7 @@ void ClientUpdateWidget::showRelease(Release *newRelease, bool needToUpdate, boo
         headerIcon->setPixmap(upToDatePixmap);
         headerIcon->setVisible(true);
         updateNotesLink->setVisible(false);
+        intermediateNotesLink->setVisible(false);
         notesView->setVisible(false);
         actionButton->setVisible(false);
         installHintLabel->setVisible(false);
@@ -328,16 +369,12 @@ void ClientUpdateWidget::showRelease(Release *newRelease, bool needToUpdate, boo
         tr("%1 (released on %2, %3 channel)")
             .arg(release->getName(), release->getPublishDate().toString(Qt::ISODate), localizedChannelName()));
 
-    const QString curated = ReleaseNotes::curated(release->getChangelog());
-    // Uncurated notes never fall back to the generated commit list in the body.
-    notesView->setMarkdown(curated.isEmpty() ? tr("There are no changes highlighted for this version") : curated);
-    notesView->setVisible(true);
-
     // The full-notes link stays in the fixed header, so it is readable without scrolling the body.
     updateNotesLink->setText(QStringLiteral("<a href=\"%1\">%2</a>")
                                  .arg(release->getDescriptionUrl().toHtmlEscaped(),
                                       tr("Read the complete release notes on GitHub").toHtmlEscaped()));
-    updateNotesLink->setVisible(true);
+    showLatestReleaseNotes();
+    notesView->setVisible(true);
 
     actionButton->setVisible(true);
     if (compatible) {
@@ -363,6 +400,95 @@ void ClientUpdateWidget::showRelease(Release *newRelease, bool needToUpdate, boo
 
     markNotesShown();
     emit releaseShown();
+}
+
+void ClientUpdateWidget::setNotesMarkdown(const QString &markdown)
+{
+    notesView->setMarkdown(markdown);
+    notesView->verticalScrollBar()->setValue(0);
+}
+
+void ClientUpdateWidget::showLatestReleaseNotes()
+{
+    if (release == nullptr) {
+        return;
+    }
+
+    showingIntermediateNotes = false;
+    const QString curated = ReleaseNotes::curated(release->getChangelog());
+    // Uncurated notes never fall back to the generated commit list in the body.
+    setNotesMarkdown(curated.isEmpty() ? tr("There are no changes highlighted for this version") : curated);
+    updateNotesLink->setVisible(true);
+    updateIntermediateNotesLink();
+}
+
+QString ClientUpdateWidget::intermediateNotesMarkdown() const
+{
+    if (release == nullptr) {
+        return {};
+    }
+
+    QStringList sections;
+    for (const Release &intermediate : release->getIntermediateReleases()) {
+        QString section = QStringLiteral("## %1").arg(intermediate.getName());
+        if (intermediate.getPublishDate().isValid()) {
+            section += QStringLiteral("\n\n%1").arg(
+                tr("*Released on %1*").arg(intermediate.getPublishDate().toString(Qt::ISODate)));
+        }
+
+        const QString curated = ReleaseNotes::curated(intermediate.getChangelog());
+        section += QStringLiteral("\n\n");
+        section += curated.isEmpty() ? tr("There are no changes highlighted for this version") : curated;
+
+        if (!intermediate.getDescriptionUrl().isEmpty()) {
+            section += QStringLiteral("\n\n[%1](%2)")
+                           .arg(tr("Read the complete release notes on GitHub"), intermediate.getDescriptionUrl());
+        }
+        sections.append(section);
+    }
+    return sections.join(QStringLiteral("\n\n---\n\n"));
+}
+
+void ClientUpdateWidget::showIntermediateNotes()
+{
+    if (release == nullptr || release->getIntermediateReleases().isEmpty()) {
+        return;
+    }
+
+    showingIntermediateNotes = true;
+    setNotesMarkdown(intermediateNotesMarkdown());
+    // The header link points at the latest release's page; the earlier sections carry their own links.
+    updateNotesLink->setVisible(false);
+    updateIntermediateNotesLink();
+}
+
+void ClientUpdateWidget::updateIntermediateNotesLink()
+{
+    if (release == nullptr || !updateOffered || release->getIntermediateReleases().isEmpty()) {
+        intermediateNotesLink->setVisible(false);
+        return;
+    }
+
+    const int count = static_cast<int>(release->getIntermediateReleases().size());
+    QString label;
+    if (showingIntermediateNotes) {
+        label = tr("Back to the latest release");
+    } else if (count == 1) {
+        label = tr("Show 1 more release since your version");
+    } else {
+        label = tr("Show %1 more releases since your version").arg(count);
+    }
+    intermediateNotesLink->setText(QStringLiteral("<a href=\"toggle\">%1</a>").arg(label.toHtmlEscaped()));
+    intermediateNotesLink->setVisible(true);
+}
+
+void ClientUpdateWidget::toggleIntermediateNotes()
+{
+    if (showingIntermediateNotes) {
+        showLatestReleaseNotes();
+    } else {
+        showIntermediateNotes();
+    }
 }
 
 void ClientUpdateWidget::onChannelSelected(int index)
@@ -424,7 +550,9 @@ void ClientUpdateWidget::resetForCheck()
     versionLabel->setText(tr("Current version: %1").arg(VERSION_STRING));
     headerIcon->setPixmap(checkForUpdatesPixmap);
     headerIcon->setVisible(true);
+    showingIntermediateNotes = false;
     updateNotesLink->setVisible(false);
+    intermediateNotesLink->setVisible(false);
     notesView->setVisible(false);
 
     progress->setMinimum(0);
@@ -577,7 +705,9 @@ void ClientUpdateWidget::updateCheckError(const QString &errorString)
     titleLabel->setText(tr("Could not check for updates"));
     headerIcon->setPixmap(updateErrorPixmap);
     headerIcon->setVisible(true);
+    showingIntermediateNotes = false;
     updateNotesLink->setVisible(false);
+    intermediateNotesLink->setVisible(false);
     notesView->setVisible(false);
     actionButton->setVisible(false);
     installHintLabel->setVisible(false);
