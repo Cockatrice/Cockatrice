@@ -13,6 +13,7 @@
 #include <optional>
 
 class CardsDisplaySettings;
+class ShortcutsSettings;
 class VisualDeckStorageSettings;
 
 /**
@@ -31,6 +32,7 @@ public:
     FeatureIntroService(FeatureIntroSettings &settings,
                         CardsDisplaySettings &cards,
                         VisualDeckStorageSettings &visualDeckStorage,
+                        ShortcutsSettings &shortcuts,
                         QObject *parent = nullptr);
 
     /**
@@ -87,6 +89,7 @@ private:
     FeatureIntroSettings &featureIntroSettings;
     CardsDisplaySettings &cards;
     VisualDeckStorageSettings &visualDeckStorage;
+    ShortcutsSettings &shortcuts;
 
     /**
      * @brief Undo for a decline made in this process, by entry id.

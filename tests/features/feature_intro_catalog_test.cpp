@@ -95,6 +95,18 @@ TEST(FeatureIntroCatalog, SendFeedbackEntryMatchesTheShippedRollout)
     ASSERT_TRUE(intro->surface.isEmpty());
 }
 
+TEST(FeatureIntroCatalog, GameShortcutsEntryMatchesTheShippedRollout)
+{
+    const FeatureIntro *intro = FeatureIntro::find(QStringLiteral("game-shortcuts"));
+    ASSERT_NE(intro, nullptr);
+    ASSERT_EQ(intro->shape, FeatureIntroShape::Rework);
+    ASSERT_EQ(intro->introducedIn, QStringLiteral("3.2.0"));
+    ASSERT_EQ(intro->surface, QStringLiteral("game"));
+    ASSERT_EQ(intro->settingsPage, QStringLiteral("shortcuts"));
+    ASSERT_EQ(intro->settingsQuery, QStringLiteral("Game shortcut profile:"));
+    ASSERT_EQ(intro->settingsGroup, QStringLiteral("shortcut-editor"));
+}
+
 TEST(FeatureIntroCatalog, BadgeGroupOnlyExistsOnAKnownPage)
 {
     for (const FeatureIntro &intro : FeatureIntro::catalog()) {
