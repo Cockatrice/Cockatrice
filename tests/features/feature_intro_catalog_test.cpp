@@ -83,7 +83,7 @@ TEST(FeatureIntroCatalog, DeckBoxEntryMatchesTheShippedRollout)
     ASSERT_EQ(intro->introducedIn, QStringLiteral("3.2.0"));
     ASSERT_EQ(intro->surface, QStringLiteral("deck-storage"));
     // Data-driven badge: the dialog finds this group by object name on the page.
-    ASSERT_EQ(intro->settingsGroup, QStringLiteral("deck-editor"));
+    ASSERT_EQ(intro->settingsGroup, QStringLiteral("visual-deck-storage"));
 }
 
 TEST(FeatureIntroCatalog, SendFeedbackEntryMatchesTheShippedRollout)

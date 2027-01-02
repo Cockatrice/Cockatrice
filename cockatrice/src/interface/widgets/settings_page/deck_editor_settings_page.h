@@ -21,17 +21,10 @@ public:
 private slots:
     void updateCommanderSpellbookUiState();
     void showCommanderSpellbookBracketExplainer();
-    void syncDeckPreviewStyleSelector(int style);
 
 private:
     QCheckBox openDeckInNewTabCheckBox;
     QCheckBox visualDeckEditorShowCardCountsCheckBox;
-    QLabel visualDeckStoragePromptForConversionLabel;
-    QComboBox visualDeckStoragePromptForConversionSelector;
-    QCheckBox visualDeckStorageInGameCheckBox;
-    QCheckBox visualDeckStorageSelectionAnimationCheckBox;
-    QLabel visualDeckStorageDeckPreviewStyleLabel;
-    QComboBox visualDeckStorageDeckPreviewStyleSelector;
     QLabel defaultDeckEditorTypeLabel;
     QComboBox defaultDeckEditorTypeSelector;
     QLabel vdeStartupTabLabel;

@@ -16,7 +16,7 @@
     <!-- Navigate to Shortcuts, the last page of the tree -->
     <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="Shortcuts" />
     <event widget="MainWindow" command="pause" arguments="300" />
-    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget" command="expectProperty" arguments="currentIndex,8" />
+    <event widget="MainWindow/settingsDialog/settingsView/pagesContainer/pagesWidget" command="expectProperty" arguments="currentIndex,9" />
 
     <!-- ... and back to General -->
     <event widget="MainWindow/settingsDialog/settingsView/navTree" command="selectItem" arguments="General" />

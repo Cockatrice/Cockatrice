@@ -101,11 +101,18 @@ TEST(SettingsPageKeys, ResolvesCanonicalKeys)
     EXPECT_EQ(SettingsPageKeys::indexForKey("appearance"), SettingsPageKeys::Appearance);
     EXPECT_EQ(SettingsPageKeys::indexForKey("user-interface"), SettingsPageKeys::UserInterface);
     EXPECT_EQ(SettingsPageKeys::indexForKey("deck-editor"), SettingsPageKeys::DeckEditor);
+    EXPECT_EQ(SettingsPageKeys::indexForKey("visual-deck-storage"), SettingsPageKeys::VisualDeckStorage);
     EXPECT_EQ(SettingsPageKeys::indexForKey("card-sources"), SettingsPageKeys::CardSources);
     EXPECT_EQ(SettingsPageKeys::indexForKey("picture-cache"), SettingsPageKeys::PictureCache);
     EXPECT_EQ(SettingsPageKeys::indexForKey("chat"), SettingsPageKeys::Chat);
     EXPECT_EQ(SettingsPageKeys::indexForKey("sound"), SettingsPageKeys::Sound);
     EXPECT_EQ(SettingsPageKeys::indexForKey("shortcuts"), SettingsPageKeys::Shortcuts);
+}
+
+TEST(SettingsPageKeys, VisualDeckStorageFollowsDeckEditor)
+{
+    EXPECT_EQ(SettingsPageKeys::VisualDeckStorage, SettingsPageKeys::DeckEditor + 1);
+    EXPECT_EQ(SettingsPageKeys::NumPages, 10);
 }
 
 TEST(SettingsPageKeys, ResolvesLegacyAliases)
