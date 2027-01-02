@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cockatrice_deck version="1">
+    <deckname>Commander Deck</deckname>
+    <format>Commander</format>
+    <comments></comments>
+    <tags>
+        <tag>Beta</tag>
+    </tags>
+    <zone name="main">
+        <card number="1" name="Grizzly Bears"/>
+    </zone>
+</cockatrice_deck>

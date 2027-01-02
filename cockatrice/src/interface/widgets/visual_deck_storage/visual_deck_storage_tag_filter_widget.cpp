@@ -207,12 +207,14 @@ private:
 VisualDeckStorageTagFilterWidget::VisualDeckStorageTagFilterWidget(QWidget *parent, VisualDeckStorageSettings &settings)
     : QWidget(parent), visualDeckStorageSettings(settings)
 {
+    setObjectName(QStringLiteral("tagFilterWidget"));
     setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
 
     auto *layout = QtUtils::makeLayout<QVBoxLayout>(this, 0);
     setLayout(layout);
 
     auto *headerWidget = new QWidget(this);
+    headerWidget->setObjectName(QStringLiteral("tagHeaderWidget"));
     headerWidget->setFixedHeight(kHeaderHeight);
     headerWidget->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     auto *headerLayout = new QHBoxLayout(headerWidget);
@@ -220,6 +222,7 @@ VisualDeckStorageTagFilterWidget::VisualDeckStorageTagFilterWidget(QWidget *pare
     headerLayout->setSpacing(4);
 
     collapseButton = new QToolButton(headerWidget);
+    collapseButton->setObjectName(QStringLiteral("tagFilterCollapseButton"));
     collapseButton->setAutoRaise(true);
     collapseButton->setFixedSize(24, 24);
     collapseButton->setIconSize(QSize(kIconSize, kIconSize));
@@ -234,6 +237,7 @@ VisualDeckStorageTagFilterWidget::VisualDeckStorageTagFilterWidget(QWidget *pare
     tagsLabel = new QLabel(headerWidget);
 
     filterSummaryLabel = new QLabel(headerWidget);
+    filterSummaryLabel->setObjectName(QStringLiteral("tagFilterSummaryLabel"));
     filterSummaryLabel->setForegroundRole(QPalette::PlaceholderText);
     filterSummaryLabel->setVisible(false);
 
@@ -245,12 +249,20 @@ VisualDeckStorageTagFilterWidget::VisualDeckStorageTagFilterWidget(QWidget *pare
     layout->addWidget(headerWidget);
 
     bodyContainer = new QWidget(this);
+    bodyContainer->setObjectName(QStringLiteral("tagFilterBody"));
     bodyContainer->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     auto *bodyLayout = new QVBoxLayout(bodyContainer);
     bodyLayout->setContentsMargins(5, 0, 5, 0);
     bodyLayout->setSpacing(0);
 
     flowWidget = new FlowWidget(bodyContainer, Qt::Horizontal, Qt::ScrollBarAlwaysOff, Qt::ScrollBarAsNeeded);
+    flowWidget->setObjectName(QStringLiteral("tagFlowWidget"));
+    if (flowWidget->scrollArea != nullptr) {
+        flowWidget->scrollArea->setObjectName(QStringLiteral("tagFlowScrollArea"));
+        if (QWidget *flowContainer = flowWidget->scrollArea->widget()) {
+            flowContainer->setObjectName(QStringLiteral("tagFlowContainer"));
+        }
+    }
     bodyLayout->addWidget(flowWidget);
 
     resizeHandle = new VisualDeckStorageTagFilterResizeHandle(bodyContainer);
@@ -561,6 +573,7 @@ void VisualDeckStorageTagFilterWidget::refreshTags()
     for (const QString &tag : allTags) {
         if (!existingTags.contains(tag)) {
             auto *newTagWidget = new DeckPreviewTagDisplayWidget(this, tag);
+            newTagWidget->setObjectName(QStringLiteral("tagChip_") + tag);
             connect(newTagWidget, &DeckPreviewTagDisplayWidget::tagClicked, this,
                     &VisualDeckStorageTagFilterWidget::filterChanged);
             flowWidget->addWidget(newTagWidget);

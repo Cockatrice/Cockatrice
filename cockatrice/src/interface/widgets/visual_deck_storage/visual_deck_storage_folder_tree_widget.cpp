@@ -39,17 +39,21 @@ void sortChildrenCaseInsensitive(QTreeWidgetItem *item)
 
 VisualDeckStorageFolderTreeWidget::VisualDeckStorageFolderTreeWidget(QWidget *parent) : QWidget(parent)
 {
+    setObjectName(QStringLiteral("folderTreeWidget"));
     auto *rootLayout = QtUtils::makeLayout<QVBoxLayout>(this, 0);
     setLayout(rootLayout);
 
     filterHeaderWidget = new QWidget(this);
+    filterHeaderWidget->setObjectName(QStringLiteral("filterHeaderWidget"));
     auto *filterHeaderLayout = QtUtils::makeLayout<QHBoxLayout>(filterHeaderWidget, 4);
     filterHeaderLayout->setContentsMargins(4, 2, 4, 2);
     filterSummaryLabel = new QLabel(filterHeaderWidget);
+    filterSummaryLabel->setObjectName(QStringLiteral("filterSummaryLabel"));
     filterSummaryLabel->setForegroundRole(QPalette::PlaceholderText);
     filterHeaderLayout->addWidget(filterSummaryLabel);
     filterHeaderLayout->addStretch(1);
     clearFiltersButton = new QToolButton(filterHeaderWidget);
+    clearFiltersButton->setObjectName(QStringLiteral("clearFiltersButton"));
     clearFiltersButton->setAutoRaise(true);
     clearFiltersButton->setFocusPolicy(Qt::StrongFocus);
     filterHeaderLayout->addWidget(clearFiltersButton);
@@ -58,16 +62,19 @@ VisualDeckStorageFolderTreeWidget::VisualDeckStorageFolderTreeWidget(QWidget *pa
     rootLayout->addWidget(filterHeaderWidget);
 
     auto *stackContainer = new QWidget(this);
+    stackContainer->setObjectName(QStringLiteral("folderTreeStack"));
     stackLayout = QtUtils::makeLayout<QStackedLayout>(stackContainer);
     stackContainer->setLayout(stackLayout);
 
     treeWidget = new QTreeWidget(stackContainer);
+    treeWidget->setObjectName(QStringLiteral("folderTree"));
     treeWidget->setHeaderHidden(true);
     treeWidget->setSelectionMode(QAbstractItemView::SingleSelection);
     treeWidget->setFocusPolicy(Qt::StrongFocus);
     treeWidget->installEventFilter(this);
 
     statusLabel = new QLabel(stackContainer);
+    statusLabel->setObjectName(QStringLiteral("folderTreeStatusLabel"));
     statusLabel->setAlignment(Qt::AlignCenter);
     statusLabel->setWordWrap(true);
 

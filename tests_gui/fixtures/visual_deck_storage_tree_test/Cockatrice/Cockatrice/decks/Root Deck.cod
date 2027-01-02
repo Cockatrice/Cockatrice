@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cockatrice_deck version="1">
+    <deckname>Root Deck</deckname>
+    <format>Modern</format>
+    <comments></comments>
+    <tags>
+        <tag>Alpha</tag>
+    </tags>
+    <zone name="main">
+        <card number="1" name="Lightning Bolt"/>
+    </zone>
+</cockatrice_deck>

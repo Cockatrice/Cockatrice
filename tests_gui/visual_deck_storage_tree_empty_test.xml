@@ -1,0 +1,26 @@
+<events>
+    <!--
+        Visual Deck Storage folder tree: empty collection message.
+
+        Fixture: tests_gui/fixtures/visual_deck_storage_tree_empty_test/ is the same
+        prepared install as visual_deck_storage_tree_test.xml except it ships no deck
+        files under decks/. With no filters active, the tree must distinguish "nothing
+        to show" from "filters hid everything" (the latter is covered by the search
+        step in visual_deck_storage_tree_test.xml).
+    -->
+    <event widget="MainWindow" command="resize" arguments="1920x1080" />
+    <event widget="MainWindow" command="process_events" arguments="4000" />
+
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/searchAndSortContainer/folderTreeButton" command="activate" arguments="" />
+    <event widget="MainWindow" command="process_events" arguments="800" />
+
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/rightColumn/tagFilterWidget" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/filterHeaderWidget" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="expectProperty" arguments="visible,false" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTree" command="expectProperty" arguments="topLevelItemCount,0" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTreeStatusLabel" command="expectProperty" arguments="visible,true" />
+    <event widget="MainWindow/tabSupervisor/stackedWidget/TabDeckStorageVisual/tabContent/visualDeckStorageWidget/bodySplitter/folderTreeWidget/folderTreeStack/folderTreeStatusLabel" command="expectProperty" arguments="text,No folders to show" />
+    <event widget="MainWindow" command="screenshot" arguments="$COCKATRICE_SCREENSHOT_DIR/vds-tree-empty.png" />
+</events>

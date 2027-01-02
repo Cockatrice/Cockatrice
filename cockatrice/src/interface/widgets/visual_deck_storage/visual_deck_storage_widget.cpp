@@ -84,6 +84,7 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStor
     : QWidget(parent), visualDeckStorageSettings(settings), folderTreeUpdateDebouncer(kFolderTreeUpdateDelayMs),
       folderTreeWidthSaveDebouncer(kFolderTreeWidthSaveDelayMs)
 {
+    setObjectName(QStringLiteral("visualDeckStorageWidget"));
     // The model and proxy own all deck data, sorting and filtering. The view widgets below
     // only display the proxy's rows and their FilterMatchRole, so nothing touches the
     // filesystem outside the model.
@@ -98,6 +99,7 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStor
 
     // search bar row
     searchAndSortContainer = new QWidget(this);
+    searchAndSortContainer->setObjectName(QStringLiteral("searchAndSortContainer"));
     searchAndSortLayout = new QHBoxLayout(searchAndSortContainer);
     searchAndSortLayout->setSpacing(3);
     searchAndSortLayout->setContentsMargins(9, 0, 9, 0);
@@ -179,12 +181,14 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent, VisualDeckStor
             &VisualDeckStorageFolderTreeWidget::setActiveTagFilterCount);
 
     rightColumn = new QWidget(this);
+    rightColumn->setObjectName(QStringLiteral("rightColumn"));
     auto *rightColumnLayout = QtUtils::makeLayout<QVBoxLayout>(rightColumn, 0);
     rightColumn->setLayout(rightColumnLayout);
     rightColumnLayout->addWidget(tagFilterWidget);
     rightColumnLayout->addWidget(scrollArea, 1);
 
     bodySplitter = new QSplitter(Qt::Horizontal, this);
+    bodySplitter->setObjectName(QStringLiteral("bodySplitter"));
     bodySplitter->setChildrenCollapsible(false);
     bodySplitter->setHandleWidth(4);
     bodySplitter->addWidget(folderTreeWidget);
