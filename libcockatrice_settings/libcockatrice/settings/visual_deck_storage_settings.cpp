@@ -153,6 +153,16 @@ int VisualDeckStorageSettings::getVisualDeckStorageTagFilterBarHeight() const
     return qMax(0, getValue("tagFilterBarHeight", "interface", "visualDeckStorage", 0).toInt());
 }
 
+bool VisualDeckStorageSettings::getVisualDeckStorageFolderTreeVisible() const
+{
+    return getValue("folderTreeVisible", "interface", "visualDeckStorage", false).toBool();
+}
+
+int VisualDeckStorageSettings::getVisualDeckStorageFolderTreeWidth() const
+{
+    return qMax(0, getValue("folderTreeWidth", "interface", "visualDeckStorage", 200).toInt());
+}
+
 bool VisualDeckStorageSettings::getVisualDeckStorageDrawUnusedColorIdentities() const
 {
     return getValue("drawUnusedColorIdentities", "interface", "visualDeckStorage", true).toBool();
@@ -265,6 +275,19 @@ void VisualDeckStorageSettings::setVisualDeckStorageTagFilterBarHeight(int heigh
     const int clamped = qMax(0, height);
     setValue(clamped, "tagFilterBarHeight", "interface", "visualDeckStorage");
     emit visualDeckStorageTagFilterBarHeightChanged(clamped);
+}
+
+void VisualDeckStorageSettings::setVisualDeckStorageFolderTreeVisible(bool visible)
+{
+    setValue(visible, "folderTreeVisible", "interface", "visualDeckStorage");
+    emit visualDeckStorageFolderTreeVisibleChanged(visible);
+}
+
+void VisualDeckStorageSettings::setVisualDeckStorageFolderTreeWidth(int width)
+{
+    const int clamped = qMax(0, width);
+    setValue(clamped, "folderTreeWidth", "interface", "visualDeckStorage");
+    emit visualDeckStorageFolderTreeWidthChanged(clamped);
 }
 
 void VisualDeckStorageSettings::setVisualDeckStorageDrawUnusedColorIdentities(bool _draw)

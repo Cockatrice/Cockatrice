@@ -1,12 +1,14 @@
 #include "visual_deck_storage_widget.h"
 
 #include "../../../client/settings/cache_settings.h"
+#include "../../../client/settings/shortcuts_settings.h"
 #include "../../theme_icon.h"
 #include "deck_preview/deck_preview_color_identity_filter_widget.h"
 #include "deck_preview/deck_preview_widget.h"
 #include "libcockatrice/card/database/card_database.h"
 #include "libcockatrice/card/database/card_database_loader.h"
 #include "visual_deck_storage_folder_display_widget.h"
+#include "visual_deck_storage_folder_tree_widget.h"
 #include "visual_deck_storage_model.h"
 #include "visual_deck_storage_quick_settings_widget.h"
 #include "visual_deck_storage_search_widget.h"
@@ -15,14 +17,21 @@
 #include "visual_deck_storage_tag_filter_widget.h"
 
 #include <QAbstractItemModel>
+#include <QAction>
 #include <QChar>
+#include <QColor>
 #include <QDebug>
+#include <QEvent>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QList>
 #include <QModelIndex>
+#include <QPainter>
+#include <QPen>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSignalBlocker>
+#include <QSplitter>
 #include <QStringLiteral>
 #include <QTimer>
 #include <QToolButton>
@@ -35,6 +44,40 @@
 #include <libcockatrice/settings/visual_deck_storage_settings.h>
 #include <libcockatrice/utility/qt_utils.h>
 #include <qnamespace.h>
+
+namespace
+{
+constexpr int kFolderTreeMinWidth = 150;
+constexpr int kFolderTreeMaxWidth = 360;
+constexpr int kFolderTreeWidthSaveDelayMs = 200;
+constexpr int kFolderTreeUpdateDelayMs = 150;
+constexpr int kFolderTreeScrollMargin = 24;
+constexpr int kFolderTreeButtonSize = 32;
+
+/// Checkable tool button whose selected state is painted from the palette highlight
+/// rather than shipping a second "on" icon asset.
+class FolderTreeToggleButton final : public QToolButton
+{
+public:
+    using QToolButton::QToolButton;
+
+protected:
+    void paintEvent(QPaintEvent *event) override
+    {
+        QToolButton::paintEvent(event);
+        if (!isChecked()) {
+            return;
+        }
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        QColor fill = palette().color(QPalette::Highlight);
+        fill.setAlpha(48);
+        painter.setPen(QPen(palette().color(QPalette::Highlight), 1));
+        painter.setBrush(fill);
+        painter.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 4, 4);
+    }
+};
+} // namespace
 
 VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(parent)
 {
@@ -61,6 +104,13 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
     sortWidget = new VisualDeckStorageSortWidget(this);
     searchWidget = new VisualDeckStorageSearchWidget(this);
 
+    folderTreeButton = new FolderTreeToggleButton(this);
+    folderTreeButton->setObjectName(QStringLiteral("folderTreeButton"));
+    folderTreeButton->setIcon(loadThemedIcon(QStringLiteral("icons/folders")));
+    folderTreeButton->setCheckable(true);
+    folderTreeButton->setFixedSize(kFolderTreeButtonSize, kFolderTreeButtonSize);
+    folderTreeButton->setFocusPolicy(Qt::StrongFocus);
+
     refreshButton = new QToolButton(this);
     refreshButton->setIcon(loadThemedIcon(QStringLiteral("icons/reload")));
     refreshButton->setFixedSize(32, 32);
@@ -78,9 +128,17 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
     connect(quickSettingsWidget, &VisualDeckStorageQuickSettingsWidget::showTagFilterChanged, this,
             &VisualDeckStorageWidget::updateTagsVisibility);
 
+    connect(folderTreeButton, &QToolButton::clicked, this, [this](const bool checked) {
+        if (!quickSettingsWidget->getShowFolders()) {
+            return;
+        }
+        SettingsCache::instance().visualDeckStorage().setVisualDeckStorageFolderTreeVisible(checked);
+    });
+
     searchAndSortLayout->addWidget(deckPreviewColorIdentityFilterWidget);
     searchAndSortLayout->addWidget(sortWidget);
     searchAndSortLayout->addWidget(searchWidget);
+    searchAndSortLayout->addWidget(folderTreeButton);
     searchAndSortLayout->addWidget(refreshButton);
     searchAndSortLayout->addWidget(shareButton);
     searchAndSortLayout->addWidget(quickSettingsWidget);
@@ -90,7 +148,6 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
     tagFilterWidget->setAllTagsProvider([this] { return gatherVisibleTags(); });
     connect(tagFilterWidget, &VisualDeckStorageTagFilterWidget::filterChanged, this,
             &VisualDeckStorageWidget::updateTagFilter);
-    updateTagsVisibility(SettingsCache::instance().visualDeckStorage().getVisualDeckStorageShowTagFilter());
 
     deckPreviewSelectionAnimationEnabled =
         SettingsCache::instance().visualDeckStorage().getVisualDeckStorageSelectionAnimation();
@@ -106,10 +163,90 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
     // deck area
     scrollArea = QtUtils::makeScrollArea(this);
 
+    folderTreeWidget = new VisualDeckStorageFolderTreeWidget(this);
+    connect(folderTreeWidget, &VisualDeckStorageFolderTreeWidget::folderActivated, this, [this](QWidget *header) {
+        if (header != nullptr) {
+            scrollArea->ensureWidgetVisible(header, kFolderTreeScrollMargin, kFolderTreeScrollMargin);
+        }
+    });
+
+    rightColumn = new QWidget(this);
+    auto *rightColumnLayout = new QVBoxLayout(rightColumn);
+    rightColumnLayout->setContentsMargins(0, 0, 0, 0);
+    rightColumnLayout->setSpacing(0);
+    rightColumnLayout->addWidget(tagFilterWidget);
+    rightColumnLayout->addWidget(scrollArea, 1);
+
+    bodySplitter = new QSplitter(Qt::Horizontal, this);
+    bodySplitter->setChildrenCollapsible(false);
+    bodySplitter->setHandleWidth(4);
+    bodySplitter->addWidget(folderTreeWidget);
+    bodySplitter->addWidget(rightColumn);
+    bodySplitter->setStretchFactor(0, 0);
+    bodySplitter->setStretchFactor(1, 1);
+    folderTreeWidget->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+    rightColumn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+
     // putting everything together
     layout->addWidget(searchAndSortContainer);
-    layout->addWidget(tagFilterWidget);
-    layout->addWidget(scrollArea);
+    layout->addWidget(bodySplitter, 1);
+
+    folderTreeUpdateTimer = new QTimer(this);
+    folderTreeUpdateTimer->setSingleShot(true);
+    folderTreeUpdateTimer->setInterval(kFolderTreeUpdateDelayMs);
+    connect(folderTreeUpdateTimer, &QTimer::timeout, this, &VisualDeckStorageWidget::rebuildFolderTree);
+
+    folderTreeWidthSaveTimer = new QTimer(this);
+    folderTreeWidthSaveTimer->setSingleShot(true);
+    folderTreeWidthSaveTimer->setInterval(kFolderTreeWidthSaveDelayMs);
+    connect(folderTreeWidthSaveTimer, &QTimer::timeout, this, [this] {
+        if (pendingFolderTreeWidth <= 0) {
+            return;
+        }
+        SettingsCache::instance().visualDeckStorage().setVisualDeckStorageFolderTreeWidth(pendingFolderTreeWidth);
+    });
+
+    connect(bodySplitter, &QSplitter::splitterMoved, this, [this](int /*pos*/, int /*index*/) {
+        if (folderTreeResizeGuard) {
+            return;
+        }
+        const QList<int> sizes = bodySplitter->sizes();
+        if (sizes.size() != 2) {
+            return;
+        }
+        const int requested = sizes[0];
+        const int clamped = clampedFolderTreeWidth(requested);
+        if (clamped != requested) {
+            folderTreeResizeGuard = true;
+            const int total = bodySplitter->width() - bodySplitter->handleWidth();
+            bodySplitter->setSizes({clamped, qMax(0, total - clamped)});
+            folderTreeResizeGuard = false;
+        }
+        pendingFolderTreeWidth = clamped;
+        folderTreeWidthSaveTimer->start();
+    });
+
+    VisualDeckStorageSettings &visualDeckStorageSettings = SettingsCache::instance().visualDeckStorage();
+    connect(&visualDeckStorageSettings, &VisualDeckStorageSettings::visualDeckStorageFolderTreeVisibleChanged, this,
+            [this](bool) { updateBodyVisibility(); });
+    connect(&visualDeckStorageSettings, &VisualDeckStorageSettings::visualDeckStorageFolderTreeWidthChanged, this,
+            [this](const int width) {
+                if (!folderTreeResizeGuard) {
+                    applyFolderTreeWidth(width);
+                }
+            });
+
+    folderTreeToggleAction = new QAction(this);
+    folderTreeToggleAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    connect(folderTreeToggleAction, &QAction::triggered, this, [this] {
+        if (folderTreeButton->isEnabled()) {
+            folderTreeButton->click();
+        }
+    });
+    addAction(folderTreeToggleAction);
+    connect(&SettingsCache::instance().shortcuts(), &ShortcutsSettings::shortCutChanged, this,
+            &VisualDeckStorageWidget::refreshFolderTreeShortcuts);
+    refreshFolderTreeShortcuts();
 
     // The deck data changed (a load finished, or a mutation happened): re-evaluate the filters,
     // since search/tag/color matches are computed against the data. Debounced so that a burst of
@@ -151,6 +288,7 @@ VisualDeckStorageWidget::VisualDeckStorageWidget(QWidget *parent) : QWidget(pare
     databaseLoadIndicator = new QLabel(this);
     databaseLoadIndicator->setAlignment(Qt::AlignCenter);
 
+    updateBodyVisibility();
     retranslateUi();
 
     // Don't waste time processing the cards if they're going to get refreshed anyway once the db finishes loading
@@ -169,12 +307,29 @@ void VisualDeckStorageWidget::refreshIfPossible()
     }
 }
 
+void VisualDeckStorageWidget::changeEvent(QEvent *event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange && folderTreeButton != nullptr) {
+        folderTreeButton->setIcon(loadThemedIcon(QStringLiteral("icons/folders")));
+        folderTreeButton->update();
+    }
+}
+
 void VisualDeckStorageWidget::showEvent(QShowEvent *event)
 {
     QWidget::showEvent(event);
     if (scrollArea->widget() == folderWidget) {
         scrollArea->widget()->setMaximumWidth(scrollArea->viewport()->width());
         scrollArea->widget()->adjustSize();
+    }
+    if (folderTreePaneVisible) {
+        restoreFolderTreeWidth();
+        QTimer::singleShot(0, this, [this] {
+            if (folderTreePaneVisible) {
+                restoreFolderTreeWidth();
+            }
+        });
     }
 }
 
@@ -185,6 +340,18 @@ void VisualDeckStorageWidget::resizeEvent(QResizeEvent *event)
         scrollArea->widget()->setMaximumWidth(scrollArea->viewport()->width());
         scrollArea->widget()->adjustSize();
     }
+    if (folderTreePaneVisible && !folderTreeResizeGuard) {
+        const QList<int> sizes = bodySplitter->sizes();
+        if (sizes.size() == 2) {
+            const int clamped = clampedFolderTreeWidth(sizes[0]);
+            if (clamped != sizes[0]) {
+                folderTreeResizeGuard = true;
+                const int total = bodySplitter->width() - bodySplitter->handleWidth();
+                bodySplitter->setSizes({clamped, qMax(0, total - clamped)});
+                folderTreeResizeGuard = false;
+            }
+        }
+    }
 }
 
 void VisualDeckStorageWidget::retranslateUi()
@@ -193,9 +360,11 @@ void VisualDeckStorageWidget::retranslateUi()
         databaseLoadIndicator->setText(tr("Loading database ..."));
     }
 
+    updateFolderTreeButton();
     refreshButton->setToolTip(tr("Refresh loaded files"));
     shareButton->setToolTip(tr("Select decks to share"));
     quickSettingsWidget->setToolTip(tr("Visual Deck Storage Settings"));
+    folderTreeWidget->retranslateUi();
 
     sortWidget->retranslateUi();
     tagFilterWidget->retranslateUi();
@@ -299,6 +468,11 @@ void VisualDeckStorageWidget::createRootFolderWidget()
     scrollArea->widget()->setMaximumWidth(scrollArea->viewport()->width());
     scrollArea->widget()->adjustSize();
 
+    connect(folderWidget, &VisualDeckStorageFolderDisplayWidget::visibleFoldersChanged, this,
+            &VisualDeckStorageWidget::scheduleFolderTreeRebuild);
+    folderTreeUpdateTimer->stop();
+    rebuildFolderTree();
+
     // Sort and filter runs against the model data, so it is safe to apply immediately.
     reapplySortAndFilters();
 }
@@ -308,6 +482,7 @@ void VisualDeckStorageWidget::updateShowFolders(bool enabled)
     if (folderWidget) {
         folderWidget->updateShowFolders(enabled);
     }
+    updateBodyVisibility();
 }
 
 void VisualDeckStorageWidget::updateSortOrder()
@@ -361,16 +536,103 @@ void VisualDeckStorageWidget::updateSearchFilter(const QString &text)
     storageProxyModel->setSearchText(text);
 }
 
-void VisualDeckStorageWidget::updateTagsVisibility(const bool visible)
+void VisualDeckStorageWidget::updateTagsVisibility(const bool /*visible*/)
 {
     // The folder tree (when present) replaces the tag filter bar and gates this
-    // alongside the showTagFilter setting: effective visibility = showTagFilter && !folderTreeVisible.
-    const bool effectiveVisibility = visible;
-    if (effectiveVisibility) {
-        tagFilterWidget->setVisible(true);
-    } else {
-        tagFilterWidget->setHidden(true);
+    // alongside the showTagFilter setting: both derive from one place so they cannot
+    // flicker each other's persisted settings.
+    updateBodyVisibility();
+}
+
+void VisualDeckStorageWidget::updateBodyVisibility()
+{
+    const bool showFolders = quickSettingsWidget->getShowFolders();
+    const bool treeVisible =
+        SettingsCache::instance().visualDeckStorage().getVisualDeckStorageFolderTreeVisible() && showFolders;
+
+    updateFolderTreeButton();
+
+    const bool wasVisible = folderTreePaneVisible;
+    folderTreePaneVisible = treeVisible;
+    folderTreeWidget->setVisible(treeVisible);
+    if (treeVisible && !wasVisible) {
+        restoreFolderTreeWidth();
+        QTimer::singleShot(0, this, [this] {
+            if (folderTreePaneVisible) {
+                restoreFolderTreeWidth();
+            }
+        });
     }
+
+    tagFilterWidget->setVisible(!treeVisible && quickSettingsWidget->getShowTagFilter());
+}
+
+void VisualDeckStorageWidget::updateFolderTreeButton()
+{
+    const bool showFolders = quickSettingsWidget->getShowFolders();
+    const bool effectiveVisible =
+        SettingsCache::instance().visualDeckStorage().getVisualDeckStorageFolderTreeVisible() && showFolders;
+    const QSignalBlocker blocker(folderTreeButton);
+    folderTreeButton->setEnabled(showFolders);
+    folderTreeButton->setChecked(effectiveVisible);
+    const QString actionText = effectiveVisible ? tr("Hide folder tree") : tr("Show folder tree");
+    folderTreeButton->setAccessibleName(actionText);
+    folderTreeButton->setToolTip(showFolders ? actionText : tr("Folder tree needs \"Show Folders\" enabled"));
+}
+
+void VisualDeckStorageWidget::refreshFolderTreeShortcuts()
+{
+    if (folderTreeToggleAction == nullptr) {
+        return;
+    }
+    folderTreeToggleAction->setShortcuts(
+        SettingsCache::instance().shortcuts().getShortcut(QStringLiteral("VisualDeckStorage/aToggleFolderTree")));
+}
+
+void VisualDeckStorageWidget::scheduleFolderTreeRebuild()
+{
+    folderTreeUpdateTimer->start();
+}
+
+void VisualDeckStorageWidget::rebuildFolderTree()
+{
+    folderTreeUpdateTimer->stop();
+    if (folderWidget == nullptr) {
+        return;
+    }
+    folderTreeWidget->setEntries(folderWidget->visibleFolderEntries());
+}
+
+int VisualDeckStorageWidget::clampedFolderTreeWidth(const int requestedWidth) const
+{
+    const int vdsWidth = width();
+    const int maxWidth = vdsWidth > 0 ? qMin(kFolderTreeMaxWidth, vdsWidth * 2 / 5) : kFolderTreeMaxWidth;
+    const int minWidth = qMin(kFolderTreeMinWidth, maxWidth);
+    return qBound(minWidth, requestedWidth, maxWidth);
+}
+
+void VisualDeckStorageWidget::applyFolderTreeWidth(const int requestedWidth)
+{
+    if (!folderTreePaneVisible) {
+        return;
+    }
+    const int total = bodySplitter->width() - bodySplitter->handleWidth();
+    if (total <= 0) {
+        return;
+    }
+    const int treeWidth = clampedFolderTreeWidth(requestedWidth);
+    const QList<int> sizes = bodySplitter->sizes();
+    if (sizes.size() == 2 && sizes.value(0) == treeWidth) {
+        return;
+    }
+    folderTreeResizeGuard = true;
+    bodySplitter->setSizes({treeWidth, qMax(0, total - treeWidth)});
+    folderTreeResizeGuard = false;
+}
+
+void VisualDeckStorageWidget::restoreFolderTreeWidth()
+{
+    applyFolderTreeWidth(SettingsCache::instance().visualDeckStorage().getVisualDeckStorageFolderTreeWidth());
 }
 
 void VisualDeckStorageWidget::updateSelectionAnimationEnabled(const bool enabled)

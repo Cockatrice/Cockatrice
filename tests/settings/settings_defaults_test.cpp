@@ -1067,6 +1067,36 @@ TEST_F(SettingsDefaultsTest, VisualDeckStorage_TagFilterBarHeight_SetAndGet)
     ASSERT_EQ(s.getVisualDeckStorageTagFilterBarHeight(), 0);
 }
 
+TEST_F(SettingsDefaultsTest, VisualDeckStorage_FolderTreeVisible_Default)
+{
+    VisualDeckStorageSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getVisualDeckStorageFolderTreeVisible(), false);
+}
+
+TEST_F(SettingsDefaultsTest, VisualDeckStorage_FolderTreeVisible_SetAndGet)
+{
+    VisualDeckStorageSettings s(settingsPath, nullptr);
+    s.setVisualDeckStorageFolderTreeVisible(true);
+    ASSERT_EQ(s.getVisualDeckStorageFolderTreeVisible(), true);
+    s.setVisualDeckStorageFolderTreeVisible(false);
+    ASSERT_EQ(s.getVisualDeckStorageFolderTreeVisible(), false);
+}
+
+TEST_F(SettingsDefaultsTest, VisualDeckStorage_FolderTreeWidth_Default)
+{
+    VisualDeckStorageSettings s(settingsPath, nullptr);
+    ASSERT_EQ(s.getVisualDeckStorageFolderTreeWidth(), 200);
+}
+
+TEST_F(SettingsDefaultsTest, VisualDeckStorage_FolderTreeWidth_SetAndGet)
+{
+    VisualDeckStorageSettings s(settingsPath, nullptr);
+    s.setVisualDeckStorageFolderTreeWidth(280);
+    ASSERT_EQ(s.getVisualDeckStorageFolderTreeWidth(), 280);
+    s.setVisualDeckStorageFolderTreeWidth(-10);
+    ASSERT_EQ(s.getVisualDeckStorageFolderTreeWidth(), 0);
+}
+
 TEST_F(SettingsDefaultsTest, Paths_AppDirWarningAcknowledged_Default)
 {
     PathsSettings s(settingsPath, nullptr);

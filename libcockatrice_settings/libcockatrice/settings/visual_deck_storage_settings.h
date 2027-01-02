@@ -38,6 +38,9 @@ public:
     [[nodiscard]] bool getVisualDeckStorageTagFilterBarCollapsed() const;
     /// Tag filter bar height in pixels; 0 means automatic height.
     [[nodiscard]] int getVisualDeckStorageTagFilterBarHeight() const;
+    [[nodiscard]] bool getVisualDeckStorageFolderTreeVisible() const;
+    /// Folder tree sidebar width in pixels.
+    [[nodiscard]] int getVisualDeckStorageFolderTreeWidth() const;
     [[nodiscard]] bool getVisualDeckStorageDrawUnusedColorIdentities() const override;
     [[nodiscard]] int getVisualDeckStorageUnusedColorIdentitiesOpacity() const override;
     [[nodiscard]] int getVisualDeckStorageTooltipType() const override;
@@ -61,6 +64,8 @@ public:
     void setVisualDeckStorageShowUploadTime(bool value);
     void setVisualDeckStorageTagFilterBarCollapsed(bool collapsed);
     void setVisualDeckStorageTagFilterBarHeight(int height);
+    void setVisualDeckStorageFolderTreeVisible(bool visible);
+    void setVisualDeckStorageFolderTreeWidth(int width);
     void setVisualDeckStorageDrawUnusedColorIdentities(bool _draw);
     void setVisualDeckStorageUnusedColorIdentitiesOpacity(int _opacity);
     void setVisualDeckStorageTooltipType(int value);
@@ -81,6 +86,8 @@ signals:
     void visualDeckStorageShowUploadTimeChanged(bool _visible);
     void visualDeckStorageTagFilterBarCollapsedChanged(bool collapsed);
     void visualDeckStorageTagFilterBarHeightChanged(int height);
+    void visualDeckStorageFolderTreeVisibleChanged(bool visible);
+    void visualDeckStorageFolderTreeWidthChanged(int width);
     void visualDeckStorageDrawUnusedColorIdentitiesChanged(bool _visible);
     void visualDeckStorageUnusedColorIdentitiesOpacityChanged(bool value);
     void visualDeckStorageInGameChanged(bool enabled);

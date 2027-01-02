@@ -13,16 +13,20 @@
 #include <QWidget>
 #include <qtmetamacros.h>
 
+class QAction;
+class QEvent;
 class QLabel;
 class QTimer;
 class DeckPreviewColorIdentityFilterWidget;
 class VisualDeckStorageFolderDisplayWidget;
+class VisualDeckStorageFolderTreeWidget;
 class VisualDeckStorageQuickSettingsWidget;
 class VisualDeckStorageSearchWidget;
 class VisualDeckStorageSortWidget;
 class VisualDeckStorageTagFilterWidget;
 class QHBoxLayout;
 class QScrollArea;
+class QSplitter;
 class QToolButton;
 class QVBoxLayout;
 class VisualDeckStorageModel;
@@ -81,12 +85,21 @@ signals:
     void shareRequested();
 
 protected:
+    void changeEvent(QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void showEvent(QShowEvent *event) override;
 
 private:
     void reapplySortAndFilters();
     [[nodiscard]] QSet<QString> gatherVisibleTags() const;
+    void updateBodyVisibility();
+    void updateFolderTreeButton();
+    void refreshFolderTreeShortcuts();
+    void scheduleFolderTreeRebuild();
+    void rebuildFolderTree();
+    void applyFolderTreeWidth(int requestedWidth);
+    void restoreFolderTreeWidth();
+    [[nodiscard]] int clampedFolderTreeWidth(int requestedWidth) const;
 
 private:
     QVBoxLayout *layout;
@@ -96,14 +109,24 @@ private:
     VisualDeckStorageSortWidget *sortWidget;
     VisualDeckStorageSearchWidget *searchWidget;
     DeckPreviewColorIdentityFilterWidget *deckPreviewColorIdentityFilterWidget;
+    QToolButton *folderTreeButton;
+    QAction *folderTreeToggleAction;
     QToolButton *refreshButton;
     QToolButton *shareButton;
     VisualDeckStorageQuickSettingsWidget *quickSettingsWidget;
+    QSplitter *bodySplitter;
+    QWidget *rightColumn;
+    VisualDeckStorageFolderTreeWidget *folderTreeWidget;
     QScrollArea *scrollArea;
     VisualDeckStorageFolderDisplayWidget *folderWidget = nullptr;
     VisualDeckStorageModel *storageModel = nullptr;
     VisualDeckStorageSortFilterProxyModel *storageProxyModel = nullptr;
     QTimer *refreshTimer = nullptr; ///< Coalesces the re-apply/refresh burst following a batch of deck loads.
+    QTimer *folderTreeUpdateTimer = nullptr;
+    QTimer *folderTreeWidthSaveTimer = nullptr;
+    bool folderTreePaneVisible = false;
+    int pendingFolderTreeWidth = 0;
+    bool folderTreeResizeGuard = false;
     bool shareSelectable = false;
 };
 
