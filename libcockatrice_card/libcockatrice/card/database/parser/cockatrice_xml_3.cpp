@@ -368,6 +368,25 @@ static QXmlStreamWriter &operator<<(QXmlStreamWriter &xml, const CardSetPtr &set
     return xml;
 }
 
+static void writeCardRelationAttributes(QXmlStreamWriter &xml, const CardRelation &relation)
+{
+    if (relation.doesAttach()) {
+        xml.writeAttribute("attach", "attach");
+    }
+    if (relation.isCreateAllExclusion) {
+        xml.writeAttribute("exclude", "exclude");
+    }
+    if (relation.isVariableCount) {
+        if (1 == relation.defaultCount) {
+            xml.writeAttribute("count", "x");
+        } else {
+            xml.writeAttribute("count", "x=" + QString::number(relation.defaultCount));
+        }
+    } else if (1 != relation.defaultCount) {
+        xml.writeAttribute("count", QString::number(relation.defaultCount));
+    }
+}
+
 static QXmlStreamWriter &operator<<(QXmlStreamWriter &xml, const CardInfoPtr &info)
 {
     if (info.isNull()) {
@@ -434,45 +453,14 @@ static QXmlStreamWriter &operator<<(QXmlStreamWriter &xml, const CardInfoPtr &in
     const QList<CardRelation> &related = info->getRelatedCards();
     for (const auto &i : related) {
         xml.writeStartElement("related");
-        if (i.doesAttach()) {
-            xml.writeAttribute("attach", "attach");
-        }
-        if (i.isCreateAllExclusion) {
-            xml.writeAttribute("exclude", "exclude");
-        }
-
-        if (i.isVariableCount) {
-            if (1 == i.defaultCount) {
-                xml.writeAttribute("count", "x");
-            } else {
-                xml.writeAttribute("count", "x=" + QString::number(i.defaultCount));
-            }
-        } else if (1 != i.defaultCount) {
-            xml.writeAttribute("count", QString::number(i.defaultCount));
-        }
+        writeCardRelationAttributes(xml, i);
         xml.writeCharacters(i.name);
         xml.writeEndElement();
     }
     const QList<CardRelation> &reverseRelated = info->getReverseRelatedCards();
     for (const auto &i : reverseRelated) {
         xml.writeStartElement("reverse-related");
-        if (i.doesAttach()) {
-            xml.writeAttribute("attach", "attach");
-        }
-
-        if (i.isCreateAllExclusion) {
-            xml.writeAttribute("exclude", "exclude");
-        }
-
-        if (i.isVariableCount) {
-            if (1 == i.defaultCount) {
-                xml.writeAttribute("count", "x");
-            } else {
-                xml.writeAttribute("count", "x=" + QString::number(i.defaultCount));
-            }
-        } else if (1 != i.defaultCount) {
-            xml.writeAttribute("count", QString::number(i.defaultCount));
-        }
+        writeCardRelationAttributes(xml, i);
         xml.writeCharacters(i.name);
         xml.writeEndElement();
     }
