@@ -240,6 +240,16 @@ bool InterfaceSettings::getBattlefieldFlashEnabled() const
     return getValue("battlefieldFlashEnabled", QString(), QString(), true).toBool();
 }
 
+bool InterfaceSettings::getUserListCollapsed() const
+{
+    return getValue("userListCollapsed", QString(), QString(), false).toBool();
+}
+
+bool InterfaceSettings::getUserListAnimationEnabled() const
+{
+    return getValue("userListAnimationEnabled", QString(), QString(), true).toBool();
+}
+
 QStringList InterfaceSettings::getUserListExpandedSections() const
 {
     return getValue("userListExpandedSections", QString(), QString(), QStringList({"buddy", "online", "ignore"}))
@@ -463,6 +473,17 @@ void InterfaceSettings::setBattlefieldFlashEnabled(bool _battlefieldFlashEnabled
 {
     setValue(_battlefieldFlashEnabled, "battlefieldFlashEnabled");
     emit battlefieldFlashEnabledChanged(_battlefieldFlashEnabled);
+}
+
+void InterfaceSettings::setUserListCollapsed(bool collapsed)
+{
+    setValue(collapsed, "userListCollapsed");
+}
+
+void InterfaceSettings::setUserListAnimationEnabled(bool _userListAnimationEnabled)
+{
+    setValue(_userListAnimationEnabled, "userListAnimationEnabled");
+    emit userListAnimationEnabledChanged(_userListAnimationEnabled);
 }
 
 void InterfaceSettings::setUserListExpandedSections(const QStringList &sections)

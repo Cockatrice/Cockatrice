@@ -7,8 +7,10 @@
 #include "../interface/widgets/server/chat_view/chat_view.h"
 #include "../interface/widgets/server/game_link.h"
 #include "../interface/widgets/server/game_selector.h"
+#include "../interface/widgets/server/group_box_header_row.h"
+#include "../interface/widgets/server/user/friends_chip.h"
 #include "../interface/widgets/server/user/user_list_manager.h"
-#include "../interface/widgets/server/user/user_list_panel_widget.h"
+#include "../interface/widgets/server/user/user_list_sidebar.h"
 #include "../interface/widgets/server/user/user_list_widget.h"
 #include "../main.h"
 #include "../server/game_type_map.h"
@@ -115,10 +117,30 @@ TabRoom::TabRoom(TabSupervisor *_tabSupervisor,
     tempMap.insert(info.room_id(), gameTypes);
     gameSelector = new GameSelector(client, tabSupervisor, this, QMap<int, QString>(), tempMap, true, true, this);
 
-    userListPanel = new UserListPanelWidget(tabSupervisor, client, this);
-    userListPanel->bind(tabSupervisor->getUserListManager());
-    userList = userListPanel->getUserList();
-    connect(userListPanel, &UserListPanelWidget::openMessageDialog, this, &TabRoom::openMessageDialog);
+    userListSidebar = new UserListSidebar(tabSupervisor, client, SettingsCache::instance().userInterface(), this);
+    userListSidebar->bind(tabSupervisor->getUserListManager());
+    userList = userListSidebar->getUserList();
+    connect(userListSidebar, &UserListSidebar::openMessageDialog, this, &TabRoom::openMessageDialog);
+
+    friendsChip = new FriendsChip(this);
+    friendsChip->bind(tabSupervisor->getUserListManager());
+    connect(friendsChip, &QAbstractButton::toggled, this,
+            [this](bool expanded) { userListSidebar->setCollapsed(!expanded); });
+    connect(userListSidebar, &UserListSidebar::collapsedChanged, this, [this](bool collapsed) {
+        QToolButton *collapseButton = userListSidebar->getCollapseButton();
+        const bool chipHadFocus = friendsChip->hasFocus();
+        const bool collapseButtonHadFocus = collapseButton != nullptr && collapseButton->hasFocus();
+        friendsChip->setExpanded(!collapsed);
+        friendsChip->setVisible(collapsed);
+        if (collapsed && collapseButtonHadFocus) {
+            friendsChip->setFocus(Qt::OtherFocusReason);
+        } else if (!collapsed && chipHadFocus && collapseButton != nullptr) {
+            collapseButton->setFocus(Qt::OtherFocusReason);
+        }
+    });
+    friendsChip->setExpanded(!userListSidebar->isCollapsed());
+    gameSelector->setHeaderTrailingWidget(friendsChip);
+    friendsChip->setVisible(userListSidebar->isCollapsed());
 
     const auto gameInviteLinkProvider = [this]() { return tabSupervisor->getGameInviteLinksForRoom(roomId); };
     userList->setGameInviteLinkProvider(gameInviteLinkProvider);
@@ -210,7 +232,11 @@ TabRoom::TabRoom(TabSupervisor *_tabSupervisor,
     sayWidget = new QWidget;
     sayWidget->setLayout(sayHbox);
 
+    chatHeaderRow = new GroupBoxHeaderRow;
+    chatHeaderRow->setObjectName(QStringLiteral("chatHeaderRow"));
+
     auto *chatVbox = new QVBoxLayout;
+    chatVbox->addWidget(chatHeaderRow);
     chatVbox->addWidget(chatViewStack);
     chatVbox->addWidget(sayWidget);
     chatVbox->addWidget(channelTabBar);
@@ -223,12 +249,12 @@ TabRoom::TabRoom(TabSupervisor *_tabSupervisor,
     chatSplitter->addWidget(chatGroupBox);
     // Splitter children are collapsible by default, so a zero size would hide
     // the whole chat group box including the tab bar. Keep it clamped to its
-    // minimum size (title + tab bar) when collapsed.
+    // minimum size (header + tab bar) when collapsed.
     chatSplitter->setCollapsible(1, false);
 
     auto *hbox = new QHBoxLayout;
     hbox->addWidget(chatSplitter, 3);
-    hbox->addWidget(userListPanel, 1);
+    hbox->addWidget(userListSidebar, 0);
 
     aLeaveRoom = new QAction(this);
     connect(aLeaveRoom, &QAction::triggered, this, &TabRoom::closeRequest);
@@ -285,9 +311,10 @@ void TabRoom::retranslateUi()
     for (auto it = channelViews.constBegin(); it != channelViews.constEnd(); ++it) {
         it.value()->retranslateUi();
     }
-    userListPanel->retranslateUi();
+    userListSidebar->retranslateUi();
+    friendsChip->retranslateUi();
+    chatHeaderRow->setTitleText(tr("Chat"));
     sayLabel->setText(tr("&Say:"));
-    chatGroupBox->setTitle(tr("Chat"));
     roomMenu->setTitle(tr("&Room"));
     aLeaveRoom->setText(tr("&Leave room"));
     aClearChat->setText(tr("&Clear chat"));

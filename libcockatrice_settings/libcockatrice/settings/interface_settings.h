@@ -56,6 +56,8 @@ public:
     [[nodiscard]] int getPlaymatFallbackBehavior() const override;
     [[nodiscard]] bool getLifeCounterAnimationsEnabled() const override;
     [[nodiscard]] bool getBattlefieldFlashEnabled() const override;
+    [[nodiscard]] bool getUserListCollapsed() const override;
+    [[nodiscard]] bool getUserListAnimationEnabled() const override;
     [[nodiscard]] QStringList getUserListExpandedSections() const override;
 
     void setUseTearOffMenus(bool _useTearOffMenus);
@@ -95,6 +97,8 @@ public:
     void setPlaymatFallbackBehavior(int _behavior);
     void setLifeCounterAnimationsEnabled(bool _lifeCounterAnimationsEnabled);
     void setBattlefieldFlashEnabled(bool _battlefieldFlashEnabled);
+    void setUserListCollapsed(bool collapsed);
+    void setUserListAnimationEnabled(bool _userListAnimationEnabled);
     void setUserListExpandedSections(const QStringList &sections);
 
 signals:
@@ -111,6 +115,7 @@ signals:
     void playmatSettingsChanged();
     void lifeCounterAnimationsEnabledChanged(bool state);
     void battlefieldFlashEnabledChanged(bool state);
+    void userListAnimationEnabledChanged(bool state);
 
 public:
     explicit InterfaceSettings(const QString &settingPath, QObject *parent = nullptr);

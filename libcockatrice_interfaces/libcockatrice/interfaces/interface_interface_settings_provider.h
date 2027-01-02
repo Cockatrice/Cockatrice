@@ -74,6 +74,8 @@ public:
     [[nodiscard]] virtual bool getShowGameSelectorFilterToolbar() const = 0;
     [[nodiscard]] virtual bool getLifeCounterAnimationsEnabled() const = 0;
     [[nodiscard]] virtual bool getBattlefieldFlashEnabled() const = 0;
+    [[nodiscard]] virtual bool getUserListCollapsed() const = 0;
+    [[nodiscard]] virtual bool getUserListAnimationEnabled() const = 0;
     [[nodiscard]] virtual QStringList getUserListExpandedSections() const = 0;
 
     /** @brief Who gets playmats rendered: @ref PlaymatVisibility. */

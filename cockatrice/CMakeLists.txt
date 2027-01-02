@@ -308,9 +308,13 @@ set(cockatrice_SOURCES
     src/interface/widgets/server/game_selector.cpp
     src/interface/widgets/server/game_selector_quick_filter_toolbar.cpp
     src/interface/widgets/server/games_model.cpp
+    src/interface/widgets/server/group_box_header_row.cpp
+    src/interface/widgets/server/group_box_header_row.h
     src/interface/widgets/server/handle_public_servers.cpp
     src/interface/widgets/server/remote/remote_decklist_tree_widget.cpp
     src/interface/widgets/server/remote/remote_replay_list_tree_widget.cpp
+    src/interface/widgets/server/user/friends_chip.cpp
+    src/interface/widgets/server/user/friends_chip.h
     src/interface/widgets/server/user/user_avatar_provider.cpp
     src/interface/widgets/server/user/user_card_art_provider.cpp
     src/interface/widgets/server/user/user_card_settings_dialog.cpp
@@ -321,6 +325,8 @@ set(cockatrice_SOURCES
     src/interface/widgets/server/user/user_list_manager.cpp
     src/interface/widgets/server/user/user_list_painter.cpp
     src/interface/widgets/server/user/user_list_panel_widget.cpp
+    src/interface/widgets/server/user/user_list_sidebar.cpp
+    src/interface/widgets/server/user/user_list_sidebar.h
     src/interface/widgets/server/user/user_list_widget.cpp
     src/interface/widgets/settings_page/abstract_settings_page.cpp
     src/interface/widgets/settings_page/appearance_settings_page.cpp

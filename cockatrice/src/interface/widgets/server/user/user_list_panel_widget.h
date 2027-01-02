@@ -13,7 +13,9 @@
 #include <qtmetamacros.h>
 
 class AbstractClient;
+class QEvent;
 class QLineEdit;
+class QToolButton;
 class TabSupervisor;
 class UserListManager;
 
@@ -31,13 +33,20 @@ public:
     void retranslateUi();
 
     [[nodiscard]] UserListWidget *getUserList() const;
+    [[nodiscard]] QToolButton *getCollapseButton() const;
 
 signals:
     void openMessageDialog(const QString &userName, bool focus);
+    void collapseRequested();
+
+protected:
+    void changeEvent(QEvent *event) override;
 
 private:
     void persistExpandedSections(UserListWidget::Section section, bool expanded);
+    void updateCollapseButtonIcon();
 
+    QToolButton *collapseButton = nullptr;
     QLineEdit *searchBar = nullptr;
     UserListWidget *userList = nullptr;
 };

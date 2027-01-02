@@ -37,7 +37,9 @@ class Message;
 } // namespace google
 class AbstractClient;
 class UserListWidget;
-class UserListPanelWidget;
+class UserListSidebar;
+class FriendsChip;
+class GroupBoxHeaderRow;
 class QLabel;
 class ChatView;
 class QCompleter;
@@ -66,7 +68,9 @@ private:
     QMap<int, QString> gameTypes;
 
     GameSelector *gameSelector;
-    UserListPanelWidget *userListPanel;
+    UserListSidebar *userListSidebar;
+    FriendsChip *friendsChip;
+    GroupBoxHeaderRow *chatHeaderRow;
     UserListWidget *userList;
     const UserListProxy *userListProxy;
     ChatView *chatView;

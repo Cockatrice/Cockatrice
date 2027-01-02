@@ -12,6 +12,7 @@
 #include "game_link.h"
 #include "game_selector_quick_filter_toolbar.h"
 #include "games_model.h"
+#include "group_box_header_row.h"
 #include "libcockatrice/protocol/pb/event_add_to_list.pb.h"
 #include "libcockatrice/protocol/pb/event_remove_from_list.pb.h"
 #include "libcockatrice/protocol/pb/serverinfo_user.pb.h"
@@ -100,6 +101,9 @@ GameSelector::GameSelector(AbstractClient *_client,
                            QWidget *parent)
     : QGroupBox(parent), client(_client), tabSupervisor(_tabSupervisor), room(_room), showFilters(_showfilters)
 {
+    headerRow = new GroupBoxHeaderRow(this);
+    headerRow->setObjectName(QStringLiteral("gameSelectorHeader"));
+
     gameListView = new QTreeView;
     gameListView->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(gameListView, &QTreeView::customContextMenuRequested, this, &GameSelector::customContextMenu);
@@ -263,6 +267,7 @@ GameSelector::GameSelector(AbstractClient *_client,
     hostErrorLabel->setVisible(false);
 
     QVBoxLayout *mainLayout = new QVBoxLayout;
+    mainLayout->addWidget(headerRow);
     if (showFilters && restoresettings) {
         mainLayout->addWidget(quickFilterToolBar);
     }
@@ -754,6 +759,11 @@ void GameSelector::retranslateUi()
     updateTitle();
 }
 
+void GameSelector::setHeaderTrailingWidget(QWidget *widget)
+{
+    headerRow->setTrailingWidget(widget);
+}
+
 void GameSelector::refreshShortcuts()
 {
     if (hostGameAction) {
@@ -803,8 +813,8 @@ void GameSelector::updateTitle()
     if (showFilters) {
         const int totalGames = gameListModel->rowCount();
         const int shownGames = totalGames - gameListProxyModel->getNumFilteredGames();
-        setTitle(tr("Games shown: %1 / %2").arg(shownGames).arg(totalGames));
+        headerRow->setTitleText(tr("Games shown: %1 / %2").arg(shownGames).arg(totalGames));
     } else {
-        setTitle(tr("Games"));
+        headerRow->setTitleText(tr("Games"));
     }
 }
