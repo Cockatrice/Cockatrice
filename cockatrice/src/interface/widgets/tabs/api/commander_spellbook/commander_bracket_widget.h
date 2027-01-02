@@ -10,6 +10,7 @@
 #include <QtGlobal>
 #include <qtmetamacros.h>
 
+class CommanderBracketDetailsWidget;
 class QLabel;
 class QToolButton;
 class QTimer;
@@ -34,12 +35,16 @@ private slots:
     void onEstimateBracketFinished(quint64 id, QObject *requester, const CommanderBracketEstimate &result);
     void onEstimateBracketError(quint64 id, QObject *requester, const QString &error);
     void maybeAutoEstimateBracket();
+    void onDetailsToggled(bool expanded);
 
 private:
     bool promptCommanderSpellbookIntegration();
     void updateBracketVisibility(bool visible);
     void cancelEstimate();
     void displayEstimate();
+    void populateDetails();
+    void clearDetails();
+    QString displayedBracketName() const;
 
     QSharedPointer<DeckList> deck;
     bool prompting = false;
@@ -52,6 +57,7 @@ private:
     QLabel *bracketValueLabel;
     QToolButton *bracketInfoButton;
     QToolButton *bracketRefreshButton;
+    CommanderBracketDetailsWidget *detailsWidget;
 
     BracketExplanation lastBracketExplanation;
 };
